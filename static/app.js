@@ -6406,7 +6406,7 @@
       try {
         const refreshParam = isRefresh ? `&refresh=1&_t=${Date.now()}` : '';
         const url = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}${refreshParam}`;
-        let data = await api(url);
+        let data = await api(url, { timeoutMs: 85000 });
         if (!data) return;
 
         // Automatic 1-shot fresh retry if default initial load returned empty non-error slate

@@ -8706,14 +8706,28 @@ async def get_calendar_daily_slate(
 
         offset_up = (safe_page - 1) * safe_limit
         sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
-        match_cards, endpoint_counts = await format_fixture_cards_helper(
-            fixture_items,
-            db,
-            predictor,
-            ep_filter,
-            sync_candidate_slice=sync_slice_up,
-            allow_live_form_fetch=True,
-        )
+        try:
+            match_cards, endpoint_counts = await asyncio.wait_for(
+                format_fixture_cards_helper(
+                    fixture_items,
+                    db,
+                    predictor,
+                    ep_filter,
+                    sync_candidate_slice=sync_slice_up,
+                    allow_live_form_fetch=True,
+                ),
+                timeout=50.0,
+            )
+        except asyncio.TimeoutError:
+            logger.warning("format_fixture_cards_helper (upcoming) timed out at 50s — falling back to no live form fetch")
+            match_cards, endpoint_counts = await format_fixture_cards_helper(
+                fixture_items,
+                db,
+                predictor,
+                ep_filter,
+                sync_candidate_slice=sync_slice_up,
+                allow_live_form_fetch=False,
+            )
         match_cards.sort(key=lambda c: (str(c.get("match_date_wat") or "9999-99-99"), str(c.get("time_wat") or "99:99")))
 
         for ep_entry in endpoints_response:
@@ -8795,14 +8809,28 @@ async def get_calendar_daily_slate(
     # Process through statistical model & 33 prediction endpoints
     offset_day = (safe_page - 1) * safe_limit
     sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
-    match_cards, endpoint_counts = await format_fixture_cards_helper(
-        fixture_items,
-        db,
-        predictor,
-        ep_filter,
-        sync_candidate_slice=sync_slice_day,
-        allow_live_form_fetch=True,
-    )
+    try:
+        match_cards, endpoint_counts = await asyncio.wait_for(
+            format_fixture_cards_helper(
+                fixture_items,
+                db,
+                predictor,
+                ep_filter,
+                sync_candidate_slice=sync_slice_day,
+                allow_live_form_fetch=True,
+            ),
+            timeout=50.0,
+        )
+    except asyncio.TimeoutError:
+        logger.warning("format_fixture_cards_helper timed out at 50s — falling back to no live form fetch")
+        match_cards, endpoint_counts = await format_fixture_cards_helper(
+            fixture_items,
+            db,
+            predictor,
+            ep_filter,
+            sync_candidate_slice=sync_slice_day,
+            allow_live_form_fetch=False,
+        )
 
     for ep_entry in endpoints_response:
         ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)
