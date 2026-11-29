@@ -3673,6 +3673,113 @@
     `;
   }
 
+  function buildTeamFormColumnHtml(m, side, isBanter) {
+    const esc = escapeHtmlUtil;
+    const isHome = side === 'home';
+    const fxIdKey = String(m.external_id || m.id || `${m.home_team}_${m.away_team}`);
+    const teamName = isHome ? m.home_team : m.away_team;
+    const genArr = isHome ? m.home_form : m.away_form;
+    const venArr = isHome ? m.home_venue_form : m.away_venue_form;
+    const genDet = Array.isArray(isHome ? m.home_form_details : m.away_form_details) ? (isHome ? m.home_form_details : m.away_form_details) : [];
+    const venDet = Array.isArray(isHome ? m.home_venue_form_details : m.away_venue_form_details) ? (isHome ? m.home_venue_form_details : m.away_venue_form_details) : [];
+    const genKey = `${fxIdKey}::${isHome ? 'h_gen' : 'a_gen'}`;
+    const venKey = `${fxIdKey}::${isHome ? 'h_home' : 'a_away'}`;
+    const genLabelTitle = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
+    const venLabelTitle = isHome ? (isBanter ? 'Last 5 Home Matches' : 'Last 5 Home Games') : (isBanter ? 'Last 5 Away Matches' : 'Last 5 Away Games');
+
+    if (genDet.length) window.__sportymillFormProofs[genKey] = { teamName, scopeLabel: genLabelTitle, details: genDet };
+    if (venDet.length) window.__sportymillFormProofs[venKey] = { teamName, scopeLabel: venLabelTitle, details: venDet };
+
+    const genCnt = Array.isArray(genArr) ? genArr.length : 0;
+    const venCnt = Array.isArray(venArr) ? venArr.length : 0;
+    const isHydrating = Boolean(m.__hydratingForms);
+    const genLbl = genCnt === 0
+      ? (isHydrating ? 'Loading form...' : (m.form_error_message ? 'Form provider error' : 'Recent form unavailable'))
+      : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5)` : genLabelTitle);
+    const venLbl = venCnt === 0
+      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (isHome ? 'Home form unavailable' : 'Away form unavailable'))
+      : (venCnt < 5 ? `${venLabelTitle} (${venCnt}/5)` : venLabelTitle);
+
+    return `
+      <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
+        ${renderFormRunPills(genArr, teamName, genDet, { error_message: m.form_error_message })}
+        <span class="em-form-text-lbl">${esc(genLbl)}</span>
+      </div>
+      <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
+        ${renderFormRunPills(venArr, teamName, venDet, { error_message: m.form_error_message })}
+        <span class="em-form-text-lbl">${esc(venLbl)}</span>
+      </div>
+      <div class="em-form-proof-drawer" hidden></div>
+    `;
+  }
+
+  window.__sportymillHydratedFxIds = window.__sportymillHydratedFxIds || new Set();
+  async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId) {
+    if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
+    const needsSync = renderedMatches.filter(m => {
+      const eid = String(m && m.external_id || '').trim();
+      if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
+      if (window.__sportymillHydratedFxIds.has(eid)) return false;
+      if (m.form_error_code) return false;
+      const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
+      const hvLen = Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0;
+      const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
+      const avLen = Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0;
+      return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5;
+    });
+    if (!needsSync.length) return;
+
+    const isBanter = state.personalityMode === 'BANTER';
+    const chunkSize = 12;
+    for (let i = 0; i < needsSync.length; i += chunkSize) {
+      if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
+      const batch = needsSync.slice(i, i + chunkSize);
+      batch.forEach(m => {
+        window.__sportymillHydratedFxIds.add(String(m.external_id).trim());
+        m.__hydratingForms = true;
+      });
+      try {
+        const res = await api('/api/calendar/hydrate-forms', {
+          method: 'POST',
+          timeoutMs: 35000,
+          body: JSON.stringify({
+            fixtures: batch.map(m => ({
+              external_id: m.external_id,
+              home_team: m.home_team,
+              away_team: m.away_team,
+              home_team_id: m.home_team_id || null,
+              away_team_id: m.away_team_id || null,
+              league_id: m.league_id || '',
+              country: m.country || '',
+              match_date_utc: m.match_date_utc || m.match_date || null
+            }))
+          })
+        });
+        if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
+        const formsMap = (res && res.forms) ? res.forms : {};
+        batch.forEach(m => {
+          m.__hydratingForms = false;
+          const upd = formsMap[String(m.external_id).trim()];
+          if (upd) {
+            Object.assign(m, upd);
+          }
+          if (!dom.calendarMatchesFeed) return;
+          const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
+          const cardEl = dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
+          if (cardEl) {
+            const hCol = cardEl.querySelector('.em-team-form-col[data-side="home"]');
+            const aCol = cardEl.querySelector('.em-team-form-col[data-side="away"]');
+            if (hCol) hCol.innerHTML = buildTeamFormColumnHtml(m, 'home', isBanter);
+            if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
+          }
+        });
+      } catch (err) {
+        batch.forEach(m => { m.__hydratingForms = false; });
+        console.warn('Background card form hydration notice:', err.message);
+      }
+    }
+  }
+
   if (!window.__sportymillFormProofListenerBound) {
     window.__sportymillFormProofListenerBound = true;
     document.addEventListener('click', (ev) => {
@@ -3838,7 +3945,7 @@
     ) : null;
 
     return `
-      <div class="employer-match-card ${isBanker ? 'is-banker' : ''} ${isFinished ? 'is-settled' : ''}" data-match-id="${m.id || rowIdx}" data-status="${m.status || ''}">
+      <div class="employer-match-card ${isBanker ? 'is-banker' : ''} ${isFinished ? 'is-settled' : ''}" data-match-id="${m.id || rowIdx}" data-fx-id="${esc(String(m.external_id || m.id || ''))}" data-status="${m.status || ''}">
         <!-- Card Header: Country - League on left, Date on right -->
         <div class="em-card-header">
           <div class="em-header-left">
@@ -3869,33 +3976,8 @@
                   <span class="em-team-title" title="${esc(m.home_team)}">${esc(m.home_team)}</span>
                   ${(isFinished || isLive) && m.home_score != null ? `<span class="em-score-digit">${m.home_score}</span>` : ''}
                 </div>
-                <div class="em-team-form-col">
-                  ${(() => {
-                    const fxIdKey = String(m.external_id || m.id || `${m.home_team}_${m.away_team}`);
-                    const hGenDet = Array.isArray(m.home_form_details) ? m.home_form_details : [];
-                    const hHmDet = Array.isArray(m.home_venue_form_details) ? m.home_venue_form_details : [];
-                    const hGenKey = `${fxIdKey}::h_gen`;
-                    const hHmKey = `${fxIdKey}::h_home`;
-                    if (hGenDet.length) window.__sportymillFormProofs[hGenKey] = { teamName: m.home_team, scopeLabel: 'Last 5 Games', details: hGenDet };
-                    if (hHmDet.length) window.__sportymillFormProofs[hHmKey] = { teamName: m.home_team, scopeLabel: 'Last 5 Home Games', details: hHmDet };
-                    const hGenCnt = Array.isArray(m.home_form) ? m.home_form.length : 0;
-                    const hHmCnt = Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0;
-                    const hGenBase = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
-                    const hHmBase = isBanter ? 'Last 5 Home Matches' : 'Last 5 Home Games';
-                    const hGenLbl = hGenCnt === 0 ? (m.form_error_message ? 'Form provider error' : 'Recent form unavailable') : (hGenCnt < 5 ? `${hGenBase} (${hGenCnt}/5)` : hGenBase);
-                    const hHmLbl = hHmCnt === 0 ? (m.form_error_message ? 'Home form unavailable' : 'Home form unavailable') : (hHmCnt < 5 ? `${hHmBase} (${hHmCnt}/5)` : hHmBase);
-                    return `
-                      <div class="em-form-row ${hGenDet.length ? 'has-proof' : ''}" data-proof-key="${esc(hGenKey)}">
-                        ${renderFormRunPills(m.home_form, m.home_team, hGenDet, { error_message: m.form_error_message })}
-                        <span class="em-form-text-lbl">${esc(hGenLbl)}</span>
-                      </div>
-                      <div class="em-form-row ${hHmDet.length ? 'has-proof' : ''}" data-proof-key="${esc(hHmKey)}">
-                        ${renderFormRunPills(m.home_venue_form, m.home_team, hHmDet, { error_message: m.form_error_message })}
-                        <span class="em-form-text-lbl">${esc(hHmLbl)}</span>
-                      </div>
-                      <div class="em-form-proof-drawer" hidden></div>
-                    `;
-                  })()}
+                <div class="em-team-form-col" data-side="home">
+                  ${buildTeamFormColumnHtml(m, 'home', isBanter)}
                 </div>
               </div>
 
@@ -3911,33 +3993,8 @@
                   <span class="em-team-title" title="${esc(m.away_team)}">${esc(m.away_team)}</span>
                   ${(isFinished || isLive) && m.away_score != null ? `<span class="em-score-digit">${m.away_score}</span>` : ''}
                 </div>
-                <div class="em-team-form-col">
-                  ${(() => {
-                    const fxIdKey = String(m.external_id || m.id || `${m.home_team}_${m.away_team}`);
-                    const aGenDet = Array.isArray(m.away_form_details) ? m.away_form_details : [];
-                    const aAwDet = Array.isArray(m.away_venue_form_details) ? m.away_venue_form_details : [];
-                    const aGenKey = `${fxIdKey}::a_gen`;
-                    const aAwKey = `${fxIdKey}::a_away`;
-                    if (aGenDet.length) window.__sportymillFormProofs[aGenKey] = { teamName: m.away_team, scopeLabel: 'Last 5 Games', details: aGenDet };
-                    if (aAwDet.length) window.__sportymillFormProofs[aAwKey] = { teamName: m.away_team, scopeLabel: 'Last 5 Away Games', details: aAwDet };
-                    const aGenCnt = Array.isArray(m.away_form) ? m.away_form.length : 0;
-                    const aAwCnt = Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0;
-                    const aGenBase = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
-                    const aAwBase = isBanter ? 'Last 5 Away Matches' : 'Last 5 Away Games';
-                    const aGenLbl = aGenCnt === 0 ? (m.form_error_message ? 'Form provider error' : 'Recent form unavailable') : (aGenCnt < 5 ? `${aGenBase} (${aGenCnt}/5)` : aGenBase);
-                    const aAwLbl = aAwCnt === 0 ? (m.form_error_message ? 'Away form unavailable' : 'Away form unavailable') : (aAwCnt < 5 ? `${aAwBase} (${aAwCnt}/5)` : aAwBase);
-                    return `
-                      <div class="em-form-row ${aGenDet.length ? 'has-proof' : ''}" data-proof-key="${esc(aGenKey)}">
-                        ${renderFormRunPills(m.away_form, m.away_team, aGenDet, { error_message: m.form_error_message })}
-                        <span class="em-form-text-lbl">${esc(aGenLbl)}</span>
-                      </div>
-                      <div class="em-form-row ${aAwDet.length ? 'has-proof' : ''}" data-proof-key="${esc(aAwKey)}">
-                        ${renderFormRunPills(m.away_venue_form, m.away_team, aAwDet, { error_message: m.form_error_message })}
-                        <span class="em-form-text-lbl">${esc(aAwLbl)}</span>
-                      </div>
-                      <div class="em-form-proof-drawer" hidden></div>
-                    `;
-                  })()}
+                <div class="em-team-form-col" data-side="away">
+                  ${buildTeamFormColumnHtml(m, 'away', isBanter)}
                 </div>
               </div>
             </div>
@@ -8621,6 +8678,10 @@
         openMatchAnalytics(matched);
       });
     });
+
+    if (typeof scheduleProgressiveFormHydration === 'function') {
+      scheduleProgressiveFormHydration(matches, currentSlateRequestId);
+    }
   }
 
   // ===================================================================

@@ -27,7 +27,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 from zoneinfo import ZoneInfo
 
 import aiohttp
-from sqlalchemy import and_, desc, or_, select
+from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -1132,25 +1132,39 @@ class TeamFormIntegrityEngine:
             HistoricalMatch.away_score.isnot(None),
         ]
 
-        team_filters = []
         clean_ids = [str(tid).strip() for tid in (team_ids or set()) if str(tid or "").strip()]
-        if clean_ids:
-            team_filters.append(HistoricalMatch.home_team_id.in_(clean_ids))
-            team_filters.append(HistoricalMatch.away_team_id.in_(clean_ids))
-        for tname in (team_names or set()):
-            tn = str(tname or "").strip()
-            if tn:
-                team_filters.append(HistoricalMatch.home_team.ilike(tn))
-                team_filters.append(HistoricalMatch.away_team.ilike(tn))
+        clean_names = [str(tn).strip() for tn in (team_names or set()) if str(tn or "").strip()]
+
+        # Keep SQLite expression tree flat and shallow: for batch calls (>25 teams),
+        # query recent verified LFA rows in one indexed scan rather than 1000+ OR LIKE nodes.
+        if (clean_ids or clean_names) and len(clean_ids) <= 25 and len(clean_names) <= 25:
+            team_filters = []
+            if clean_ids:
+                team_filters.append(HistoricalMatch.home_team_id.in_(clean_ids))
+                team_filters.append(HistoricalMatch.away_team_id.in_(clean_ids))
+            lower_tokens: Set[str] = set()
+            prefix_clauses = []
+            for tn in clean_names:
+                lower_tokens.add(tn.lower())
                 fc, _ = canon_team_keys(tn)
-                if fc and fc != tn.lower():
-                    team_filters.append(HistoricalMatch.home_team.ilike(f"%{fc.split()[0]}%"))
-                    team_filters.append(HistoricalMatch.away_team.ilike(f"%{fc.split()[0]}%"))
+                if fc:
+                    lower_tokens.add(fc)
+                first_tok = fc.split()[0] if fc else ""
+                if first_tok and len(first_tok) >= 4 and len(prefix_clauses) < 20:
+                    prefix_clauses.append(HistoricalMatch.home_team.ilike(f"%{first_tok}%"))
+                    prefix_clauses.append(HistoricalMatch.away_team.ilike(f"%{first_tok}%"))
+            if lower_tokens:
+                tok_list = list(lower_tokens)
+                team_filters.append(func.lower(HistoricalMatch.home_team).in_(tok_list))
+                team_filters.append(func.lower(HistoricalMatch.away_team).in_(tok_list))
+            team_filters.extend(prefix_clauses)
+            if team_filters:
+                clauses.append(or_(*team_filters))
+            row_limit = 4000
+        else:
+            row_limit = 12000
 
-        if team_filters:
-            clauses.append(or_(*team_filters))
-
-        stmt = select(HistoricalMatch).where(and_(*clauses)).order_by(desc(HistoricalMatch.match_date)).limit(4000)
+        stmt = select(HistoricalMatch).where(and_(*clauses)).order_by(desc(HistoricalMatch.match_date)).limit(row_limit)
         res = await db.execute(stmt)
         rows = res.scalars().all()
 
@@ -1676,7 +1690,7 @@ class TeamFormIntegrityEngine:
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and self.client.is_configured():
-            sem = asyncio.Semaphore(5)
+            sem = asyncio.Semaphore(8)
 
             async def _fetch_one(mk: str, spec: Dict[str, Any]):
                 async with sem:

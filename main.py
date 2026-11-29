@@ -8398,6 +8398,8 @@ async def format_fixture_cards_helper(
             "odds_status": "unverified_fallback" if is_fallback_odds else "live_provider",
             "home_team": m.home_team,
             "away_team": raw_away_name or m.away_team,
+            "home_team_id": getattr(m, "home_team_id", None),
+            "away_team_id": getattr(m, "away_team_id", None),
             "home_prob_pct": round(home_prob * 100),
             "away_prob_pct": round(away_prob * 100),
             "home_logo": getattr(m, "home_logo", None),
@@ -8703,7 +8705,7 @@ async def get_calendar_daily_slate(
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
         offset_up = (safe_page - 1) * safe_limit
-        sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 8)] if ep_filter == "all" else fixture_items[:8]
+        sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 15)] if ep_filter == "all" else fixture_items[:15]
         match_cards, endpoint_counts = await format_fixture_cards_helper(
             fixture_items,
             db,
@@ -8792,7 +8794,7 @@ async def get_calendar_daily_slate(
 
     # Process through statistical model & 33 prediction endpoints
     offset_day = (safe_page - 1) * safe_limit
-    sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 8)] if ep_filter == "all" else fixture_items[:8]
+    sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 15)] if ep_filter == "all" else fixture_items[:15]
     match_cards, endpoint_counts = await format_fixture_cards_helper(
         fixture_items,
         db,
@@ -8869,6 +8871,67 @@ TEAM_SEARCH_ALIASES = {
     "aston villa": ["Aston Villa"],
     "villa": ["Aston Villa"],
 }
+
+@app.post("/api/calendar/hydrate-forms")
+async def hydrate_calendar_fixture_forms(
+    payload: Dict[str, Any],
+    db: AsyncSession = Depends(get_db),
+):
+    """
+    On-demand batch hydration of strictly verified Live Football API
+    Overall / Home / Away forms for a slice of visible calendar fixtures (max 16).
+    """
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    raw_list = payload.get("fixtures") if isinstance(payload, dict) else None
+    if not isinstance(raw_list, list) or not raw_list:
+        return {"status": "ok", "forms": {}}
+
+    batch_items = raw_list[:16]
+    normalized_objs = []
+    for item in batch_items:
+        if not isinstance(item, dict):
+            continue
+        ko = parse_to_utc_aware(item.get("match_date_utc") or item.get("match_date"))
+        normalized_objs.append({
+            "external_id": str(item.get("external_id") or "").strip(),
+            "home_team": str(item.get("home_team") or "").strip(),
+            "away_team": str(item.get("away_team") or "").strip(),
+            "home_team_id": str(item.get("home_team_id") or "").strip() or None,
+            "away_team_id": str(item.get("away_team_id") or "").strip() or None,
+            "league_id": str(item.get("league_id") or "").strip(),
+            "country": str(item.get("country") or "").strip(),
+            "match_date": ko,
+        })
+
+    if not normalized_objs:
+        return {"status": "ok", "forms": {}}
+
+    engine = get_team_form_integrity_engine()
+    hydrated = await engine.hydrate_fixtures_batch(
+        db,
+        normalized_objs,
+        sync_candidate_slice=normalized_objs,
+        allow_live_fetch=True,
+        limit=5,
+    )
+    forms_out = {}
+    for key, bundle in hydrated.items():
+        forms_out[key] = {
+            "home_form": list(bundle.get("home_form") or []),
+            "home_venue_form": list(bundle.get("home_venue_form") or []),
+            "away_form": list(bundle.get("away_form") or []),
+            "away_venue_form": list(bundle.get("away_venue_form") or []),
+            "home_form_details": list(bundle.get("home_form_details") or []),
+            "home_venue_form_details": list(bundle.get("home_venue_form_details") or []),
+            "away_form_details": list(bundle.get("away_form_details") or []),
+            "away_venue_form_details": list(bundle.get("away_venue_form_details") or []),
+            "form_completeness": bundle.get("form_completeness"),
+            "form_provider": bundle.get("form_provider", "live-football-api"),
+            "form_error_code": bundle.get("form_error_code"),
+            "form_error_message": bundle.get("form_error_message"),
+        }
+    return {"status": "ok", "forms": forms_out}
+
 
 @app.get("/api/calendar/search-team")
 async def search_team_all_dates(
