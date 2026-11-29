@@ -5288,6 +5288,21 @@ async def insufficient_data_exception_handler(request: Request, exc: Insufficien
         }
     )
 
+@app.exception_handler(Exception)
+async def unhandled_exception_handler(request: Request, exc: Exception):
+    import traceback
+    err_tb = traceback.format_exc()
+    logger.error(f"Unhandled Exception at {request.url.path}: {err_tb}")
+    return JSONResponse(
+        status_code=500,
+        content={
+            "status": "error",
+            "message": "Internal Server Error",
+            "error": str(exc),
+            "path": request.url.path,
+        }
+    )
+
 os.makedirs(str(BASE_DIR / "static"), exist_ok=True)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
@@ -8704,30 +8719,14 @@ async def get_calendar_daily_slate(
             calendar_slate_cache.delete(cache_key)
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
-        offset_up = (safe_page - 1) * safe_limit
-        sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
-        try:
-            match_cards, endpoint_counts = await asyncio.wait_for(
-                format_fixture_cards_helper(
-                    fixture_items,
-                    db,
-                    predictor,
-                    ep_filter,
-                    sync_candidate_slice=sync_slice_up,
-                    allow_live_form_fetch=True,
-                ),
-                timeout=50.0,
-            )
-        except asyncio.TimeoutError:
-            logger.warning("format_fixture_cards_helper (upcoming) timed out at 50s — falling back to no live form fetch")
-            match_cards, endpoint_counts = await format_fixture_cards_helper(
-                fixture_items,
-                db,
-                predictor,
-                ep_filter,
-                sync_candidate_slice=sync_slice_up,
-                allow_live_form_fetch=False,
-            )
+        match_cards, endpoint_counts = await format_fixture_cards_helper(
+            fixture_items,
+            db,
+            predictor,
+            ep_filter,
+            sync_candidate_slice=None,
+            allow_live_form_fetch=False,
+        )
         match_cards.sort(key=lambda c: (str(c.get("match_date_wat") or "9999-99-99"), str(c.get("time_wat") or "99:99")))
 
         for ep_entry in endpoints_response:
@@ -8807,30 +8806,14 @@ async def get_calendar_daily_slate(
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
     # Process through statistical model & 33 prediction endpoints
-    offset_day = (safe_page - 1) * safe_limit
-    sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
-    try:
-        match_cards, endpoint_counts = await asyncio.wait_for(
-            format_fixture_cards_helper(
-                fixture_items,
-                db,
-                predictor,
-                ep_filter,
-                sync_candidate_slice=sync_slice_day,
-                allow_live_form_fetch=True,
-            ),
-            timeout=50.0,
-        )
-    except asyncio.TimeoutError:
-        logger.warning("format_fixture_cards_helper timed out at 50s — falling back to no live form fetch")
-        match_cards, endpoint_counts = await format_fixture_cards_helper(
-            fixture_items,
-            db,
-            predictor,
-            ep_filter,
-            sync_candidate_slice=sync_slice_day,
-            allow_live_form_fetch=False,
-        )
+    match_cards, endpoint_counts = await format_fixture_cards_helper(
+        fixture_items,
+        db,
+        predictor,
+        ep_filter,
+        sync_candidate_slice=None,
+        allow_live_form_fetch=False,
+    )
 
     for ep_entry in endpoints_response:
         ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)

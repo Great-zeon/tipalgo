@@ -3730,7 +3730,7 @@
     if (!needsSync.length) return;
 
     const isBanter = state.personalityMode === 'BANTER';
-    const chunkSize = 12;
+    const chunkSize = 6;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
       const batch = needsSync.slice(i, i + chunkSize);
@@ -3741,7 +3741,7 @@
       try {
         const res = await api('/api/calendar/hydrate-forms', {
           method: 'POST',
-          timeoutMs: 35000,
+          timeoutMs: 50000,
           body: JSON.stringify({
             fixtures: batch.map(m => ({
               external_id: m.external_id,
