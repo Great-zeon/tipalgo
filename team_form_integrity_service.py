@@ -1629,6 +1629,49 @@ class TeamFormIntegrityEngine:
                 extra_mem.extend(self._team_memory_records[tid])
         pool = self._combine_pool(extra_mem, db_records)
 
+        def _build_team_index(records: Sequence[Dict[str, Any]]) -> Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]]:
+            by_id: Dict[str, List[Dict[str, Any]]] = {}
+            by_full: Dict[str, List[Dict[str, Any]]] = {}
+            by_short: Dict[str, List[Dict[str, Any]]] = {}
+            for rec in records:
+                for side_key in ("home_team_id", "away_team_id"):
+                    v = str(rec.get(side_key) or "").strip()
+                    if v:
+                        by_id.setdefault(v, []).append(rec)
+                for side_key, raw_key in (("home_full_canon", "home_team"), ("away_full_canon", "away_team")):
+                    fc = rec.get(side_key) or canon_team_keys(rec.get(raw_key))[0]
+                    if fc:
+                        by_full.setdefault(fc, []).append(rec)
+                for side_key, raw_key in (("home_short_canon", "home_team"), ("away_short_canon", "away_team")):
+                    sc = rec.get(side_key) or canon_team_keys(rec.get(raw_key))[1]
+                    if sc:
+                        by_short.setdefault(sc, []).append(rec)
+            return by_id, by_full, by_short
+
+        def _team_slice(
+            idx_tuple: Tuple[Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]], Dict[str, List[Dict[str, Any]]]],
+            t_name: str,
+            t_id: Optional[str],
+        ) -> List[Dict[str, Any]]:
+            by_id, by_full, by_short = idx_tuple
+            fc, sc = canon_team_keys(t_name)
+            tid_clean = str(t_id or "").strip()
+            seen_obj: Set[int] = set()
+            out_recs: List[Dict[str, Any]] = []
+            for bucket in (
+                by_id.get(tid_clean, []) if tid_clean else (),
+                by_full.get(fc, []) if fc else (),
+                by_short.get(sc, []) if (sc and len(sc) >= 5) else (),
+            ):
+                for r in bucket:
+                    oid = id(r)
+                    if oid not in seen_obj:
+                        seen_obj.add(oid)
+                        out_recs.append(r)
+            return out_recs
+
+        pool_index = _build_team_index(pool)
+
         # First pass purely from verified Live Football API DB/memory pool
         def _extract_fields(fx: Any, idx: int) -> Dict[str, Any]:
             is_d = isinstance(fx, dict)
@@ -1653,20 +1696,22 @@ class TeamFormIntegrityEngine:
             if info["key"] not in sync_keys:
                 continue
             cutoff = info["ko"] or datetime.now(timezone.utc)
+            h_slice = _team_slice(pool_index, info["ht"], info["hid"])
+            a_slice = _team_slice(pool_index, info["at"], info["aid"])
             h_gen = compute_independent_team_form(
-                pool, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
             h_hm = compute_independent_team_form(
-                pool, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
                 venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
             a_gen = compute_independent_team_form(
-                pool, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
             a_aw = compute_independent_team_form(
-                pool, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
             if (h_gen["verified_count"] < limit or h_hm["verified_count"] < limit) and (info["hid"] or info["ht"]):
@@ -1719,6 +1764,7 @@ class TeamFormIntegrityEngine:
                 await self._persist_verified_matches_to_db(db, flat_to_persist)
             if fetched_pools:
                 pool = self._combine_pool(pool, *fetched_pools)
+                pool_index = _build_team_index(pool)
 
         # Final deterministic assembly for every fixture
         out: Dict[str, Dict[str, Any]] = {}
@@ -1728,24 +1774,26 @@ class TeamFormIntegrityEngine:
             a_mk = info["aid"] or canon_team_keys(info["at"])[0]
             h_err = team_err_by_key.get(h_mk) or self._is_circuit_open()
             a_err = team_err_by_key.get(a_mk) or self._is_circuit_open()
+            h_slice = _team_slice(pool_index, info["ht"], info["hid"])
+            a_slice = _team_slice(pool_index, info["at"], info["aid"])
 
             h_gen = compute_independent_team_form(
-                pool, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=h_err,
             )
             h_hm = compute_independent_team_form(
-                pool, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
                 venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=h_err,
             )
             a_gen = compute_independent_team_form(
-                pool, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=a_err,
             )
             a_aw = compute_independent_team_form(
-                pool, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=a_err,
             )

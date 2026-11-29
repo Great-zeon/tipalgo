@@ -8705,7 +8705,7 @@ async def get_calendar_daily_slate(
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
         offset_up = (safe_page - 1) * safe_limit
-        sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 15)] if ep_filter == "all" else fixture_items[:15]
+        sync_slice_up = fixture_items[offset_up:offset_up + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
         match_cards, endpoint_counts = await format_fixture_cards_helper(
             fixture_items,
             db,
@@ -8794,7 +8794,7 @@ async def get_calendar_daily_slate(
 
     # Process through statistical model & 33 prediction endpoints
     offset_day = (safe_page - 1) * safe_limit
-    sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 15)] if ep_filter == "all" else fixture_items[:15]
+    sync_slice_day = fixture_items[offset_day:offset_day + min(safe_limit, 10)] if ep_filter == "all" else fixture_items[:10]
     match_cards, endpoint_counts = await format_fixture_cards_helper(
         fixture_items,
         db,
