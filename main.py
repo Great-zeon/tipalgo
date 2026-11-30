@@ -2363,32 +2363,38 @@ class PredictorService:
         home_team_id: Optional[str] = None,
         away_team_id: Optional[str] = None,
         allow_live_fetch: bool = True,
+        precomputed_form_bundle: Optional[Dict[str, Any]] = None,
+        precomputed_h2h_bundle: Optional[Dict[str, Any]] = None,
     ):
-        from team_form_integrity_service import get_team_form_integrity_engine
-        integrity_engine = get_team_form_integrity_engine()
-        form_bundle = await integrity_engine.get_fixture_forms(
-            db,
-            home_team=home_team,
-            away_team=away_team,
-            home_team_id=home_team_id,
-            away_team_id=away_team_id,
-            league_id=league_id,
-            target_kickoff_utc=target_kickoff_utc,
-            target_external_id=exclude_fixture_id,
-            allow_live_fetch=allow_live_fetch,
-            limit=5,
-        )
-        h2h_bundle = await integrity_engine.get_head_to_head(
-            db,
-            home_team=home_team,
-            away_team=away_team,
-            home_team_id=home_team_id,
-            away_team_id=away_team_id,
-            target_kickoff_utc=target_kickoff_utc,
-            target_external_id=exclude_fixture_id,
-            allow_live_fetch=allow_live_fetch,
-            limit=5,
-        )
+        if precomputed_form_bundle is not None:
+            form_bundle = precomputed_form_bundle
+            h2h_bundle = precomputed_h2h_bundle or {"home_wins": 0}
+        else:
+            from team_form_integrity_service import get_team_form_integrity_engine
+            integrity_engine = get_team_form_integrity_engine()
+            form_bundle = await integrity_engine.get_fixture_forms(
+                db,
+                home_team=home_team,
+                away_team=away_team,
+                home_team_id=home_team_id,
+                away_team_id=away_team_id,
+                league_id=league_id,
+                target_kickoff_utc=target_kickoff_utc,
+                target_external_id=exclude_fixture_id,
+                allow_live_fetch=allow_live_fetch,
+                limit=5,
+            )
+            h2h_bundle = await integrity_engine.get_head_to_head(
+                db,
+                home_team=home_team,
+                away_team=away_team,
+                home_team_id=home_team_id,
+                away_team_id=away_team_id,
+                target_kickoff_utc=target_kickoff_utc,
+                target_external_id=exclude_fixture_id,
+                allow_live_fetch=allow_live_fetch,
+                limit=5,
+            )
         verified_home_form = "".join(form_bundle["home_form"])
         verified_away_form = "".join(form_bundle["away_form"])
         verified_h2h_wins = int(h2h_bundle.get("home_wins") or 0)
@@ -7801,6 +7807,7 @@ async def format_fixture_cards_helper(
                 home_team_id=getattr(m, "home_team_id", None),
                 away_team_id=getattr(m, "away_team_id", None),
                 allow_live_fetch=False,
+                precomputed_form_bundle=_fb_bundle,
             )
             home_i = probs.get("home_info", {}) or {}
             away_i = probs.get("away_info", {}) or {}
@@ -8719,24 +8726,40 @@ async def get_calendar_daily_slate(
             calendar_slate_cache.delete(cache_key)
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
-        match_cards, endpoint_counts = await format_fixture_cards_helper(
-            fixture_items,
-            db,
-            predictor,
-            ep_filter,
-            sync_candidate_slice=None,
-            allow_live_form_fetch=False,
-        )
-        match_cards.sort(key=lambda c: (str(c.get("match_date_wat") or "9999-99-99"), str(c.get("time_wat") or "99:99")))
+        offset = (safe_page - 1) * safe_limit
+        total_fixtures_count = len(fixture_items)
+        total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
+        has_more = safe_page < total_pages
+
+        if ep_filter == "all":
+            page_slice = fixture_items[offset:offset + safe_limit]
+            match_cards, endpoint_counts = await format_fixture_cards_helper(
+                page_slice,
+                db,
+                predictor,
+                ep_filter,
+                sync_candidate_slice=None,
+                allow_live_form_fetch=False,
+            )
+            paginated_cards = match_cards
+        else:
+            match_cards, endpoint_counts = await format_fixture_cards_helper(
+                fixture_items,
+                db,
+                predictor,
+                ep_filter,
+                sync_candidate_slice=None,
+                allow_live_form_fetch=False,
+            )
+            total_fixtures_count = len(match_cards)
+            total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
+            has_more = safe_page < total_pages
+            paginated_cards = match_cards[offset:offset + safe_limit]
+
+        paginated_cards.sort(key=lambda c: (str(c.get("match_date_wat") or "9999-99-99"), str(c.get("time_wat") or "99:99")))
 
         for ep_entry in endpoints_response:
             ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)
-
-        total_fixtures_count = len(match_cards)
-        total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
-        offset = (safe_page - 1) * safe_limit
-        paginated_cards = match_cards[offset:offset + safe_limit]
-        has_more = safe_page < total_pages
 
         response_payload = {
             "status": "ok",
@@ -8806,23 +8829,38 @@ async def get_calendar_daily_slate(
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
     # Process through statistical model & 33 prediction endpoints
-    match_cards, endpoint_counts = await format_fixture_cards_helper(
-        fixture_items,
-        db,
-        predictor,
-        ep_filter,
-        sync_candidate_slice=None,
-        allow_live_form_fetch=False,
-    )
+    offset = (safe_page - 1) * safe_limit
+    total_fixtures_count = len(fixture_items)
+    total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
+    has_more = safe_page < total_pages
+
+    if ep_filter == "all":
+        page_slice = fixture_items[offset:offset + safe_limit]
+        match_cards, endpoint_counts = await format_fixture_cards_helper(
+            page_slice,
+            db,
+            predictor,
+            ep_filter,
+            sync_candidate_slice=None,
+            allow_live_form_fetch=False,
+        )
+        paginated_cards = match_cards
+    else:
+        match_cards, endpoint_counts = await format_fixture_cards_helper(
+            fixture_items,
+            db,
+            predictor,
+            ep_filter,
+            sync_candidate_slice=None,
+            allow_live_form_fetch=False,
+        )
+        total_fixtures_count = len(match_cards)
+        total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
+        has_more = safe_page < total_pages
+        paginated_cards = match_cards[offset:offset + safe_limit]
 
     for ep_entry in endpoints_response:
         ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)
-
-    total_fixtures_count = len(match_cards)
-    total_pages = math.ceil(total_fixtures_count / safe_limit) if total_fixtures_count > 0 else 1
-    offset = (safe_page - 1) * safe_limit
-    paginated_cards = match_cards[offset:offset + safe_limit]
-    has_more = safe_page < total_pages
 
     response_payload = {
         "status": "ok",
