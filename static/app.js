@@ -3695,12 +3695,14 @@
     const isHydrating = Boolean(m.__hydratingForms);
     const sideGenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_overall' : 'away_overall']) || {};
     const sideVenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_home' : 'away_away']) || {};
-    const sideGenErr = sideGenComp.status === 'provider_error'
+    const isGenRateLimited = sideGenComp.error_code === 'RATE_LIMITED';
+    const isVenRateLimited = sideVenComp.error_code === 'RATE_LIMITED';
+    const sideGenErr = sideGenComp.status === 'provider_error' && !isGenRateLimited
       ? (sideGenComp.error_message || m.form_error_message || 'Form provider error')
-      : (sideGenComp.status ? null : m.form_error_message);
-    const sideVenErr = sideVenComp.status === 'provider_error'
+      : (sideGenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
+    const sideVenErr = sideVenComp.status === 'provider_error' && !isVenRateLimited
       ? (sideVenComp.error_message || m.form_error_message || 'Form provider error')
-      : (sideVenComp.status ? null : m.form_error_message);
+      : (sideVenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
     const genLbl = genCnt === 0
       ? (isHydrating ? 'Loading form...' : (sideGenErr ? 'Form provider error' : 'Recent form unavailable'))
       : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5)` : genLabelTitle);

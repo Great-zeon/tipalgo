@@ -7600,7 +7600,7 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
             ).scalar()
 
             snapshot_path = Path(BASE_DIR) / "static" / "data" / "verified_historical_snapshot.json.gz"
-            needs_snapshot = ver_cnt < 10000 or max_lfa_dt is None or max_lfa_dt < datetime(2026, 11, 30)
+            needs_snapshot = ver_cnt < 15000 or max_lfa_dt is None or max_lfa_dt < datetime(2026, 11, 30)
             if needs_snapshot and snapshot_path.exists():
                 import gzip
                 with gzip.open(snapshot_path, "rt", encoding="utf-8") as gz_f:
