@@ -736,7 +736,7 @@ class LiveFootballHistoryClient:
         self.last_credits_remaining: Optional[int] = None
         self._rate_lock: Optional[asyncio.Lock] = None
         self._last_request_ts: float = 0.0
-        self._min_request_interval: float = 0.25
+        self._min_request_interval: float = 0.50
         self._session: Optional[aiohttp.ClientSession] = None
         self._session_loop: Optional[asyncio.AbstractEventLoop] = None
 
@@ -758,7 +758,13 @@ class LiveFootballHistoryClient:
                     await self._session.close()
                 except Exception:
                     pass
-            self._session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=6))
+            self._session = aiohttp.ClientSession(
+                connector=aiohttp.TCPConnector(limit=4),
+                headers={
+                    "User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)",
+                    "Accept": "application/json",
+                },
+            )
             self._session_loop = loop
         return self._session
 
@@ -1351,6 +1357,7 @@ class TeamFormIntegrityEngine:
         target_kickoff_utc: Optional[datetime] = None,
         force_refresh: bool = False,
         persist_to_db: bool = True,
+        max_extra_seasons: int = 1,
     ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Optional[str]]]]:
         """
         Sync a team's historical matches from Live Football API `/team_matches`
@@ -1397,6 +1404,7 @@ class TeamFormIntegrityEngine:
                 tid,
                 team_name=team_name,
                 target_kickoff_utc=target_kickoff_utc,
+                max_extra_seasons=max_extra_seasons,
             )
             if not res["success"] and res.get("status_code") == 404 and team_name and self.client.is_configured():
                 fallback_tid = await self.client.search_team_id(team_name, country=country)
@@ -1407,6 +1415,7 @@ class TeamFormIntegrityEngine:
                         tid,
                         team_name=team_name,
                         target_kickoff_utc=target_kickoff_utc,
+                        max_extra_seasons=max_extra_seasons,
                     )
 
             if res["success"]:
@@ -1828,7 +1837,7 @@ class TeamFormIntegrityEngine:
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and self.client.is_configured():
-            sem = asyncio.Semaphore(2)
+            sem = asyncio.Semaphore(1)
 
             async def _fetch_one(mk: str, spec: Dict[str, Any]):
                 async with sem:
@@ -1841,6 +1850,7 @@ class TeamFormIntegrityEngine:
                         country=spec.get("country"),
                         target_kickoff_utc=spec.get("target_kickoff_utc"),
                         persist_to_db=False,
+                        max_extra_seasons=0,
                     )
                     return mk, recs, err
 
