@@ -470,3 +470,72 @@ def test_h2h_calculation_respects_cutoff_and_perspective():
     assert h2h["home_wins"] == 2
     assert h2h["draws"] == 1
     assert h2h["away_wins"] == 0
+
+
+@pytest.mark.asyncio
+async def test_404_team_id_fallback_and_per_side_error_isolation(async_db):
+    async def mock_http(url):
+        if "team_matches?team_id=999999" in url:
+            return (404, {"success": False, "message": "Not found: unknown team_id 999999."})
+        if "team_search?q=Gimn%20La%20Plata" in url or "team_search?q=Gimn La Plata" in url:
+            return (200, {"success": True, "data": {"teams": [{"id": 69162, "name": "Gimn La Plata", "country": "Argentina"}]}})
+        if "team_matches?team_id=69162" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026",
+                    "matches": [
+                        _lfa_match("9001", "2026-11-20 20:00", "Gimn La Plata", "Huracan", 2, 1, home_id="69162", away_id="501"),
+                    ],
+                    "available_seasons": ["2026"],
+                },
+            })
+        if "team_matches?team_id=777777" in url:
+            return (403, {"success": False, "message": "Endpoint forbidden for tier"})
+        if "team_matches?team_id=17958" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026",
+                    "matches": [
+                        _lfa_match("9002", "2026-11-22 20:00", "Boca Juniors", "River Plate", 1, 0, home_id="17958", away_id="9122"),
+                    ],
+                    "available_seasons": ["2026"],
+                },
+            })
+        return (404, {"success": False, "message": "Not found"})
+
+    eng = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_http))
+
+    # 1. Stale team_id 999999 falls back via team_search -> 69162
+    recs, err = await eng.sync_team_history_if_needed(
+        async_db,
+        team_name="Gimn La Plata",
+        team_id="999999",
+        country="Argentina",
+        persist_to_db=False,
+    )
+    assert err is None
+    assert len(recs) == 1
+    assert recs[0]["fixture_id"] == "9001"
+
+    # 2. Single-team 403 does NOT trip global circuit breaker or bleed error onto opponent
+    fixtures = [
+        SimpleNamespace(
+            external_id="fx_iso_1",
+            home_team="Broken FC",
+            away_team="Boca Juniors",
+            home_team_id="777777",
+            away_team_id="17958",
+            league_id="ARG_LPA",
+            country="Argentina",
+            match_date=datetime(2026, 11, 30, 0, 30, tzinfo=timezone.utc),
+        )
+    ]
+    res = await eng.hydrate_fixtures_batch(async_db, fixtures, allow_live_fetch=True, limit=5)
+    assert eng._is_circuit_open() is None
+    bundle = res["fx_iso_1"]
+    assert bundle["away_form"] == ["W"]
+    assert bundle["form_completeness"]["home_overall"]["status"] == "provider_error"
+    assert bundle["form_completeness"]["away_overall"]["status"] != "provider_error"
+    assert bundle["form_completeness"]["away_overall"]["error_code"] is None

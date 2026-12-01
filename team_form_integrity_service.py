@@ -1105,8 +1105,16 @@ class TeamFormIntegrityEngine:
             return self._circuit_error
         return None
 
-    def _trip_circuit_if_fatal(self, error_code: Optional[str], error_message: Optional[str]):
-        if error_code in ("AUTH_FAILURE", "INSUFFICIENT_CREDITS"):
+    def _trip_circuit_if_fatal(
+        self,
+        error_code: Optional[str],
+        error_message: Optional[str],
+        status_code: Optional[int] = None,
+    ):
+        if error_code == "INSUFFICIENT_CREDITS" and self.client.last_credits_remaining in (None, 0):
+            self._circuit_broken_until = time.time() + 120.0
+            self._circuit_error = {"error_code": error_code, "error_message": error_message}
+        elif error_code == "AUTH_FAILURE" and (status_code == 401 or not self.client.is_configured()):
             self._circuit_broken_until = time.time() + 120.0
             self._circuit_error = {"error_code": error_code, "error_message": error_message}
 
@@ -1354,6 +1362,17 @@ class TeamFormIntegrityEngine:
                 team_name=team_name,
                 target_kickoff_utc=target_kickoff_utc,
             )
+            if not res["success"] and res.get("status_code") == 404 and team_name and self.client.is_configured():
+                fallback_tid = await self.client.search_team_id(team_name, country=country)
+                if fallback_tid and fallback_tid != tid:
+                    tid = fallback_tid
+                    self._resolved_team_ids[canon_key] = fallback_tid
+                    res = await self.client.fetch_team_history_with_fallback(
+                        tid,
+                        team_name=team_name,
+                        target_kickoff_utc=target_kickoff_utc,
+                    )
+
             if res["success"]:
                 matches = res["matches"]
                 self._team_memory_records[tid] = matches
@@ -1363,11 +1382,21 @@ class TeamFormIntegrityEngine:
                     await self._persist_verified_matches_to_db(db, matches)
                 return (matches, None)
 
+            if res.get("status_code") == 404:
+                # Unknown team_id / no provider history for this club: treat as unavailable, not a provider outage
+                self._team_sync_ts[tid] = time.time() - self.team_sync_ttl + 300.0
+                self._team_errors.pop(tid, None)
+                return (list(self._team_memory_records.get(tid, [])), None)
+
             err_obj = {
                 "error_code": res.get("error_code"),
                 "error_message": res.get("error_message"),
             }
-            self._trip_circuit_if_fatal(res.get("error_code"), res.get("error_message"))
+            self._trip_circuit_if_fatal(
+                res.get("error_code"),
+                res.get("error_message"),
+                status_code=res.get("status_code"),
+            )
             self._team_errors[tid] = (time.time(), err_obj)
             # Only throttle failed non-credit lookups briefly (60s)
             if res.get("error_code") not in ("INSUFFICIENT_CREDITS", "AUTH_FAILURE"):
@@ -1582,10 +1611,38 @@ class TeamFormIntegrityEngine:
             "away_overall": a_gen,
             "away_away": a_aw,
             "form_completeness": {
-                "home_overall": {"verified": h_gen["verified_count"], "requested": h_gen["requested_count"], "status": h_gen["status"], "label": h_gen["label"]},
-                "home_home": {"verified": h_hm["verified_count"], "requested": h_hm["requested_count"], "status": h_hm["status"], "label": h_hm["label"]},
-                "away_overall": {"verified": a_gen["verified_count"], "requested": a_gen["requested_count"], "status": a_gen["status"], "label": a_gen["label"]},
-                "away_away": {"verified": a_aw["verified_count"], "requested": a_aw["requested_count"], "status": a_aw["status"], "label": a_aw["label"]},
+                "home_overall": {
+                    "verified": h_gen["verified_count"],
+                    "requested": h_gen["requested_count"],
+                    "status": h_gen["status"],
+                    "label": h_gen["label"],
+                    "error_code": h_gen.get("error_code"),
+                    "error_message": h_gen.get("error_message"),
+                },
+                "home_home": {
+                    "verified": h_hm["verified_count"],
+                    "requested": h_hm["requested_count"],
+                    "status": h_hm["status"],
+                    "label": h_hm["label"],
+                    "error_code": h_hm.get("error_code"),
+                    "error_message": h_hm.get("error_message"),
+                },
+                "away_overall": {
+                    "verified": a_gen["verified_count"],
+                    "requested": a_gen["requested_count"],
+                    "status": a_gen["status"],
+                    "label": a_gen["label"],
+                    "error_code": a_gen.get("error_code"),
+                    "error_message": a_gen.get("error_message"),
+                },
+                "away_away": {
+                    "verified": a_aw["verified_count"],
+                    "requested": a_aw["requested_count"],
+                    "status": a_aw["status"],
+                    "label": a_aw["label"],
+                    "error_code": a_aw.get("error_code"),
+                    "error_message": a_aw.get("error_message"),
+                },
             },
             "form_provider": AUTHORITATIVE_PROVIDER,
             "form_error_code": err_code,
@@ -1735,7 +1792,7 @@ class TeamFormIntegrityEngine:
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and self.client.is_configured():
-            sem = asyncio.Semaphore(8)
+            sem = asyncio.Semaphore(4)
 
             async def _fetch_one(mk: str, spec: Dict[str, Any]):
                 async with sem:
@@ -1755,7 +1812,7 @@ class TeamFormIntegrityEngine:
             fetched_pools: List[List[Dict[str, Any]]] = []
             flat_to_persist: List[Dict[str, Any]] = []
             for mk, recs, err in batch_res:
-                if err:
+                if err and (err.get("error_code") or err.get("error_message")):
                     team_err_by_key[mk] = err
                 if recs:
                     fetched_pools.append(recs)
@@ -1772,8 +1829,8 @@ class TeamFormIntegrityEngine:
             cutoff = info["ko"] or datetime.now(timezone.utc)
             h_mk = info["hid"] or canon_team_keys(info["ht"])[0]
             a_mk = info["aid"] or canon_team_keys(info["at"])[0]
-            h_err = team_err_by_key.get(h_mk) or self._is_circuit_open()
-            a_err = team_err_by_key.get(a_mk) or self._is_circuit_open()
+            h_err = team_err_by_key.get(h_mk)
+            a_err = team_err_by_key.get(a_mk)
             h_slice = _team_slice(pool_index, info["ht"], info["hid"])
             a_slice = _team_slice(pool_index, info["at"], info["aid"])
 

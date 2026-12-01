@@ -3693,20 +3693,28 @@
     const genCnt = Array.isArray(genArr) ? genArr.length : 0;
     const venCnt = Array.isArray(venArr) ? venArr.length : 0;
     const isHydrating = Boolean(m.__hydratingForms);
+    const sideGenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_overall' : 'away_overall']) || {};
+    const sideVenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_home' : 'away_away']) || {};
+    const sideGenErr = sideGenComp.status === 'provider_error'
+      ? (sideGenComp.error_message || m.form_error_message || 'Form provider error')
+      : (sideGenComp.status ? null : m.form_error_message);
+    const sideVenErr = sideVenComp.status === 'provider_error'
+      ? (sideVenComp.error_message || m.form_error_message || 'Form provider error')
+      : (sideVenComp.status ? null : m.form_error_message);
     const genLbl = genCnt === 0
-      ? (isHydrating ? 'Loading form...' : (m.form_error_message ? 'Form provider error' : 'Recent form unavailable'))
+      ? (isHydrating ? 'Loading form...' : (sideGenErr ? 'Form provider error' : 'Recent form unavailable'))
       : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5)` : genLabelTitle);
     const venLbl = venCnt === 0
-      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (isHome ? 'Home form unavailable' : 'Away form unavailable'))
+      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (sideVenErr ? 'Form provider error' : (isHome ? 'Home form unavailable' : 'Away form unavailable')))
       : (venCnt < 5 ? `${venLabelTitle} (${venCnt}/5)` : venLabelTitle);
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
-        ${renderFormRunPills(genArr, teamName, genDet, { error_message: m.form_error_message })}
+        ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr })}
         <span class="em-form-text-lbl">${esc(genLbl)}</span>
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
-        ${renderFormRunPills(venArr, teamName, venDet, { error_message: m.form_error_message })}
+        ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
       <div class="em-form-proof-drawer" hidden></div>
