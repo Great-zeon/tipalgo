@@ -539,3 +539,127 @@ async def test_404_team_id_fallback_and_per_side_error_isolation(async_db):
     assert bundle["form_completeness"]["home_overall"]["status"] == "provider_error"
     assert bundle["form_completeness"]["away_overall"]["status"] != "provider_error"
     assert bundle["form_completeness"]["away_overall"]["error_code"] is None
+
+
+@pytest.mark.asyncio
+async def test_form_readiness_gate_and_prediction_integration(async_db):
+    from main import PredictorService, LeagueTable, HistoricalMatch, format_fixture_cards_helper
+    from team_form_integrity_service import evaluate_form_readiness
+
+    # 1. Unit checks for evaluate_form_readiness
+    r_ready = evaluate_form_readiness({
+        "home_form": ["W", "D", "W", "L", "W"],
+        "home_venue_form": ["W", "W", "D", "W", "W"],
+        "away_form": ["L", "D", "W", "L", "D"],
+        "away_venue_form": ["L", "L", "D", "L", "W"],
+    })
+    assert r_ready["readiness"] == "READY"
+    assert r_ready["eligible_for_prediction"] is True
+    assert r_ready["confidence_capped"] is False
+    assert r_ready["missing_inputs"] == []
+
+    r_partial = evaluate_form_readiness({
+        "home_form": ["W", "D"],
+        "home_venue_form": ["W"],
+        "away_form": ["L", "W", "D", "W", "L"],
+        "away_venue_form": [],
+    })
+    assert r_partial["readiness"] == "PARTIAL"
+    assert r_partial["eligible_for_prediction"] is True
+    assert r_partial["confidence_capped"] is True
+    assert "home_overall (2/5)" in r_partial["missing_inputs"]
+    assert "away_away (0/5)" in r_partial["missing_inputs"]
+
+    r_unavail = evaluate_form_readiness({
+        "home_form": [],
+        "home_venue_form": [],
+        "away_form": ["W", "W", "W", "W", "W"],
+        "away_venue_form": ["W", "W", "W", "W", "W"],
+    })
+    assert r_unavail["readiness"] == "UNAVAILABLE"
+    assert r_unavail["eligible_for_prediction"] is False
+    assert r_unavail["confidence_capped"] is True
+
+    # 2. Integration with PredictorService.get_probabilities & format_fixture_cards_helper
+    async_db.add_all([
+        LeagueTable(league_id="TST_L", team_name="Alpha FC", position=1, played=10, wins=8, draws=1, losses=1, goals_for=22, goals_against=6, goal_difference=16, points=25, last_5_form=""),
+        LeagueTable(league_id="TST_L", team_name="Beta FC", position=12, played=10, wins=2, draws=2, losses=6, goals_for=8, goals_against=18, goal_difference=-10, points=8, last_5_form=""),
+        HistoricalMatch(external_id="m_gate_1", league_id="TST_L", home_team="Alpha FC", away_team="Gamma", home_team_id="90001", away_team_id="90003", home_score=2, away_score=0, match_date=datetime(2026, 11, 20, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="m_gate_2", league_id="TST_L", home_team="Delta", away_team="Beta FC", home_team_id="90004", away_team_id="90002", home_score=3, away_score=0, match_date=datetime(2026, 11, 21, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+    ])
+    await async_db.commit()
+
+    pred = PredictorService()
+    probs_partial = await pred.get_probabilities(
+        async_db, "Alpha FC", "Beta FC", "TST_L",
+        home_team_id="90001", away_team_id="90002",
+        target_kickoff_utc=datetime(2026, 12, 1, 15, 0, tzinfo=timezone.utc),
+        allow_live_fetch=False,
+    )
+    assert probs_partial["form_readiness"]["readiness"] == "PARTIAL"
+    assert probs_partial["confidence_capped"] is True
+    assert probs_partial["home_venue_form_raw"] == "W"
+    assert probs_partial["away_venue_form_raw"] == "L"
+    assert "home_venue_form_score" in probs_partial["feature_vector"]
+
+    fx_unavail = SimpleNamespace(
+        id=99, external_id="fx_gate_unavail", league_id="TST_L",
+        home_team="Alpha FC", away_team="Unknown FC",
+        home_team_id="90001", away_team_id="99998",
+        home_score=None, away_score=None, status="scheduled",
+        provider_status="NS", provider_display_status="NS",
+        source_classification="provider_verified",
+        match_date=datetime(2026, 12, 1, 15, 0),
+        home_odds=1.25, draw_odds=5.50, away_odds=11.00,
+        home_logo=None, away_logo=None, raw_payload=None,
+        provider_updated_at=None, synced_at=None,
+    )
+    cards, _ = await format_fixture_cards_helper([fx_unavail], async_db, pred, "all", allow_live_form_fetch=False)
+    assert len(cards) == 1
+    assert cards[0]["form_readiness"]["readiness"] == "UNAVAILABLE"
+    assert cards[0]["prediction_eligible"] is False
+    assert cards[0]["is_banker_80"] is False
+    assert cards[0]["top_prob"] <= 52
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_429_retry_and_500_recovery(async_db):
+    attempts = {"429": 0, "500": 0}
+
+    async def mock_429_then_200(url):
+        attempts["429"] += 1
+        if attempts["429"] == 1:
+            return (429, {"success": False, "message": "Rate limit exceeded"})
+        return (200, {
+            "success": True,
+            "data": {
+                "season": "2026",
+                "matches": [_lfa_match("9101", "2026-11-22 18:00", "Boca Juniors", "Tigre", 2, 0, home_id="17958", away_id="510")],
+                "available_seasons": ["2026"],
+            },
+        })
+
+    eng = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_429_then_200))
+    recs, err = await eng.sync_team_history_if_needed(async_db, team_name="Boca Juniors", team_id="17958", persist_to_db=False)
+    assert err is None
+    assert attempts["429"] == 2
+    assert len(recs) == 1
+
+    async def mock_500_then_200(url):
+        attempts["500"] += 1
+        if attempts["500"] == 1:
+            return (500, {"success": False, "message": "Upstream error"})
+        return (200, {
+            "success": True,
+            "data": {
+                "season": "2026",
+                "matches": [_lfa_match("9102", "2026-11-23 18:00", "Audax", "Palestino", 1, 1, home_id="1314", away_id="1317")],
+                "available_seasons": ["2026"],
+            },
+        })
+
+    eng2 = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_500_then_200))
+    recs2, err2 = await eng2.sync_team_history_if_needed(async_db, team_name="Audax", team_id="1314", persist_to_db=False)
+    assert err2 is None
+    assert attempts["500"] == 2
+    assert len(recs2) == 1

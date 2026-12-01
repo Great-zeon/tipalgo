@@ -723,6 +723,24 @@ class LiveFootballHistoryClient:
     Async client for Live Football API team historical matches (`/api/v1/team_matches`),
     fixture H2H (`/api/v1/h2h`), and team search (`/api/v1/team_search`).
     """
+    _global_rate_locks: Dict[int, asyncio.Lock] = {}
+    _global_last_request_ts: float = 0.0
+
+    @classmethod
+    async def pace_lfa_request(cls, min_interval: float = 0.65) -> None:
+        """Process-wide rate limiter keeping Live Football API traffic <= ~1.5 req/s (Starter tier limit: 2 req/s)."""
+        loop = asyncio.get_running_loop()
+        lid = id(loop)
+        lock = cls._global_rate_locks.get(lid)
+        if lock is None:
+            lock = asyncio.Lock()
+            cls._global_rate_locks[lid] = lock
+        async with lock:
+            now = time.monotonic()
+            wait = min_interval - (now - cls._global_last_request_ts)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            cls._global_last_request_ts = time.monotonic()
 
     def __init__(
         self,
@@ -734,39 +752,12 @@ class LiveFootballHistoryClient:
         self.base_url = (base_url or DEFAULT_LFA_BASE).rstrip("/")
         self._http_get = http_get  # Optional test injection hook returning (status_code, json_dict_or_text)
         self.last_credits_remaining: Optional[int] = None
-        self._rate_lock: Optional[asyncio.Lock] = None
-        self._last_request_ts: float = 0.0
-        self._min_request_interval: float = 0.50
+        self._min_request_interval: float = 0.65
         self._session: Optional[aiohttp.ClientSession] = None
         self._session_loop: Optional[asyncio.AbstractEventLoop] = None
 
     async def _pace_live_request(self) -> None:
-        if self._rate_lock is None:
-            self._rate_lock = asyncio.Lock()
-        async with self._rate_lock:
-            now = time.monotonic()
-            wait = self._min_request_interval - (now - self._last_request_ts)
-            if wait > 0:
-                await asyncio.sleep(wait)
-            self._last_request_ts = time.monotonic()
-
-    async def _get_session(self) -> aiohttp.ClientSession:
-        loop = asyncio.get_running_loop()
-        if self._session is None or self._session.closed or self._session_loop is not loop:
-            if self._session is not None and not self._session.closed:
-                try:
-                    await self._session.close()
-                except Exception:
-                    pass
-            self._session = aiohttp.ClientSession(
-                connector=aiohttp.TCPConnector(limit=4),
-                headers={
-                    "User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)",
-                    "Accept": "application/json",
-                },
-            )
-            self._session_loop = loop
-        return self._session
+        await self.pace_lfa_request(self._min_request_interval)
 
     def is_configured(self) -> bool:
         return bool(self.api_key)
@@ -795,11 +786,16 @@ class LiveFootballHistoryClient:
                     body_text = json.dumps(payload) if isinstance(payload, dict) else str(payload or "")
                 else:
                     await self._pace_live_request()
-                    session = await self._get_session()
-                    async with session.get(url, timeout=18) as resp:
-                        status_code = resp.status
-                        retry_after_hdr = resp.headers.get("Retry-After")
-                        body_text = await resp.text()
+                    async with aiohttp.ClientSession(
+                        headers={
+                            "User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)",
+                            "Accept": "application/json",
+                        }
+                    ) as session:
+                        async with session.get(url, timeout=18) as resp:
+                            status_code = resp.status
+                            retry_after_hdr = resp.headers.get("Retry-After")
+                            body_text = await resp.text()
 
                 try:
                     parsed = json.loads(body_text) if body_text else {}
@@ -874,10 +870,10 @@ class LiveFootballHistoryClient:
                     }
                 if status_code == 429:
                     if attempt < max_retries:
-                        delay = 1.5 * (2 ** attempt)
+                        delay = 2.0 * (2 ** attempt)
                         if retry_after_hdr:
                             try:
-                                delay = max(1.0, min(6.0, float(retry_after_hdr)))
+                                delay = max(1.5, min(8.0, float(retry_after_hdr)))
                             except Exception:
                                 pass
                         await asyncio.sleep(delay)
@@ -1850,7 +1846,7 @@ class TeamFormIntegrityEngine:
                         country=spec.get("country"),
                         target_kickoff_utc=spec.get("target_kickoff_utc"),
                         persist_to_db=False,
-                        max_extra_seasons=0,
+                        max_extra_seasons=1,
                     )
                     return mk, recs, err
 
@@ -1958,6 +1954,58 @@ class TeamFormIntegrityEngine:
 
 # Shared application singleton initialized lazily
 _shared_integrity_engine: Optional[TeamFormIntegrityEngine] = None
+
+
+def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    """
+    Central form-readiness validation layer for the prediction engine.
+    Classifies fixture form completeness into:
+    - READY: all 4 required datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches
+    - PARTIAL: both teams have >= 1 verified overall match, but one or more of the 4 datasets has < 5
+    - UNAVAILABLE: home or away has 0 verified overall matches (cannot verify team form)
+    """
+    bundle = form_bundle or {}
+    h_gen = len(bundle.get("home_form") or [])
+    h_hm = len(bundle.get("home_venue_form") or [])
+    a_gen = len(bundle.get("away_form") or [])
+    a_aw = len(bundle.get("away_venue_form") or [])
+
+    missing_inputs: List[str] = []
+    if h_gen < 5:
+        missing_inputs.append(f"home_overall ({h_gen}/5)")
+    if h_hm < 5:
+        missing_inputs.append(f"home_home ({h_hm}/5)")
+    if a_gen < 5:
+        missing_inputs.append(f"away_overall ({a_gen}/5)")
+    if a_aw < 5:
+        missing_inputs.append(f"away_away ({a_aw}/5)")
+
+    if h_gen == 5 and h_hm == 5 and a_gen == 5 and a_aw == 5:
+        readiness = "READY"
+        eligible = True
+        confidence_capped = False
+    elif h_gen >= 1 and a_gen >= 1:
+        readiness = "PARTIAL"
+        eligible = True
+        confidence_capped = True
+    else:
+        readiness = "UNAVAILABLE"
+        eligible = False
+        confidence_capped = True
+
+    return {
+        "readiness": readiness,
+        "eligible_for_prediction": eligible,
+        "confidence_capped": confidence_capped,
+        "missing_inputs": missing_inputs,
+        "counts": {
+            "home_overall": h_gen,
+            "home_home": h_hm,
+            "away_overall": a_gen,
+            "away_away": a_aw,
+        },
+        "provider_error_code": bundle.get("form_error_code"),
+    }
 
 
 def get_team_form_integrity_engine() -> TeamFormIntegrityEngine:

@@ -587,7 +587,9 @@ class FootballDataService:
         if self.provider == "live-football-api":
             url = f"https://live-football-api.com/api/v1/matches?api_key={self.api_key}&date={target_date}"
             try:
-                async with aiohttp.ClientSession() as session:
+                from team_form_integrity_service import LiveFootballHistoryClient
+                await LiveFootballHistoryClient.pace_lfa_request(0.65)
+                async with aiohttp.ClientSession(headers={"User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)"}) as session:
                     async with session.get(url, timeout=30) as resp:
                         body_text = await resp.text()
                         try:

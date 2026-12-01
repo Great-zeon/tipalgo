@@ -272,7 +272,7 @@ async def test_independent_general_home_away_form_never_duplicated(isolated_db):
         provider="live-football-api",
         fallback_date="2026-11-28",
     )
-    cards, _ = await format_fixture_cards_helper([item], db, _DummyPredictor(), endpoint="all")
+    cards, _ = await format_fixture_cards_helper([item], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False)
     assert len(cards) == 1
     c = cards[0]
     assert c["home_form"] == ["L", "W", "D", "W", "W"]

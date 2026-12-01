@@ -2395,8 +2395,12 @@ class PredictorService:
                 allow_live_fetch=allow_live_fetch,
                 limit=5,
             )
+        from team_form_integrity_service import evaluate_form_readiness
+        readiness_info = evaluate_form_readiness(form_bundle)
         verified_home_form = "".join(form_bundle["home_form"])
         verified_away_form = "".join(form_bundle["away_form"])
+        verified_home_venue_form = "".join(form_bundle["home_venue_form"])
+        verified_away_venue_form = "".join(form_bundle["away_venue_form"])
         verified_h2h_wins = int(h2h_bundle.get("home_wins") or 0)
 
         if advanced_stats:
@@ -2423,9 +2427,12 @@ class PredictorService:
                 "away_prob": probs.get('away_win', 0.33),
                 "home_form_raw": verified_home_form or "N/A",
                 "away_form_raw": verified_away_form or "N/A",
-                "home_venue_form_raw": "".join(form_bundle["home_venue_form"]),
-                "away_venue_form_raw": "".join(form_bundle["away_venue_form"]),
+                "home_venue_form_raw": verified_home_venue_form,
+                "away_venue_form_raw": verified_away_venue_form,
                 "form_integrity": form_bundle["form_completeness"],
+                "form_readiness": readiness_info,
+                "prediction_eligible": readiness_info["eligible_for_prediction"],
+                "confidence_capped": readiness_info["confidence_capped"],
                 "h2h_details": h2h_bundle,
                 "home_pos": 0,
                 "away_pos": 0,
@@ -2459,6 +2466,8 @@ class PredictorService:
         away_form_raw = verified_away_form
         home_form_score = compute_form_score(home_form_raw)
         away_form_score = compute_form_score(away_form_raw)
+        home_venue_form_score = compute_form_score(verified_home_venue_form) if verified_home_venue_form else home_form_score
+        away_venue_form_score = compute_form_score(verified_away_venue_form) if verified_away_venue_form else away_form_score
         h2h_wins = verified_h2h_wins
         played_home = max(home_info.get("played", 1), 1)
         played_away = max(away_info.get("played", 1), 1)
@@ -2472,6 +2481,8 @@ class PredictorService:
             "away_gd": away_info.get("goal_difference", 0),
             "home_form_score": home_form_score,
             "away_form_score": away_form_score,
+            "home_venue_form_score": home_venue_form_score,
+            "away_venue_form_score": away_venue_form_score,
             "h2h_home_wins_last5": h2h_wins,
             "home_rest_advantage": 0,
             "home_strength_rating": strength_ratio * 10,
@@ -2488,7 +2499,9 @@ class PredictorService:
             source = "ml_online"
         else:
             pos_diff = away_pos - home_pos
-            home_prob = min(0.85, max(0.15, 0.45 + pos_diff * 0.01 + (home_form_score - away_form_score) * 0.1))
+            blended_home_fs = 0.7 * home_form_score + 0.3 * home_venue_form_score
+            blended_away_fs = 0.7 * away_form_score + 0.3 * away_venue_form_score
+            home_prob = min(0.85, max(0.15, 0.45 + pos_diff * 0.01 + (blended_home_fs - blended_away_fs) * 0.1))
             source = "heuristic"
         draw_prob = estimate_draw_probability(home_form_score, away_form_score, league_id)
         away_prob = max(0, 1 - home_prob - draw_prob)
@@ -2528,9 +2541,12 @@ class PredictorService:
             "away_prob": away_prob,
             "home_form_raw": home_form_raw,
             "away_form_raw": away_form_raw,
-            "home_venue_form_raw": "".join(form_bundle["home_venue_form"]),
-            "away_venue_form_raw": "".join(form_bundle["away_venue_form"]),
+            "home_venue_form_raw": verified_home_venue_form,
+            "away_venue_form_raw": verified_away_venue_form,
             "form_integrity": form_bundle["form_completeness"],
+            "form_readiness": readiness_info,
+            "prediction_eligible": readiness_info["eligible_for_prediction"],
+            "confidence_capped": readiness_info["confidence_capped"],
             "h2h_details": h2h_bundle,
             "home_pos": home_pos,
             "away_pos": away_pos,
@@ -7547,6 +7563,7 @@ async def persist_finished_provider_records_to_history(db: AsyncSession, records
             await db.commit()
             recent_matches_cache.clear()
             venue_form_cache.clear()
+            calendar_slate_cache.clear()
             _invalidate_history_form_index()
         return changed
     except Exception as ex:
@@ -7695,7 +7712,7 @@ async def format_fixture_cards_helper(
     sync_candidate_slice: Optional[List[Any]] = None,
     allow_live_form_fetch: bool = True,
 ):
-    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
     endpoint_counts = {ep["id"]: 0 for ep in ALL_33_ENDPOINTS_METADATA}
     match_cards = []
     ep_filter = (endpoint or "all").strip().lower()
@@ -8482,6 +8499,17 @@ async def format_fixture_cards_helper(
                 except Exception as lock_ex:
                     logger.warning(f"Prediction lock decode notice for {m.external_id}: {lock_ex}")
 
+        from team_form_integrity_service import evaluate_form_readiness
+        readiness_info = evaluate_form_readiness(_fb_bundle)
+        if not prediction_locked and isinstance(top_tip, dict):
+            top_tip = dict(top_tip)
+            top_tip["readiness"] = readiness_info["readiness"]
+            if readiness_info["readiness"] == "UNAVAILABLE":
+                top_tip["prob_pct"] = min(int(top_tip.get("prob_pct") or 0), 52)
+                top_tip["qualified"] = False
+            elif readiness_info["confidence_capped"]:
+                top_tip["prob_pct"] = min(int(top_tip.get("prob_pct") or 0), 72)
+
         match_cards.append({
             "id": m.id,
             "external_id": m.external_id,
@@ -8504,6 +8532,8 @@ async def format_fixture_cards_helper(
             "away_form_details": list(_fb_bundle.get("away_form_details") or []),
             "away_venue_form_details": list(_fb_bundle.get("away_venue_form_details") or []),
             "form_completeness": _fb_bundle.get("form_completeness"),
+            "form_readiness": readiness_info,
+            "confidence_capped": readiness_info["confidence_capped"],
             "form_provider": _fb_bundle.get("form_provider", "live-football-api"),
             "form_error_code": _fb_bundle.get("form_error_code"),
             "form_error_message": _fb_bundle.get("form_error_message"),
@@ -8529,11 +8559,11 @@ async def format_fixture_cards_helper(
             "endpoint_tips": endpoint_tip_map,
             "top_tip": top_tip,
             "top_prob": top_tip["prob_pct"],
-            "is_banker_80": top_tip["prob_pct"] >= 80,
+            "is_banker_80": (top_tip["prob_pct"] >= 80) and not readiness_info["confidence_capped"],
             "prediction_locked": prediction_locked,
             "consensus_score": len(q_eps),
             "qualified_endpoints": list(q_eps),
-            "prediction_eligible": True,
+            "prediction_eligible": readiness_info["eligible_for_prediction"],
             "competition_category": "senior_professional",
             "banter": banter
         })
@@ -8999,7 +9029,7 @@ async def hydrate_calendar_fixture_forms(
     On-demand batch hydration of strictly verified Live Football API
     Overall / Home / Away forms for a slice of visible calendar fixtures (max 16).
     """
-    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
     raw_list = payload.get("fixtures") if isinstance(payload, dict) else None
     if not isinstance(raw_list, list) or not raw_list:
         return {"status": "ok", "forms": {}}
@@ -9044,10 +9074,13 @@ async def hydrate_calendar_fixture_forms(
             "away_form_details": list(bundle.get("away_form_details") or []),
             "away_venue_form_details": list(bundle.get("away_venue_form_details") or []),
             "form_completeness": bundle.get("form_completeness"),
+            "form_readiness": evaluate_form_readiness(bundle),
             "form_provider": bundle.get("form_provider", "live-football-api"),
             "form_error_code": bundle.get("form_error_code"),
             "form_error_message": bundle.get("form_error_message"),
         }
+    if forms_out:
+        calendar_slate_cache.clear()
     return {"status": "ok", "forms": forms_out}
 
 
@@ -9719,7 +9752,7 @@ async def get_match_analytics(
     db: AsyncSession = Depends(get_db),
     predictor: PredictorService = Depends(get_predictor)
 ):
-    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
     is_banter = personality_mode.upper() == "BANTER"
     integrity_engine = get_team_form_integrity_engine()
     
@@ -10335,7 +10368,7 @@ async def get_verified_team_form(
     limit: int = Query(5, ge=1, le=10),
     db: AsyncSession = Depends(get_db),
 ):
-    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
     cutoff = parse_to_utc_aware(before_utc) if before_utc else None
     dataset = await get_team_form_integrity_engine().get_team_form(
         db,

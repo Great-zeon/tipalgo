@@ -3740,11 +3740,22 @@
     if (!needsSync.length) return;
 
     const isBanter = state.personalityMode === 'BANTER';
+    const refreshCardFormColumns = (m) => {
+      if (!dom.calendarMatchesFeed) return;
+      const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
+      const cardEl = dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
+      if (cardEl) {
+        const hCol = cardEl.querySelector('.em-team-form-col[data-side="home"]');
+        const aCol = cardEl.querySelector('.em-team-form-col[data-side="away"]');
+        if (hCol) hCol.innerHTML = buildTeamFormColumnHtml(m, 'home', isBanter);
+        if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
+      }
+    };
     const chunkSize = 2;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
-      if (i > 0) await new Promise(r => setTimeout(r, 600 + extraCooldownMs));
+      if (i > 0) await new Promise(r => setTimeout(r, 1000 + extraCooldownMs));
       extraCooldownMs = 0;
       const batch = needsSync.slice(i, i + chunkSize);
       batch.forEach(m => {
@@ -3777,21 +3788,16 @@
             Object.assign(m, upd);
             if (upd.form_error_code === 'RATE_LIMITED') {
               window.__sportymillHydratedFxIds.delete(String(m.external_id).trim());
-              extraCooldownMs = 1500;
+              extraCooldownMs = 2000;
             }
           }
-          if (!dom.calendarMatchesFeed) return;
-          const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
-          const cardEl = dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
-          if (cardEl) {
-            const hCol = cardEl.querySelector('.em-team-form-col[data-side="home"]');
-            const aCol = cardEl.querySelector('.em-team-form-col[data-side="away"]');
-            if (hCol) hCol.innerHTML = buildTeamFormColumnHtml(m, 'home', isBanter);
-            if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
-          }
+          refreshCardFormColumns(m);
         });
       } catch (err) {
-        batch.forEach(m => { m.__hydratingForms = false; });
+        batch.forEach(m => {
+          m.__hydratingForms = false;
+          refreshCardFormColumns(m);
+        });
         console.warn('Background card form hydration notice:', err.message);
       }
     }
