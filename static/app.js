@@ -3738,9 +3738,10 @@
     if (!needsSync.length) return;
 
     const isBanter = state.personalityMode === 'BANTER';
-    const chunkSize = 6;
+    const chunkSize = 4;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
+      if (i > 0) await new Promise(r => setTimeout(r, 400));
       const batch = needsSync.slice(i, i + chunkSize);
       batch.forEach(m => {
         window.__sportymillHydratedFxIds.add(String(m.external_id).trim());
@@ -3770,6 +3771,9 @@
           const upd = formsMap[String(m.external_id).trim()];
           if (upd) {
             Object.assign(m, upd);
+            if (upd.form_error_code === 'RATE_LIMITED') {
+              window.__sportymillHydratedFxIds.delete(String(m.external_id).trim());
+            }
           }
           if (!dom.calendarMatchesFeed) return;
           const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');

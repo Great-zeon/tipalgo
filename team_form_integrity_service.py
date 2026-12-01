@@ -734,6 +734,33 @@ class LiveFootballHistoryClient:
         self.base_url = (base_url or DEFAULT_LFA_BASE).rstrip("/")
         self._http_get = http_get  # Optional test injection hook returning (status_code, json_dict_or_text)
         self.last_credits_remaining: Optional[int] = None
+        self._rate_lock: Optional[asyncio.Lock] = None
+        self._last_request_ts: float = 0.0
+        self._min_request_interval: float = 0.25
+        self._session: Optional[aiohttp.ClientSession] = None
+        self._session_loop: Optional[asyncio.AbstractEventLoop] = None
+
+    async def _pace_live_request(self) -> None:
+        if self._rate_lock is None:
+            self._rate_lock = asyncio.Lock()
+        async with self._rate_lock:
+            now = time.monotonic()
+            wait = self._min_request_interval - (now - self._last_request_ts)
+            if wait > 0:
+                await asyncio.sleep(wait)
+            self._last_request_ts = time.monotonic()
+
+    async def _get_session(self) -> aiohttp.ClientSession:
+        loop = asyncio.get_running_loop()
+        if self._session is None or self._session.closed or self._session_loop is not loop:
+            if self._session is not None and not self._session.closed:
+                try:
+                    await self._session.close()
+                except Exception:
+                    pass
+            self._session = aiohttp.ClientSession(connector=aiohttp.TCPConnector(limit=6))
+            self._session_loop = loop
+        return self._session
 
     def is_configured(self) -> bool:
         return bool(self.api_key)
@@ -752,6 +779,7 @@ class LiveFootballHistoryClient:
         url = f"{self.base_url}{path_and_query}{sep}api_key={self.api_key}"
 
         for attempt in range(max_retries + 1):
+            retry_after_hdr: Optional[str] = None
             try:
                 if self._http_get is not None:
                     res = self._http_get(url)
@@ -760,10 +788,12 @@ class LiveFootballHistoryClient:
                     status_code, payload = res
                     body_text = json.dumps(payload) if isinstance(payload, dict) else str(payload or "")
                 else:
-                    async with aiohttp.ClientSession() as session:
-                        async with session.get(url, timeout=18) as resp:
-                            status_code = resp.status
-                            body_text = await resp.text()
+                    await self._pace_live_request()
+                    session = await self._get_session()
+                    async with session.get(url, timeout=18) as resp:
+                        status_code = resp.status
+                        retry_after_hdr = resp.headers.get("Retry-After")
+                        body_text = await resp.text()
 
                 try:
                     parsed = json.loads(body_text) if body_text else {}
@@ -838,7 +868,13 @@ class LiveFootballHistoryClient:
                     }
                 if status_code == 429:
                     if attempt < max_retries:
-                        await asyncio.sleep(0.5 * (2 ** attempt))
+                        delay = 1.5 * (2 ** attempt)
+                        if retry_after_hdr:
+                            try:
+                                delay = max(1.0, min(6.0, float(retry_after_hdr)))
+                            except Exception:
+                                pass
+                        await asyncio.sleep(delay)
                         continue
                     return {
                         "success": False,
@@ -1792,7 +1828,7 @@ class TeamFormIntegrityEngine:
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and self.client.is_configured():
-            sem = asyncio.Semaphore(4)
+            sem = asyncio.Semaphore(2)
 
             async def _fetch_one(mk: str, spec: Dict[str, Any]):
                 async with sem:
