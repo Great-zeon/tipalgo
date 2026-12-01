@@ -7586,9 +7586,22 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                     )
                 )
             ).scalar() or 0
+            max_lfa_dt = (
+                await db.execute(
+                    select(func.max(HistoricalMatch.match_date)).where(
+                        and_(
+                            HistoricalMatch.provider == "live-football-api",
+                            HistoricalMatch.source_classification == "provider_verified",
+                            HistoricalMatch.home_score.isnot(None),
+                            HistoricalMatch.away_score.isnot(None),
+                        )
+                    )
+                )
+            ).scalar()
 
             snapshot_path = Path(BASE_DIR) / "static" / "data" / "verified_historical_snapshot.json.gz"
-            if ver_cnt < 500 and snapshot_path.exists():
+            needs_snapshot = ver_cnt < 10000 or max_lfa_dt is None or max_lfa_dt < datetime(2026, 11, 30)
+            if needs_snapshot and snapshot_path.exists():
                 import gzip
                 with gzip.open(snapshot_path, "rt", encoding="utf-8") as gz_f:
                     snap_rows = json.load(gz_f)
@@ -7601,10 +7614,68 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                         snapshot_loaded += await persist_finished_provider_records_to_history(db, lfa_only[idx:idx + 500])
                     logger.info(f"Hydrated {snapshot_loaded} Live Football API verified historical matches from snapshot.")
 
+            # Backfill any missing recent days (last 7 days up to yesterday) via /matches?date=YYYY-MM-DD (1 credit/day)
+            backfilled_days = 0
+            backfilled_matches = 0
+            try:
+                from football_ingestion import FootballDataService, LiveFixtureItem
+                svc = FootballDataService()
+                if svc.is_configured():
+                    today_utc = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
+                    for offset_d in range(1, min(days, 7) + 1):
+                        day_start = (today_utc - timedelta(days=offset_d)).replace(tzinfo=None)
+                        day_end = day_start + timedelta(days=1)
+                        day_cnt = (
+                            await db.execute(
+                                select(func.count(HistoricalMatch.id)).where(
+                                    and_(
+                                        HistoricalMatch.provider == "live-football-api",
+                                        HistoricalMatch.source_classification == "provider_verified",
+                                        HistoricalMatch.match_date >= day_start,
+                                        HistoricalMatch.match_date < day_end,
+                                        HistoricalMatch.home_score.isnot(None),
+                                        HistoricalMatch.away_score.isnot(None),
+                                    )
+                                )
+                            )
+                        ).scalar() or 0
+                        if day_cnt < 50:
+                            d_str = day_start.strftime("%Y-%m-%d")
+                            res = await svc.fetch_live_fixtures_with_provenance(d_str)
+                            fin_recs = []
+                            for raw in (res.matches or []):
+                                nf = LiveFixtureItem(raw, provider="live-football-api", fallback_date=d_str)
+                                if nf.status == "finished" and nf.external_id and nf.home_score is not None and nf.away_score is not None:
+                                    fin_recs.append({
+                                        "external_id": str(nf.external_id),
+                                        "home_team": nf.home_team,
+                                        "away_team": nf.away_team,
+                                        "home_team_id": nf.home_team_id or None,
+                                        "away_team_id": nf.away_team_id or None,
+                                        "home_logo": nf.home_logo,
+                                        "away_logo": nf.away_logo,
+                                        "home_score": int(nf.home_score),
+                                        "away_score": int(nf.away_score),
+                                        "league_id": str(nf.league_id or "INT")[:30],
+                                        "match_date": nf.match_date,
+                                        "provider": "live-football-api",
+                                        "source_classification": "provider_verified",
+                                        "provider_status": nf.provider_display_status or "FT",
+                                    })
+                            if fin_recs:
+                                for idx in range(0, len(fin_recs), 500):
+                                    backfilled_matches += await persist_finished_provider_records_to_history(db, fin_recs[idx:idx + 500])
+                            backfilled_days += 1
+                            await asyncio.sleep(0.3)
+            except Exception as bf_exc:
+                logger.warning(f"Recent daily matches backfill notice: {bf_exc}")
+
             _history_backfill_done = True
             return {
                 "skipped": False,
                 "snapshot_loaded": snapshot_loaded,
+                "backfilled_days": backfilled_days,
+                "backfilled_matches": backfilled_matches,
                 "existing_lfa_verified": ver_cnt,
             }
         except Exception as e:
@@ -7612,8 +7683,6 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
 
         return {
             "snapshot_loaded": snapshot_loaded,
-            "backfilled_days": backfilled_days,
-            "backfilled_matches": backfilled_matches,
         }
 
 
