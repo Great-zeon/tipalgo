@@ -8501,12 +8501,28 @@ async def format_fixture_cards_helper(
 
         from team_form_integrity_service import evaluate_form_readiness
         readiness_info = evaluate_form_readiness(_fb_bundle)
+        readiness_info["model_fallback"] = bool(is_fallback)
         if not prediction_locked and isinstance(top_tip, dict):
             top_tip = dict(top_tip)
             top_tip["readiness"] = readiness_info["readiness"]
             if readiness_info["readiness"] == "UNAVAILABLE":
-                top_tip["prob_pct"] = min(int(top_tip.get("prob_pct") or 0), 52)
-                top_tip["qualified"] = False
+                top_tip = {
+                    "market": "Insufficient Verified Form",
+                    "odds": 0.0,
+                    "prob_pct": 0,
+                    "label": "Prediction gated: missing verified form",
+                    "endpoint_id": "gated",
+                    "qualified": False,
+                    "readiness": "UNAVAILABLE",
+                }
+                tips = []
+                q_eps = set()
+                for _ep_k, _ep_v in list(endpoint_tip_map.items()):
+                    if isinstance(_ep_v, dict):
+                        _ep_copy = dict(_ep_v)
+                        _ep_copy["qualified"] = False
+                        _ep_copy["readiness"] = "UNAVAILABLE"
+                        endpoint_tip_map[_ep_k] = _ep_copy
             elif readiness_info["confidence_capped"]:
                 top_tip["prob_pct"] = min(int(top_tip.get("prob_pct") or 0), 72)
 

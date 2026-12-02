@@ -3697,26 +3697,28 @@
     const sideVenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_home' : 'away_away']) || {};
     const isGenRateLimited = sideGenComp.error_code === 'RATE_LIMITED';
     const isVenRateLimited = sideVenComp.error_code === 'RATE_LIMITED';
-    const sideGenErr = sideGenComp.status === 'provider_error' && !isGenRateLimited
+    const sideGenErr = sideGenComp.error_code && !isGenRateLimited
       ? (sideGenComp.error_message || m.form_error_message || 'Form provider error')
       : (sideGenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
-    const sideVenErr = sideVenComp.status === 'provider_error' && !isVenRateLimited
+    const sideVenErr = sideVenComp.error_code && !isVenRateLimited
       ? (sideVenComp.error_message || m.form_error_message || 'Form provider error')
       : (sideVenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
+    const genErrSuffix = isGenRateLimited ? ' • Rate-limited' : (sideGenErr ? ' • Error' : '');
+    const venErrSuffix = isVenRateLimited ? ' • Rate-limited' : (sideVenErr ? ' • Error' : '');
     const genLbl = genCnt === 0
-      ? (isHydrating ? 'Loading form...' : (sideGenErr ? 'Form provider error' : 'Recent form unavailable'))
-      : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5)` : genLabelTitle);
+      ? (isHydrating ? 'Loading form...' : (isGenRateLimited ? 'Form rate-limited (429)' : (sideGenErr ? 'Form provider error' : 'Recent form unavailable')))
+      : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5${genErrSuffix})` : genLabelTitle);
     const venLbl = venCnt === 0
-      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (sideVenErr ? 'Form provider error' : (isHome ? 'Home form unavailable' : 'Away form unavailable')))
-      : (venCnt < 5 ? `${venLabelTitle} (${venCnt}/5)` : venLabelTitle);
+      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (isVenRateLimited ? 'Form rate-limited (429)' : (sideVenErr ? 'Form provider error' : (isHome ? 'Home form unavailable' : 'Away form unavailable'))))
+      : (venCnt < 5 ? `${venLabelTitle} (${venCnt}/5${venErrSuffix})` : venLabelTitle);
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
-        ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr })}
+        ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
         <span class="em-form-text-lbl">${esc(genLbl)}</span>
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
-        ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr })}
+        ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
       <div class="em-form-proof-drawer" hidden></div>
@@ -3726,11 +3728,12 @@
   window.__sportymillHydratedFxIds = window.__sportymillHydratedFxIds || new Set();
   async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
+    renderedMatches.forEach(m => { if (m) m.__hydratingForms = false; });
     const needsSync = renderedMatches.filter(m => {
       const eid = String(m && m.external_id || '').trim();
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
-      if (m.form_error_code) return false;
+      if (m.form_error_code && m.form_error_code !== 'RATE_LIMITED') return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
       const hvLen = Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0;
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
@@ -3759,7 +3762,6 @@
       extraCooldownMs = 0;
       const batch = needsSync.slice(i, i + chunkSize);
       batch.forEach(m => {
-        window.__sportymillHydratedFxIds.add(String(m.external_id).trim());
         m.__hydratingForms = true;
       });
       try {
@@ -3779,16 +3781,22 @@
             }))
           })
         });
-        if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
+        if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) {
+          batch.forEach(m => { m.__hydratingForms = false; });
+          return;
+        }
         const formsMap = (res && res.forms) ? res.forms : {};
         batch.forEach(m => {
           m.__hydratingForms = false;
-          const upd = formsMap[String(m.external_id).trim()];
+          const eid = String(m.external_id).trim();
+          const upd = formsMap[eid];
           if (upd) {
             Object.assign(m, upd);
             if (upd.form_error_code === 'RATE_LIMITED') {
-              window.__sportymillHydratedFxIds.delete(String(m.external_id).trim());
+              window.__sportymillHydratedFxIds.delete(eid);
               extraCooldownMs = 2000;
+            } else {
+              window.__sportymillHydratedFxIds.add(eid);
             }
           }
           refreshCardFormColumns(m);
@@ -3826,6 +3834,31 @@
     });
   }
 
+  function getNoPredictionUiMeta(m, topTip) {
+    const isFormGated = Boolean(
+      (topTip && topTip.endpoint_id === 'gated') ||
+      (m && m.form_readiness && m.form_readiness.readiness === 'UNAVAILABLE' && m.competition_category === 'senior_professional')
+    );
+    if (isFormGated) {
+      return {
+        isFormGated: true,
+        mainLabel: 'Form Required',
+        subLabel: 'Prediction Gated',
+        settledBadge: 'NO PREDICTION (FORM UNAVAILABLE)',
+        settledOddsBadge: 'Gated',
+        title: 'Prediction gated: minimum verified historical form is unavailable or rate-limited.'
+      };
+    }
+    return {
+      isFormGated: false,
+      mainLabel: 'Predictions Ineligible',
+      subLabel: 'Info Only &bull; No Odds',
+      settledBadge: 'NO PREDICTION (INELIGIBLE)',
+      settledOddsBadge: 'Info Only',
+      title: 'Predictions Ineligible: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.'
+    };
+  }
+
   // Helper: Unified Employer Mockup Match Card (Canva Layout)
   function renderSportsbookTableRow(m, rowIdx, lg, customEndpoint) {
     const esc = escapeHtmlUtil;
@@ -3838,7 +3871,21 @@
     } else if (hasSpecificEndpoint && m.tips && m.tips.length) {
       topTip = m.tips.find(t => t.endpoint_id === customEndpoint || (t.market && t.market.toLowerCase().includes(customEndpoint.replace(/-/g, ' '))));
     }
-    if (hasSpecificEndpoint && !topTip) {
+    const isFormGatedEndpoint = Boolean(
+      !m.prediction_locked &&
+      (m.prediction_eligible === false ||
+       (m.form_readiness && m.form_readiness.readiness === 'UNAVAILABLE') ||
+       (m.top_tip && m.top_tip.endpoint_id === 'gated'))
+    );
+    if (hasSpecificEndpoint && isFormGatedEndpoint) {
+      topTip = m.top_tip || {
+        label: 'Prediction gated: missing verified form',
+        odds: 0,
+        prob_pct: 0,
+        market: 'Insufficient Verified Form',
+        endpoint_id: 'gated'
+      };
+    } else if (hasSpecificEndpoint && !topTip) {
       if (customEndpoint === 'home-win' || customEndpoint === 'straight-home-win') {
         topTip = {
           label: `${m.home_team}: Home Win`,
@@ -3950,6 +3997,7 @@
       Number(topTip.odds || 0) === 0 ||
       topTip.endpoint_id === 'info'
     );
+    const noPredUi = getNoPredictionUiMeta(m, topTip);
     let isPredictionWon = false;
     if (isFinished && !isPredictionIneligible) {
       isPredictionWon = checkPredictionSettlement(topTip.market || topTip.label, hScore, aScore, m.home_team, m.away_team);
@@ -4033,8 +4081,8 @@
                     <div class="em-settled-pick-group ineligible-notice"
                       data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${hScore} - ${aScore}"
                       title="Match completed (${hScore} - ${aScore}) • Ineligible competition (No predictions calculated).">
-                      <span class="em-canva-pick-label" style="color: #94a3b8; font-size: 0.82rem;">${esc(topTip.label || 'Predictions Ineligible')}</span>
-                      <span class="em-settled-odds-badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">Info Only</span>
+                      <span class="em-canva-pick-label" style="color: #94a3b8; font-size: 0.82rem;">${esc(topTip.label || noPredUi.mainLabel)}</span>
+                      <span class="em-settled-odds-badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">${noPredUi.settledOddsBadge}</span>
                     </div>
                   ` : `
                     <div class="em-settled-pick-group btn-settled-pick-notify"
@@ -4082,10 +4130,10 @@
             ` : isPredictionIneligible ? `
               <!-- Upcoming Ineligible Match: Clear Informational Notice without betting odds or slip button -->
               <div class="em-canva-pred-row em-ineligible-wrap">
-                <div class="em-ineligible-pill" title="Predictions Ineligible: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.">
+                <div class="em-ineligible-pill" title="${esc(noPredUi.title)}">
                   <span class="ineligible-badge-dot"></span>
-                  <span class="ineligible-main-lbl">Predictions Ineligible</span>
-                  <span class="ineligible-sub-lbl">Info Only &bull; No Odds</span>
+                  <span class="ineligible-main-lbl">${noPredUi.mainLabel}</span>
+                  <span class="ineligible-sub-lbl">${noPredUi.subLabel}</span>
                 </div>
                 <button type="button" class="em-info-circle-btn btn-grid-details"
                   data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-idx="${rowIdx}"
@@ -4186,6 +4234,7 @@
       Number(topTip.odds || 0) === 0 ||
       topTip.endpoint_id === 'info'
     );
+    const noPredUi = getNoPredictionUiMeta(m, topTip);
     let isPredictionWon = false;
     if (isFinished && !isPredictionIneligible) {
       isPredictionWon = checkPredictionSettlement(topTip.market || topTip.label, hScore, aScore, m.home_team, m.away_team);
@@ -7685,6 +7734,7 @@
 
     const isBanter = state.personalityMode === 'BANTER';
     let matches = (state.calendar.data && state.calendar.data.matches) ? state.calendar.data.matches : [];
+    matches.forEach(m => { if (m && m.__hydratingForms) m.__hydratingForms = false; });
     const activeEp = state.calendar.selectedEndpoint;
 
     // Synchronize view mode toggle buttons in toolbar

@@ -19,6 +19,7 @@ import asyncio
 import json
 import logging
 import os
+import random
 import re
 import time
 import unicodedata
@@ -565,19 +566,40 @@ def compute_independent_team_form(
     symbols = [item["result"] for item in selected]
     verified_count = len(symbols)
     has_err = bool(provider_error and provider_error.get("error_code"))
+    err_code = provider_error.get("error_code") if has_err else None
+    err_msg = provider_error.get("error_message") if has_err else None
 
     if verified_count >= limit:
         status = "complete"
+        retrieval_status = "complete"
         label = f"{verified_count}/{limit} verified"
+        # Dataset achieved full requested sample; do not mark complete result as errored
+        out_err_code = None
+        out_err_msg = None
     elif verified_count > 0:
         status = "partial"
-        label = f"{verified_count}/{limit} verified matches"
+        if has_err:
+            retrieval_status = "partial_provider_error"
+            label = f"{verified_count}/{limit} verified (incomplete: {err_code})"
+            out_err_code = err_code
+            out_err_msg = err_msg
+        else:
+            retrieval_status = "partial_genuine"
+            label = f"{verified_count}/{limit} verified matches"
+            out_err_code = None
+            out_err_msg = None
     elif has_err:
         status = "provider_error"
-        label = provider_error.get("error_message") or "Form provider unavailable"
+        retrieval_status = "provider_error"
+        label = err_msg or "Form provider unavailable"
+        out_err_code = err_code
+        out_err_msg = err_msg
     else:
         status = "unavailable"
+        retrieval_status = "genuinely_unavailable"
         label = "Recent form unavailable"
+        out_err_code = None
+        out_err_msg = None
 
     return {
         "team": team_name,
@@ -588,9 +610,10 @@ def compute_independent_team_form(
         "verified_count": verified_count,
         "requested_count": limit,
         "status": status,
+        "retrieval_status": retrieval_status,
         "label": label,
-        "error_code": provider_error.get("error_code") if (has_err and verified_count == 0) else None,
-        "error_message": provider_error.get("error_message") if (has_err and verified_count == 0) else None,
+        "error_code": out_err_code,
+        "error_message": out_err_msg,
         "provider": AUTHORITATIVE_PROVIDER,
         "matches": selected,
     }
@@ -748,7 +771,15 @@ class LiveFootballHistoryClient:
         base_url: Optional[str] = None,
         http_get: Optional[Callable[[str], Any]] = None,
     ):
-        self.api_key = resolve_lfa_api_key(api_key)
+        if api_key is not None:
+            explicit = str(api_key).strip()
+            self.api_key = (
+                explicit
+                if (explicit and explicit not in KNOWN_SUSPENDED_KEYS and len(explicit) >= 16)
+                else ""
+            )
+        else:
+            self.api_key = resolve_lfa_api_key(None)
         self.base_url = (base_url or DEFAULT_LFA_BASE).rstrip("/")
         self._http_get = http_get  # Optional test injection hook returning (status_code, json_dict_or_text)
         self.last_credits_remaining: Optional[int] = None
@@ -870,14 +901,26 @@ class LiveFootballHistoryClient:
                     }
                 if status_code == 429:
                     if attempt < max_retries:
-                        delay = 2.0 * (2 ** attempt)
-                        if retry_after_hdr:
-                            try:
-                                delay = max(1.5, min(8.0, float(retry_after_hdr)))
-                            except Exception:
-                                pass
+                        if self._http_get is not None:
+                            delay = 0.02
+                        else:
+                            jitter = random.uniform(0.15, 0.55)
+                            delay = min(8.0, (1.5 * (2 ** attempt)) + jitter)
+                            if retry_after_hdr:
+                                try:
+                                    delay = max(1.0, min(8.0, float(retry_after_hdr)))
+                                except Exception:
+                                    pass
+                        logger.warning(
+                            f"Live Football API HTTP 429 on {path_and_query} (attempt {attempt + 1}/{max_retries + 1}, "
+                            f"Retry-After={retry_after_hdr!r}, sleeping {delay:.2f}s)"
+                        )
                         await asyncio.sleep(delay)
                         continue
+                    logger.error(
+                        f"Live Football API HTTP 429 retries exhausted on {path_and_query} "
+                        f"(attempts={max_retries + 1}, credits_remaining={self.last_credits_remaining})"
+                    )
                     return {
                         "success": False,
                         "status_code": 429,
@@ -1003,7 +1046,7 @@ class LiveFootballHistoryClient:
         team_name: str = "",
         target_kickoff_utc: Optional[datetime] = None,
         min_venue_count: int = 5,
-        max_extra_seasons: int = 1,
+        max_extra_seasons: int = 3,
     ) -> Dict[str, Any]:
         """
         Fetch authentic completed matches for `team_id` from `/api/v1/team_matches`,
@@ -1039,15 +1082,19 @@ class LiveFootballHistoryClient:
                 and aw["verified_count"] >= min_venue_count
             )
 
-        if not _has_full_coverage(all_verified) and avail:
-            # Determine candidate previous seasons: skip empty future seasons (e.g. "2027" when target is 2026)
+        partial_err_code: Optional[str] = None
+        partial_err_msg: Optional[str] = None
+
+        if not _has_full_coverage(all_verified) and avail and max_extra_seasons > 0:
+            # Determine candidate seasons bounded cleanly to [target_year - 2, target_year + 1]
             target_year = (target_kickoff_utc or datetime.now(timezone.utc)).year
             extras_checked = 0
             for cand_season in avail:
                 if cand_season in checked_seasons:
                     continue
-                # Skip strictly future single-year seasons e.g. 2028 when target is 2026
-                if re.fullmatch(r"\d{4}", cand_season) and int(cand_season) > target_year + 1:
+                # Extract years from strings like "2026", "2026/2027", "2025/2026"
+                year_nums = [int(y) for y in re.findall(r"\b(\d{4})\b", cand_season)]
+                if year_nums and (max(year_nums) > target_year + 1 or min(year_nums) < target_year - 2):
                     continue
                 checked_seasons.add(cand_season)
                 more = await self.fetch_team_matches_season(team_id, season=cand_season)
@@ -1056,20 +1103,27 @@ class LiveFootballHistoryClient:
                     all_verified.extend(more["matches"])
                     if _has_full_coverage(all_verified):
                         break
-                elif more.get("error_code") in ("AUTH_FAILURE", "INSUFFICIENT_CREDITS"):
-                    # Keep whatever season 1 already fetched, attach error only if 0 matches
-                    if not all_verified:
-                        return more
-                    break
+                else:
+                    partial_err_code = more.get("error_code")
+                    partial_err_msg = more.get("error_message")
+                    logger.warning(
+                        f"Season fallback failed for team_id={team_id} season={cand_season}: "
+                        f"{partial_err_code} ({partial_err_msg})"
+                    )
+                    if more.get("error_code") in ("AUTH_FAILURE", "INSUFFICIENT_CREDITS", "RATE_LIMITED"):
+                        if not all_verified:
+                            return more
+                        break
                 if extras_checked >= max_extra_seasons:
                     break
 
         return {
             "success": True,
             "status_code": 200,
-            "error_code": None,
-            "error_message": None,
+            "error_code": partial_err_code,
+            "error_message": partial_err_msg,
             "matches": all_verified,
+            "seasons_checked": list(checked_seasons),
             "credits_remaining": self.last_credits_remaining,
         }
 
@@ -1181,38 +1235,53 @@ class TeamFormIntegrityEngine:
         clean_ids = [str(tid).strip() for tid in (team_ids or set()) if str(tid or "").strip()]
         clean_names = [str(tn).strip() for tn in (team_names or set()) if str(tn or "").strip()]
 
-        # Keep SQLite expression tree flat and shallow: for batch calls (>25 teams),
-        # query recent verified LFA rows in one indexed scan rather than 1000+ OR LIKE nodes.
-        if (clean_ids or clean_names) and len(clean_ids) <= 25 and len(clean_names) <= 25:
-            team_filters = []
-            if clean_ids:
-                team_filters.append(HistoricalMatch.home_team_id.in_(clean_ids))
-                team_filters.append(HistoricalMatch.away_team_id.in_(clean_ids))
-            lower_tokens: Set[str] = set()
-            prefix_clauses = []
-            for tn in clean_names:
-                lower_tokens.add(tn.lower())
-                fc, _ = canon_team_keys(tn)
-                if fc:
-                    lower_tokens.add(fc)
-                first_tok = fc.split()[0] if fc else ""
-                if first_tok and len(first_tok) >= 4 and len(prefix_clauses) < 20:
-                    prefix_clauses.append(HistoricalMatch.home_team.ilike(f"%{first_tok}%"))
-                    prefix_clauses.append(HistoricalMatch.away_team.ilike(f"%{first_tok}%"))
-            if lower_tokens:
-                tok_list = list(lower_tokens)
-                team_filters.append(func.lower(HistoricalMatch.home_team).in_(tok_list))
-                team_filters.append(func.lower(HistoricalMatch.away_team).in_(tok_list))
-            team_filters.extend(prefix_clauses)
-            if team_filters:
-                clauses.append(or_(*team_filters))
-            row_limit = 4000
+        rows_by_pk: Dict[Any, Any] = {}
+        if clean_ids or clean_names:
+            # Query in bounded flat IN chunks (<=25 teams) so SQLite expression depth stays shallow (<=3)
+            # AND ALL verified historical dates/ranks are retrieved without arbitrary 12,000-row truncation.
+            max_chunks = max(1, (len(clean_ids) + 24) // 25, (len(clean_names) + 24) // 25)
+            for ci in range(max_chunks):
+                id_chunk = clean_ids[ci * 25 : (ci + 1) * 25]
+                name_chunk = clean_names[ci * 25 : (ci + 1) * 25]
+                if not id_chunk and not name_chunk:
+                    continue
+                team_filters = []
+                if id_chunk:
+                    team_filters.append(HistoricalMatch.home_team_id.in_(id_chunk))
+                    team_filters.append(HistoricalMatch.away_team_id.in_(id_chunk))
+                lower_tokens: Set[str] = set()
+                prefix_clauses = []
+                for tn in name_chunk:
+                    lower_tokens.add(tn.lower())
+                    fc, _ = canon_team_keys(tn)
+                    if fc:
+                        lower_tokens.add(fc)
+                    if max_chunks == 1:
+                        first_tok = fc.split()[0] if fc else ""
+                        if first_tok and len(first_tok) >= 4 and len(prefix_clauses) < 20:
+                            prefix_clauses.append(HistoricalMatch.home_team.ilike(f"%{first_tok}%"))
+                            prefix_clauses.append(HistoricalMatch.away_team.ilike(f"%{first_tok}%"))
+                if lower_tokens:
+                    tok_list = list(lower_tokens)
+                    team_filters.append(func.lower(HistoricalMatch.home_team).in_(tok_list))
+                    team_filters.append(func.lower(HistoricalMatch.away_team).in_(tok_list))
+                team_filters.extend(prefix_clauses)
+                if not team_filters:
+                    continue
+                stmt = (
+                    select(HistoricalMatch)
+                    .where(and_(*clauses, or_(*team_filters)))
+                    .order_by(desc(HistoricalMatch.match_date))
+                    .limit(4000)
+                )
+                res = await db.execute(stmt)
+                for row in res.scalars().all():
+                    rows_by_pk[row.external_id or id(row)] = row
+            rows = list(rows_by_pk.values())
         else:
-            row_limit = 12000
-
-        stmt = select(HistoricalMatch).where(and_(*clauses)).order_by(desc(HistoricalMatch.match_date)).limit(row_limit)
-        res = await db.execute(stmt)
-        rows = res.scalars().all()
+            stmt = select(HistoricalMatch).where(and_(*clauses)).order_by(desc(HistoricalMatch.match_date)).limit(12000)
+            res = await db.execute(stmt)
+            rows = res.scalars().all()
 
         verified: List[Dict[str, Any]] = []
         for r in rows:
@@ -1353,7 +1422,7 @@ class TeamFormIntegrityEngine:
         target_kickoff_utc: Optional[datetime] = None,
         force_refresh: bool = False,
         persist_to_db: bool = True,
-        max_extra_seasons: int = 1,
+        max_extra_seasons: int = 3,
     ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Optional[str]]]]:
         """
         Sync a team's historical matches from Live Football API `/team_matches`
@@ -1417,11 +1486,21 @@ class TeamFormIntegrityEngine:
             if res["success"]:
                 matches = res["matches"]
                 self._team_memory_records[tid] = matches
-                self._team_sync_ts[tid] = time.time()
-                self._team_errors.pop(tid, None)
                 if persist_to_db and db is not None and matches:
                     await self._persist_verified_matches_to_db(db, matches)
-                return (matches, None)
+                partial_err = None
+                if res.get("error_code"):
+                    partial_err = {
+                        "error_code": res.get("error_code"),
+                        "error_message": res.get("error_message"),
+                    }
+                    self._team_errors[tid] = (time.time(), partial_err)
+                    # Retry partial failures briefly (60s) rather than locking cache for 30m
+                    self._team_sync_ts[tid] = time.time() - self.team_sync_ttl + 60.0
+                else:
+                    self._team_sync_ts[tid] = time.time()
+                    self._team_errors.pop(tid, None)
+                return (matches, partial_err)
 
             if res.get("status_code") == 404:
                 # Unknown team_id / no provider history for this club: treat as unavailable, not a provider outage
@@ -1656,6 +1735,7 @@ class TeamFormIntegrityEngine:
                     "verified": h_gen["verified_count"],
                     "requested": h_gen["requested_count"],
                     "status": h_gen["status"],
+                    "retrieval_status": h_gen.get("retrieval_status"),
                     "label": h_gen["label"],
                     "error_code": h_gen.get("error_code"),
                     "error_message": h_gen.get("error_message"),
@@ -1664,6 +1744,7 @@ class TeamFormIntegrityEngine:
                     "verified": h_hm["verified_count"],
                     "requested": h_hm["requested_count"],
                     "status": h_hm["status"],
+                    "retrieval_status": h_hm.get("retrieval_status"),
                     "label": h_hm["label"],
                     "error_code": h_hm.get("error_code"),
                     "error_message": h_hm.get("error_message"),
@@ -1672,6 +1753,7 @@ class TeamFormIntegrityEngine:
                     "verified": a_gen["verified_count"],
                     "requested": a_gen["requested_count"],
                     "status": a_gen["status"],
+                    "retrieval_status": a_gen.get("retrieval_status"),
                     "label": a_gen["label"],
                     "error_code": a_gen.get("error_code"),
                     "error_message": a_gen.get("error_message"),
@@ -1680,6 +1762,7 @@ class TeamFormIntegrityEngine:
                     "verified": a_aw["verified_count"],
                     "requested": a_aw["requested_count"],
                     "status": a_aw["status"],
+                    "retrieval_status": a_aw.get("retrieval_status"),
                     "label": a_aw["label"],
                     "error_code": a_aw.get("error_code"),
                     "error_message": a_aw.get("error_message"),
@@ -1846,7 +1929,7 @@ class TeamFormIntegrityEngine:
                         country=spec.get("country"),
                         target_kickoff_utc=spec.get("target_kickoff_utc"),
                         persist_to_db=False,
-                        max_extra_seasons=1,
+                        max_extra_seasons=3,
                     )
                     return mk, recs, err
 
@@ -1969,16 +2052,18 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     h_hm = len(bundle.get("home_venue_form") or [])
     a_gen = len(bundle.get("away_form") or [])
     a_aw = len(bundle.get("away_venue_form") or [])
+    comp = bundle.get("form_completeness") or {}
 
     missing_inputs: List[str] = []
-    if h_gen < 5:
-        missing_inputs.append(f"home_overall ({h_gen}/5)")
-    if h_hm < 5:
-        missing_inputs.append(f"home_home ({h_hm}/5)")
-    if a_gen < 5:
-        missing_inputs.append(f"away_overall ({a_gen}/5)")
-    if a_aw < 5:
-        missing_inputs.append(f"away_away ({a_aw}/5)")
+    provider_errors: Dict[str, Optional[str]] = {}
+    for ds_key, cnt in (("home_overall", h_gen), ("home_home", h_hm), ("away_overall", a_gen), ("away_away", a_aw)):
+        ds_comp = comp.get(ds_key) or {}
+        ds_err = ds_comp.get("error_code")
+        if ds_err:
+            provider_errors[ds_key] = ds_err
+        if cnt < 5:
+            suffix = f", error={ds_err}" if ds_err else ""
+            missing_inputs.append(f"{ds_key} ({cnt}/5{suffix})")
 
     if h_gen == 5 and h_hm == 5 and a_gen == 5 and a_aw == 5:
         readiness = "READY"
@@ -1997,6 +2082,8 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
         "readiness": readiness,
         "eligible_for_prediction": eligible,
         "confidence_capped": confidence_capped,
+        "partial_due_to_error": bool(provider_errors),
+        "provider_errors": provider_errors,
         "missing_inputs": missing_inputs,
         "counts": {
             "home_overall": h_gen,
@@ -2004,7 +2091,7 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
             "away_overall": a_gen,
             "away_away": a_aw,
         },
-        "provider_error_code": bundle.get("form_error_code"),
+        "provider_error_code": bundle.get("form_error_code") or (next(iter(provider_errors.values()), None)),
     }
 
 

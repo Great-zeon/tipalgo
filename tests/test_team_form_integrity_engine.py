@@ -663,3 +663,255 @@ async def test_rate_limit_429_retry_and_500_recovery(async_db):
     assert err2 is None
     assert attempts["500"] == 2
     assert len(recs2) == 1
+
+
+@pytest.mark.asyncio
+async def test_real_esteli_and_diriangen_multi_season_reconciliation_and_cache_reuse(async_db):
+    """
+    Regression test modeled directly on Dec 2, 2026 Real Estelí (8756) vs Diriangén (9149):
+    - Split-season fallback (2026 -> 2026/2027 -> 2025/2026) retrieves full 5/5 overall, 5/5 home, 5/5 away
+    - Target fixture (10187439), scheduled, live, future, and duplicate records are excluded
+    - Cached verified history is reused on second call without redundant HTTP requests
+    """
+    from team_form_integrity_service import evaluate_form_readiness
+
+    calls = []
+    ko = datetime(2026, 12, 2, 2, 0, tzinfo=timezone.utc)
+
+    async def mock_provider(url):
+        calls.append(url)
+        if "team_id=8756" in url and "season=" not in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026",
+                    "available_seasons": ["2026", "2026/2027", "2025", "2025/2026", "1991/1992"],
+                    "matches": [
+                        _lfa_match("10187439", "2026-12-02 02:00", "Real Estelí", "Diriangén", 2, 1, home_id="8756", away_id="9149", status="FT"),  # target -> exclude!
+                        _lfa_match("999001", "2026-12-05 02:00", "Real Estelí", "UNAN", 3, 0, home_id="8756", away_id="100", status="FT"),  # future -> exclude!
+                        _lfa_match("999002", "2026-12-01 02:00", "Real Estelí", "Managua", 1, 0, home_id="8756", away_id="101", status="1H"),  # live -> exclude!
+                        _lfa_match("10175963", "2026-11-29 01:00", "Real Estelí", "H&H Export", 4, 0, home_id="8756", away_id="102"),
+                        _lfa_match("10158751", "2026-11-22 01:00", "San Marcos", "Real Estelí", 0, 1, home_id="103", away_id="8756"),
+                        _lfa_match("19667", "2026-11-01 01:00", "Real Estelí", "H&H Export", 4, 2, home_id="8756", away_id="102"),
+                        _lfa_match("19667", "2026-11-01 01:00", "Real Estelí", "H&H Export", 4, 2, home_id="8756", away_id="102"),  # duplicate
+                    ],
+                },
+            })
+        if "team_id=8756" in url and "season=2026/2027" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026/2027",
+                    "matches": [
+                        _lfa_match("135145", "2026-10-29 01:00", "Diriangén", "Real Estelí", 1, 2, home_id="9149", away_id="8756"),
+                        _lfa_match("8755", "2026-10-26 01:00", "Real Estelí", "Managua", 2, 1, home_id="8756", away_id="101"),
+                    ],
+                },
+            })
+        if "team_id=8756" in url and "season=2025" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2025",
+                    "matches": [
+                        _lfa_match("172403", "2026-10-16 01:00", "Real Estelí", "Jalapa", 1, 1, home_id="8756", away_id="104"),
+                        _lfa_match("208299", "2026-09-03 01:00", "Real Estelí", "San Marcos", 2, 0, home_id="8756", away_id="103"),
+                    ],
+                },
+            })
+        if "team_id=9149" in url and "season=" not in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026",
+                    "available_seasons": ["2026", "2026/2027", "2025", "1993/1994"],
+                    "matches": [
+                        _lfa_match("10169809", "2026-11-27 01:00", "Diriangén", "Matagalpa", 4, 0, home_id="9149", away_id="105"),
+                        _lfa_match("10158558", "2026-11-23 01:00", "Diriangén", "Managua", 0, 1, home_id="9149", away_id="101"),
+                        _lfa_match("9330894", "2026-10-31 01:00", "Jalapa", "Diriangén", 0, 2, home_id="104", away_id="9149"),
+                        _lfa_match("135145", "2026-10-29 01:00", "Diriangén", "Real Estelí", 1, 2, home_id="9149", away_id="8756"),
+                        _lfa_match("9148", "2026-10-26 01:00", "Diriangén", "H&H Export", 3, 1, home_id="9149", away_id="102"),
+                    ],
+                },
+            })
+        if "team_id=9149" in url and "season=2026/2027" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026/2027",
+                    "matches": [
+                        _lfa_match("173420", "2026-10-15 23:00", "UNAN", "Diriangén", 1, 3, home_id="100", away_id="9149"),
+                        _lfa_match("2996854", "2026-10-07 01:00", "San Marcos", "Diriangén", 1, 2, home_id="103", away_id="9149"),
+                    ],
+                },
+            })
+        if "team_id=9149" in url and "season=2025" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2025",
+                    "matches": [
+                        _lfa_match("202624", "2026-09-10 01:00", "H&H Export", "Diriangén", 0, 1, home_id="102", away_id="9149"),
+                        _lfa_match("2996793", "2026-09-07 01:00", "Matagalpa", "Diriangén", 0, 3, home_id="105", away_id="9149"),
+                    ],
+                },
+            })
+        return (404, {"success": False, "message": "Unexpected season"})
+
+    eng = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_provider))
+    bundle = await eng.get_fixture_forms(
+        async_db,
+        home_team="Real Estelí",
+        away_team="Diriangén",
+        home_team_id="8756",
+        away_team_id="9149",
+        target_kickoff_utc=ko,
+        target_external_id="10187439",
+        allow_live_fetch=True,
+        limit=5,
+    )
+    assert bundle["home_form"] == ["W", "W", "W", "W", "W"]
+    assert bundle["home_venue_form"] == ["W", "W", "W", "D", "W"]
+    assert [m["fixture_id"] for m in bundle["home_venue_form_details"]] == ["10175963", "19667", "8755", "172403", "208299"]
+    assert bundle["away_form"] == ["W", "L", "W", "L", "W"]
+    assert bundle["away_venue_form"] == ["W", "W", "W", "W", "W"]
+    assert [m["fixture_id"] for m in bundle["away_venue_form_details"]] == ["9330894", "173420", "2996854", "202624", "2996793"]
+    assert all(m["fixture_id"] not in ("10187439", "999001", "999002") for m in bundle["home_form_details"])
+    assert evaluate_form_readiness(bundle)["readiness"] == "READY"
+    # Verify ancient season 1991/1992 was never queried
+    assert not any("1991" in u or "1993" in u for u in calls)
+
+    # Reuse cached verified history on repeat request (zero additional provider requests)
+    prev_call_count = len(calls)
+    bundle2 = await eng.get_fixture_forms(
+        async_db,
+        home_team="Real Estelí",
+        away_team="Diriangén",
+        home_team_id="8756",
+        away_team_id="9149",
+        target_kickoff_utc=ko,
+        target_external_id="10187439",
+        allow_live_fetch=True,
+        limit=5,
+    )
+    assert len(calls) == prev_call_count
+    assert bundle2["home_form"] == bundle["home_form"]
+    assert bundle2["away_venue_form"] == bundle["away_venue_form"]
+
+
+@pytest.mark.asyncio
+async def test_partial_snapshot_with_http_429_not_suppressed_and_finite_short_history(async_db):
+    """
+    1. A partial DB snapshot (e.g. 2/5 Real Estelí, 2/5 overall + 0/5 away Diriangén)
+       followed by HTTP 429 MUST NOT suppress RATE_LIMITED or fake completeness.
+    2. A team with genuinely <5 eligible matches across bounded seasons stops cleanly.
+    """
+    from main import HistoricalMatch
+
+    async_db.add_all([
+        HistoricalMatch(external_id="10175963", league_id="NIC", home_team="Real Estelí", away_team="H&H Export", home_team_id="8756", away_team_id="102", home_score=4, away_score=0, match_date=datetime(2026, 11, 29, 1, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="10158751", league_id="NIC", home_team="San Marcos", away_team="Real Estelí", home_team_id="103", away_team_id="8756", home_score=0, away_score=1, match_date=datetime(2026, 11, 22, 1, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="10169809", league_id="NIC", home_team="Diriangén", away_team="Matagalpa", home_team_id="9149", away_team_id="105", home_score=4, away_score=0, match_date=datetime(2026, 11, 27, 1, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="10158558", league_id="NIC", home_team="Diriangén", away_team="Managua", home_team_id="9149", away_team_id="101", home_score=0, away_score=1, match_date=datetime(2026, 11, 23, 1, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+    ])
+    await async_db.commit()
+
+    rate_calls = {"n": 0}
+    async def always_429(url):
+        rate_calls["n"] += 1
+        return (429, {"success": False, "message": "Rate limit exceeded"})
+
+    eng = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=always_429))
+    fx = SimpleNamespace(
+        external_id="10187439",
+        home_team="Real Estelí",
+        away_team="Diriangén",
+        home_team_id="8756",
+        away_team_id="9149",
+        league_id="NIC",
+        country="Nicaragua",
+        match_date=datetime(2026, 12, 2, 2, 0, tzinfo=timezone.utc),
+    )
+    res = await eng.hydrate_fixtures_batch(async_db, [fx], allow_live_fetch=True, limit=5)
+    b = res["10187439"]
+    # Partial snapshot + 429 must expose RATE_LIMITED on partial and unavailable rows (never suppressed!)
+    assert b["form_completeness"]["home_overall"]["status"] == "partial"
+    assert b["form_completeness"]["home_overall"]["retrieval_status"] == "partial_provider_error"
+    assert b["form_completeness"]["home_overall"]["error_code"] == "RATE_LIMITED"
+    assert b["form_completeness"]["away_away"]["status"] == "provider_error"
+    assert b["form_completeness"]["away_away"]["error_code"] == "RATE_LIMITED"
+    # Retry bound respected (3 attempts * 2 teams = 6 calls max)
+    assert rate_calls["n"] == 6
+
+    # Genuinely short history (<5 matches) across bounded seasons stops cleanly
+    short_calls = {"n": 0}
+    async def short_history(url):
+        short_calls["n"] += 1
+        if "season=" not in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "season": "2026",
+                    "available_seasons": ["2026", "2025", "2024", "2023", "2022"],
+                    "matches": [_lfa_match("7101", "2026-11-20 15:00", "Small FC", "Other FC", 1, 0, home_id="55001", away_id="55002")],
+                },
+            })
+        return (200, {"success": True, "data": {"season": "old", "matches": []}})
+
+    eng_short = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=short_history))
+    ds = await eng_short.get_team_form(async_db, team_name="Small FC", team_id="55001", allow_live_fetch=True, limit=5)
+    assert ds["verified_count"] == 1
+    assert ds["status"] == "partial"
+    assert ds["retrieval_status"] == "partial_genuine"
+    assert ds["error_code"] is None
+    assert short_calls["n"] <= 4  # initial + max_extra_seasons=3
+
+
+@pytest.mark.asyncio
+async def test_batch_db_load_over_25_teams_never_truncates_and_prediction_determinism(async_db):
+    """
+    Ensure chunked _load_verified_db_matches (>25 teams) retrieves older matches for
+    Real Estelí / Diriangén without truncation, and PredictorService output stays unchanged for complete inputs.
+    """
+    from main import HistoricalMatch, LeagueTable, PredictorService
+
+    rows = [
+        HistoricalMatch(external_id="real_old_1", league_id="NIC", home_team="Real Estelí", away_team="Jalapa", home_team_id="8756", away_team_id="104", home_score=1, away_score=1, match_date=datetime(2026, 10, 16, 1, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="dir_old_1", league_id="NIC", home_team="UNAN", away_team="Diriangén", home_team_id="100", away_team_id="9149", home_score=1, away_score=3, match_date=datetime(2026, 10, 15, 23, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+    ]
+    async_db.add_all(rows)
+    async_db.add_all([
+        LeagueTable(league_id="NIC", team_name="Real Estelí", position=1, played=12, wins=9, draws=2, losses=1, goals_for=28, goals_against=9, goal_difference=19, points=29, last_5_form=""),
+        LeagueTable(league_id="NIC", team_name="Diriangén", position=2, played=12, wins=8, draws=1, losses=3, goals_for=24, goals_against=11, goal_difference=13, points=25, last_5_form=""),
+    ])
+    await async_db.commit()
+
+    eng = TeamFormIntegrityEngine()
+    many_ids = {str(80000 + i) for i in range(40)} | {"8756", "9149"}
+    many_names = {f"Club_{i}" for i in range(40)} | {"Real Estelí", "Diriangén"}
+    loaded = await eng._load_verified_db_matches(async_db, team_ids=many_ids, team_names=many_names)
+    loaded_ids = {r["fixture_id"] for r in loaded}
+    assert "real_old_1" in loaded_ids
+    assert "dir_old_1" in loaded_ids
+
+    # Prediction determinism for identical complete inputs
+    pred = PredictorService()
+    complete_bundle = {
+        "home_form": ["W", "W", "W", "W", "W"],
+        "home_venue_form": ["W", "W", "W", "D", "W"],
+        "away_form": ["W", "L", "W", "L", "W"],
+        "away_venue_form": ["W", "W", "W", "W", "W"],
+        "form_completeness": {
+            "home_overall": {"verified": 5, "requested": 5, "status": "complete", "error_code": None},
+            "home_home": {"verified": 5, "requested": 5, "status": "complete", "error_code": None},
+            "away_overall": {"verified": 5, "requested": 5, "status": "complete", "error_code": None},
+            "away_away": {"verified": 5, "requested": 5, "status": "complete", "error_code": None},
+        },
+    }
+    p1 = await pred.get_probabilities(async_db, "Real Estelí", "Diriangén", "NIC", precomputed_form_bundle=complete_bundle)
+    p2 = await pred.get_probabilities(async_db, "Real Estelí", "Diriangén", "NIC", precomputed_form_bundle=complete_bundle)
+    assert p1["form_readiness"]["readiness"] == "READY"
+    assert p1["confidence_capped"] is False
+    assert p1["home_prob"] == p2["home_prob"]
+    assert p1["draw_prob"] == p2["draw_prob"]
+    assert p1["away_prob"] == p2["away_prob"]
