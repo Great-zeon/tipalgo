@@ -757,10 +757,10 @@ class LeagueTable(Base):
     away_clean_sheet_pct: Mapped[float] = mapped_column(default=0.0)
     home_failed_to_score_pct: Mapped[float] = mapped_column(default=0.0)
     away_failed_to_score_pct: Mapped[float] = mapped_column(default=0.0)
-    home_corners_avg: Mapped[float] = mapped_column(default=5.0)
-    away_corners_avg: Mapped[float] = mapped_column(default=4.5)
-    home_cards_avg: Mapped[float] = mapped_column(default=2.0)
-    away_cards_avg: Mapped[float] = mapped_column(default=2.0)
+    home_corners_avg: Mapped[Optional[float]] = mapped_column(default=None)
+    away_corners_avg: Mapped[Optional[float]] = mapped_column(default=None)
+    home_cards_avg: Mapped[Optional[float]] = mapped_column(default=None)
+    away_cards_avg: Mapped[Optional[float]] = mapped_column(default=None)
     xg_for_home: Mapped[float] = mapped_column(default=0.0)
     xg_against_home: Mapped[float] = mapped_column(default=0.0)
     xg_for_away: Mapped[float] = mapped_column(default=0.0)
@@ -1379,7 +1379,11 @@ class Playbook:
 
     @staticmethod
     def corners_total_edge(home: Dict, away: Dict, line: float, over_odds=None, under_odds=None):
-        total = float(home.get("home_corners_avg") or 5.2) + float(away.get("away_corners_avg") or 4.6)
+        hc = home.get("home_corners_avg")
+        ac = away.get("away_corners_avg")
+        if hc is None or ac is None:
+            return None, None, None
+        total = float(hc) + float(ac)
         po = 1 - sum(math.exp(-total) * (total ** k) / math.factorial(k) for k in range(int(line) + 1))
         if over_odds:
             eo = po - 1/over_odds
@@ -1393,7 +1397,11 @@ class Playbook:
 
     @staticmethod
     def cards_total_edge(home: Dict, away: Dict, line: float, over_odds=None, under_odds=None):
-        total = float(home.get("home_cards_avg") or 2.1) + float(away.get("away_cards_avg") or 2.2)
+        hc = home.get("home_cards_avg")
+        ac = away.get("away_cards_avg")
+        if hc is None or ac is None:
+            return None, None, None
+        total = float(hc) + float(ac)
         po = 1 - sum(math.exp(-total) * (total ** k) / math.factorial(k) for k in range(int(line) + 1))
         if over_odds:
             eo = po - 1/over_odds
@@ -1407,8 +1415,12 @@ class Playbook:
 
     @staticmethod
     def cards_1x2_edge(home: Dict, away: Dict, home_odds: float, draw_odds: float, away_odds: float):
-        hc = float(home.get("home_cards_avg") or 2.1)
-        ac = float(away.get("away_cards_avg") or 2.2)
+        hc_raw = home.get("home_cards_avg")
+        ac_raw = away.get("away_cards_avg")
+        if hc_raw is None or ac_raw is None:
+            return None, None, None
+        hc = float(hc_raw)
+        ac = float(ac_raw)
         if hc - ac > 1.0:
             prob = 0.55
             edge = prob - 1/home_odds
@@ -3050,6 +3062,166 @@ class ResponseBuilder:
             }
         }
 
+    @staticmethod
+    def unavailable(
+        endpoint: str,
+        match: str,
+        reason: str,
+        *,
+        missing_inputs: Optional[List[str]] = None,
+        readiness_status: str = "UNAVAILABLE",
+        error_code: Optional[str] = None,
+    ) -> Dict:
+        return {
+            "pattern_matched": False,
+            "status": "unavailable",
+            "readiness": readiness_status,
+            "prediction_eligible": False,
+            "match": match,
+            "endpoint": endpoint,
+            "selection": None,
+            "probability": None,
+            "edge": None,
+            "odds": None,
+            "confidence": None,
+            "unavailable_reason": reason,
+            "missing_inputs": list(missing_inputs or []),
+            "error_code": error_code,
+            "message": reason,
+            "explanation": {
+                "headline": "Prediction Unavailable — Required Inputs Not Ready",
+                "rule": reason,
+                "drivers": list(missing_inputs or [reason]),
+                "stats": f"Readiness: {readiness_status}",
+                "risks": ["Prediction withheld to prevent unverified output"],
+            },
+        }
+
+
+ENDPOINT_READINESS_CONTRACTS: Dict[str, Dict[str, bool]] = {
+    "home_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "draw": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "away_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "double_chance": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "over_1_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "over_2_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "over_3_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "btts_yes": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "btts_no": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "ht_result": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "win_to_nil": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "correct_score": {"overall_form": False, "venue_form": False, "standings": True, "odds": False, "corners": False, "cards": False, "goals_stats": True},
+    "corners_total": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": True, "cards": False, "goals_stats": False},
+    "corners_1x2": {"overall_form": False, "venue_form": False, "standings": True, "odds": False, "corners": True, "cards": False, "goals_stats": False},
+    "cards_total": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": True, "goals_stats": False},
+    "cards_1x2": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": True, "goals_stats": False},
+    "goal_both_halves": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "team_total_goals": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "btts_over_2_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "away_underdog": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "fade_underdog": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "form_gap": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "underdog_trap": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "ml_predictor": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "super_tips": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "sure_bet": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "straight_home_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "team_to_score": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "batch_scan": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "accumulator": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "no_three_goals": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "strong_home_dc": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "value_screener": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+}
+
+
+def evaluate_endpoint_readiness(
+    endpoint: str,
+    match: str,
+    *,
+    probs: Optional[Dict[str, Any]] = None,
+    home_s: Optional[Dict[str, Any]] = None,
+    away_s: Optional[Dict[str, Any]] = None,
+    required_odds: Optional[Dict[str, Any]] = None,
+    require_any_odds: bool = False,
+) -> Optional[Dict[str, Any]]:
+    """
+    Shared endpoint-specific readiness guard.
+    Returns a ResponseBuilder.unavailable(...) dict if any required input for `endpoint`
+    is missing, invalid, stale-unconfirmed, or failed provider retrieval; returns None if ready.
+    """
+    contract = ENDPOINT_READINESS_CONTRACTS.get(endpoint, {})
+    missing: List[str] = []
+    err_code: Optional[str] = None
+    readiness_status = "UNAVAILABLE"
+
+    if contract.get("overall_form"):
+        p = probs or {}
+        r_info = p.get("form_readiness") or {}
+        err_code = r_info.get("provider_error_code")
+        eligible = p.get("prediction_eligible")
+        if eligible is False or r_info.get("readiness") == "UNAVAILABLE":
+            for m_item in (r_info.get("missing_inputs") or []):
+                missing.append(m_item)
+            if r_info.get("stale_unconfirmed"):
+                readiness_status = "STALE_UNCONFIRMED"
+                missing.append("freshness_unconfirmed")
+            elif err_code:
+                readiness_status = "PROVIDER_ERROR"
+            if not missing:
+                missing.append("verified_overall_form")
+
+    h_info = home_s if home_s is not None else ((probs or {}).get("home_info") or {})
+    a_info = away_s if away_s is not None else ((probs or {}).get("away_info") or {})
+
+    if contract.get("standings"):
+        if not h_info:
+            missing.append("home_standings")
+        if not a_info:
+            missing.append("away_standings")
+
+    if contract.get("goals_stats"):
+        if h_info and (h_info.get("played") in (None, 0) or h_info.get("goals_for") is None or h_info.get("goals_against") is None):
+            missing.append("home_goals_stats")
+        if a_info and (a_info.get("played") in (None, 0) or a_info.get("goals_for") is None or a_info.get("goals_against") is None):
+            missing.append("away_goals_stats")
+
+    if contract.get("corners"):
+        if not h_info or h_info.get("home_corners_avg") is None:
+            missing.append("home_corners_avg")
+        if not a_info or a_info.get("away_corners_avg") is None:
+            missing.append("away_corners_avg")
+
+    if contract.get("cards"):
+        if not h_info or h_info.get("home_cards_avg") is None:
+            missing.append("home_cards_avg")
+        if not a_info or a_info.get("away_cards_avg") is None:
+            missing.append("away_cards_avg")
+
+    if contract.get("odds") and required_odds is not None:
+        if require_any_odds:
+            valid_any = any(v is not None and float(v) > 1.0 for v in required_odds.values() if v is not None)
+            if not valid_any:
+                missing.append("market_odds")
+        else:
+            for k, v in required_odds.items():
+                if v is None or float(v) <= 1.0:
+                    missing.append(f"odds:{k}")
+
+    if missing:
+        reason = f"Prediction unavailable for {endpoint}: missing/unverified {', '.join(missing)}"
+        if err_code:
+            reason += f" (provider error: {err_code})"
+        return ResponseBuilder.unavailable(
+            endpoint,
+            match,
+            reason,
+            missing_inputs=missing,
+            readiness_status=readiness_status,
+            error_code=err_code,
+        )
+    return None
+
 def with_recent_matches(func):
     @wraps(func)
     async def wrapper(db, predictor, home_team, away_team, *args, **kwargs):
@@ -3173,7 +3345,10 @@ async def generate_home_win_tip(db, predictor, home_team, away_team, league_id, 
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except Exception as e:
         logger.error(f"generate_home_win_tip error: {e}", exc_info=True)
-        return ResponseBuilder.failure("home_win", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("home_win", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("home_win", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds})
+    if guard is not None:
+        return guard
     home_prob = probs["home_prob"]
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
@@ -3208,6 +3383,9 @@ async def generate_home_win_tip(db, predictor, home_team, away_team, league_id, 
 @with_recent_matches
 async def generate_draw_tip(db, predictor, home_team, away_team, league_id, draw_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("draw", f"{home_team} vs {away_team}", probs=probs, required_odds={"draw_odds": draw_odds})
+    if guard is not None:
+        return guard
     draw_prob = probs["draw_prob"]
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
@@ -3236,6 +3414,9 @@ async def generate_draw_tip(db, predictor, home_team, away_team, league_id, draw
 @with_recent_matches
 async def generate_away_win_tip(db, predictor, home_team, away_team, league_id, away_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("away_win", f"{home_team} vs {away_team}", probs=probs, required_odds={"away_odds": away_odds})
+    if guard is not None:
+        return guard
     away_prob = probs["away_prob"]
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
@@ -3268,7 +3449,13 @@ async def generate_double_chance_tip(db, predictor, home_team, away_team, league
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("double_chance", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("double_chance", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness(
+        "double_chance", f"{home_team} vs {away_team}", probs=probs,
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+    )
+    if guard is not None:
+        return guard
     table = await fetch_league_table(db, league_id)
     home_info = table.get(home_team, {})
     away_info = table.get(away_team, {})
@@ -3337,6 +3524,9 @@ async def generate_double_chance_tip(db, predictor, home_team, away_team, league
 @with_recent_matches
 async def generate_over_1_5_tip(db, predictor, home_team, away_team, league_id, over_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("over_1_5", f"{home_team} vs {away_team}", probs=probs, required_odds={"over_odds": over_odds})
+    if guard is not None:
+        return guard
     prob = probs["all_probs"]["over_1_5"]
     edge = prob - 1/over_odds
     if edge < 0.04:
@@ -3348,6 +3538,9 @@ async def generate_over_1_5_tip(db, predictor, home_team, away_team, league_id, 
 @with_recent_matches
 async def generate_over_2_5_tip(db, predictor, home_team, away_team, league_id, over_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("over_2_5", f"{home_team} vs {away_team}", probs=probs, required_odds={"over_odds": over_odds})
+    if guard is not None:
+        return guard
     prob_over = probs["all_probs"]["over_2_5"]
     table = await fetch_league_table(db, league_id)
     home_info = table.get(home_team, {})
@@ -3385,6 +3578,9 @@ async def generate_over_2_5_tip(db, predictor, home_team, away_team, league_id, 
 @with_recent_matches
 async def generate_over_3_5_tip(db, predictor, home_team, away_team, league_id, over_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("over_3_5", f"{home_team} vs {away_team}", probs=probs, required_odds={"over_odds": over_odds})
+    if guard is not None:
+        return guard
     prob = probs["all_probs"]["over_3_5"]
     prob += Playbook.over35_boost(probs["home_pos"], probs["away_pos"])
     edge = prob - 1/over_odds
@@ -3397,6 +3593,9 @@ async def generate_over_3_5_tip(db, predictor, home_team, away_team, league_id, 
 @with_recent_matches
 async def generate_btts_yes_tip(db, predictor, home_team, away_team, league_id, btts_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("btts_yes", f"{home_team} vs {away_team}", probs=probs, required_odds={"btts_odds": btts_odds})
+    if guard is not None:
+        return guard
     prob = probs["all_probs"]["btts_yes"]
     edge = prob - 1/btts_odds
     if edge < 0.04:
@@ -3408,6 +3607,9 @@ async def generate_btts_yes_tip(db, predictor, home_team, away_team, league_id, 
 @with_recent_matches
 async def generate_btts_no_tip(db, predictor, home_team, away_team, league_id, btts_no_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("btts_no", f"{home_team} vs {away_team}", probs=probs, required_odds={"btts_no_odds": btts_no_odds})
+    if guard is not None:
+        return guard
     table = await fetch_league_table(db, league_id)
     home_info = table.get(home_team, {})
     away_info = table.get(away_team, {})
@@ -3437,6 +3639,12 @@ async def generate_btts_no_tip(db, predictor, home_team, away_team, league_id, b
 @with_recent_matches
 async def generate_ht_result_tip(db, predictor, home_team, away_team, league_id, h_odds, d_odds, a_odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness(
+        "ht_result", f"{home_team} vs {away_team}", probs=probs,
+        required_odds={"h_odds": h_odds, "d_odds": d_odds, "a_odds": a_odds},
+    )
+    if guard is not None:
+        return guard
     res = Playbook.ht_result_edges(probs["all_probs"], h_odds, d_odds, a_odds)
     if res is None:
         return ResponseBuilder.failure("ht_result", f"{home_team} vs {away_team}", "No edge")
@@ -3449,6 +3657,9 @@ async def generate_ht_result_tip(db, predictor, home_team, away_team, league_id,
 @with_recent_matches
 async def generate_win_to_nil_tip(db, predictor, home_team, away_team, league_id, odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("win_to_nil", f"{home_team} vs {away_team}", probs=probs, required_odds={"odds": odds})
+    if guard is not None:
+        return guard
     prob, sel = Playbook.win_to_nil_choice(probs["all_probs"], home_team, away_team)
     edge = prob - 1/odds
     if edge < 0.04:
@@ -3460,6 +3671,9 @@ async def generate_win_to_nil_tip(db, predictor, home_team, away_team, league_id
 @with_recent_matches
 async def generate_correct_score_tip(db, predictor, home_team, away_team, league_id, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("correct_score", f"{home_team} vs {away_team}", probs=probs)
+    if guard is not None:
+        return guard
     top3 = Playbook.correct_score_top3(probs["expected_goals"]["home"], probs["expected_goals"]["away"])
     candidates = [
         {"score": s, "selection": s, "probability": round(p*100, 1), "odds": round(max(4.20, min(26.0, 0.92 / max(0.03, p))), 2)}
@@ -3479,16 +3693,20 @@ async def generate_corners_total_tip(db, predictor, home_team, away_team, league
     away_res = resolve_team_name(away_team, tbl)
     home_s = tbl.get(home_res, {}) if home_res else {}
     away_s = tbl.get(away_res, {}) if away_res else {}
-    if not home_s or not away_s:
-        raise InsufficientDataError(f"Insufficient verified historical data available for fixture ({home_team} vs {away_team}) in league {league_id}.")
     eff_over = over_odds if (over_odds and over_odds > 1.0) else (1.88 if not under_odds else None)
     eff_under = under_odds if (under_odds and under_odds > 1.0) else (1.92 if not over_odds else None)
+    guard = evaluate_endpoint_readiness(
+        "corners_total", f"{home_team} vs {away_team}", home_s=home_s, away_s=away_s,
+        required_odds={"over_odds": eff_over, "under_odds": eff_under}, require_any_odds=True,
+    )
+    if guard is not None:
+        return guard
     prob, edge, side = Playbook.corners_total_edge(home_s, away_s, line, eff_over, eff_under)
     if prob is None:
         return ResponseBuilder.failure("corners_total", f"{home_team} vs {away_team}", "No edge")
     odds = eff_over if side == "over" else eff_under
     stake = _calculate_kelly_stake(prob, odds, bankroll)
-    total_exp = float(home_s.get('home_corners_avg') or 5.2) + float(away_s.get('away_corners_avg') or 4.6)
+    total_exp = float(home_s['home_corners_avg']) + float(away_s['away_corners_avg'])
     return ResponseBuilder.success("corners_total", f"{home_team} vs {away_team}", f"Corners {side} {line}",
                                    prob*100, edge*100, odds, stake, "MEDIUM", 
                                    ExplanationEngine.build(f"Corners {side} {line}", [f"Total: {total_exp:.2f}", f"Edge: {edge*100:.1f}%"], [], personality_mode=personality_mode, locale=locale, scenario=get_scenario(edge, prob)))
@@ -3500,10 +3718,11 @@ async def generate_corners_1x2_tip(db, predictor, home_team, away_team, league_i
     away_res = resolve_team_name(away_team, tbl)
     home_s = tbl.get(home_res, {}) if home_res else {}
     away_s = tbl.get(away_res, {}) if away_res else {}
-    if not home_s or not away_s:
-        raise InsufficientDataError(f"Insufficient verified historical data available for fixture ({home_team} vs {away_team}) in league {league_id}.")
-    hc = float(home_s.get("home_corners_avg") or 5.2)
-    ac = float(away_s.get("away_corners_avg") or 4.6)
+    guard = evaluate_endpoint_readiness("corners_1x2", f"{home_team} vs {away_team}", home_s=home_s, away_s=away_s)
+    if guard is not None:
+        return guard
+    hc = float(home_s["home_corners_avg"])
+    ac = float(away_s["away_corners_avg"])
     tot_c = max(0.5, hc + ac)
     if hc > ac:
         winner = "home"
@@ -3527,16 +3746,20 @@ async def generate_cards_total_tip(db, predictor, home_team, away_team, league_i
     away_res = resolve_team_name(away_team, tbl)
     home_s = tbl.get(home_res, {}) if home_res else {}
     away_s = tbl.get(away_res, {}) if away_res else {}
-    if not home_s or not away_s:
-        raise InsufficientDataError(f"Insufficient verified historical data available for fixture ({home_team} vs {away_team}) in league {league_id}.")
     eff_over = over_odds if (over_odds and over_odds > 1.0) else (1.85 if not under_odds else None)
     eff_under = under_odds if (under_odds and under_odds > 1.0) else (1.92 if not over_odds else None)
+    guard = evaluate_endpoint_readiness(
+        "cards_total", f"{home_team} vs {away_team}", home_s=home_s, away_s=away_s,
+        required_odds={"over_odds": eff_over, "under_odds": eff_under}, require_any_odds=True,
+    )
+    if guard is not None:
+        return guard
     prob, edge, side = Playbook.cards_total_edge(home_s, away_s, line, eff_over, eff_under)
     if prob is None:
         return ResponseBuilder.failure("cards_total", f"{home_team} vs {away_team}", "No edge")
     odds = eff_over if side == "over" else eff_under
     stake = _calculate_kelly_stake(prob, odds, bankroll)
-    total_c = float(home_s.get('home_cards_avg') or 2.1) + float(away_s.get('away_cards_avg') or 2.2)
+    total_c = float(home_s['home_cards_avg']) + float(away_s['away_cards_avg'])
     return ResponseBuilder.success("cards_total", f"{home_team} vs {away_team}", f"Cards {side} {line}",
                                    prob*100, edge*100, odds, stake, "MEDIUM", 
                                    ExplanationEngine.build(f"Cards {side} {line}", [f"Total: {total_c:.2f}", f"Edge: {edge*100:.1f}%"], [], personality_mode=personality_mode, locale=locale, scenario=get_scenario(edge, prob)))
@@ -3548,8 +3771,12 @@ async def generate_cards_1x2_tip(db, predictor, home_team, away_team, league_id,
     away_res = resolve_team_name(away_team, tbl)
     home_s = tbl.get(home_res, {}) if home_res else {}
     away_s = tbl.get(away_res, {}) if away_res else {}
-    if not home_s or not away_s:
-        raise InsufficientDataError(f"Insufficient verified historical data available for fixture ({home_team} vs {away_team}) in league {league_id}.")
+    guard = evaluate_endpoint_readiness(
+        "cards_1x2", f"{home_team} vs {away_team}", home_s=home_s, away_s=away_s,
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+    )
+    if guard is not None:
+        return guard
     prob, edge, sel = Playbook.cards_1x2_edge(home_s, away_s, home_odds, draw_odds, away_odds)
     if prob is None:
         return ResponseBuilder.failure("cards_1x2", f"{home_team} vs {away_team}", "No edge")
@@ -3557,11 +3784,14 @@ async def generate_cards_1x2_tip(db, predictor, home_team, away_team, league_id,
     stake = _calculate_kelly_stake(prob, odds, bankroll)
     return ResponseBuilder.success("cards_1x2", f"{home_team} vs {away_team}", f"Cards {sel} win",
                                    prob*100, edge*100, odds, stake, "MEDIUM", 
-                                   ExplanationEngine.build(f"Cards {sel} win", [f"Home cards: {home_s.get('home_cards_avg') or 2.1}", f"Away cards: {away_s.get('away_cards_avg') or 2.2}", f"Edge: {edge*100:.1f}%"], [], personality_mode=personality_mode, locale=locale, scenario=get_scenario(edge, prob)))
+                                   ExplanationEngine.build(f"Cards {sel} win", [f"Home cards: {home_s['home_cards_avg']}", f"Away cards: {away_s['away_cards_avg']}", f"Edge: {edge*100:.1f}%"], [], personality_mode=personality_mode, locale=locale, scenario=get_scenario(edge, prob)))
 
 @with_recent_matches
 async def generate_goal_both_halves_tip(db, predictor, home_team, away_team, league_id, odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("goal_both_halves", f"{home_team} vs {away_team}", probs=probs, required_odds={"odds": odds})
+    if guard is not None:
+        return guard
     prob = Playbook.goal_both_halves_prob(probs["expected_goals"]["total"])
     edge = prob - 1/odds
     if edge < 0.04:
@@ -3574,9 +3804,15 @@ async def generate_goal_both_halves_tip(db, predictor, home_team, away_team, lea
 @with_recent_matches
 async def generate_team_total_tip(db, predictor, home_team, away_team, league_id, target_team, venue, line, over_odds=None, under_odds=None, bankroll=None, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
-    team_xg = probs["expected_goals"]["home"] if venue == "home" else probs["expected_goals"]["away"]
     eff_over = over_odds if (over_odds and over_odds > 1.0) else (1.88 if not under_odds else None)
     eff_under = under_odds if (under_odds and under_odds > 1.0) else (1.92 if not over_odds else None)
+    guard = evaluate_endpoint_readiness(
+        "team_total_goals", f"{home_team} vs {away_team}", probs=probs,
+        required_odds={"over_odds": eff_over, "under_odds": eff_under}, require_any_odds=True,
+    )
+    if guard is not None:
+        return guard
+    team_xg = probs["expected_goals"]["home"] if venue == "home" else probs["expected_goals"]["away"]
     prob, edge, side = Playbook.team_total_edge(team_xg, line, eff_over, eff_under)
     if prob is None:
         return ResponseBuilder.failure("team_total", f"{home_team} vs {away_team}", "No edge")
@@ -3589,6 +3825,9 @@ async def generate_team_total_tip(db, predictor, home_team, away_team, league_id
 @with_recent_matches
 async def generate_btts_over_2_5_tip(db, predictor, home_team, away_team, league_id, odds, bankroll, personality_mode="PROFESSIONAL", locale="NG"):
     probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
+    guard = evaluate_endpoint_readiness("btts_over_2_5", f"{home_team} vs {away_team}", probs=probs, required_odds={"odds": odds})
+    if guard is not None:
+        return guard
     prob = Playbook.btts_over_2_5_prob(probs["all_probs"])
     edge = prob - 1/odds
     if edge < 0.04:
@@ -3603,7 +3842,10 @@ async def generate_away_underdog_tip(db, predictor, home_team, away_team, league
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("away_underdog", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("away_underdog", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("away_underdog", f"{home_team} vs {away_team}", probs=probs, required_odds={"away_odds": away_odds})
+    if guard is not None:
+        return guard
     away_prob = probs["away_prob"]
     implied = 1 / away_odds
     edge = away_prob - implied
@@ -3627,7 +3869,10 @@ async def generate_fade_underdog_tip(db, predictor, home_team, away_team, league
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("fade_underdog", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("fade_underdog", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("fade_underdog", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     if home_odds < away_odds:
         favorite = "home"; fav_odds = home_odds; fav_prob = probs["home_prob"]
         underdog = away_team; underdog_prob = probs["away_prob"]
@@ -3659,7 +3904,10 @@ async def generate_form_gap_tip(db, predictor, home_team, away_team, league_id, 
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("form_gap", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("form_gap", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("form_gap", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
     home_score = compute_form_score(home_form)
@@ -3693,7 +3941,10 @@ async def generate_underdog_trap_tip(db, predictor, home_team, away_team, league
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("underdog_trap", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("underdog_trap", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("underdog_trap", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
     sub_result = SubStrategyDetector.detect_all(home_odds, away_odds, home_form, away_form)
@@ -3726,7 +3977,10 @@ async def generate_ml_predictor_tip(db, predictor, home_team, away_team, league_
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("ml_predictor", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("ml_predictor", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("ml_predictor", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     outcomes = [
         ("home", probs["home_prob"], home_odds, f"{home_team} Win"),
         ("draw", probs["draw_prob"], draw_odds, "Draw"),
@@ -3760,7 +4014,10 @@ async def generate_super_tips_tip(db, predictor, home_team, away_team, league_id
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("super_tips", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("super_tips", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("super_tips", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
     sub_result = SubStrategyDetector.detect_all(home_odds, away_odds, home_form, away_form)
@@ -3826,7 +4083,13 @@ async def generate_sure_bet_tip(db, predictor, home_team, away_team, league_id,
     try:
         probs_data = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("sure_bet", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("sure_bet", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness(
+        "sure_bet", f"{home_team} vs {away_team}", probs=probs_data,
+        required_odds=dict(market_odds or {}), require_any_odds=True,
+    )
+    if guard is not None:
+        return guard
     all_probs = probs_data.get("all_probs", {})
     if not all_probs:
         return ResponseBuilder.failure("sure_bet", f"{home_team} vs {away_team}", "Could not compute probabilities")
@@ -3886,7 +4149,10 @@ async def generate_straight_home_win_tip(db, predictor, home_team, away_team, le
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("straight_home_win", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("straight_home_win", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness("straight_home_win", f"{home_team} vs {away_team}", probs=probs, required_odds={"home_odds": home_odds, "away_odds": away_odds})
+    if guard is not None:
+        return guard
     home_prob = probs["home_prob"]
     home_form = probs.get("home_form_raw", "")
     away_form = probs.get("away_form_raw", "")
@@ -3954,7 +4220,13 @@ async def generate_no_three_goals_tip(db, predictor, home_team, away_team, leagu
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("no_three_goals", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("no_three_goals", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness(
+        "no_three_goals", f"{home_team} vs {away_team}", probs=probs,
+        required_odds={"home_odds": home_odds, "away_odds": away_odds, "no_three_odds": no_three_odds},
+    )
+    if guard is not None:
+        return guard
     
     table = await fetch_league_table(db, league_id)
     home_info = table.get(home_team, {})
@@ -3998,7 +4270,13 @@ async def generate_strong_home_dc_tip(db, predictor, home_team, away_team, leagu
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
     except ValueError as e:
-        return ResponseBuilder.failure("strong_home_dc", f"{home_team} vs {away_team}", str(e))
+        return ResponseBuilder.unavailable("strong_home_dc", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
+    guard = evaluate_endpoint_readiness(
+        "strong_home_dc", f"{home_team} vs {away_team}", probs=probs,
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+    )
+    if guard is not None:
+        return guard
 
     table = await fetch_league_table(db, league_id)
     home_info = table.get(home_team, {})
@@ -4042,8 +4320,33 @@ async def generate_team_to_score_tip(db, predictor, home_team, away_team, league
     away_res = resolve_team_name(away_team, table)
     home_info = table.get(home_res, {}) if home_res else {}
     away_info = table.get(away_res, {}) if away_res else {}
-    if not home_info or not away_info:
-        raise InsufficientDataError(f"Insufficient verified historical data available for fixture ({home_team} vs {away_team}) in league {league_id}.")
+    from team_form_integrity_service import get_team_form_integrity_engine, evaluate_form_readiness
+    integrity_engine = get_team_form_integrity_engine()
+    form_bundle = await integrity_engine.get_fixture_forms(
+        db,
+        home_team=home_team,
+        away_team=away_team,
+        league_id=league_id,
+        allow_live_fetch=True,
+        limit=5,
+    )
+    readiness_info = evaluate_form_readiness(form_bundle)
+    guard = evaluate_endpoint_readiness(
+        "team_to_score",
+        f"{home_team} vs {away_team}",
+        probs={
+            "form_readiness": readiness_info,
+            "prediction_eligible": readiness_info["eligible_for_prediction"],
+            "home_info": home_info,
+            "away_info": away_info,
+        },
+        home_s=home_info,
+        away_s=away_info,
+        required_odds={"home_odds": home_odds, "away_odds": away_odds},
+    )
+    if guard is not None:
+        return guard
+
     h2h_data = await get_h2h_with_scoring(db, home_team, away_team)
     match_result = await db.execute(
         select(HistoricalMatch).where(
@@ -4051,6 +4354,18 @@ async def generate_team_to_score_tip(db, predictor, home_team, away_team, league
         ).order_by(HistoricalMatch.match_date.desc()).limit(1)
     )
     match_data = match_result.scalar_one_or_none()
+    verified_forms = {
+        True: {
+            "form_str": "".join(form_bundle.get("home_form") or []),
+            "scored": [int(d.get("team_goals", 0)) for d in (form_bundle.get("home_form_details") or [])],
+            "opp_conceded": [int(d.get("opp_goals", 0)) for d in (form_bundle.get("away_form_details") or [])],
+        },
+        False: {
+            "form_str": "".join(form_bundle.get("away_form") or []),
+            "scored": [int(d.get("team_goals", 0)) for d in (form_bundle.get("away_form_details") or [])],
+            "opp_conceded": [int(d.get("opp_goals", 0)) for d in (form_bundle.get("home_form_details") or [])],
+        },
+    }
     candidates = []
     for target_is_home in [True, False]:
         team = home_team if target_is_home else away_team
@@ -4059,8 +4374,11 @@ async def generate_team_to_score_tip(db, predictor, home_team, away_team, league
         opponent_info = away_info if target_is_home else home_info
         team_odds_val = home_odds if target_is_home else away_odds
         opponent_odds_val = away_odds if target_is_home else home_odds
-        analysis = _analyze_scoring(team, opponent, target_is_home, team_info, opponent_info,
-                                    team_odds_val, opponent_odds_val, h2h_data, match_data, target_is_home)
+        analysis = _analyze_scoring(
+            team, opponent, target_is_home, team_info, opponent_info,
+            team_odds_val, opponent_odds_val, h2h_data, match_data, target_is_home,
+            verified_ctx=verified_forms[target_is_home],
+        )
         if analysis['confidence']['qualified']:
             p_score = max(0.35, min(0.92, analysis['confidence']['percent'] / 100.0))
             tts_odds = round(max(1.08, min(2.40, 1.0 / (p_score * 0.94))), 2)
@@ -4097,51 +4415,58 @@ async def generate_team_to_score_tip(db, predictor, home_team, away_team, league
         criteria_breakdown=candidates[0]['criteria_breakdown'],
         candidates=candidates)
 
-def _analyze_scoring(team, opponent, is_home, team_info, opponent_info, team_odds, opponent_odds, h2h_data, match_data, target_is_home):
+def _analyze_scoring(team, opponent, is_home, team_info, opponent_info, team_odds, opponent_odds, h2h_data, match_data, target_is_home, verified_ctx=None):
     criteria = []
-    team_form = team_info.get('last_5_form', '')
+    v_ctx = verified_ctx or {}
+    team_form = v_ctx.get("form_str", "")
+    v_scored = v_ctx.get("scored") or []
+    v_opp_conceded = v_ctx.get("opp_conceded") or []
     try:
         if target_is_home:
-            recent_goals = json.loads(match_data.home_recent_goals_scored) if match_data and match_data.home_recent_goals_scored else [1.5]*5
+            recent_goals = json.loads(match_data.home_recent_goals_scored) if match_data and match_data.home_recent_goals_scored else v_scored
         else:
-            recent_goals = json.loads(match_data.away_recent_goals_scored) if match_data and match_data.away_recent_goals_scored else [1.5]*5
-    except: recent_goals = [1.5]*5
+            recent_goals = json.loads(match_data.away_recent_goals_scored) if match_data and match_data.away_recent_goals_scored else v_scored
+    except Exception:
+        recent_goals = v_scored
     try:
         if target_is_home:
-            opponent_conceded = json.loads(match_data.away_recent_goals_conceded) if match_data and match_data.away_recent_goals_conceded else [1.5]*5
+            opponent_conceded = json.loads(match_data.away_recent_goals_conceded) if match_data and match_data.away_recent_goals_conceded else v_opp_conceded
         else:
-            opponent_conceded = json.loads(match_data.home_recent_goals_conceded) if match_data and match_data.home_recent_goals_conceded else [1.5]*5
-    except: opponent_conceded = [1.5]*5
-    avg_goals = sum(recent_goals)/len(recent_goals)
-    opp_avg_conceded = sum(opponent_conceded)/len(opponent_conceded)
+            opponent_conceded = json.loads(match_data.home_recent_goals_conceded) if match_data and match_data.home_recent_goals_conceded else v_opp_conceded
+    except Exception:
+        opponent_conceded = v_opp_conceded
+    avg_goals = sum(recent_goals) / len(recent_goals) if recent_goals else 0.0
+    opp_avg_conceded = sum(opponent_conceded) / len(opponent_conceded) if opponent_conceded else 0.0
     form_counts = count_form_results(team_form)
     fs = min(15, form_counts['wins']*4 + avg_goals*2)
     criteria.append(ConfidenceScorer.create_criterion("Current Form & Goals", fs>=8, fs, 15, f"{form_counts['wins']}W/{form_counts['losses']}L, Avg {avg_goals:.1f} goals"))
     tp, op = team_info.get('position',10), opponent_info.get('position',10)
     ps = min(15, max(0, (op-tp)*1.5))
     criteria.append(ConfidenceScorer.create_criterion("League Position", tp<op, ps, 15, f"#{tp} vs #{op}"))
-    tgf, ogf = team_info.get('goals_for',30), opponent_info.get('goals_for',30)
-    tga, oga = team_info.get('goals_against',30), opponent_info.get('goals_against',30)
+    tgf, ogf = team_info.get('goals_for', 0), opponent_info.get('goals_for', 0)
+    tga, oga = team_info.get('goals_against', 0), opponent_info.get('goals_against', 0)
     gs = min(15, max(0, (tgf-ogf)*0.5 + (oga-tga)*0.5))
     criteria.append(ConfidenceScorer.create_criterion("GF/GA Advantage", tgf>ogf and tga<oga, gs, 15, f"GF {tgf}vs{ogf}, GA {tga}vs{oga}"))
-    sr = (match_data.home_home_scoring_rate if target_is_home else match_data.away_away_scoring_rate) if match_data else (0.75 if target_is_home else 0.65)
+    derived_sr = (sum(1 for g in recent_goals if g > 0) / len(recent_goals)) if recent_goals else 0.0
+    derived_cr = (sum(1 for g in opponent_conceded if g > 0) / len(opponent_conceded)) if opponent_conceded else 0.0
+    sr = (match_data.home_home_scoring_rate if target_is_home else match_data.away_away_scoring_rate) if (match_data and (match_data.home_home_scoring_rate if target_is_home else match_data.away_away_scoring_rate) is not None) else derived_sr
     srs = min(20, sr*20)
     criteria.append(ConfidenceScorer.create_criterion(f"{'Home' if is_home else 'Away'} Scoring Rate", sr>=0.65, srs, 20, f"Scores in {sr*100:.0f}%"))
-    cr = (match_data.away_away_conceding_rate if target_is_home else match_data.home_home_conceding_rate) if match_data else 0.70
+    cr = (match_data.away_away_conceding_rate if target_is_home else match_data.home_home_conceding_rate) if (match_data and (match_data.away_away_conceding_rate if target_is_home else match_data.home_home_conceding_rate) is not None) else derived_cr
     crs = min(20, cr*20)
     criteria.append(ConfidenceScorer.create_criterion("Opponent Conceding Rate", cr>=0.60, crs, 20, f"Concedes in {cr*100:.0f}%"))
     h2h_scored = sum(1 for h in h2h_data if h.get('target_scored'))
-    h2h_total = len(h2h_data) or 5
-    hs = min(15, (h2h_scored/max(1,h2h_total))*15)
-    criteria.append(ConfidenceScorer.create_criterion("H2H Scoring", h2h_scored>=h2h_total*0.6, hs, 15, f"Scored in {h2h_scored}/{h2h_total}"))
+    h2h_total = len(h2h_data) or 0
+    hs = min(15, (h2h_scored / h2h_total) * 15) if h2h_total > 0 else 0.0
+    criteria.append(ConfidenceScorer.create_criterion("H2H Scoring", h2h_total > 0 and h2h_scored>=h2h_total*0.6, hs, 15, f"Scored in {h2h_scored}/{h2h_total}"))
     ms = min(10, avg_goals*2 + opp_avg_conceded*1.5)
     criteria.append(ConfidenceScorer.create_criterion("Momentum vs Frailty", avg_goals>=1.5 and opp_avg_conceded>=1.5, ms, 10, f"Scored {avg_goals:.1f} vs conceded {opp_avg_conceded:.1f}"))
-    poss = (match_data.home_possession_avg if target_is_home else match_data.away_possession_avg) if match_data else 50
-    poss_s = 5 if poss>48 else 0
-    criteria.append(ConfidenceScorer.create_criterion("Possession >48%", poss>48, poss_s, 5, f"{poss:.0f}%"))
-    shots = (match_data.home_shots_per_game if target_is_home else match_data.away_shots_per_game) if match_data else 12
-    shot_s = 5 if shots>12 else 0
-    criteria.append(ConfidenceScorer.create_criterion("Shots >12/game", shots>12, shot_s, 5, f"{shots:.1f}/game"))
+    poss = (match_data.home_possession_avg if target_is_home else match_data.away_possession_avg) if match_data else None
+    poss_s = 5 if (poss is not None and poss > 48) else 0
+    criteria.append(ConfidenceScorer.create_criterion("Possession >48%", bool(poss is not None and poss > 48), poss_s, 5, f"{poss:.0f}%" if poss is not None else "N/A"))
+    shots = (match_data.home_shots_per_game if target_is_home else match_data.away_shots_per_game) if match_data else None
+    shot_s = 5 if (shots is not None and shots > 12) else 0
+    criteria.append(ConfidenceScorer.create_criterion("Shots >12/game", bool(shots is not None and shots > 12), shot_s, 5, f"{shots:.1f}/game" if shots is not None else "N/A"))
     odds_s = 3 if team_odds<=3.0 else 0
     criteria.append(ConfidenceScorer.create_criterion("Odds ≤3.0", team_odds<=3.0, odds_s, 3, f"@{team_odds:.2f}"))
     no_bb = not check_back_to_back_losses(team_form)
@@ -4172,26 +4497,34 @@ async def generate_value_screener_tip(db, predictor, home_team, away_team, leagu
     # Pre-calculate base probabilities and market odds for consistent reporting on PASS
     try:
         base_probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
-        base_home_prob = base_probs.get("home_prob", 0.50)
-        base_home_edge = base_home_prob - (1.0 / home_odds if home_odds > 0 else 0.0)
-        base_extra = {
-            "probability": round(base_home_prob * 100, 1),
-            "edge": round(base_home_edge * 100, 2),
-            "odds": round(home_odds, 2),
-            "stake": 0,
-            "stake_suggestion": "₦0",
-            "selection": "PASS (NO VALUE)",
-            "recommendation": "PASS (NO VALUE)",
-            "confidence": "PASS",
-            "full_probabilities": {
-                "home": round(base_probs.get("home_prob", 0.33) * 100, 1),
-                "draw": round(base_probs.get("draw_prob", 0.33) * 100, 1),
-                "away": round(base_probs.get("away_prob", 0.33) * 100, 1)
-            },
-            "recent_matches": {"home": home_recent, "away": away_recent}
-        }
-    except Exception:
-        base_extra = {}
+    except Exception as e:
+        return ResponseBuilder.unavailable(
+            "value_screener", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"]
+        )
+    guard = evaluate_endpoint_readiness(
+        "value_screener", f"{home_team} vs {away_team}", probs=base_probs,
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+    )
+    if guard is not None:
+        return guard
+    base_home_prob = base_probs.get("home_prob", 0.50)
+    base_home_edge = base_home_prob - (1.0 / home_odds if home_odds > 0 else 0.0)
+    base_extra = {
+        "probability": round(base_home_prob * 100, 1),
+        "edge": round(base_home_edge * 100, 2),
+        "odds": round(home_odds, 2),
+        "stake": 0,
+        "stake_suggestion": "₦0",
+        "selection": "PASS (NO VALUE)",
+        "recommendation": "PASS (NO VALUE)",
+        "confidence": "PASS",
+        "full_probabilities": {
+            "home": round(base_probs.get("home_prob", 0.33) * 100, 1),
+            "draw": round(base_probs.get("draw_prob", 0.33) * 100, 1),
+            "away": round(base_probs.get("away_prob", 0.33) * 100, 1)
+        },
+        "recent_matches": {"home": home_recent, "away": away_recent}
+    }
 
     if len(home_recent) < 5 or len(away_recent) < 5:
         return ResponseBuilder.failure("value_screener", f"{home_team} vs {away_team}",
@@ -4436,53 +4769,60 @@ async def batch_scan_handler(db, user, matches, min_edge, predictor: PredictorSe
             personality_mode=user.personality_mode if user else "PROFESSIONAL", locale=user.locale if user else "NG"
         )
 
-        if not tip.get("pattern_matched"):
+        if not tip.get("pattern_matched") and tip.get("status") != "unavailable":
             try:
                 probs_data = await predictor.get_probabilities(db, m['home_team'], m['away_team'], m.get('league_id', 'PL'))
-                all_probs = probs_data.get('all_probs', {})
-                hp = float(probs_data.get('home_prob', 0.33))
-                dp = float(probs_data.get('draw_prob', 0.33))
-                ap = float(probs_data.get('away_prob', 0.33))
-                dc1x_p = float(all_probs.get('double_chance_1x', hp + dp))
-                dcx2_p = float(all_probs.get('double_chance_x2', ap + dp))
-                o15_p = float(all_probs.get('over_1_5', 0.70))
+                guard = evaluate_endpoint_readiness(
+                    "batch_scan", f"{m['home_team']} vs {m['away_team']}", probs=probs_data,
+                    required_odds=dict(market_odds or {}), require_any_odds=True,
+                )
+                if guard is not None:
+                    tip = guard
+                else:
+                    all_probs = probs_data.get('all_probs', {})
+                    hp = float(probs_data.get('home_prob', 0.33))
+                    dp = float(probs_data.get('draw_prob', 0.33))
+                    ap = float(probs_data.get('away_prob', 0.33))
+                    dc1x_p = float(all_probs.get('double_chance_1x', hp + dp))
+                    dcx2_p = float(all_probs.get('double_chance_x2', ap + dp))
+                    o15_p = float(all_probs.get('over_1_5', 0.70))
 
-                h_odds = float(market_odds.get('home_win', m.get('home_odds', 2.10)))
-                d_odds = float(market_odds.get('draw', m.get('draw_odds', 3.20)))
-                a_odds = float(market_odds.get('away_win', m.get('away_odds', 3.20)))
-                dc1x_odds = round(1.0 / (1.0/h_odds + 1.0/d_odds) * 1.04, 2)
-                dcx2_odds = round(1.0 / (1.0/a_odds + 1.0/d_odds) * 1.04, 2)
-                o15_odds = 1.32
+                    h_odds = float(market_odds.get('home_win', m.get('home_odds', 2.10)))
+                    d_odds = float(market_odds.get('draw', m.get('draw_odds', 3.20)))
+                    a_odds = float(market_odds.get('away_win', m.get('away_odds', 3.20)))
+                    dc1x_odds = round(1.0 / (1.0/h_odds + 1.0/d_odds) * 1.04, 2)
+                    dcx2_odds = round(1.0 / (1.0/a_odds + 1.0/d_odds) * 1.04, 2)
+                    o15_odds = 1.32
 
-                candidates = [
-                    {'selection': f"{m['home_team']} Win", 'market': '1X2', 'prob': hp, 'odds': h_odds},
-                    {'selection': f"{m['home_team']} or Draw (1X)", 'market': 'Double Chance', 'prob': dc1x_p, 'odds': dc1x_odds},
-                    {'selection': f"{m['away_team']} or Draw (X2)", 'market': 'Double Chance', 'prob': dcx2_p, 'odds': dcx2_odds},
-                    {'selection': f"{m['away_team']} Win", 'market': '1X2', 'prob': ap, 'odds': a_odds},
-                    {'selection': 'Over 1.5 Goals', 'market': 'Totals', 'prob': o15_p, 'odds': o15_odds}
-                ]
+                    candidates = [
+                        {'selection': f"{m['home_team']} Win", 'market': '1X2', 'prob': hp, 'odds': h_odds},
+                        {'selection': f"{m['home_team']} or Draw (1X)", 'market': 'Double Chance', 'prob': dc1x_p, 'odds': dc1x_odds},
+                        {'selection': f"{m['away_team']} or Draw (X2)", 'market': 'Double Chance', 'prob': dcx2_p, 'odds': dcx2_odds},
+                        {'selection': f"{m['away_team']} Win", 'market': '1X2', 'prob': ap, 'odds': a_odds},
+                        {'selection': 'Over 1.5 Goals', 'market': 'Totals', 'prob': o15_p, 'odds': o15_odds}
+                    ]
 
-                for c in candidates:
-                    implied = 1.0 / c['odds']
-                    c['edge'] = c['prob'] - implied
+                    for c in candidates:
+                        implied = 1.0 / c['odds']
+                        c['edge'] = c['prob'] - implied
 
-                best = max(candidates, key=lambda x: x['edge'])
-                has_edge = best['edge'] >= min_edge
-                stake = _calculate_kelly_stake(best['prob'], best['odds'], bankroll) if has_edge else 0
+                    best = max(candidates, key=lambda x: x['edge'])
+                    has_edge = best['edge'] >= min_edge
+                    stake = _calculate_kelly_stake(best['prob'], best['odds'], bankroll) if has_edge else 0
 
-                tip = {
-                    'pattern_matched': has_edge,
-                    'selection': best['selection'],
-                    'market': best['market'],
-                    'odds': best['odds'],
-                    'probability': best['prob'],
-                    'edge': best['edge'],
-                    'suggested_stake': stake
-                }
+                    tip = {
+                        'pattern_matched': has_edge,
+                        'selection': best['selection'],
+                        'market': best['market'],
+                        'odds': best['odds'],
+                        'probability': best['prob'],
+                        'edge': best['edge'],
+                        'suggested_stake': stake
+                    }
             except Exception:
                 pass
 
-        if not tip.get("selection"):
+        if not tip.get("selection") and tip.get("status") != "unavailable":
             is_insufficient = "Insufficient" in tip.get("message", "")
             tip["selection"] = "Pass (Limited Data)" if is_insufficient else "Pass (Fair Line)"
             tip["odds"] = round(float(market_odds.get('home_win', m.get('home_odds', 1.85))), 2)
@@ -4581,6 +4921,8 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
             except Exception as e2:
                 logger.warning(f"Skipping {home} vs {away}: {e2}")
                 continue
+        if not probs_data.get("prediction_eligible") or (probs_data.get("form_readiness") or {}).get("readiness") == "UNAVAILABLE":
+            continue
         all_probs = probs_data.get("all_probs", {})
         if not all_probs:
             continue
