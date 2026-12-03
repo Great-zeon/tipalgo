@@ -22189,6 +22189,57 @@ body.light-theme-mode .skeleton-card {
   border-color: #e2e8f0;
 }
 
+/* Keep the mobile calendar controls grouped directly below the date row. */
+@media (max-width: 768px) {
+  #calendarControlsCard.unified-top-bar {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    align-content: start !important;
+    justify-content: start !important;
+    align-items: stretch !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+  }
+
+  #calendarControlsCard .topbar-right-actions {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    grid-template-areas:
+      "search search"
+      "filter view" !important;
+    align-content: start !important;
+    align-items: center !important;
+    justify-content: stretch !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    flex: 0 0 auto !important;
+    gap: 0.45rem !important;
+  }
+
+  #calendarControlsCard .calendar-search-wrap {
+    grid-area: search !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+  }
+
+  #calendarControlsCard .btn-filter-trigger {
+    grid-area: filter !important;
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    flex: none !important;
+  }
+
+  #calendarControlsCard .view-mode-toggles {
+    grid-area: view !important;
+    margin-left: 0 !important;
+  }
+}
+
 body.light-theme-mode .sk-shimmer {
   background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
   background-size: 200% 100%;
