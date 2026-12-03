@@ -165,20 +165,21 @@ def validate_and_normalize_fixture(
     away_name = str(fixture_dict.get("away_team") or "").strip()
     home_team_id = str(fixture_dict.get("home_team_id") or "").strip()
     away_team_id = str(fixture_dict.get("away_team_id") or "").strip()
+    provider_verified = str(fixture_dict.get("source_classification") or "").strip().lower() == "provider_verified"
 
     if not home_name or not away_name:
         reasons.append(f"Incomplete team identity: home='{home_name}', away='{away_name}'")
 
     if home_name and away_name and home_name.lower() == away_name.lower():
         reasons.append(f"Invalid fixture pairing: home and away teams are identical ('{home_name}')")
-    if not home_team_id or not away_team_id or home_team_id == away_team_id:
+    if provider_verified and (not home_team_id or not away_team_id or home_team_id == away_team_id):
         reasons.append("Missing or invalid provider team identifiers")
 
     # 3. Competition
     league_id = str(fixture_dict.get("league_id") or "").strip()
     league_name = str(fixture_dict.get("league_name") or "").strip()
     provider_competition_id = str(fixture_dict.get("provider_competition_id") or "").strip()
-    if not league_id or not league_name or not provider_competition_id:
+    if not league_id or (provider_verified and (not league_name or not provider_competition_id)):
         reasons.append("Missing provider competition identity")
 
     # 4. Kickoff & Timezone
@@ -206,7 +207,12 @@ def validate_and_normalize_fixture(
         current_utc=now
     )
 
-    if lifecycle_status == FixtureLifecycleStatus.FINISHED and (home_score is None or away_score is None):
+    provider_says_finished = str(fixture_dict.get("status") or "").strip().lower() in {
+        "finished", "ft", "aet", "pen", "ended", "full_time"
+    } or str(fixture_dict.get("provider_status") or "").strip().lower() in {
+        "finished", "ft", "aet", "pen", "ended", "full_time"
+    }
+    if provider_verified and provider_says_finished and (home_score is None or away_score is None):
         reasons.append("Provider marked fixture finished without a complete final score")
 
     # 7. Disallow completed games as upcoming scheduled

@@ -4020,8 +4020,11 @@
     }
 
     // Determine prediction settlement outcome if match is finished
-    const hScore = Number(m.home_score != null ? m.home_score : 0);
-    const aScore = Number(m.away_score != null ? m.away_score : 0);
+    const hasFinalScore = m.home_score != null && m.away_score != null &&
+      Number.isInteger(Number(m.home_score)) && Number.isInteger(Number(m.away_score));
+    const hScore = hasFinalScore ? Number(m.home_score) : null;
+    const aScore = hasFinalScore ? Number(m.away_score) : null;
+    const scoreText = hasFinalScore ? `${hScore} - ${aScore}` : 'Score unavailable';
     const isPredictionIneligible = (
       m.prediction_eligible === false ||
       !topTip ||
@@ -4033,11 +4036,13 @@
     );
     const noPredUi = getNoPredictionUiMeta(m, topTip);
     let isPredictionWon = false;
-    if (isFinished && !isPredictionIneligible) {
+    if (isFinished && hasFinalScore && !isPredictionIneligible) {
       isPredictionWon = checkPredictionSettlement(topTip.market || topTip.label, hScore, aScore, m.home_team, m.away_team);
     }
     const settledNarrative = isFinished ? (
-      isPredictionIneligible
+      !hasFinalScore
+        ? { analysis: 'Provider marked this fixture complete but has not returned a final score yet.', algoResponse: 'Result settlement is withheld until a complete provider score is available.' }
+        : isPredictionIneligible
         ? {
           analysis: isBanter
             ? `Result logged: ${hScore}-${aScore} (${m.home_team} vs ${m.away_team}). Algorithmic betting models were not active for this fixture.`
@@ -4113,15 +4118,15 @@
                 <div class="em-settled-header-row">
                   ${isPredictionIneligible ? `
                     <div class="em-settled-pick-group ineligible-notice"
-                      data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${hScore} - ${aScore}"
-                      title="Match completed (${hScore} - ${aScore}) • Ineligible competition (No predictions calculated).">
+                      data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
+                      title="Match completed (${scoreText}) • Ineligible competition (No predictions calculated).">
                       <span class="em-canva-pick-label" style="color: #94a3b8; font-size: 0.82rem;">${esc(topTip.label || noPredUi.mainLabel)}</span>
                       <span class="em-settled-odds-badge" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">${noPredUi.settledOddsBadge}</span>
                     </div>
                   ` : `
                     <div class="em-settled-pick-group btn-settled-pick-notify"
-                      data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${hScore} - ${aScore}"
-                      title="Match completed (${hScore} - ${aScore}) • Bets cannot be placed on finished fixtures. Click for settlement details.">
+                      data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
+                      title="Match completed (${scoreText}) • Bets cannot be placed on finished fixtures. Click for settlement details.">
                       <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                       <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
                       <span class="em-settled-odds-badge">@${Number(topTip.odds).toFixed(2)}</span>
@@ -4135,7 +4140,7 @@
                       </span>
                     ` : `
                       <button type="button" class="em-settled-icon-btn ${isPredictionWon ? 'won' : 'lost'} btn-open-settled-modal"
-                        data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${hScore} - ${aScore}"
+                        data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
                         data-pick="${esc(topTip.label)}" data-odds="${Number(topTip.odds).toFixed(2)}"
                         data-won="${isPredictionWon ? 'true' : 'false'}"
                         data-analysis="${esc(settledNarrative ? settledNarrative.analysis : '')}"
@@ -4268,8 +4273,11 @@
       timeTagHtml = `<span class="grid-time-tag postponed" style="background: rgba(234, 179, 8, 0.2); color: #eab308; font-weight: 700; border: 1px solid rgba(234, 179, 8, 0.4); font-size: 0.72rem;">POSTPONED</span>`;
     }
 
-    const hScore = Number(m.home_score != null ? m.home_score : 0);
-    const aScore = Number(m.away_score != null ? m.away_score : 0);
+    const hasFinalScore = m.home_score != null && m.away_score != null &&
+      Number.isInteger(Number(m.home_score)) && Number.isInteger(Number(m.away_score));
+    const hScore = hasFinalScore ? Number(m.home_score) : null;
+    const aScore = hasFinalScore ? Number(m.away_score) : null;
+    const scoreText = hasFinalScore ? `${hScore} - ${aScore}` : 'Score unavailable';
     const isPredictionIneligible = (
       m.prediction_eligible === false ||
       !topTip ||
@@ -4281,11 +4289,13 @@
     );
     const noPredUi = getNoPredictionUiMeta(m, topTip);
     let isPredictionWon = false;
-    if (isFinished && !isPredictionIneligible) {
+    if (isFinished && hasFinalScore && !isPredictionIneligible) {
       isPredictionWon = checkPredictionSettlement(topTip.market || topTip.label, hScore, aScore, m.home_team, m.away_team);
     }
     const settledNarrative = isFinished ? (
-      isPredictionIneligible
+      !hasFinalScore
+        ? { analysis: 'Provider marked this fixture complete but has not returned a final score yet.', algoResponse: 'Result settlement is withheld until a complete provider score is available.' }
+        : isPredictionIneligible
         ? {
           analysis: isBanter
             ? `Result logged: ${hScore}-${aScore} (${m.home_team} vs ${m.away_team}). Algorithmic betting models were not active for this fixture.`
@@ -4302,7 +4312,7 @@
       const scoreStyle = isLive
         ? 'font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #34d399; background: rgba(16, 185, 129, 0.15); padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.3);'
         : 'font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #ffffff; background: rgba(0,0,0,0.5); padding: 0.2rem 0.55rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.15);';
-      centerClashHtml = `<span class="grid-score-chip" style="${scoreStyle}">${hScore} - ${aScore}</span>`;
+      centerClashHtml = `<span class="grid-score-chip" style="${scoreStyle}">${hasFinalScore ? `${hScore} - ${aScore}` : 'Score unavailable'}</span>`;
     }
 
     const homeBadge = getClubBadge(m.home_team, m.home_logo);
@@ -4381,14 +4391,14 @@
               </div>
             `}
             <div class="grid-settled-status-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem;">
-              <span class="grid-settled-score">Score: ${hScore} - ${aScore}</span>
+              <span class="grid-settled-score">Score: ${scoreText}</span>
               ${isPredictionIneligible ? `
                 <span class="grid-settled-outcome ineligible" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px;">
                   NO PREDICTION (INELIGIBLE)
                 </span>
               ` : `
                 <button type="button" class="em-settled-icon-btn ${isPredictionWon ? 'won' : 'lost'} btn-open-settled-modal"
-                  data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-score="${hScore} - ${aScore}"
+                  data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-score="${scoreText}"
                   data-pick="${escapeHtmlUtil(topTip.label)}" data-odds="${Number(topTip.odds).toFixed(2)}"
                   data-won="${isPredictionWon ? 'true' : 'false'}"
                   data-analysis="${escapeHtmlUtil(settledNarrative ? settledNarrative.analysis : '')}"

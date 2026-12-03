@@ -9163,7 +9163,7 @@ async def format_fixture_cards_helper(
 
     return match_cards, endpoint_counts
 
-_raw_date_locks: Dict[str, asyncio.Lock] = {}
+_raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 
 
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
@@ -9173,7 +9173,8 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
         if cached is not None and getattr(cached, "success", False) and getattr(cached, "matches", None):
             return cached
 
-    lock = _raw_date_locks.setdefault(target_date, asyncio.Lock())
+    lock_key = (id(asyncio.get_running_loop()), target_date)
+    lock = _raw_date_locks.setdefault(lock_key, asyncio.Lock())
     async with lock:
         if not refresh:
             cached = calendar_slate_cache.get(raw_cache_key)
