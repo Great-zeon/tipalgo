@@ -20702,16 +20702,30 @@ select option {
     box-sizing: border-box !important;
   }
 
+  html,
+  body,
+  body.dark-theme-mode,
+  body.light-platform {
+    padding: 0 !important;
+    margin: 0 !important;
+    max-width: 100vw !important;
+    width: 100% !important;
+    overflow-x: clip !important;
+  }
+
   .app-wrapper,
   .content-area,
   .view-panel,
   .calendar-tool-container,
+  .home-feed-col,
+  #calendarMatchesFeed,
   .grand-header-strip,
   .slip-history-page-container,
   .prediction-history-container,
   .dashboard-page-container {
     max-width: 100vw !important;
     width: 100% !important;
+    min-width: 0 !important;
     overflow-x: clip !important;
     box-sizing: border-box !important;
   }
