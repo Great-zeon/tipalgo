@@ -8299,6 +8299,7 @@ async def format_fixture_cards_helper(
             "away_team": raw_away_name or getattr(m, "away_team", None),
             "home_team_id": getattr(m, "home_team_id", None),
             "away_team_id": getattr(m, "away_team_id", None),
+            "provider_competition_id": getattr(m, "provider_competition_id", None),
             "home_score": getattr(m, "home_score", None),
             "away_score": getattr(m, "away_score", None),
             "league_id": league_id,
@@ -8367,9 +8368,9 @@ async def format_fixture_cards_helper(
                 "time_wat": norm_rec["time_wat"],
                 "provider_timezone": "UTC",
                 "display_timezone": norm_rec["display_timezone"],
-                "home_odds": round(float(m.home_odds or 0.0), 2),
-                "draw_odds": round(float(m.draw_odds or 0.0), 2),
-                "away_odds": round(float(m.away_odds or 0.0), 2),
+                "home_odds": round(float(m.home_odds), 2) if getattr(m, "odds_source", "unavailable") != "unavailable" and m.home_odds else None,
+                "draw_odds": round(float(m.draw_odds), 2) if getattr(m, "odds_source", "unavailable") != "unavailable" and m.draw_odds else None,
+                "away_odds": round(float(m.away_odds), 2) if getattr(m, "odds_source", "unavailable") != "unavailable" and m.away_odds else None,
                 "tips": [],
                 "endpoint_tips": {},
                 "top_tip": {
@@ -8389,9 +8390,21 @@ async def format_fixture_cards_helper(
             })
             continue
 
-        m_home_odds = float(m.home_odds or 2.10)
-        m_draw_odds = float(m.draw_odds or 3.25)
-        m_away_odds = float(m.away_odds or 3.40)
+        # Internal legacy calculations still receive neutral defaults, but only
+        # provider-sourced prices may be exposed as bookmaker odds in the API.
+        provider_odds = (
+            getattr(m, "home_odds", None),
+            getattr(m, "draw_odds", None),
+            getattr(m, "away_odds", None),
+        )
+        odds_source = str(getattr(m, "odds_source", "unavailable") or "unavailable")
+        has_provider_odds = odds_source != "unavailable" and all(
+            value is not None and math.isfinite(float(value)) and float(value) > 1.0
+            for value in provider_odds
+        )
+        m_home_odds = float(provider_odds[0]) if has_provider_odds else 2.10
+        m_draw_odds = float(provider_odds[1]) if has_provider_odds else 3.25
+        m_away_odds = float(provider_odds[2]) if has_provider_odds else 3.40
         
         is_fallback = False
         home_i = {}
@@ -8904,7 +8917,7 @@ async def format_fixture_cards_helper(
         a_score = norm_rec.get("away_score")
         m_status = norm_rec.get("status", "scheduled")
         
-        is_fallback_odds = bool(
+        is_fallback_odds = not has_provider_odds or bool(
             round(m_home_odds, 2) in (2.10, 2.00) and
             round(m_draw_odds, 2) in (3.25, 3.20) and
             round(m_away_odds, 2) in (3.40, 3.50)
@@ -9014,11 +9027,44 @@ async def format_fixture_cards_helper(
                 top_tip["probability"] = round(float(_p_pct), 1) if _p_pct is not None else None
                 top_tip["model_fair_odds"] = round(100.0 / float(_p_pct), 2) if (_p_pct and float(_p_pct) > 0) else None
 
+        # Preserve the model probabilities, but never expose a calculated price
+        # as if it came from a bookmaker. Current Live Football API fixtures do
+        # not include bookmaker markets.
+        if isinstance(top_tip, dict):
+            top_tip = dict(top_tip)
+            top_tip["odds"] = None
+            top_tip["odds_status"] = "unavailable"
+        endpoint_tip_map = {
+            key: {**value, "odds": None, "odds_status": "unavailable"}
+            for key, value in endpoint_tip_map.items()
+            if isinstance(value, dict)
+        }
+        # No configured feed provides endpoint-specific bookmaker lines yet.
+        # Keep model probabilities, while withholding prices from every market.
+        tips = []
+        prediction_status = "BLOCKED"
+        card_readiness_reason = "MISSING_VERIFIED_BOOKMAKER_ODDS"
+        top_tip = {
+            "market": "Prediction Unavailable",
+            "odds": None,
+            "prob_pct": None,
+            "probability": None,
+            "model_fair_odds": None,
+            "label": "Prediction blocked: bookmaker odds unavailable",
+            "endpoint_id": "odds-unavailable",
+            "qualified": False,
+            "prediction_status": "BLOCKED",
+            "readiness": readiness_info["readiness"],
+            "readiness_reason": card_readiness_reason,
+        }
+        endpoint_tip_map = {}
+        q_eps = set()
+
         match_cards.append({
             "id": m.id,
             "external_id": m.external_id,
             "is_synthetic": is_syn,
-            "odds_status": "unverified_fallback" if is_fallback_odds else "live_provider",
+            "odds_status": "unavailable",
             "home_team": m.home_team,
             "away_team": raw_away_name or m.away_team,
             "home_team_id": getattr(m, "home_team_id", None),
@@ -9056,14 +9102,14 @@ async def format_fixture_cards_helper(
             "time_wat": meta["time_wat"],
             "provider_timezone": "UTC",
             "display_timezone": meta.get("display_timezone") or meta.get("timezone", "Africa/Lagos (WAT, UTC+1)"),
-            "home_odds": round(m_home_odds, 2),
-            "draw_odds": round(m_draw_odds, 2),
-            "away_odds": round(m_away_odds, 2),
+            "home_odds": None,
+            "draw_odds": None,
+            "away_odds": None,
             "bookmaker_odds": {
-                "home": round(m_home_odds, 2),
-                "draw": round(m_draw_odds, 2),
-                "away": round(m_away_odds, 2),
-                "odds_status": "unverified_fallback" if is_fallback_odds else "live_provider",
+                "home": None,
+                "draw": None,
+                "away": None,
+                "odds_status": "unavailable",
             },
             "tips": tips,
             "endpoint_tips": endpoint_tip_map,
@@ -9156,20 +9202,18 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     Pulls lagos_date_str primarily plus (lagos_date - 1d) to capture post-midnight WAT kickoffs (23:00-23:59 UTC).
     """
     from football_ingestion import LiveFixtureItem
-    primary_res = await _fetch_date_with_raw_cache(service, lagos_date_str, refresh=refresh)
+    prev_date_str = (datetime.strptime(lagos_date_str[:10], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
+    primary_res, prev_res = await asyncio.gather(
+        _fetch_date_with_raw_cache(service, lagos_date_str, refresh=refresh),
+        _fetch_date_with_raw_cache(service, prev_date_str, refresh=refresh),
+    )
     if not primary_res.success:
         return primary_res, []
 
     utc_start, utc_end = get_lagos_day_utc_bounds(lagos_date_str)
-    prev_date_str = (datetime.strptime(lagos_date_str[:10], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
-
     date_batches = []
-    try:
-        prev_res = await _fetch_date_with_raw_cache(service, prev_date_str, refresh=refresh)
-        if prev_res.success and prev_res.matches:
-            date_batches.append((prev_date_str, prev_res.matches))
-    except Exception:
-        pass
+    if prev_res.success and prev_res.matches:
+        date_batches.append((prev_date_str, prev_res.matches))
     if primary_res.matches:
         date_batches.append((lagos_date_str, primary_res.matches))
 

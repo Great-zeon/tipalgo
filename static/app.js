@@ -3846,6 +3846,16 @@
   }
 
   function getNoPredictionUiMeta(m, topTip) {
+    if (m && m.odds_status === 'unavailable') {
+      return {
+        isFormGated: false,
+        mainLabel: 'Bookmaker Odds Unavailable',
+        subLabel: 'Live prices not supplied by provider',
+        settledBadge: 'NO PRICED PREDICTION',
+        settledOddsBadge: 'Unavailable',
+        title: 'This fixture is genuine, but the connected provider does not supply bookmaker prices for this match.'
+      };
+    }
     const isFormGated = Boolean(
       (topTip && topTip.endpoint_id === 'gated') ||
       (m && m.form_readiness && ['UNAVAILABLE', 'PARTIAL'].includes(m.form_readiness.readiness) && m.competition_category === 'senior_professional')
@@ -3876,6 +3886,7 @@
     const isBanter = state.personalityMode === 'BANTER';
     const hasSpecificEndpoint = Boolean(customEndpoint && customEndpoint !== 'all');
 
+
     let topTip = null;
     if (hasSpecificEndpoint && m.endpoint_tips && m.endpoint_tips[customEndpoint]) {
       topTip = m.endpoint_tips[customEndpoint];
@@ -3900,24 +3911,24 @@
       if (customEndpoint === 'home-win' || customEndpoint === 'straight-home-win') {
         topTip = {
           label: `${m.home_team}: Home Win`,
-          odds: m.home_odds || 2.10,
-          prob_pct: m.home_prob_pct || 65,
+          odds: m.home_odds,
+          prob_pct: m.home_prob_pct,
           market: `${m.home_team} Win`,
           endpoint_id: customEndpoint
         };
       } else if (customEndpoint === 'away-win' || customEndpoint === 'away-underdog') {
         topTip = {
           label: `${m.away_team}: Away Win`,
-          odds: m.away_odds || 3.10,
-          prob_pct: m.away_prob_pct || 40,
+          odds: m.away_odds,
+          prob_pct: m.away_prob_pct,
           market: `${m.away_team} Win`,
           endpoint_id: customEndpoint
         };
       } else if (customEndpoint === 'draw') {
         topTip = {
           label: 'Match Draw (X)',
-          odds: m.draw_odds || 3.30,
-          prob_pct: 28,
+          odds: m.draw_odds,
+          prob_pct: null,
           market: 'Draw',
           endpoint_id: 'draw'
         };
@@ -3946,11 +3957,23 @@
     if (!topTip) {
       const qualifiedTips = (m.tips || []).filter(t => t.qualified);
       topTip = m.top_tip || (qualifiedTips.length ? qualifiedTips[0] : (m.tips && m.tips.length ? m.tips[0] : {
-        label: `${m.home_team}: Home Win`,
-        odds: m.home_odds || 2.10,
-        prob_pct: m.home_prob_pct || 50,
+        label: 'Prediction unavailable',
+        odds: null,
+        prob_pct: null,
         market: `${m.home_team} Win`
       }));
+    }
+
+    const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
+      m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
+    if (!hasVerifiedOdds && !m.prediction_locked) {
+      topTip = {
+        label: 'Bookmaker odds unavailable',
+        odds: null,
+        prob_pct: null,
+        market: 'Price unavailable',
+        endpoint_id: 'odds-unavailable'
+      };
     }
 
     const inSlipTop = state.betslip.items.some(i => i.match === `${m.home_team} vs ${m.away_team}` && i.market === topTip.market);
@@ -3958,7 +3981,7 @@
     const isFinished = m.status === 'finished';
     const isLive = m.status === 'live';
     const isPostponed = m.status === 'postponed';
-    let timeColText = m.time_wat || m.time || '15:00';
+    let timeColText = m.time_wat || m.time || '--:--';
     if (m.match_date && !isLive && !isPostponed && !m.time_wat) {
       try {
         const rawIso = String(m.match_date || '');
@@ -3984,7 +4007,7 @@
     const country = m.country || (lg && lg.country) || 'International';
     const leagueName = m.league_name || (lg && lg.name) || 'League Pro';
 
-    let dateDisplay = m.display_date_wat || 'November 18, 2026';
+    let dateDisplay = m.display_date_wat || 'Date unavailable';
     if (m.match_date && !m.display_date_wat) {
       try {
         const rawIso = String(m.match_date || '');
@@ -4198,11 +4221,22 @@
     }
     if (!topTip) {
       topTip = m.top_tip || (m.tips && m.tips.length ? m.tips[0] : {
-        label: `${m.home_team}: Home Win`,
-        odds: m.home_odds || 2.10,
-        prob_pct: m.top_prob || 65,
+        label: 'Prediction unavailable',
+        odds: null,
+        prob_pct: null,
         market: `${m.home_team} Win`
       });
+    }
+    const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
+      m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
+    if (!hasVerifiedOdds && !m.prediction_locked) {
+      topTip = {
+        label: 'Bookmaker odds unavailable',
+        odds: null,
+        prob_pct: null,
+        market: 'Price unavailable',
+        endpoint_id: 'odds-unavailable'
+      };
     }
 
     const inSlipHome = state.betslip.items.some(i => i.match === `${m.home_team} vs ${m.away_team}` && i.market === `${m.home_team} Win`);
@@ -4214,7 +4248,7 @@
     const isLive = m.status === 'live';
     const isPostponed = m.status === 'postponed';
 
-    let localTimeStr = m.time_wat || m.time || '15:00';
+    let localTimeStr = m.time_wat || m.time || '--:--';
     if (m.match_date && !isLive && !isPostponed && !m.time_wat) {
       try {
         const rawIso = String(m.match_date || '');
@@ -7856,7 +7890,7 @@
       // 5. Valid verified odds
       const odds = Number(tip.odds);
       if (isNaN(odds) || odds <= 1.0) return false;
-      if (m.odds_status === 'exhibition_no_tips' || m.odds_status === 'unverified_fallback') return false;
+      if (m.odds_status === 'exhibition_no_tips' || m.odds_status === 'unverified_fallback' || m.odds_status === 'unavailable') return false;
       return true;
     }
 

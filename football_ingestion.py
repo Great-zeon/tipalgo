@@ -222,8 +222,8 @@ def map_league_to_code(country: str, name: str) -> str:
 
 def compute_match_odds(home_team: str, away_team: str, league_id: str) -> Dict[str, float]:
     """
-    Computes realistic, match-specific Poisson odds when external feed doesn't provide bookmaker lines.
-    Ensures no flat/uniform odds appear in the system.
+    Legacy model fair-price helper. These values are not bookmaker odds and must
+    never be serialized or labelled as provider prices.
     """
     h_hash = int(hashlib.md5(f"{home_team}_{league_id}".encode()).hexdigest()[:6], 16)
     a_hash = int(hashlib.md5(f"{away_team}_{league_id}".encode()).hexdigest()[:6], 16)
@@ -256,6 +256,15 @@ def compute_match_odds(home_team: str, away_team: str, league_id: str) -> Dict[s
         "draw_odds": draw_odds,
         "away_odds": away_odds
     }
+
+
+def _valid_decimal_odd(value: Any) -> Optional[float]:
+    """Accept only plausible decimal prices supplied by an odds source."""
+    try:
+        odd = float(value)
+    except (TypeError, ValueError):
+        return None
+    return odd if math.isfinite(odd) and 1.0 < odd <= 1000.0 else None
 
 
 class ProviderResult:
@@ -302,6 +311,7 @@ class LiveFixtureItem:
         self.provider_display_status: Optional[str] = None
         self.provider_updated_at = datetime.now(timezone.utc)
         self.synced_at = datetime.now(timezone.utc)
+        self.odds_source = "unavailable"
 
         # 1. Live Football API format
         if "home" in raw and "away" in raw and "league" in raw:
@@ -325,10 +335,11 @@ class LiveFixtureItem:
             self.away_score = int(raw_a_score) if raw_a_score is not None and str(raw_a_score).strip().isdigit() else None
             
             lg_obj = raw.get("league", {}) if isinstance(raw.get("league"), dict) else {}
+            self.provider_competition_id = str(lg_obj.get("id") or "")
             cname = str(lg_obj.get("country") or "").strip()
             lname = str(lg_obj.get("name") or "").strip()
             self.league_id = map_league_to_code(cname, lname)
-            self.league_name = lname or self.league_id
+            self.league_name = lname
             self.country = cname
             
             kickoff = str(raw.get("kickoff") or "").strip()
@@ -401,12 +412,8 @@ class LiveFixtureItem:
                 self.away_odds = float(a_odd) if a_odd else None
             except Exception:
                 self.home_odds = self.draw_odds = self.away_odds = None
-                
-            if not self.home_odds or not self.draw_odds or not self.away_odds:
-                implied = compute_match_odds(self.home_team, self.away_team, self.league_id)
-                self.home_odds = implied["home_odds"]
-                self.draw_odds = implied["draw_odds"]
-                self.away_odds = implied["away_odds"]
+            if self.home_odds and self.draw_odds and self.away_odds:
+                self.odds_source = "provider_fixture_payload"
 
         # 2. API-Sports format
         elif "fixture" in raw and "teams" in raw:
@@ -430,10 +437,11 @@ class LiveFixtureItem:
             self.away_score = goals.get("away")
             
             lg_obj = raw.get("league", {}) if isinstance(raw.get("league"), dict) else {}
+            self.provider_competition_id = str(lg_obj.get("id") or "")
             cname = str(lg_obj.get("country") or "").strip()
             lname = str(lg_obj.get("name") or "").strip()
             self.league_id = map_league_to_code(cname, lname)
-            self.league_name = lname or self.league_id
+            self.league_name = lname
             self.country = cname
             
             dt_str = str(f_obj.get("date") or "").replace("Z", "+00:00")
@@ -445,10 +453,7 @@ class LiveFixtureItem:
             st_obj = f_obj.get("status", {}) if isinstance(f_obj.get("status"), dict) else {}
             self.status = str(st_obj.get("short") or "scheduled")
             
-            implied = compute_match_odds(self.home_team, self.away_team, self.league_id)
-            self.home_odds = implied["home_odds"]
-            self.draw_odds = implied["draw_odds"]
-            self.away_odds = implied["away_odds"]
+            self.home_odds = self.draw_odds = self.away_odds = None
         else:
             # Generic fallback for pre-parsed dictionary
             self.id = str(raw.get("id") or raw.get("external_id") or "")
@@ -480,9 +485,11 @@ class LiveFixtureItem:
             else:
                 self.match_date = None
             self.status = str(raw.get("status") or "scheduled")
-            self.home_odds = float(raw.get("home_odds") or 2.10)
-            self.draw_odds = float(raw.get("draw_odds") or 3.25)
-            self.away_odds = float(raw.get("away_odds") or 3.40)
+            self.home_odds = _valid_decimal_odd(raw.get("home_odds"))
+            self.draw_odds = _valid_decimal_odd(raw.get("draw_odds"))
+            self.away_odds = _valid_decimal_odd(raw.get("away_odds"))
+            if self.home_odds and self.draw_odds and self.away_odds:
+                self.odds_source = str(raw.get("odds_source") or "provider_odds_feed")
 
 
 KNOWN_SUSPENDED_KEYS = {
@@ -1062,17 +1069,13 @@ class FootballDataService:
                 if not home_name or not away_name or not f_id:
                     continue
 
-                # 2. Determine match odds (bookmaker batch odds or Poisson calibrated lines)
+                # Only retain a complete, provider-sourced 1X2 bookmaker market.
                 real_odds = batch_odds.get(f_id, {})
-                h_odd = real_odds.get("home_odds")
-                d_odd = real_odds.get("draw_odds")
-                a_odd = real_odds.get("away_odds")
-
-                if not (h_odd and d_odd and a_odd):
-                    calc_odds = compute_match_odds(home_name, away_name, lcode)
-                    h_odd = h_odd or calc_odds["home_odds"]
-                    d_odd = d_odd or calc_odds["draw_odds"]
-                    a_odd = a_odd or calc_odds["away_odds"]
+                h_odd = _valid_decimal_odd(real_odds.get("home_odds"))
+                d_odd = _valid_decimal_odd(real_odds.get("draw_odds"))
+                a_odd = _valid_decimal_odd(real_odds.get("away_odds"))
+                if not all((h_odd, d_odd, a_odd)):
+                    h_odd = d_odd = a_odd = None
 
                 # 3. Insert or update HistoricalMatch in DB with full provenance
                 res_match = await db.execute(select(HistoricalMatch).where(HistoricalMatch.external_id == f_id))
