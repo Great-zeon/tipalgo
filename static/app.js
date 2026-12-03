@@ -3703,24 +3703,29 @@
     const sideVenErr = sideVenComp.error_code && !isVenRateLimited
       ? (sideVenComp.error_message || m.form_error_message || 'Form provider error')
       : (sideVenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
-    const genErrSuffix = isGenRateLimited ? ' • Rate-limited' : (sideGenErr ? ' • Error' : '');
     const venErrSuffix = isVenRateLimited ? ' • Rate-limited' : (sideVenErr ? ' • Error' : '');
-    const genLbl = genCnt === 0
-      ? (isHydrating ? 'Loading form...' : (isGenRateLimited ? 'Form rate-limited (429)' : (sideGenErr ? 'Form provider error' : 'Recent form unavailable')))
-      : (genCnt < 5 ? `${genLabelTitle} (${genCnt}/5${genErrSuffix})` : genLabelTitle);
     const venLbl = venCnt === 0
-      ? (isHydrating ? (isHome ? 'Loading home form...' : 'Loading away form...') : (isVenRateLimited ? 'Form rate-limited (429)' : (sideVenErr ? 'Form provider error' : (isHome ? 'Home form unavailable' : 'Away form unavailable'))))
-      : (venCnt < 5 ? `${venLabelTitle} (${venCnt}/5${venErrSuffix})` : venLabelTitle);
+      ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · unavailable`)))
+      : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away'));
+
+    const rawProbabilityValue = isHome ? m.home_prob_pct : m.away_prob_pct;
+    const rawProbability = Number(rawProbabilityValue);
+    const hasProbability = m.prediction_eligible === true && rawProbabilityValue !== null && rawProbabilityValue !== undefined && rawProbabilityValue !== '' && Number.isFinite(rawProbability) && rawProbability >= 0 && rawProbability <= 100;
+    const probabilityBar = hasProbability ? `
+      <div class="em-canva-bar-track em-team-probability-bar" role="img" aria-label="${esc(teamName)} model win probability ${rawProbability}%">
+        <div class="em-canva-bar-fill" style="width:${rawProbability}%"><span class="em-canva-bar-text">${rawProbability}%</span></div>
+        <div class="em-canva-bar-rem"></div>
+      </div>` : '';
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
         ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
-        <span class="em-form-text-lbl">${esc(genLbl)}</span>
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
         ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
+      ${probabilityBar}
       <div class="em-form-proof-drawer" hidden></div>
     `;
   }
@@ -3853,7 +3858,7 @@
   function getNoPredictionUiMeta(m, topTip) {
     const isFormGated = Boolean(
       (topTip && topTip.endpoint_id === 'gated') ||
-      (m && m.form_readiness && m.form_readiness.readiness === 'UNAVAILABLE' && m.competition_category === 'senior_professional')
+      (m && m.form_readiness && ['UNAVAILABLE', 'PARTIAL'].includes(m.form_readiness.readiness) && m.competition_category === 'senior_professional')
     );
     if (isFormGated) {
       return {
@@ -3890,7 +3895,7 @@
     const isFormGatedEndpoint = Boolean(
       !m.prediction_locked &&
       (m.prediction_eligible === false ||
-       (m.form_readiness && m.form_readiness.readiness === 'UNAVAILABLE') ||
+       (m.form_readiness && ['UNAVAILABLE', 'PARTIAL'].includes(m.form_readiness.readiness)) ||
        (m.top_tip && m.top_tip.endpoint_id === 'gated'))
     );
     if (hasSpecificEndpoint && isFormGatedEndpoint) {
@@ -8782,7 +8787,7 @@
       if (dom.betslipSidebar.parentElement !== document.body) {
         document.body.appendChild(dom.betslipSidebar);
       }
-    } else if (!dom.betslipSidebar.classList.contains('open')) {
+    } else {
       if (dom.homeSlipCol && dom.betslipSidebar.parentElement !== dom.homeSlipCol) {
         dom.homeSlipCol.appendChild(dom.betslipSidebar);
       }

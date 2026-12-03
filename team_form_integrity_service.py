@@ -2202,11 +2202,9 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     """
     Central form-readiness validation layer for the prediction engine.
     Classifies fixture form completeness into:
-    - READY: all 4 datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches,
-      OR a genuinely new team has < 5 matches confirmed via retrieval_status='partial_genuine' with zero errors.
-    - PARTIAL: both teams have >= 1 verified overall match, but one or more datasets has < 5 without
-      confirmed 'partial_genuine' status (e.g., pending sync or provider error). Blocked from normal predictions.
-    - UNAVAILABLE: home or away has 0 verified overall matches, or history is stale-unconfirmed.
+    - READY: all 4 datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches.
+    - PARTIAL: at least one dataset has fewer than 5 verified matches, including genuine short history.
+    - UNAVAILABLE: a team's overall history is empty, or history is stale-unconfirmed.
     """
     bundle = form_bundle or {}
     h_gen = len(bundle.get("home_form") or [])
@@ -2218,8 +2216,6 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     missing_inputs: List[str] = []
     provider_errors: Dict[str, Optional[str]] = {}
     stale_unconfirmed = False
-    all_short_genuine = True
-    has_any_short = False
 
     for ds_key, cnt in (("home_overall", h_gen), ("home_home", h_hm), ("away_overall", a_gen), ("away_away", a_aw)):
         ds_comp = comp.get(ds_key) or {}
@@ -2229,29 +2225,14 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
             provider_errors[ds_key] = ds_err
         if ds_ret == "stale_provider_error" or ds_comp.get("status") == "stale":
             stale_unconfirmed = True
-            all_short_genuine = False
             missing_inputs.append(f"{ds_key} (stale, error={ds_err})")
         elif cnt < 5:
-            has_any_short = True
-            if ds_ret != "partial_genuine" or ds_err:
-                all_short_genuine = False
-                suffix = f", error={ds_err}" if ds_err else ""
-                missing_inputs.append(f"{ds_key} ({cnt}/5{suffix})")
+            suffix = f", error={ds_err}" if ds_err else ""
+            missing_inputs.append(f"{ds_key} ({cnt}/5{suffix})")
 
-    verified_short_history = bool(
-        has_any_short
-        and all_short_genuine
-        and not stale_unconfirmed
-        and not provider_errors
-        and h_gen >= 1
-        and a_gen >= 1
-    )
+    verified_short_history = False
 
     if h_gen == 5 and h_hm == 5 and a_gen == 5 and a_aw == 5 and not stale_unconfirmed and not provider_errors:
-        readiness = "READY"
-        eligible = True
-        readiness_reason = None
-    elif verified_short_history:
         readiness = "READY"
         eligible = True
         readiness_reason = None
