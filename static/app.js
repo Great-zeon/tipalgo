@@ -3708,15 +3708,6 @@
       ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · unavailable`)))
       : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away'));
 
-    const rawProbabilityValue = isHome ? m.home_prob_pct : m.away_prob_pct;
-    const rawProbability = Number(rawProbabilityValue);
-    const hasProbability = m.prediction_eligible === true && rawProbabilityValue !== null && rawProbabilityValue !== undefined && rawProbabilityValue !== '' && Number.isFinite(rawProbability) && rawProbability >= 0 && rawProbability <= 100;
-    const probabilityBar = hasProbability ? `
-      <div class="em-canva-bar-track em-team-probability-bar" role="img" aria-label="${esc(teamName)} model win probability ${rawProbability}%">
-        <div class="em-canva-bar-fill" style="width:${rawProbability}%"><span class="em-canva-bar-text">${rawProbability}%</span></div>
-        <div class="em-canva-bar-rem"></div>
-      </div>` : '';
-
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
         ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
@@ -3725,7 +3716,6 @@
         ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
-      ${probabilityBar}
       <div class="em-form-proof-drawer" hidden></div>
     `;
   }

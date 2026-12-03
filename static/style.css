@@ -13398,20 +13398,6 @@ body.light-theme-mode .btn-quick-save-slip {
   gap: 0.25rem;
 }
 
-.em-team-probability-bar {
-  height: 12px;
-  margin-top: 0.1rem;
-}
-
-.em-team-probability-bar .em-canva-bar-fill {
-  min-width: 0;
-}
-
-.em-team-probability-bar .em-canva-bar-text {
-  font-size: 0.62rem;
-  line-height: 1;
-}
-
 body.light-theme-mode .em-form-proof-drawer {
   background: #f8fafc;
   border-color: #e2e8f0;
