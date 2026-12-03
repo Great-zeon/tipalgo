@@ -225,11 +225,17 @@ async def test_all_33_endpoints_complete_and_independent_vs_form_contracts(isola
     _make_client_overrides(isolated_db)
     try:
         async with AsyncClient(transport=ASGITransport(app=main.app), base_url="http://test") as ac:
-            # 1. Complete inputs -> all 33 respond cleanly (HTTP 200)
+            # 1. All 33 respond cleanly; props remain unavailable without verified event provenance.
             for slug, payload in ALL_33_REQUESTS:
                 resp = await ac.post(f"/predict/{slug}", json=payload)
                 assert resp.status_code == 200, f"{slug} failed: {resp.text}"
                 body = resp.json()
+                if slug in {"corners-total", "corners-1x2", "cards-total", "cards-1x2"}:
+                    assert body.get("status") == "unavailable", f"{slug} accepted unverified event averages: {body}"
+                    assert body.get("readiness_reason") in {
+                        "MISSING_VERIFIED_CORNERS_EVENTS", "MISSING_VERIFIED_CARD_EVENTS"
+                    }
+                    continue
                 assert body.get("status") != "unavailable", f"{slug} unexpectedly unavailable: {body}"
     finally:
         _clear_overrides()
@@ -240,7 +246,8 @@ async def test_33_endpoints_missing_form_provider_429_and_independent_bypass(iso
     """
     With LeagueTable populated (including corners & cards) and 0 verified matches + HTTP 429:
     - All 19 form-dependent endpoints MUST reject cleanly with status='unavailable' and error_code='RATE_LIMITED'.
-    - Independent corners/cards/Poisson goals endpoints MUST still operate without requiring W/D/L form.
+    - Goals endpoints can operate without W/D/L form. Corners/cards remain blocked until
+      the data has provider-verified event provenance.
     """
     async with isolated_db() as db:
         _seed_league_table(db, include_corners=True, include_cards=True)
@@ -273,10 +280,10 @@ async def test_33_endpoints_missing_form_provider_429_and_independent_bypass(iso
     }
     independent = {
         "over-1-5", "over-2-5", "over-3-5", "btts-yes", "btts-no",
-        "win-to-nil", "correct-score", "corners-total", "corners-1x2",
-        "cards-total", "cards-1x2", "goal-both-halves", "team-total-goals", "btts-over-2-5",
+        "win-to-nil", "correct-score", "goal-both-halves", "team-total-goals", "btts-over-2-5",
     }
-    assert len(form_dependent | independent) == 33
+    event_data_blocked = {"corners-total", "corners-1x2", "cards-total", "cards-1x2"}
+    assert len(form_dependent | independent | event_data_blocked) == 33
 
     _make_client_overrides(isolated_db)
     try:
@@ -290,6 +297,11 @@ async def test_33_endpoints_missing_form_provider_429_and_independent_bypass(iso
                     if slug not in ("batch-scan", "accumulator"):
                         assert body["error_code"] == "RATE_LIMITED"
                         assert body["readiness"] == "PROVIDER_ERROR"
+                elif slug in event_data_blocked:
+                    assert body.get("status") == "unavailable"
+                    assert body.get("readiness_reason") in {
+                        "MISSING_VERIFIED_CORNERS_EVENTS", "MISSING_VERIFIED_CARD_EVENTS"
+                    }
                 else:
                     assert body.get("status") != "unavailable", f"Independent {slug} was wrongly blocked: {body}"
     finally:

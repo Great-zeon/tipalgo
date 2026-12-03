@@ -292,8 +292,8 @@ class TestReadinessGatingAndFallbackRemoval:
                     ep,
                     "Home FC vs Away FC",
                     probs={"prediction_eligible": False, "form_readiness": {"readiness": "UNAVAILABLE"}},
-                    home_s={"played": 10, "home_corners_avg": 5.8},
-                    away_s={"played": 10, "away_corners_avg": 4.2},
+                    home_s={"played": 10, "home_corners_avg": 5.8, "home_corners_source": "provider_verified"},
+                    away_s={"played": 10, "away_corners_avg": 4.2, "away_corners_source": "provider_verified"},
                 )
                 assert ready_corners is None
 
@@ -305,6 +305,8 @@ class TestReadinessGatingAndFallbackRemoval:
             "goals_against": 10,
             "home_corners_avg": 5.6,
             "home_cards_avg": 1.9,
+            "home_corners_source": "provider_verified",
+            "home_cards_source": "provider_verified",
         }
         ready_away_s = {
             "played": 12,
@@ -312,6 +314,8 @@ class TestReadinessGatingAndFallbackRemoval:
             "goals_against": 14,
             "away_corners_avg": 4.4,
             "away_cards_avg": 2.3,
+            "away_corners_source": "provider_verified",
+            "away_cards_source": "provider_verified",
         }
         ready_probs = {
             "prediction_eligible": True,

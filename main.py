@@ -3323,20 +3323,24 @@ def evaluate_endpoint_readiness(
             readiness_reason = readiness_reason or "MISSING_GOALS_STATS"
 
     if contract.get("corners"):
-        if not h_info or h_info.get("home_corners_avg") is None:
-            missing.append("home_corners_avg")
-            readiness_reason = readiness_reason or "MISSING_CORNERS_STATS"
-        if not a_info or a_info.get("away_corners_avg") is None:
-            missing.append("away_corners_avg")
-            readiness_reason = readiness_reason or "MISSING_CORNERS_STATS"
+        # Numeric averages alone are not evidence: older league-table rows may
+        # contain seeded/formula estimates. Do not let the prop endpoints treat
+        # them as verified event totals until the provider pipeline records
+        # explicit provenance alongside the observed stats.
+        if not h_info or h_info.get("home_corners_source") != "provider_verified":
+            missing.append("home_corners_provider_verified")
+            readiness_reason = readiness_reason or "MISSING_VERIFIED_CORNERS_EVENTS"
+        if not a_info or a_info.get("away_corners_source") != "provider_verified":
+            missing.append("away_corners_provider_verified")
+            readiness_reason = readiness_reason or "MISSING_VERIFIED_CORNERS_EVENTS"
 
     if contract.get("cards"):
-        if not h_info or h_info.get("home_cards_avg") is None:
-            missing.append("home_cards_avg")
-            readiness_reason = readiness_reason or "MISSING_CARDS_STATS"
-        if not a_info or a_info.get("away_cards_avg") is None:
-            missing.append("away_cards_avg")
-            readiness_reason = readiness_reason or "MISSING_CARDS_STATS"
+        if not h_info or h_info.get("home_cards_source") != "provider_verified":
+            missing.append("home_cards_provider_verified")
+            readiness_reason = readiness_reason or "MISSING_VERIFIED_CARD_EVENTS"
+        if not a_info or a_info.get("away_cards_source") != "provider_verified":
+            missing.append("away_cards_provider_verified")
+            readiness_reason = readiness_reason or "MISSING_VERIFIED_CARD_EVENTS"
 
     if contract.get("odds") and required_odds is not None:
         if require_any_odds:
@@ -9707,6 +9711,10 @@ async def search_team_all_dates(
 ):
     clean_q = query.strip()
     q_lower = clean_q.lower()
+    search_cache_key = f"calendar-search:{q_lower}:{(endpoint or 'all').strip().lower()}"
+    cached_search = calendar_slate_cache.get(search_cache_key)
+    if isinstance(cached_search, dict):
+        return Response(content=json.dumps(cached_search), media_type="application/json")
     
     # 1. Alias expansion
     aliases = [clean_q]
@@ -9764,16 +9772,15 @@ async def search_team_all_dates(
     upcoming_cards = [c for c in match_cards if str(c.get("match_date_wat", "")) >= today_str]
     past_cards = [c for c in match_cards if str(c.get("match_date_wat", "")) < today_str]
     
-    return Response(
-        content=json.dumps({
-            "query": clean_q,
-            "total_matches": len(match_cards),
-            "upcoming_count": len(upcoming_cards),
-            "past_count": len(past_cards),
-            "matches": match_cards
-        }),
-        media_type="application/json"
-    )
+    search_payload = {
+        "query": clean_q,
+        "total_matches": len(match_cards),
+        "upcoming_count": len(upcoming_cards),
+        "past_count": len(past_cards),
+        "matches": match_cards
+    }
+    calendar_slate_cache.set(search_cache_key, search_payload)
+    return Response(content=json.dumps(search_payload), media_type="application/json")
 
 @app.get("/api/calendar/league-slate")
 async def get_calendar_league_slate(
