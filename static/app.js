@@ -3786,6 +3786,7 @@
           return;
         }
         const formsMap = (res && res.forms) ? res.forms : {};
+        const predsMap = (res && res.predictions) ? res.predictions : {};
         batch.forEach(m => {
           m.__hydratingForms = false;
           const eid = String(m.external_id).trim();
@@ -3799,7 +3800,22 @@
               window.__sportymillHydratedFxIds.add(eid);
             }
           }
+          const predUpd = predsMap[eid];
+          if (predUpd) {
+            Object.assign(m, predUpd);
+          }
           refreshCardFormColumns(m);
+          if (predUpd && typeof renderEmployerMatchCard === 'function' && dom.calendarMatchesFeed) {
+            const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
+            const cardEl = dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
+            if (cardEl) {
+              const tmp = document.createElement('div');
+              tmp.innerHTML = renderEmployerMatchCard(m);
+              if (tmp.firstElementChild) {
+                cardEl.replaceWith(tmp.firstElementChild);
+              }
+            }
+          }
         });
       } catch (err) {
         batch.forEach(m => {

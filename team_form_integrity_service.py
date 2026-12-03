@@ -1261,6 +1261,7 @@ class TeamFormIntegrityEngine:
         self._resolved_team_ids: Dict[str, str] = {}
         self._h2h_cache: Dict[str, Tuple[float, Dict[str, Any]]] = {}
         self._sync_locks: Dict[str, asyncio.Lock] = {}
+        self._inflight_syncs: Dict[Tuple[str, bool], asyncio.Task] = {}
         self._circuit_broken_until: float = 0.0
         self._circuit_error: Optional[Dict[str, Optional[str]]] = None
 
@@ -2039,9 +2040,9 @@ class TeamFormIntegrityEngine:
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and self.client.is_configured():
-            sem = asyncio.Semaphore(1)
+            sem = asyncio.Semaphore(3)
 
-            async def _fetch_one(mk: str, spec: Dict[str, Any]):
+            async def _run_sync(mk: str, spec: Dict[str, Any]):
                 async with sem:
                     if self._is_circuit_open():
                         return mk, [], self._is_circuit_open()
@@ -2056,6 +2057,18 @@ class TeamFormIntegrityEngine:
                         max_extra_seasons=None,
                     )
                     return mk, recs, err
+
+            async def _fetch_one(mk: str, spec: Dict[str, Any]):
+                sf_key = (mk, True)
+                task = self._inflight_syncs.get(sf_key)
+                if task is None or task.done():
+                    task = asyncio.create_task(_run_sync(mk, spec))
+                    self._inflight_syncs[sf_key] = task
+                try:
+                    return await asyncio.shield(task)
+                finally:
+                    if task.done() and self._inflight_syncs.get(sf_key) is task:
+                        self._inflight_syncs.pop(sf_key, None)
 
             batch_res = await asyncio.gather(*(_fetch_one(mk, spec) for mk, spec in missing_teams.items()))
             fetched_pools: List[List[Dict[str, Any]]] = []
@@ -2189,9 +2202,11 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     """
     Central form-readiness validation layer for the prediction engine.
     Classifies fixture form completeness into:
-    - READY: all 4 required datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches
-    - PARTIAL: both teams have >= 1 verified overall match, but one or more of the 4 datasets has < 5
-    - UNAVAILABLE: home or away has 0 verified overall matches (cannot verify team form)
+    - READY: all 4 datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches,
+      OR a genuinely new team has < 5 matches confirmed via retrieval_status='partial_genuine' with zero errors.
+    - PARTIAL: both teams have >= 1 verified overall match, but one or more datasets has < 5 without
+      confirmed 'partial_genuine' status (e.g., pending sync or provider error). Blocked from normal predictions.
+    - UNAVAILABLE: home or away has 0 verified overall matches, or history is stale-unconfirmed.
     """
     bundle = form_bundle or {}
     h_gen = len(bundle.get("home_form") or [])
@@ -2203,6 +2218,9 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     missing_inputs: List[str] = []
     provider_errors: Dict[str, Optional[str]] = {}
     stale_unconfirmed = False
+    all_short_genuine = True
+    has_any_short = False
+
     for ds_key, cnt in (("home_overall", h_gen), ("home_home", h_hm), ("away_overall", a_gen), ("away_away", a_aw)):
         ds_comp = comp.get(ds_key) or {}
         ds_err = ds_comp.get("error_code")
@@ -2211,32 +2229,51 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
             provider_errors[ds_key] = ds_err
         if ds_ret == "stale_provider_error" or ds_comp.get("status") == "stale":
             stale_unconfirmed = True
+            all_short_genuine = False
             missing_inputs.append(f"{ds_key} (stale, error={ds_err})")
         elif cnt < 5:
-            suffix = f", error={ds_err}" if ds_err else ""
-            missing_inputs.append(f"{ds_key} ({cnt}/5{suffix})")
+            has_any_short = True
+            if ds_ret != "partial_genuine" or ds_err:
+                all_short_genuine = False
+                suffix = f", error={ds_err}" if ds_err else ""
+                missing_inputs.append(f"{ds_key} ({cnt}/5{suffix})")
 
-    if h_gen == 5 and h_hm == 5 and a_gen == 5 and a_aw == 5 and not stale_unconfirmed:
+    verified_short_history = bool(
+        has_any_short
+        and all_short_genuine
+        and not stale_unconfirmed
+        and not provider_errors
+        and h_gen >= 1
+        and a_gen >= 1
+    )
+
+    if h_gen == 5 and h_hm == 5 and a_gen == 5 and a_aw == 5 and not stale_unconfirmed and not provider_errors:
         readiness = "READY"
         eligible = True
-        confidence_capped = False
+        readiness_reason = None
+    elif verified_short_history:
+        readiness = "READY"
+        eligible = True
+        readiness_reason = None
     elif stale_unconfirmed:
         readiness = "UNAVAILABLE"
         eligible = False
-        confidence_capped = True
+        readiness_reason = "STALE_FORM_UNCONFIRMED"
     elif h_gen >= 1 and a_gen >= 1:
         readiness = "PARTIAL"
-        eligible = True
-        confidence_capped = True
+        eligible = False
+        readiness_reason = "FORM_PROVIDER_ERROR" if provider_errors else "PARTIAL_VERIFIED_FORM"
     else:
         readiness = "UNAVAILABLE"
         eligible = False
-        confidence_capped = True
+        readiness_reason = "FORM_PROVIDER_ERROR" if provider_errors else "MISSING_VERIFIED_FORM"
 
     return {
         "readiness": readiness,
         "eligible_for_prediction": eligible,
-        "confidence_capped": confidence_capped,
+        "confidence_capped": False,
+        "verified_short_history": verified_short_history,
+        "readiness_reason": readiness_reason,
         "stale_unconfirmed": stale_unconfirmed,
         "partial_due_to_error": bool(provider_errors),
         "provider_errors": provider_errors,

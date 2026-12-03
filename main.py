@@ -868,6 +868,143 @@ class PredictionLog(Base):
     source_classification: Mapped[Optional[str]] = mapped_column(default="unverified")
     provider_fixture_id: Mapped[Optional[str]] = mapped_column(default=None, index=True)
     model_version: Mapped[Optional[str]] = mapped_column(default="v2.1")
+    parent_prediction_id: Mapped[Optional[str]] = mapped_column(default=None, index=True)
+    evaluation_seq: Mapped[int] = mapped_column(default=1)
+    readiness_state: Mapped[Optional[str]] = mapped_column(default=None)
+    readiness_reason: Mapped[Optional[str]] = mapped_column(default=None)
+    input_provenance_json: Mapped[Optional[str]] = mapped_column(default=None)
+
+
+class PredictionEvaluationEvent(Base):
+    """Append-only audit log of prediction evaluations and supersession relationships."""
+    __tablename__ = "prediction_evaluation_events"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    event_id: Mapped[str] = mapped_column(unique=True, index=True)
+    prediction_id: Mapped[str] = mapped_column(index=True)
+    parent_prediction_id: Mapped[Optional[str]] = mapped_column(default=None, index=True)
+    provider_fixture_id: Mapped[Optional[str]] = mapped_column(default=None, index=True)
+    endpoint: Mapped[str] = mapped_column(index=True)
+    model_version: Mapped[str] = mapped_column(default="v2.1")
+    evaluation_seq: Mapped[int] = mapped_column(default=1)
+    event_type: Mapped[str] = mapped_column(default="EVALUATED")
+    readiness_state: Mapped[str] = mapped_column(default="READY")
+    readiness_reason: Mapped[Optional[str]] = mapped_column(default=None)
+    provenance_json: Mapped[Optional[str]] = mapped_column(default=None)
+    created_at: Mapped[datetime] = mapped_column(default=func.now())
+
+
+async def insert_versioned_prediction_log(
+    db: AsyncSession,
+    *,
+    endpoint: str,
+    home_team: str,
+    away_team: str,
+    match_date: datetime,
+    fixture_json: str,
+    raw_probs_json: str,
+    market_probs_json: Optional[str],
+    confidence_percent: Optional[float],
+    source_classification: str,
+    provider_fixture_id: Optional[str],
+    model_version: str = "v2.1",
+    readiness_state: str = "READY",
+    readiness_reason: Optional[str] = None,
+    input_provenance: Optional[Dict[str, Any]] = None,
+    processed: bool = False,
+    outcome: Optional[str] = None,
+    actual_home_score: Optional[int] = None,
+    actual_away_score: Optional[int] = None,
+    unit_return: Optional[float] = None,
+    settled_at: Optional[datetime] = None,
+    feedback_notes: Optional[str] = None,
+) -> PredictionLog:
+    """
+    Append-only, concurrency-safe PredictionLog writer.
+    - Refuses to lock/persist any non-READY prediction.
+    - Never mutates existing PredictionLog rows.
+    - Allocates monotonic evaluation_seq per (provider_fixture_id, endpoint, model_version)
+      with IntegrityError retry so concurrent evaluations remain unique.
+    - Appends a corresponding PredictionEvaluationEvent row.
+    """
+    if readiness_state != "READY":
+        raise ValueError(f"Refusing to persist non-READY prediction ({readiness_state}: {readiness_reason})")
+
+    from sqlalchemy.exc import IntegrityError
+
+    prov_json_str = json.dumps(input_provenance) if input_provenance is not None else None
+    max_attempts = 5
+    for attempt in range(max_attempts):
+        parent_id: Optional[str] = None
+        next_seq = 1
+        if provider_fixture_id:
+            latest_q = await db.execute(
+                select(PredictionLog.prediction_id, PredictionLog.evaluation_seq)
+                .where(
+                    and_(
+                        PredictionLog.provider_fixture_id == str(provider_fixture_id),
+                        PredictionLog.endpoint == endpoint,
+                        PredictionLog.model_version == model_version,
+                    )
+                )
+                .order_by(PredictionLog.evaluation_seq.desc(), PredictionLog.id.desc())
+                .limit(1)
+            )
+            latest_row = latest_q.first()
+            if latest_row is not None:
+                parent_id = str(latest_row[0])
+                next_seq = int(latest_row[1] or 1) + 1
+
+        pred_id = str(uuid.uuid4())
+        new_log = PredictionLog(
+            prediction_id=pred_id,
+            endpoint=endpoint,
+            home_team=home_team,
+            away_team=away_team,
+            match_date=match_date,
+            fixture_json=fixture_json,
+            raw_probs_json=raw_probs_json,
+            market_probs_json=market_probs_json,
+            confidence_percent=confidence_percent,
+            processed=processed,
+            outcome=outcome,
+            actual_home_score=actual_home_score,
+            actual_away_score=actual_away_score,
+            unit_return=unit_return,
+            settled_at=settled_at,
+            feedback_notes=feedback_notes,
+            source_classification=source_classification,
+            provider_fixture_id=provider_fixture_id,
+            model_version=model_version,
+            parent_prediction_id=parent_id,
+            evaluation_seq=next_seq,
+            readiness_state=readiness_state,
+            readiness_reason=readiness_reason,
+            input_provenance_json=prov_json_str,
+        )
+        ev_type = "SUPERSEDED_BY_NEW_EVALUATION" if parent_id else "EVALUATED"
+        new_event = PredictionEvaluationEvent(
+            event_id=str(uuid.uuid4()),
+            prediction_id=pred_id,
+            parent_prediction_id=parent_id,
+            provider_fixture_id=provider_fixture_id,
+            endpoint=endpoint,
+            model_version=model_version,
+            evaluation_seq=next_seq,
+            event_type=ev_type,
+            readiness_state=readiness_state,
+            readiness_reason=readiness_reason,
+            provenance_json=prov_json_str,
+        )
+        try:
+            db.add(new_log)
+            db.add(new_event)
+            await db.commit()
+            return new_log
+        except IntegrityError:
+            await db.rollback()
+            if attempt == max_attempts - 1:
+                raise
+    raise RuntimeError("Failed to allocate unique prediction evaluation_seq")
 
 class CalibrationState(Base):
     __tablename__ = "calibration_state"
@@ -941,47 +1078,17 @@ async def get_db():
             await session.close()
 
 async def init_db():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-        if "sqlite" in config.DATABASE_URL:
-            # Safely ensure provenance columns exist on historical_matches
-            hist_cols = [
-                ("source_classification", "VARCHAR(30) DEFAULT 'unverified'"),
-                ("provider", "VARCHAR(50)"),
-                ("provider_fixture_id", "VARCHAR(100)"),
-                ("provider_competition_id", "VARCHAR(100)"),
-                ("home_team_id", "VARCHAR(100)"),
-                ("away_team_id", "VARCHAR(100)"),
-                ("provider_status", "VARCHAR(50)"),
-                ("provider_updated_at", "DATETIME"),
-                ("synced_at", "DATETIME"),
-                ("raw_payload", "TEXT")
-            ]
-            for col_name, col_type in hist_cols:
-                try:
-                    await conn.execute(text(f"ALTER TABLE historical_matches ADD COLUMN {col_name} {col_type}"))
-                except Exception:
-                    pass
-
-            # Safely ensure provenance columns exist on prediction_logs
-            pred_cols = [
-                ("source_classification", "VARCHAR(30) DEFAULT 'unverified'"),
-                ("provider_fixture_id", "VARCHAR(100)"),
-                ("model_version", "VARCHAR(50) DEFAULT 'v21.0'")
-            ]
-            for col_name, col_type in pred_cols:
-                try:
-                    await conn.execute(text(f"ALTER TABLE prediction_logs ADD COLUMN {col_name} {col_type}"))
-                except Exception:
-                    pass
-
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_hist_match_date ON historical_matches(match_date)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_hist_status ON historical_matches(status)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_hist_league_date ON historical_matches(league_id, match_date)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_league_tables_lid_pos ON league_tables(league_id, position)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_auth_dev_id ON authorized_devices(device_id)"))
-            await conn.execute(text("CREATE INDEX IF NOT EXISTS idx_auth_dev_active ON authorized_devices(is_active)"))
-    logger.info("Database initialized successfully with performance indexes and provenance schema")
+    from migrations.migrator import upgrade_sqlite_all, upgrade_postgres_all
+    if "sqlite" in config.DATABASE_URL:
+        db_file = config.DATABASE_URL.split("///", 1)[-1].split("?", 1)[0]
+        if db_file and db_file != ":memory:":
+            upgrade_sqlite_all(Path(db_file))
+        else:
+            async with engine.begin() as conn:
+                await conn.run_sync(Base.metadata.create_all)
+    else:
+        await upgrade_postgres_all(engine)
+    logger.info("Database initialized successfully with versioned migrations and provenance schema")
 
 def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
@@ -2991,14 +3098,21 @@ class ResponseBuilder:
         else:
             formatted_edge = round(edge, 2)
 
+        prob_val = round(float(probability), 1)
         response = {
             "pattern_matched": True,
+            "prediction_status": "READY",
+            "readiness": "READY",
+            "readiness_reason": None,
             "match": match,
             "endpoint": endpoint,
             "selection": selection,
-            "probability": round(float(probability), 1),
+            "probability": prob_val,
+            "model_probability": round(prob_val / 100.0, 4),
+            "model_fair_odds": round(100.0 / prob_val, 2) if prob_val > 0 else None,
             "edge": formatted_edge,
             "odds": round(odds, 2),
+            "bookmaker_odds": round(odds, 2) if odds else None,
             "stake_suggestion": f"₦{stake:,.2f}" if stake > 0 else "N/A",
             "confidence": confidence,
             "source": source,
@@ -3070,12 +3184,19 @@ class ResponseBuilder:
         *,
         missing_inputs: Optional[List[str]] = None,
         readiness_status: str = "UNAVAILABLE",
+        readiness_reason: Optional[str] = None,
         error_code: Optional[str] = None,
     ) -> Dict:
+        resolved_reason_code = readiness_reason or (
+            "STALE_FORM_UNCONFIRMED" if readiness_status == "STALE_UNCONFIRMED"
+            else ("FORM_PROVIDER_ERROR" if error_code else "MISSING_VERIFIED_INPUTS")
+        )
         return {
             "pattern_matched": False,
             "status": "unavailable",
+            "prediction_status": "BLOCKED",
             "readiness": readiness_status,
+            "readiness_reason": resolved_reason_code,
             "prediction_eligible": False,
             "match": match,
             "endpoint": endpoint,
@@ -3083,6 +3204,7 @@ class ResponseBuilder:
             "probability": None,
             "edge": None,
             "odds": None,
+            "model_fair_odds": None,
             "confidence": None,
             "unavailable_reason": reason,
             "missing_inputs": list(missing_inputs or []),
@@ -3099,10 +3221,10 @@ class ResponseBuilder:
 
 
 ENDPOINT_READINESS_CONTRACTS: Dict[str, Dict[str, bool]] = {
-    "home_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "home_win": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "draw": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
-    "away_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
-    "double_chance": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "away_win": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "double_chance": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "over_1_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "over_2_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "over_3_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
@@ -3118,19 +3240,19 @@ ENDPOINT_READINESS_CONTRACTS: Dict[str, Dict[str, bool]] = {
     "goal_both_halves": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "team_total_goals": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "btts_over_2_5": {"overall_form": False, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
-    "away_underdog": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
-    "fade_underdog": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
-    "form_gap": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
-    "underdog_trap": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "away_underdog": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "fade_underdog": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "form_gap": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "underdog_trap": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
     "ml_predictor": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "super_tips": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "sure_bet": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
-    "straight_home_win": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
+    "straight_home_win": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": False},
     "team_to_score": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "batch_scan": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "accumulator": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "no_three_goals": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
-    "strong_home_dc": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
+    "strong_home_dc": {"overall_form": True, "venue_form": True, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
     "value_screener": {"overall_form": True, "venue_form": False, "standings": True, "odds": True, "corners": False, "cards": False, "goals_stats": True},
 }
 
@@ -3148,27 +3270,37 @@ def evaluate_endpoint_readiness(
     """
     Shared endpoint-specific readiness guard.
     Returns a ResponseBuilder.unavailable(...) dict if any required input for `endpoint`
-    is missing, invalid, stale-unconfirmed, or failed provider retrieval; returns None if ready.
+    is missing, partial-unverified, stale-unconfirmed, or failed provider retrieval; returns None if ready.
     """
     contract = ENDPOINT_READINESS_CONTRACTS.get(endpoint, {})
     missing: List[str] = []
     err_code: Optional[str] = None
     readiness_status = "UNAVAILABLE"
+    readiness_reason: Optional[str] = None
 
-    if contract.get("overall_form"):
+    if contract.get("overall_form") or contract.get("venue_form"):
         p = probs or {}
         r_info = p.get("form_readiness") or {}
         err_code = r_info.get("provider_error_code")
         eligible = p.get("prediction_eligible")
-        if eligible is False or r_info.get("readiness") == "UNAVAILABLE":
+        r_state = r_info.get("readiness")
+        if eligible is False or r_state in ("UNAVAILABLE", "PARTIAL"):
             for m_item in (r_info.get("missing_inputs") or []):
-                missing.append(m_item)
+                if contract.get("venue_form") or ("home_home" not in m_item and "away_away" not in m_item):
+                    missing.append(m_item)
             if r_info.get("stale_unconfirmed"):
                 readiness_status = "STALE_UNCONFIRMED"
+                readiness_reason = "STALE_FORM_UNCONFIRMED"
                 missing.append("freshness_unconfirmed")
             elif err_code:
                 readiness_status = "PROVIDER_ERROR"
-            if not missing:
+                readiness_reason = "FORM_PROVIDER_ERROR"
+            elif r_state == "PARTIAL":
+                readiness_status = "PARTIAL"
+                readiness_reason = r_info.get("readiness_reason") or "PARTIAL_VERIFIED_FORM"
+            else:
+                readiness_reason = r_info.get("readiness_reason") or "MISSING_VERIFIED_FORM"
+            if not missing and (contract.get("overall_form") or contract.get("venue_form")):
                 missing.append("verified_overall_form")
 
     h_info = home_s if home_s is not None else ((probs or {}).get("home_info") or {})
@@ -3177,36 +3309,46 @@ def evaluate_endpoint_readiness(
     if contract.get("standings"):
         if not h_info:
             missing.append("home_standings")
+            readiness_reason = readiness_reason or "MISSING_STANDINGS"
         if not a_info:
             missing.append("away_standings")
+            readiness_reason = readiness_reason or "MISSING_STANDINGS"
 
     if contract.get("goals_stats"):
         if h_info and (h_info.get("played") in (None, 0) or h_info.get("goals_for") is None or h_info.get("goals_against") is None):
             missing.append("home_goals_stats")
+            readiness_reason = readiness_reason or "MISSING_GOALS_STATS"
         if a_info and (a_info.get("played") in (None, 0) or a_info.get("goals_for") is None or a_info.get("goals_against") is None):
             missing.append("away_goals_stats")
+            readiness_reason = readiness_reason or "MISSING_GOALS_STATS"
 
     if contract.get("corners"):
         if not h_info or h_info.get("home_corners_avg") is None:
             missing.append("home_corners_avg")
+            readiness_reason = readiness_reason or "MISSING_CORNERS_STATS"
         if not a_info or a_info.get("away_corners_avg") is None:
             missing.append("away_corners_avg")
+            readiness_reason = readiness_reason or "MISSING_CORNERS_STATS"
 
     if contract.get("cards"):
         if not h_info or h_info.get("home_cards_avg") is None:
             missing.append("home_cards_avg")
+            readiness_reason = readiness_reason or "MISSING_CARDS_STATS"
         if not a_info or a_info.get("away_cards_avg") is None:
             missing.append("away_cards_avg")
+            readiness_reason = readiness_reason or "MISSING_CARDS_STATS"
 
     if contract.get("odds") and required_odds is not None:
         if require_any_odds:
             valid_any = any(v is not None and float(v) > 1.0 for v in required_odds.values() if v is not None)
             if not valid_any:
                 missing.append("market_odds")
+                readiness_reason = readiness_reason or "MISSING_MARKET_ODDS"
         else:
             for k, v in required_odds.items():
                 if v is None or float(v) <= 1.0:
                     missing.append(f"odds:{k}")
+                    readiness_reason = readiness_reason or "MISSING_MARKET_ODDS"
 
     if missing:
         reason = f"Prediction unavailable for {endpoint}: missing/unverified {', '.join(missing)}"
@@ -3218,6 +3360,7 @@ def evaluate_endpoint_readiness(
             reason,
             missing_inputs=missing,
             readiness_status=readiness_status,
+            readiness_reason=readiness_reason,
             error_code=err_code,
         )
     return None
@@ -6001,9 +6144,9 @@ async def enrich_with_total_predictions(response: dict, endpoint: str, db: Async
                         response["probability"] = round(float(locked_existing.confidence_percent), 1)
                 except Exception:
                     pass
-            elif s_class != "unverified":
-                pred_log = PredictionLog(
-                    prediction_id=str(uuid.uuid4()),
+            elif s_class != "unverified" and response.get("pattern_matched", True) and response.get("prediction_status") != "BLOCKED" and response.get("readiness", "READY") == "READY" and response.get("probability") is not None and response.get("odds") is not None:
+                await insert_versioned_prediction_log(
+                    db,
                     endpoint=endpoint,
                     home_team=h_team or "Home",
                     away_team=a_team or "Away",
@@ -6011,13 +6154,18 @@ async def enrich_with_total_predictions(response: dict, endpoint: str, db: Async
                     fixture_json=json.dumps({"selection": response.get("selection")}),
                     raw_probs_json=json.dumps({"probability": response.get("probability")}),
                     market_probs_json=json.dumps({"odds": response.get("odds")}),
-                    confidence_percent=float(response.get("probability") or 50.0),
+                    confidence_percent=float(response.get("probability")),
                     source_classification=s_class,
                     provider_fixture_id=prov_fid,
-                    model_version="v2.1"
+                    model_version="v2.1",
+                    readiness_state="READY",
+                    readiness_reason=None,
+                    input_provenance={
+                        "endpoint": endpoint,
+                        "source": response.get("source"),
+                        "readiness": response.get("readiness", "READY"),
+                    },
                 )
-                db.add(pred_log)
-                await db.commit()
                 prediction_count_cache.clear()
     except Exception as e:
         logger.debug(f"Prediction log bypass: {e}")
@@ -6886,17 +7034,26 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
         candidates = []
         ext_ids = []
         for c in match_cards:
-            if not c or c.get("is_synthetic") or not c.get("prediction_eligible", True):
+            if not c or c.get("is_synthetic") or not c.get("prediction_eligible", False):
+                continue
+            if c.get("prediction_status") != "READY":
+                continue
+            r_info_c = c.get("form_readiness") or {}
+            if r_info_c.get("readiness") != "READY" or r_info_c.get("model_fallback"):
                 continue
             ext_id = str(c.get("external_id") or "").strip()
             if not ext_id or ext_id.startswith(("ext_", "SYN-", "HM-GEN", "auto_", "demo_", "genuine_prov_", "replenished_match_")):
                 continue
             top_tip = c.get("top_tip") or {}
             ep_id = str(top_tip.get("endpoint_id") or "").strip()
-            odds_val = float(top_tip.get("odds") or 0.0)
-            prob_val = float(top_tip.get("prob_pct") or 0.0)
+            raw_odds_val = top_tip.get("odds")
+            raw_prob_val = top_tip.get("prob_pct")
+            if raw_odds_val is None or raw_prob_val is None:
+                continue
+            odds_val = float(raw_odds_val)
+            prob_val = float(raw_prob_val)
             sel_text = str(top_tip.get("label") or top_tip.get("market") or "").strip()
-            if not ep_id or ep_id in ("info", "none", "ineligible") or odds_val <= 1.0 or prob_val <= 0 or not sel_text:
+            if not ep_id or ep_id in ("info", "none", "ineligible", "gated") or odds_val <= 1.0 or prob_val <= 0 or not sel_text:
                 continue
             h_team = str(c.get("home_team") or "").strip()
             a_team = str(c.get("away_team") or "").strip()
@@ -6985,8 +7142,9 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 settled_dt = _naive_utc_now()
                 processed_flag = True
 
-            new_log = PredictionLog(
-                prediction_id=str(uuid.uuid4()),
+            r_info_card = c.get("form_readiness") or {}
+            new_log = await insert_versioned_prediction_log(
+                db,
                 endpoint=ep_id,
                 home_team=h_team,
                 away_team=a_team,
@@ -6996,8 +7154,15 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                     "league_id": c.get("league_id") or "INT",
                     "league_name": c.get("league_name") or "",
                 }),
-                raw_probs_json=json.dumps({"probability": prob_val}),
-                market_probs_json=json.dumps({"odds": odds_val}),
+                raw_probs_json=json.dumps({
+                    "probability": prob_val,
+                    "model_probability": c.get("model_probability"),
+                    "model_fair_odds": c.get("model_fair_odds"),
+                }),
+                market_probs_json=json.dumps({
+                    "odds": odds_val,
+                    "bookmaker_odds": c.get("bookmaker_odds"),
+                }),
                 confidence_percent=prob_val,
                 processed=processed_flag,
                 outcome=outcome_val,
@@ -7008,9 +7173,16 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 feedback_notes=notes,
                 source_classification="live_recorded",
                 provider_fixture_id=ext_id,
-                model_version="v2.1"
+                model_version="v2.1",
+                readiness_state="READY",
+                readiness_reason=None,
+                input_provenance={
+                    "form_counts": r_info_card.get("counts"),
+                    "verified_short_history": r_info_card.get("verified_short_history", False),
+                    "odds_status": c.get("odds_status"),
+                    "form_provider": c.get("form_provider"),
+                },
             )
-            db.add(new_log)
             existing_map.setdefault(ext_id, []).append(new_log)
             changed += 1
 
@@ -8251,76 +8423,16 @@ async def format_fixture_cards_helper(
             is_fallback = True
 
         if is_fallback:
-            import hashlib
-            seed_str = f"{m.home_team}_{m.away_team}_{m.league_id}"
-            h_int = int(hashlib.md5(seed_str.encode()).hexdigest()[:6], 16)
-            h_bias = (h_int % 100) / 100.0
-            a_bias = ((h_int // 100) % 100) / 100.0
-
-            has_explicit_odds = not (abs(m_home_odds - 2.10) < 0.05 and abs(m_draw_odds - 3.25) < 0.05 and abs(m_away_odds - 3.40) < 0.05)
-
-            if has_explicit_odds:
-                inv_h = 1.0 / max(1.10, m_home_odds)
-                inv_d = 1.0 / max(1.50, m_draw_odds)
-                inv_a = 1.0 / max(1.10, m_away_odds)
-                inv_tot = inv_h + inv_d + inv_a
-                norm_h = inv_h / inv_tot
-                norm_d = inv_d / inv_tot
-                norm_a = inv_a / inv_tot
-
-                if norm_h >= norm_a:
-                    home_prob = round(min(0.86, norm_h + 0.035), 3)
-                    away_prob = round(max(0.05, norm_a - 0.02), 3)
-                    draw_prob = round(max(0.06, 1.0 - home_prob - away_prob), 3)
-                else:
-                    away_prob = round(min(0.85, norm_a + 0.035), 3)
-                    home_prob = round(max(0.05, norm_h - 0.02), 3)
-                    draw_prob = round(max(0.06, 1.0 - home_prob - away_prob), 3)
-
-                lam_home = round(max(0.85, min(3.6, 1.40 * (home_prob / max(0.18, draw_prob)))), 2)
-                lam_away = round(max(0.45, min(2.8, 1.05 * (away_prob / max(0.18, draw_prob)))), 2)
-                home_dist = [poisson_pmf(lam_home, k) for k in range(8)]
-                away_dist = [poisson_pmf(lam_away, k) for k in range(8)]
-            else:
-                lam_home = round(1.15 + (h_bias * 1.15), 2)
-                lam_away = round(0.80 + (a_bias * 0.95), 2)
-                home_dist = [poisson_pmf(lam_home, k) for k in range(8)]
-                away_dist = [poisson_pmf(lam_away, k) for k in range(8)]
-
-                p_h = sum(home_dist[i] * away_dist[j] for i in range(8) for j in range(8) if i > j)
-                p_d = sum(home_dist[i] * away_dist[i] for i in range(8))
-                p_a = sum(home_dist[i] * away_dist[j] for i in range(8) for j in range(8) if i < j)
-                tot_p = max(0.01, p_h + p_d + p_a)
-
-                home_prob = round(p_h / tot_p, 3)
-                draw_prob = round(p_d / tot_p, 3)
-                away_prob = round(p_a / tot_p, 3)
-
-                m_home_odds = round(max(1.25, min(8.5, 1.06 / home_prob)), 2)
-                m_draw_odds = round(max(2.85, min(6.0, 1.06 / draw_prob)), 2)
-                m_away_odds = round(max(1.30, min(9.5, 1.06 / away_prob)), 2)
-
-            p_u25 = round(sum(home_dist[i] * away_dist[j] for i in range(8) for j in range(8) if i + j < 3), 3)
-            p_o25 = round(1.0 - p_u25, 3)
-            p_o15 = round(1.0 - (home_dist[0]*away_dist[0] + home_dist[1]*away_dist[0] + home_dist[0]*away_dist[1]), 3)
-            p_o35 = round(max(0.12, 1.0 - sum(home_dist[i] * away_dist[j] for i in range(8) for j in range(8) if i + j < 4)), 3)
-            p_btts_y = round((1.0 - home_dist[0]) * (1.0 - away_dist[0]), 3)
-            p_btts_n = round(1.0 - p_btts_y, 3)
-
-            all_p = {
-                "over_1_5": p_o15,
-                "over_2_5": p_o25,
-                "under_2_5": p_u25,
-                "over_3_5": p_o35,
-                "btts_yes": p_btts_y,
-                "btts_no": p_btts_n,
-                "home_clean_sheet": round(away_dist[0], 2)
-            }
+            # Never fabricate predictions from MD5 hashes or bookmaker odds when standings/model inputs are missing.
+            home_prob = 0.0
+            draw_prob = 0.0
+            away_prob = 0.0
+            all_p = {}
             probs = {
-                "home_pos": 3 + (h_int % 14),
-                "away_pos": 3 + ((h_int // 100) % 14),
-                "all_probs": all_p,
-                "expected_goals": {"home": lam_home, "away": lam_away}
+                "home_pos": None,
+                "away_pos": None,
+                "all_probs": {},
+                "expected_goals": {},
             }
             
         o15_p = float(all_p.get("over_1_5", 0.76))
@@ -8338,8 +8450,12 @@ async def format_fixture_cards_helper(
         away_edge = round(away_prob - (1.0 / max(1.01, m_away_odds)), 3)
         draw_edge = round(draw_prob - (1.0 / max(1.01, m_draw_odds)), 3)
         edge = max(home_edge, away_edge)
-        h_pos = probs.get("home_pos", 10)
-        a_pos = probs.get("away_pos", 10)
+        h_pos = probs.get("home_pos")
+        a_pos = probs.get("away_pos")
+        if h_pos is None:
+            h_pos = 10
+        if a_pos is None:
+            a_pos = 10
 
         hc = 4.2 + (home_prob * 2.8)
         ac = 3.6 + (away_prob * 2.2)
@@ -8666,7 +8782,7 @@ async def format_fixture_cards_helper(
             },
             "team-total-goals": {
                 "label": f"{m.home_team if home_prob >= away_prob else m.away_team}: Over 1.5 Team Goals",
-                "odds": round(max(1.50, 1.0 / (max(home_prob, away_prob) * 0.92)), 2),
+                "odds": round(max(1.50, 1.0 / (max(0.01, max(home_prob, away_prob)) * 0.92)), 2),
                 "prob_pct": round(max(home_prob, away_prob) * 100),
                 "market": "Team Total Over 1.5",
                 "endpoint_id": "team-total-goals"
@@ -8844,18 +8960,40 @@ async def format_fixture_cards_helper(
         from team_form_integrity_service import evaluate_form_readiness
         readiness_info = evaluate_form_readiness(_fb_bundle)
         readiness_info["model_fallback"] = bool(is_fallback)
+        is_card_blocked = (not prediction_locked) and (
+            bool(is_fallback)
+            or readiness_info["readiness"] != "READY"
+            or not readiness_info.get("eligible_for_prediction", False)
+        )
+        card_readiness_reason = None
+        if is_card_blocked:
+            card_readiness_reason = (
+                "MISSING_STANDINGS_OR_MODEL_INPUTS"
+                if is_fallback
+                else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
+            )
+            prediction_status = "BLOCKED"
+        else:
+            prediction_status = "READY"
+
         if not prediction_locked and isinstance(top_tip, dict):
             top_tip = dict(top_tip)
             top_tip["readiness"] = readiness_info["readiness"]
-            if readiness_info["readiness"] == "UNAVAILABLE":
+            top_tip["prediction_status"] = prediction_status
+            top_tip["readiness_reason"] = card_readiness_reason
+            if is_card_blocked:
                 top_tip = {
-                    "market": "Insufficient Verified Form",
-                    "odds": 0.0,
-                    "prob_pct": 0,
-                    "label": "Prediction gated: missing verified form",
+                    "market": "Prediction Unavailable",
+                    "odds": None,
+                    "prob_pct": None,
+                    "probability": None,
+                    "model_fair_odds": None,
+                    "label": f"Prediction blocked: {card_readiness_reason}",
                     "endpoint_id": "gated",
                     "qualified": False,
-                    "readiness": "UNAVAILABLE",
+                    "prediction_status": "BLOCKED",
+                    "readiness": readiness_info["readiness"],
+                    "readiness_reason": card_readiness_reason,
                 }
                 tips = []
                 q_eps = set()
@@ -8863,10 +9001,18 @@ async def format_fixture_cards_helper(
                     if isinstance(_ep_v, dict):
                         _ep_copy = dict(_ep_v)
                         _ep_copy["qualified"] = False
-                        _ep_copy["readiness"] = "UNAVAILABLE"
+                        _ep_copy["prediction_status"] = "BLOCKED"
+                        _ep_copy["readiness"] = readiness_info["readiness"]
+                        _ep_copy["readiness_reason"] = card_readiness_reason
+                        _ep_copy["prob_pct"] = None
+                        _ep_copy["probability"] = None
+                        _ep_copy["odds"] = None
+                        _ep_copy["model_fair_odds"] = None
                         endpoint_tip_map[_ep_k] = _ep_copy
-            elif readiness_info["confidence_capped"]:
-                top_tip["prob_pct"] = min(int(top_tip.get("prob_pct") or 0), 72)
+            else:
+                _p_pct = top_tip.get("prob_pct")
+                top_tip["probability"] = round(float(_p_pct), 1) if _p_pct is not None else None
+                top_tip["model_fair_odds"] = round(100.0 / float(_p_pct), 2) if (_p_pct and float(_p_pct) > 0) else None
 
         match_cards.append({
             "id": m.id,
@@ -8913,15 +9059,25 @@ async def format_fixture_cards_helper(
             "home_odds": round(m_home_odds, 2),
             "draw_odds": round(m_draw_odds, 2),
             "away_odds": round(m_away_odds, 2),
+            "bookmaker_odds": {
+                "home": round(m_home_odds, 2),
+                "draw": round(m_draw_odds, 2),
+                "away": round(m_away_odds, 2),
+                "odds_status": "unverified_fallback" if is_fallback_odds else "live_provider",
+            },
             "tips": tips,
             "endpoint_tips": endpoint_tip_map,
             "top_tip": top_tip,
-            "top_prob": top_tip["prob_pct"],
-            "is_banker_80": (top_tip["prob_pct"] >= 80) and not readiness_info["confidence_capped"],
+            "top_prob": top_tip.get("prob_pct") if prediction_status == "READY" else None,
+            "model_probability": round(float(top_tip["prob_pct"]) / 100.0, 4) if (prediction_status == "READY" and top_tip.get("prob_pct") is not None) else None,
+            "model_fair_odds": round(100.0 / float(top_tip["prob_pct"]), 2) if (prediction_status == "READY" and top_tip.get("prob_pct")) else None,
+            "prediction_status": prediction_status,
+            "readiness_reason": card_readiness_reason,
+            "is_banker_80": bool(prediction_status == "READY" and top_tip.get("prob_pct") is not None and top_tip["prob_pct"] >= 80),
             "prediction_locked": prediction_locked,
             "consensus_score": len(q_eps),
             "qualified_endpoints": list(q_eps),
-            "prediction_eligible": readiness_info["eligible_for_prediction"],
+            "prediction_eligible": bool(prediction_status == "READY" and readiness_info["eligible_for_prediction"]),
             "competition_category": "senior_professional",
             "banter": banter
         })
@@ -9439,7 +9595,62 @@ async def hydrate_calendar_fixture_forms(
         }
     if forms_out:
         calendar_slate_cache.clear()
-    return {"status": "ok", "forms": forms_out}
+
+    # Re-evaluate predictions using the freshly hydrated verified forms
+    predictions_out: Dict[str, Any] = {}
+    if normalized_objs:
+        try:
+            class _HydratedFixtureProxy:
+                def __init__(self, d: Dict[str, Any], raw_d: Dict[str, Any]):
+                    self.id = raw_d.get("id")
+                    self.external_id = d["external_id"]
+                    self.home_team = d["home_team"]
+                    self.away_team = d["away_team"]
+                    self.home_team_id = d["home_team_id"]
+                    self.away_team_id = d["away_team_id"]
+                    self.league_id = d["league_id"] or "INT"
+                    self.match_date = d["match_date"]
+                    self.status = raw_d.get("status") or "scheduled"
+                    self.home_score = raw_d.get("home_score")
+                    self.away_score = raw_d.get("away_score")
+                    self.home_odds = raw_d.get("home_odds")
+                    self.draw_odds = raw_d.get("draw_odds")
+                    self.away_odds = raw_d.get("away_odds")
+                    self.provider = "live-football-api"
+                    self.provider_status = raw_d.get("provider_status") or self.status
+
+            raw_by_eid = {str(r.get("external_id") or "").strip(): r for r in batch_items if isinstance(r, dict)}
+            proxies = [_HydratedFixtureProxy(d, raw_by_eid.get(d["external_id"], {})) for d in normalized_objs]
+            re_cards, _ = await format_fixture_cards_helper(
+                proxies,
+                db,
+                PredictorService(),
+                endpoint="all",
+                allow_live_form_fetch=False,
+            )
+            for card in re_cards:
+                ceid = str(card.get("external_id") or "").strip()
+                if ceid:
+                    predictions_out[ceid] = {
+                        "top_tip": card.get("top_tip"),
+                        "endpoint_tips": card.get("endpoint_tips"),
+                        "tips": card.get("tips"),
+                        "prediction_status": card.get("prediction_status"),
+                        "readiness_reason": card.get("readiness_reason"),
+                        "model_probability": card.get("model_probability"),
+                        "model_fair_odds": card.get("model_fair_odds"),
+                        "top_prob": card.get("top_prob"),
+                        "prediction_eligible": card.get("prediction_eligible"),
+                        "prediction_locked": card.get("prediction_locked"),
+                        "form_readiness": card.get("form_readiness"),
+                        "is_banker_80": card.get("is_banker_80"),
+                        "consensus_score": card.get("consensus_score"),
+                        "qualified_endpoints": card.get("qualified_endpoints"),
+                    }
+        except Exception as re_err:
+            logger.warning(f"Post-hydration prediction re-evaluation notice: {re_err}")
+
+    return {"status": "ok", "forms": forms_out, "predictions": predictions_out}
 
 
 @app.get("/api/calendar/search-team")

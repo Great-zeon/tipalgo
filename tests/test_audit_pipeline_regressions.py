@@ -282,10 +282,12 @@ async def test_independent_general_home_away_form_never_duplicated(isolated_db):
     assert c["away_venue_form"] == ["L", "L", "L"]  # strictly away-only, NOT copied from general
     assert c["away_venue_form"] != c["away_form"]
 
-    # Double Chance odd vs Straight Win odd: Home=1.43, Draw=4.50 -> 1X ~1.12, never 1.43
-    assert c["endpoint_tips"]["home-win"]["odds"] == 1.43
-    assert c["endpoint_tips"]["double-chance"]["odds"] == 1.12
-    assert c["endpoint_tips"]["strong-home-dc"]["odds"] == 1.12
+    # 3/5 venue form is PARTIAL and must be BLOCKED (never silently treated as 5/5)
+    assert c["prediction_status"] == "BLOCKED"
+    assert c["prediction_eligible"] is False
+    assert c["endpoint_tips"]["home-win"]["odds"] is None
+    assert c["endpoint_tips"]["home-win"]["prob_pct"] is None
+    assert c["bookmaker_odds"]["home"] == 1.43
     # Every single one of all 33 endpoints is present
     expected_ids = {ep["id"] for ep in ALL_33_ENDPOINTS_METADATA}
     assert set(c["endpoint_tips"].keys()) == expected_ids
@@ -294,9 +296,10 @@ async def test_independent_general_home_away_form_never_duplicated(isolated_db):
 @pytest.mark.asyncio
 async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db):
     db, _, _ = isolated_db
-    pre_item = LiveFixtureItem(
+    # 1. Incomplete-data fixture (3/5 venue form) must be BLOCKED and NOT locked
+    incomplete_item = LiveFixtureItem(
         {
-            "id": 888202,
+            "id": 888201,
             "home": {"name": "Arsenal"},
             "away": {"name": "Bournemouth"},
             "kickoff": "15:00",
@@ -307,50 +310,90 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
         provider="live-football-api",
         fallback_date="2026-11-28",
     )
-    pre_cards, _ = await format_fixture_cards_helper([pre_item], db, _DummyPredictor(), endpoint="all")
-    locked_pick = pre_cards[0]["top_tip"]["label"]
-    locked_odds = pre_cards[0]["top_tip"]["odds"]
-    locked_prob = pre_cards[0]["top_tip"]["prob_pct"]
+    inc_cards, _ = await format_fixture_cards_helper([incomplete_item], db, _DummyPredictor(), endpoint="all")
+    assert inc_cards[0]["prediction_status"] == "BLOCKED"
+    assert inc_cards[0]["prediction_locked"] is False
 
-    # Now mutate odds drastically + simulate match going LIVE and then FINISHED with upset score 0-2
-    class _PostMatchShiftedPredictor:
-        async def get_probabilities(self, db, home_team, away_team, league_id):
-            return {
-                "home_prob": 0.12,
-                "draw_prob": 0.18,
-                "away_prob": 0.70,
-                "home_pos": 2,
-                "away_pos": 15,
-                "home_info": {},
-                "away_info": {},
-                "expected_goals": {"home": 0.5, "away": 2.3, "total": 2.8},
-                "all_probs": {"home_win": 0.12, "draw": 0.18, "away_win": 0.70, "double_chance_1x": 0.30, "double_chance_x2": 0.88, "over_1_5": 0.85, "over_2_5": 0.62, "under_2_5": 0.38, "over_3_5": 0.35, "btts_yes": 0.45, "btts_no": 0.55, "home_clean_sheet": 0.10},
-            }
+    # 2. Genuinely READY fixture (5/5 overall, home, and away) must lock pre-match and settle after FT
+    import team_form_integrity_service as tfi
+    ready_bundle = {
+        "home_form": ["W", "W", "D", "W", "W"],
+        "home_venue_form": ["W", "W", "W", "D", "W"],
+        "away_form": ["L", "L", "D", "L", "W"],
+        "away_venue_form": ["L", "L", "L", "D", "L"],
+        "form_completeness": {},
+        "form_provider": "live-football-api",
+    }
 
-    ft_item = LiveFixtureItem(
-        {
-            "id": 888202,
-            "home": {"name": "Arsenal"},
-            "away": {"name": "Bournemouth"},
-            "kickoff": "15:00",
-            "score": {"home": 0, "away": 2},
-            "league": {"id": 47, "name": "Premier League", "country": "England"},
-            "status": {"status": "FT", "state": "finished"},
-            "odds": {"home": 5.50, "draw": 3.90, "away": 1.45},
-        },
-        provider="live-football-api",
-        fallback_date="2026-11-28",
-    )
-    ft_cards, _ = await format_fixture_cards_helper([ft_item], db, _PostMatchShiftedPredictor(), endpoint="all")
-    assert ft_cards[0]["prediction_locked"] is True
-    assert ft_cards[0]["top_tip"]["label"] == locked_pick
-    assert ft_cards[0]["top_tip"]["odds"] == locked_odds
-    assert ft_cards[0]["top_tip"]["prob_pct"] == locked_prob
-    # Also confirm PredictionLog stored row kept pre-match odds and settled outcome as LOST
-    log_row = (await db.execute(select(PredictionLog).where(PredictionLog.provider_fixture_id == "888202"))).scalar_one()
-    assert json.loads(log_row.market_probs_json)["odds"] == locked_odds
-    assert log_row.confidence_percent == locked_prob
-    assert log_row.outcome in ("LOST", "incorrect")
+    class _ReadyIntegrity:
+        async def hydrate_fixtures_batch(self, *args, **kwargs):
+            return {"888202": ready_bundle}
+
+    orig_get_engine = tfi.get_team_form_integrity_engine
+    tfi.get_team_form_integrity_engine = lambda: _ReadyIntegrity()
+    try:
+        pre_item = LiveFixtureItem(
+            {
+                "id": 888202,
+                "home": {"name": "Arsenal"},
+                "away": {"name": "Bournemouth"},
+                "kickoff": "15:00",
+                "league": {"id": 47, "name": "Premier League", "country": "England"},
+                "status": {"status": "NS", "state": "notstarted"},
+                "odds": {"home": 1.43, "draw": 4.50, "away": 7.20},
+            },
+            provider="live-football-api",
+            fallback_date="2026-11-28",
+        )
+        class _ReadyDummyPredictor(_DummyPredictor):
+            async def get_probabilities(self, db, home_team, away_team, league_id, **kwargs):
+                return await super().get_probabilities(db, home_team, away_team, league_id)
+
+        pre_cards, _ = await format_fixture_cards_helper([pre_item], db, _ReadyDummyPredictor(), endpoint="all")
+        assert pre_cards[0]["prediction_status"] == "READY"
+        locked_pick = pre_cards[0]["top_tip"]["label"]
+        locked_odds = pre_cards[0]["top_tip"]["odds"]
+        locked_prob = pre_cards[0]["top_tip"]["prob_pct"]
+
+        class _PostMatchShiftedPredictor:
+            async def get_probabilities(self, db, home_team, away_team, league_id, **kwargs):
+                return {
+                    "home_prob": 0.12,
+                    "draw_prob": 0.18,
+                    "away_prob": 0.70,
+                    "home_pos": 2,
+                    "away_pos": 15,
+                    "home_info": {},
+                    "away_info": {},
+                    "expected_goals": {"home": 0.5, "away": 2.3, "total": 2.8},
+                    "all_probs": {"home_win": 0.12, "draw": 0.18, "away_win": 0.70, "double_chance_1x": 0.30, "double_chance_x2": 0.88, "over_1_5": 0.85, "over_2_5": 0.62, "under_2_5": 0.38, "over_3_5": 0.35, "btts_yes": 0.45, "btts_no": 0.55, "home_clean_sheet": 0.10},
+                }
+
+        ft_item = LiveFixtureItem(
+            {
+                "id": 888202,
+                "home": {"name": "Arsenal"},
+                "away": {"name": "Bournemouth"},
+                "kickoff": "15:00",
+                "score": {"home": 0, "away": 2},
+                "league": {"id": 47, "name": "Premier League", "country": "England"},
+                "status": {"status": "FT", "state": "finished"},
+                "odds": {"home": 5.50, "draw": 3.90, "away": 1.45},
+            },
+            provider="live-football-api",
+            fallback_date="2026-11-28",
+        )
+        ft_cards, _ = await format_fixture_cards_helper([ft_item], db, _PostMatchShiftedPredictor(), endpoint="all")
+        assert ft_cards[0]["prediction_locked"] is True
+        assert ft_cards[0]["top_tip"]["label"] == locked_pick
+        assert ft_cards[0]["top_tip"]["odds"] == locked_odds
+        assert ft_cards[0]["top_tip"]["prob_pct"] == locked_prob
+        log_row = (await db.execute(select(PredictionLog).where(PredictionLog.provider_fixture_id == "888202"))).scalar_one()
+        assert json.loads(log_row.market_probs_json)["odds"] == locked_odds
+        assert log_row.confidence_percent == locked_prob
+        assert log_row.outcome in ("LOST", "incorrect")
+    finally:
+        tfi.get_team_form_integrity_engine = orig_get_engine
 
 
 @pytest.mark.asyncio

@@ -49,7 +49,7 @@ from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 # Import SQLAlchemy models from main
 from main import (
     Base, User, AuthorizedDevice, LeagueTable, HistoricalMatch,
-    PredictionLog, HeadToHead, BetSlip, CalibrationState, FeatureStore,
+    PredictionLog, PredictionEvaluationEvent, HeadToHead, BetSlip, CalibrationState, FeatureStore,
     Config
 )
 
@@ -65,7 +65,8 @@ TABLE_MODEL_MAP = {
     "bet_slips": BetSlip,
     "calibration_state": CalibrationState,
     "feature_store": FeatureStore,
-    "prediction_logs": PredictionLog
+    "prediction_logs": PredictionLog,
+    "prediction_evaluation_events": PredictionEvaluationEvent
 }
 
 MIGRATION_ORDER = [
