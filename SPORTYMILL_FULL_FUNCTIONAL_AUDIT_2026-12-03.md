@@ -2,7 +2,7 @@
 
 **Audit date:** 2026-12-03 (Africa/Lagos)
 **Production URL:** https://sporty-cn2q.onrender.com
-**Production commit observed:** `7f5a140`
+**Initial audit commit observed:** `7f5a140`; follow-up repair deployed at `5d4f8cd`
 **Scope:** Football Live API connectivity, fixture provenance, Lagos date handling, month navigation, form history, prediction gating, endpoint odds, load performance, Bet Slip, production database, and focused regression tests.
 
 ## Executive assessment
@@ -106,13 +106,24 @@ Result: **37 passed, 5 failed, 4 errors**.
 
 The run did not change `main.py`. It does mean local end-to-end Bet Slip verification is currently blocked by the test database state.
 
+## Follow-up repair — 2026-12-03
+
+Commits `9a0d8cf` and `5d4f8cd` were pushed to `main` and deployed to Render. The owner’s prediction algorithm was left intact; the changes are in fixture ingestion, integrity validation, calendar response formatting, and card presentation.
+
+- Generated Poisson/default values are no longer returned or labelled as bookmaker prices. The active Live Football API fixture feed did not provide odds in the production sample, so the calendar now returns `odds_status: unavailable`, null prices, and `MISSING_VERIFIED_BOOKMAKER_ODDS`; the UI blocks priced predictions and Bet Slip additions until a real market price is available.
+- Endpoint-market tip prices are withheld as well. The project still needs an odds provider that supplies the market/line/bookmaker/timestamp needed for each endpoint. Until then, genuine odds and actionable priced predictions are **not available**.
+- Provider-verified fixtures must include team IDs, a provider competition ID and real competition name. Provider-confirmed finished fixtures without both scores are rejected. If an old/stale status is only inferred and the score is missing, the card shows “Score unavailable” instead of 0–0.
+- Nigerian-day fixture requests now fetch the selected UTC date and preceding UTC date concurrently. Existing full-date selection and live history retrieval remain in place; this change does not warm an entire month or guarantee that every team has five venue-specific history records.
+- Render health now reports commit `5d4f8cd`. A live 2026-12-03 calendar request returned real fixtures, null bookmaker prices and `BLOCKED / MISSING_VERIFIED_BOOKMAKER_ODDS` for a senior fixture.
+- Syntax checks passed; focused fixture/cache checks passed (**13 passed**). A broader isolated run had **41 passed and 4 failures before interruption of the slow concurrency test**. Two assertions expect a prediction despite the absence of verified odds (now intentionally blocked); one form test expects partial history to be eligible (stale expectation); one dashboard test uses a SQLite schema without `bet_slips.slip_code`. The Bet Slip is therefore not fully verified by that run.
+
 ## Recommended order of work
 
-1. Rotate the public provider key and move credentials to Render secrets/environment only.
-2. Decide which bookmaker odds provider to use; integrate and verify prices per fixture, endpoint market, line, bookmaker, and timestamp. Remove “live provider” labeling from generated/fair prices.
-3. Keep the five-match readiness gate. Improve successful live history hydration and show a concise reason when history is incomplete; never manufacture missing form.
-4. Optimize the 100-card slate response and confirm pagination is easy to discover on desktop and mobile.
-5. Repair test isolation/migrations, then run a Bet Slip acceptance flow against a disposable database and verify add, validate, save, history, and finished/live fixture rejection.
-6. Re-audit fixture pairings and league identities with a second authoritative source if the project needs independent proof beyond provider-feed provenance.
+1. Select and configure an odds provider that covers the 33 markets. Add fixture-ID reconciliation, market/line mapping, bookmaker/time provenance, and verify every endpoint before enabling priced picks.
+2. Improve successful `/team_matches` history coverage to obtain five real overall and venue-specific results; leave predictions gated if the provider lacks enough completed matches.
+3. Repair disposable test database migrations, then verify Bet Slip add, validate, save, history, and live/finished rejection end to end.
+4. Profile card formatting and payload size, make full-month date navigation and global team search easy to use, then verify filters and pagination at desktop and mobile widths.
+5. Reconcile fixture pairing, league identity and finished scores against a second authoritative source if independent verification is required.
+6. Return to repository credential cleanup later, as requested; it is outside the current priority.
 
-`main.py` was not edited for this audit or for the aesthetic change.
+For the follow-up, `main.py` changed only in the calendar integrity/response boundary and Nigeria-day fetch path; the prediction algorithm itself was not changed.
