@@ -127,3 +127,24 @@ Commits `9a0d8cf` and `5d4f8cd` were pushed to `main` and deployed to Render. Th
 6. Return to repository credential cleanup later, as requested; it is outside the current priority.
 
 For the follow-up, `main.py` changed only in the calendar integrity/response boundary and Nigeria-day fetch path; the prediction algorithm itself was not changed.
+
+## Follow-up repair — fixture board and endpoint audit
+
+The supplied production screenshot reproduces a frontend filtering defect: the date response says 153 fixtures are available, but the board says “No Matches Scheduled.” `renderCalendarMatchesFeed` filtered out every card unless it had an actionable tip. Because missing verified odds correctly block tips, real fixtures disappeared with them. The board now defaults to displaying provider-verified fixtures and their data/readiness state; “No Eligible Predictions” is used when prediction filters return no eligible picks while fixtures still exist.
+
+- The daily board now requests **20 fixtures per page** instead of 100, reducing each card payload and making “Next Page” the way to browse the rest. The 500-card “View All” request was removed. This should reduce page response size; a controlled before/after latency benchmark has not yet been run.
+- Form hydration now batches up to 16 visible fixtures per browser request (server cap is 16), instead of issuing a request for every two cards. The provider calls remain throttled by the server. A 20-card page takes two hydration requests when all histories need refresh.
+- The Bet Slip empty state explains that verified prices are unavailable, rather than telling users to click odds that are not present.
+- The core 33 endpoints were inspected by category. The current data boundary does not provide endpoint-specific bookmaker lines, so all 33 remain unpriced and no endpoint can create a verified priced selection. Endpoint-specific market coverage needed:
+
+| Markets | Endpoints | Data needed to operate as a priced market |
+|---|---|---|
+| Match outcomes | `home-win`, `draw`, `away-win`, `double-chance`, `ht-result`, `win-to-nil`, `correct-score`, `straight-home-win`, `strong-home-dc` | Verified team/competition/kickoff, complete verified form and model inputs; bookmaker price for the exact outcome/market (including half-time or correct-score market where applicable). |
+| Goals | `over-1-5`, `over-2-5`, `over-3-5`, `btts-yes`, `btts-no`, `goal-both-halves`, `team-total-goals`, `btts-over-2-5`, `team-to-score`, `no-three-goals` | Real scoring history/model inputs plus bookmaker odds for the exact total, team line, both-teams, half, or combo line. The active fixture feed has no odds market payload. |
+| Match props | `corners-total`, `corners-1x2`, `cards-total`, `cards-1x2` | Historical and current corner/card event counts and market lines. Current corner/card expectation values are formula-based estimates, not provider event totals or bookmaker prices. |
+| Value and form | `away-underdog`, `fade-underdog`, `form-gap`, `underdog-trap`, `super-tips`, `sure-bet`, `value-screener` | Verified form/standings/model probabilities plus real prices for the selected market. These are blocked when required form or prices are missing. |
+| Quant and combinations | `ml-predictor`, `batch-scan`, `accumulator` | Verified model inputs and independently sourced price for every selected leg/market; accumulator needs every leg price and fixture identity. |
+
+The UI fix does not make missing inputs complete. Some teams still have fewer than five verified overall/home/away results in the provider response or have a provider error/rate limit. The readiness gate keeps those predictions blocked; it does not insert substitute results. The platform cannot truthfully meet the “all five for every fixture” requirement until the provider returns enough eligible completed matches for each team and venue.
+
+The revised frontend passes `node --check`. This follow-up still needs a live browser check after deployment for 20 visible fixtures, next-page navigation, endpoint-filter empty messaging, and form hydration. Filters/search, full-month date traversal, and Bet Slip add/save/history are not certified by this repair; Bet Slip also depends on a real odds source before selections can be added.

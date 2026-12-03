@@ -81,7 +81,8 @@
       leagueFullSlates: {},
       isClubSearchActive: false,
       teamSearchResults: null,
-      isLoading: true
+      isLoading: true,
+      showAllFixtures: true
     },
 
     // All 33 Algo Models in main.py
@@ -1993,7 +1994,7 @@
 
       slipTitle: "Your Bet Slip",
       slipEmptyTitle: "Your bet slip is empty",
-      slipEmptySub: "Click any match odds or 'Add to Slip' to build your ticket",
+      slipEmptySub: "Verified bookmaker prices are unavailable for this slate, so priced picks cannot be added yet.",
       slipClear: "Clear",
       slipStakeLabel: "Stake (₦)",
       slipTotalOdds: "Total Odds",
@@ -2078,7 +2079,7 @@
 
       slipTitle: "Bet Slip",
       slipEmptyTitle: "Your chop slip still dey empty oga!",
-      slipEmptySub: "Tap any sweet odds or 'Chop Am' make you load your ticket!",
+      slipEmptySub: "No verified bookmaker prices are available for this slate yet.",
       slipClear: "Clear Slip",
       slipStakeLabel: "Your Stake (₦)",
       slipTotalOdds: "Total Combined Odds",
@@ -2578,7 +2579,7 @@
     const slipEmptyTitle = document.querySelector('#slipEmptyState p') || document.querySelector('#slipEmptyState div:nth-child(2)');
     if (slipEmptyTitle) slipEmptyTitle.textContent = lang.slipEmptyTitle || (isBanter ? 'Your chop slip still dey empty oga!' : 'Your Bet Slip is Empty');
     const slipEmptySub = document.querySelector('#slipEmptyState span') || document.querySelector('#slipEmptyState div:nth-child(3)');
-    if (slipEmptySub) slipEmptySub.textContent = lang.slipEmptySub || (isBanter ? 'Tap any sweet odds or "Chop Am" make you load your ticket!' : 'Click odds on any fixture to add selections to your slip.');
+    if (slipEmptySub) slipEmptySub.textContent = lang.slipEmptySub || 'Verified bookmaker prices are unavailable for this slate, so priced picks cannot be added yet.';
     const slipAddedLabel = document.getElementById('slipAddedLabel');
     if (slipAddedLabel) slipAddedLabel.textContent = isBanter ? 'Games Wey You Add:' : 'Games Added:';
     const slipOddsLabel = document.getElementById('slipOddsLabel');
@@ -3749,7 +3750,10 @@
         if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
       }
     };
-    const chunkSize = 2;
+    // The hydration endpoint accepts up to 16 fixtures. Larger batches avoid
+    // one network round trip and cooldown per pair of cards while the server
+    // still throttles provider calls internally.
+    const chunkSize = 16;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
@@ -6468,14 +6472,14 @@
     }
   }
 
-  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = 100, isRefresh = false) {
+  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = 20, isRefresh = false) {
     if (!dom.calendarMatchesFeed) return;
 
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
     const targetEndpoint = endpointId || 'all';
     const isMultiDayTarget = (targetDate === 'next-5-days' || targetDate === 'upcoming');
     const curPage = Math.max(1, parseInt(page, 10) || 1);
-    const defaultLim = isMultiDayTarget ? 1000 : 100;
+    const defaultLim = isMultiDayTarget ? 1000 : 20;
     const maxCap = isMultiDayTarget ? 1000 : 500;
     const curLimit = Math.max(1, Math.min(maxCap, parseInt(limit, 10) || defaultLim));
 
@@ -6569,7 +6573,7 @@
             <div style="text-align: center; padding: 2.5rem; background: var(--bg-card); border-radius: 14px; border: 1px solid rgba(244,63,94,0.3);">
               <div style="color: #f43f5e; font-weight: 800; font-size: 1.05rem;">Failed to load calendar slate</div>
               <div style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem;">${esc(err.message)}</div>
-              <button class="btn-pill-info" style="margin-top: 1rem; cursor: pointer;" onclick="if(window.loadCalendarSlate){window.loadCalendarSlate(getSystemTodayDateStr(), 'all', 1, 100, true);}else{location.reload();}">Retry Today's Slate</button>
+              <button class="btn-pill-info" style="margin-top: 1rem; cursor: pointer;" onclick="if(window.loadCalendarSlate){window.loadCalendarSlate(getSystemTodayDateStr(), 'all', 1, 20, true);}else{location.reload();}">Retry Today's Slate</button>
             </div>
           `;
         }
@@ -7908,7 +7912,7 @@
     const totalRawMatches = matches.length;
     const actionableMatches = matches.filter(isActionablePredictionFixture);
     const nonActionableCount = totalRawMatches - actionableMatches.length;
-    const isShowingAll = Boolean(state.calendar.showAllFixtures);
+    const isShowingAll = state.calendar.showAllFixtures !== false;
     if (!isShowingAll) {
       matches = actionableMatches;
     }
@@ -7962,7 +7966,7 @@
         `;
         setTimeout(() => {
           if (state.calendar.selectedDate === currDate) {
-            loadCalendarSlate(currDate, activeEp || 'all', state.calendar.page || 1, state.calendar.limit || 100);
+            loadCalendarSlate(currDate, activeEp || 'all', state.calendar.page || 1, state.calendar.limit || 20);
           }
         }, 2200);
         return;
@@ -7976,6 +7980,9 @@
           ? 'Live Football API Credits Exhausted'
           : (providerErrCode === 'AUTH_FAILURE' ? 'Live Football API Authentication Error' : 'Live Football Provider Offline');
         emptyMsg = providerMsg ? esc(providerMsg) : `Live football data is currently unavailable from our data provider. Please check provider account credits or connectivity.`;
+      } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
+        emptyTitle = 'No Eligible Predictions';
+        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} genuine fixtures are available, but none match the current prediction filters. You can still inspect the verified fixtures and their data status.`;
       } else if (state.calendar.searchQuery) {
         emptyMsg = `No matches match your search "<strong>${esc(state.calendar.searchQuery)}</strong>" on ${esc(dateTitle)}.`;
       } else if (hasActiveFilters) {
@@ -8020,9 +8027,9 @@
                 <span id="btnRetrySyncText">Retry Provider</span>
               </button>
             ` : `
-              ${(hasActiveFilters || state.calendar.searchQuery) ? `
+              ${(hasActiveFilters || state.calendar.searchQuery || ((state.calendar.data?.total_fixtures || 0) > 0 && !isShowingAll)) ? `
                 <button class="btn-empty-today" id="btnEmptyResetFilters">
-                  Reset Filters &amp; Show All
+                  ${hasActiveFilters || state.calendar.searchQuery ? 'Reset Filters &amp; Show Fixtures' : 'Show Verified Fixtures'}
                 </button>
               ` : `
                 <button class="btn-empty-today" id="btnEmptyRetryCurrentSlate" style="background: #00d665; color: #052e16; font-weight: 800; border: none; display: inline-flex; align-items: center; gap: 0.45rem;">
@@ -8041,7 +8048,7 @@
       const btnRetryCurrent = document.getElementById('btnEmptyRetryCurrentSlate');
       if (btnRetryCurrent) {
         btnRetryCurrent.addEventListener('click', () => {
-          loadCalendarSlate(state.calendar.selectedDate || getSystemTodayDateStr(), state.calendar.selectedEndpoint || 'all', 1, 100, true);
+          loadCalendarSlate(state.calendar.selectedDate || getSystemTodayDateStr(), state.calendar.selectedEndpoint || 'all', 1, 20, true);
         });
       }
 
@@ -8067,7 +8074,7 @@
           if (btnText) btnText.textContent = 'Connecting to Provider...';
           toast('Checking live football provider...', 'info');
           try {
-            await loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint, 1, 100, true);
+            await loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint, 1, 20, true);
           } finally {
             if (btnRetry) {
               btnRetry.disabled = false;
@@ -8090,13 +8097,14 @@
           state.calendar.selectedEndpoint = 'all';
           state.calendar.activeLeague = 'all';
           state.calendar.minStake = null;
+          state.calendar.showAllFixtures = true;
           state.calendar.maxStake = null;
           if (dom.inputCalendarSearchTeam) dom.inputCalendarSearchTeam.value = '';
           if (dom.calendarSearchInput) dom.calendarSearchInput.value = '';
           const btnClear = document.getElementById('btnClearCalSearch');
           if (btnClear) btnClear.style.display = 'none';
           updateFilterDrawerUI(true);
-          loadCalendarSlate(getSystemTodayDateStr(), 'all', 1, 100, true);
+          loadCalendarSlate(currDate, 'all', 1, 20, true);
         });
       }
 
@@ -8178,7 +8186,7 @@
       const isLeagueFiltered = Boolean(state.calendar.activeLeague && state.calendar.activeLeague !== 'all');
       const isStakeFiltered = Boolean(state.calendar.minStake != null || state.calendar.maxStake != null);
 
-      if (!isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
+      if (!isShowingAll && !isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
         // 5 FEATURED PRIMARY ENDPOINTS HOMEPAGE ARCHITECTURE
         const TOP_5_PRIMARY_ENDPOINTS = [
           {
@@ -8531,7 +8539,7 @@
         const isExpanded = state.calendar.expandedLeagues && state.calendar.expandedLeagues.has(lg.id);
 
         let displayedMatches;
-        if (state.calendar.isClubSearchActive) {
+        if (state.calendar.showAllFixtures || state.calendar.isClubSearchActive) {
           displayedMatches = sortedLgMatches;
         } else if (isExpanded) {
           displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
@@ -8598,11 +8606,6 @@
             ${curPage < totalPages ? `
               <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: #00d665; border: none; color: #052e16; border-radius: 8px; font-weight: 800;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage + 1}, ${curLimit})">
                 Next Page (${remaining} more) &rarr;
-              </button>
-            ` : ''}
-            ${curLimit < totalFixtures ? `
-              <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: rgba(56, 189, 248, 0.15); border: 1px solid rgba(56, 189, 248, 0.4); color: #38bdf8; border-radius: 8px; font-weight: 700;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', 1, 500)">
-                ${totalFixtures > 500 ? 'View Top 500 Matches (Max)' : `View All ${totalFixtures} Matches`}
               </button>
             ` : ''}
           </div>
@@ -9135,7 +9138,7 @@
             </svg>
           </div>
           <div style="font-weight: 700; font-size: 0.92rem; color: #ffffff;">Your Bet Slip is Empty</div>
-          <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 0.25rem; line-height: 1.35;">Click odds on any fixture to add selections to your slip.</div>
+          <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 0.25rem; line-height: 1.35;">Verified bookmaker prices are unavailable for this slate, so priced picks cannot be added yet.</div>
         </div>
       `;
 
@@ -10096,7 +10099,7 @@
             if (selectedDateScopeDisplay) selectedDateScopeDisplay.textContent = 'All Upcoming Days';
             updateFilterDrawerUI(false);
           } else if (scope === 'single' && (state.calendar.selectedDate === 'upcoming' || state.calendar.selectedDate === 'next-5-days')) {
-            await loadCalendarSlate(getSystemTodayDateStr(), state.calendar.selectedEndpoint || 'all', 1, 100);
+          await loadCalendarSlate(getSystemTodayDateStr(), state.calendar.selectedEndpoint || 'all', 1, 20);
             updateFilterDrawerUI(false);
           }
         });
