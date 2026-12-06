@@ -3999,7 +3999,9 @@
     let statusColText = isBanker ? (isBanter ? 'SURE BANKER' : 'BANKER') : 'PRE';
     let showStatusBadge = true;
     if (isFinished) {
-      showStatusBadge = false; // No FT / FINAL badge per requirement
+      // A kickoff time beside a final score makes completed games look upcoming.
+      timeColText = 'FT';
+      statusColText = 'FINAL';
     } else if (isLive) {
       timeColText = isBanter ? 'DEY PLAY' : 'LIVE';
       statusColText = isBanter ? 'LIVE' : 'IN-PLAY';
@@ -4140,7 +4142,7 @@
                     ${(m.home_score != null && m.away_score != null) ? `<span class="em-settled-score-pill">Score: ${m.home_score} - ${m.away_score}</span>` : ''}
                     ${isPredictionIneligible ? `
                       <span class="em-settled-outcome-pill ineligible" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 9999px;">
-                        NO PREDICTION (INELIGIBLE)
+                        ${esc(noPredUi.settledBadge)}
                       </span>
                     ` : `
                       <button type="button" class="em-settled-icon-btn ${isPredictionWon ? 'won' : 'lost'} btn-open-settled-modal"
@@ -4270,7 +4272,7 @@
     }
     let timeTagHtml = `<span class="grid-time-tag">${localTimeStr}</span>`;
     if (isFinished) {
-      timeTagHtml = `<span class="grid-time-tag settled" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; font-weight: 700; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.72rem;">${localTimeStr}</span>`;
+      timeTagHtml = `<span class="grid-time-tag settled" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; font-weight: 700; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.72rem;">FT</span>`;
     } else if (isLive) {
       timeTagHtml = `<span class="grid-time-tag live" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; font-weight: 800; border: 1px solid rgba(239, 68, 68, 0.4);"><span class="today-pulse-dot" style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:4px;"></span>LIVE</span>`;
     } else if (isPostponed) {
@@ -4398,7 +4400,7 @@
               <span class="grid-settled-score">Score: ${scoreText}</span>
               ${isPredictionIneligible ? `
                 <span class="grid-settled-outcome ineligible" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 700; font-size: 0.72rem; padding: 0.2rem 0.5rem; border-radius: 9999px;">
-                  NO PREDICTION (INELIGIBLE)
+                  ${escapeHtmlUtil(noPredUi.settledBadge)}
                 </span>
               ` : `
                 <button type="button" class="em-settled-icon-btn ${isPredictionWon ? 'won' : 'lost'} btn-open-settled-modal"
