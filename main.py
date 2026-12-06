@@ -6635,6 +6635,14 @@ async def validate_slip(req: ValidateSlipRequest, db: AsyncSession = Depends(get
                 "potential_payout": 0.0, "joint_prob_pct": 0.0, "all_positive_edge": False, "legs": []
             }
 
+        if item_status in ("stale", "unknown", "delayed"):
+            return {
+                "valid": False,
+                "error": f"Fixture '{home} vs {away}' has no confirmed current status. Bets cannot be accepted until the provider verifies it.",
+                "legs_count": 0, "total_odds": 0.0, "stake": float(req.stake or 1000.0),
+                "potential_payout": 0.0, "joint_prob_pct": 0.0, "all_positive_edge": False, "legs": []
+            }
+
         # 3. Market & Ineligibility Validation
         if not market or market == "Match Information Only" or "ineligible" in market.lower():
             return {
@@ -7652,7 +7660,7 @@ def resolve_fixture_lifecycle_state(
     Authoritative fixture lifecycle resolver.
     Guarantees:
     1. A match is NEVER marked 'finished' merely due to elapsed time.
-    2. 'finished' requires authoritative provider confirmation ('FT', 'finished', 'AET', 'PEN', 'ended', 'full_time').
+    2. 'finished' requires authoritative provider confirmation or a complete score after 90 minutes.
     3. Preserves 'postponed', 'suspended', 'abandoned', 'delayed', 'cancelled'.
     4. Stale live matches (>3.5h past kickoff with no final confirmation) transition to 'stale', NOT 'finished'.
     5. Handles timezone-aware and naive datetime objects safely.
@@ -7688,28 +7696,25 @@ def resolve_fixture_lifecycle_state(
     else:
         elapsed_seconds = 0.0
 
-    # If authoritative final score is recorded and match has passed 90 mins: finished
-    if home_score is not None and away_score is not None and elapsed_seconds > 5400:
+    # A score plus elapsed time can resolve a stale scheduled record, but it
+    # must not override an explicit in-play status.
+    is_live_provider = raw_p_status in ("live", "1h", "2h", "ht", "et", "p", "in_play") or raw_status in ("live", "in_play", "1h", "2h", "ht")
+    if not is_live_provider and home_score is not None and away_score is not None and elapsed_seconds > 5400:
         return "finished"
 
     # 4. Check for in-play / live indicators
-    is_live_provider = raw_p_status in ("live", "1h", "2h", "ht", "et", "p", "in_play") or raw_status in ("live", "in_play", "1h", "2h", "ht")
-
     if is_live_provider:
         # If match was scheduled > 210 minutes (3.5 hours) ago and provider has not sent a final FT:
         # A standard football match is 90 mins + 15 mins HT + 30 mins ET = max 150 mins.
         if elapsed_seconds > 12600:
-            if home_score is not None and away_score is not None:
-                return "finished"
             # Check if provider sent a recent update within the last 30 minutes
             p_upd = parse_to_utc(provider_updated_at)
             # If updated recently (e.g. prolonged stoppage / penalty shootout), keep live
             if p_upd and (now_utc - p_upd).total_seconds() < 1800:
                 return "live"
             
-            # If past 5 hours, conclude as finished or stale
-            if elapsed_seconds > 18000:
-                return "finished"
+            # Without provider finality or a complete score this is stale;
+            # elapsed time alone must never create an FT result.
             return "stale"
         return "live"
 
@@ -7719,15 +7724,13 @@ def resolve_fixture_lifecycle_state(
         if elapsed_seconds > 10800 and home_score is not None and away_score is not None:
             return "finished"
         # If scheduled kickoff is > 24 hours ago, match is concluded historical fixture
-        if elapsed_seconds > 86400:
-            return "finished"
+        if elapsed_seconds > 10800 and (home_score is None or away_score is None):
+            return "stale"
         # If scheduled kickoff is > 4 hours in the past and no scores recorded
-        if elapsed_seconds > 14400 and (home_score is None and away_score is None):
-            return "delayed"
         return "scheduled"
 
-    if elapsed_seconds > 86400:
-        return "finished"
+    if elapsed_seconds > 10800:
+        return "stale"
 
     return raw_status or "scheduled"
 
@@ -8977,17 +8980,23 @@ async def format_fixture_cards_helper(
         from team_form_integrity_service import evaluate_form_readiness
         readiness_info = evaluate_form_readiness(_fb_bundle)
         readiness_info["model_fallback"] = bool(is_fallback)
+        is_confirmed_pre_match = m_status in ("scheduled", "not_started")
         is_card_blocked = (not prediction_locked) and (
             bool(is_fallback)
             or readiness_info["readiness"] != "READY"
             or not readiness_info.get("eligible_for_prediction", False)
+            or not is_confirmed_pre_match
         )
         card_readiness_reason = None
         if is_card_blocked:
             card_readiness_reason = (
-                "MISSING_STANDINGS_OR_MODEL_INPUTS"
-                if is_fallback
-                else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
+                "FIXTURE_STATUS_UNCONFIRMED"
+                if not is_confirmed_pre_match
+                else (
+                    "MISSING_STANDINGS_OR_MODEL_INPUTS"
+                    if is_fallback
+                    else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
+                )
             )
             prediction_status = "BLOCKED"
         else:
@@ -9047,15 +9056,23 @@ async def format_fixture_cards_helper(
         # Keep model probabilities, while withholding prices from every market.
         tips = []
         prediction_status = "BLOCKED"
-        card_readiness_reason = "MISSING_VERIFIED_BOOKMAKER_ODDS"
+        card_readiness_reason = (
+            "MISSING_VERIFIED_BOOKMAKER_ODDS"
+            if is_confirmed_pre_match
+            else "FIXTURE_STATUS_UNCONFIRMED"
+        )
         top_tip = {
             "market": "Prediction Unavailable",
             "odds": None,
             "prob_pct": None,
             "probability": None,
             "model_fair_odds": None,
-            "label": "Prediction blocked: bookmaker odds unavailable",
-            "endpoint_id": "odds-unavailable",
+            "label": (
+                "Prediction blocked: bookmaker odds unavailable"
+                if is_confirmed_pre_match
+                else "Prediction blocked: fixture status unconfirmed"
+            ),
+            "endpoint_id": "odds-unavailable" if is_confirmed_pre_match else "gated",
             "qualified": False,
             "prediction_status": "BLOCKED",
             "readiness": readiness_info["readiness"],
@@ -9241,6 +9258,34 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     return primary_res, merged
 
 
+def _calendar_fixture_sort_key(fixture: Any):
+    """Show not-yet-started and live events before completed/stale results."""
+    status = resolve_fixture_lifecycle_state(
+        status=getattr(fixture, "status", None),
+        provider_status=getattr(fixture, "provider_status", None),
+        match_date=getattr(fixture, "match_date", None),
+        home_score=getattr(fixture, "home_score", None),
+        away_score=getattr(fixture, "away_score", None),
+        provider_updated_at=getattr(fixture, "provider_updated_at", None),
+    )
+    rank = {
+        "scheduled": 0,
+        "not_started": 0,
+        "live": 1,
+        "ht": 1,
+        "finished": 2,
+        "stale": 3,
+        "delayed": 3,
+        "unknown": 3,
+        "postponed": 4,
+        "suspended": 4,
+        "abandoned": 4,
+        "cancelled": 4,
+    }.get(status, 2)
+    kickoff = parse_to_utc(getattr(fixture, "match_date", None))
+    return rank, kickoff or datetime.max.replace(tzinfo=timezone.utc)
+
+
 @app.get("/api/calendar/daily-slate")
 async def get_calendar_daily_slate(
     date: Optional[str] = None,
@@ -9368,6 +9413,13 @@ async def get_calendar_daily_slate(
                         fixture_items.append(it)
         fixture_items = list(raw_fixtures_by_id.values()) + fixture_items
 
+        if is_multi_day_upcoming:
+            fixture_items = [item for item in fixture_items if _calendar_fixture_sort_key(item)[0] <= 1]
+
+        # Put upcoming events on the first page; retain completed/stale events
+        # in the calendar after actionable schedule entries.
+        fixture_items.sort(key=_calendar_fixture_sort_key)
+
         if not fixture_items:
             empty_payload = {
                 "status": "ok",
@@ -9489,6 +9541,9 @@ async def get_calendar_daily_slate(
         }
         calendar_slate_cache.delete(cache_key)
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
+
+    # Avoid filling page one with early kickoffs that have already finished.
+    fixture_items.sort(key=_calendar_fixture_sort_key)
 
     # Process through statistical model & 33 prediction endpoints
     offset = (safe_page - 1) * safe_limit

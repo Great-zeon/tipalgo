@@ -48,6 +48,7 @@ class FixtureLifecycleStatus(str, Enum):
     CANCELLED = "cancelled"
     ABANDONED = "abandoned"
     SUSPENDED = "suspended"
+    STALE = "stale"
     UNKNOWN = "unknown"
 
 
@@ -67,7 +68,7 @@ def normalize_lifecycle_status(
 ) -> Tuple[FixtureLifecycleStatus, str]:
     """
     Deterministically maps raw provider status indicators into the canonical
-    10-state lifecycle model. Preserves raw provider status strings for auditability.
+    lifecycle model. Preserves raw provider status strings for auditability.
     """
     if current_utc is None:
         current_utc = now_utc()
@@ -92,8 +93,16 @@ def normalize_lifecycle_status(
     if p in ("finished", "ft", "aet", "pen", "ended", "full_time") or s in ("finished", "ft", "aet", "pen") or disp in ("FT", "AET", "PEN"):
         return FixtureLifecycleStatus.FINISHED, "provider_confirmed_full_time"
 
-    # Concluded by final score + elapsed time (> 90 mins)
-    if home_score is not None and away_score is not None and elapsed_seconds > 5400:
+    is_live = (
+        p in ("live", "1h", "2h", "et", "p", "in_play") or
+        s in ("live", "in_play", "1h", "2h") or
+        disp in ("LIVE", "1H", "2H", "ET", "P") or
+        ("'" in disp)
+    )
+
+    # A score plus elapsed time can resolve an old scheduled record, but never
+    # override an explicit in-play status from the provider.
+    if not is_live and home_score is not None and away_score is not None and elapsed_seconds > 5400:
         return FixtureLifecycleStatus.FINISHED, "score_and_time_concluded"
 
     # 3. Half-Time
@@ -101,36 +110,24 @@ def normalize_lifecycle_status(
         return FixtureLifecycleStatus.HALF_TIME, "provider_half_time"
 
     # 4. In-Play / Live
-    is_live = (
-        p in ("live", "1h", "2h", "et", "p", "in_play") or
-        s in ("live", "in_play", "1h", "2h") or
-        disp in ("LIVE", "1H", "2H", "ET", "P") or
-        ("'" in disp)
-    )
     if is_live:
         # If match kicked off > 3.5 hours ago without a full-time score update:
         if elapsed_seconds > 12600:
-            if home_score is not None and away_score is not None:
-                return FixtureLifecycleStatus.FINISHED, "live_timeout_score_present"
-            if elapsed_seconds > 18000:  # > 5 hours without update
-                return FixtureLifecycleStatus.FINISHED, "live_timeout_stale_concluded"
-            return FixtureLifecycleStatus.UNKNOWN, "stale_in_play_feed_halted"
+            return FixtureLifecycleStatus.STALE, "stale_in_play_feed_halted"
         return FixtureLifecycleStatus.LIVE, "provider_in_play"
 
     # 5. Scheduled / Not Started
     is_sched = p in ("ns", "timed", "scheduled", "not_started") or s in ("scheduled", "ns", "not_started")
     if is_sched:
-        # A scheduled match cannot be > 24 hours in the past
-        if elapsed_seconds > 86400:
-            return FixtureLifecycleStatus.FINISHED, "historical_kickoff_elapsed"
-        # If > 4 hours in the past without live/postponed status from provider, classify as finished (never fabricate POSTPONED)
-        if elapsed_seconds > 14400:
-            return FixtureLifecycleStatus.FINISHED, "kickoff_elapsed_unconfirmed"
+        # Time passing alone cannot confirm a result. Quarantine a stale
+        # scheduled record until the provider supplies a final status or score.
+        if elapsed_seconds > 10800:
+            return FixtureLifecycleStatus.STALE, "kickoff_elapsed_without_final_status"
         return FixtureLifecycleStatus.SCHEDULED, "provider_scheduled"
 
     # If status is missing, never default blindly to scheduled if in past
-    if elapsed_seconds > 86400:
-        return FixtureLifecycleStatus.FINISHED, "unspecified_past_match"
+    if elapsed_seconds > 10800:
+        return FixtureLifecycleStatus.STALE, "past_kickoff_without_recognized_status"
     if match_dt_utc and match_dt_utc > current_utc:
         return FixtureLifecycleStatus.SCHEDULED, "future_scheduled_by_kickoff"
 
@@ -215,11 +212,11 @@ def validate_and_normalize_fixture(
     if provider_verified and provider_says_finished and (home_score is None or away_score is None):
         reasons.append("Provider marked fixture finished without a complete final score")
 
-    # 7. Disallow completed games as upcoming scheduled
+    # 7. Do not infer full-time from elapsed kickoff alone.
     if match_dt_utc and (now - match_dt_utc).total_seconds() > 10800:
         if lifecycle_status in (FixtureLifecycleStatus.SCHEDULED, FixtureLifecycleStatus.NOT_STARTED):
-            lifecycle_status = FixtureLifecycleStatus.FINISHED
-            status_reason = "reconciled_elapsed_kickoff_to_finished"
+            lifecycle_status = FixtureLifecycleStatus.STALE
+            status_reason = "kickoff_elapsed_without_final_status_or_score"
 
     # Verification Decision
     if reasons:

@@ -3850,6 +3850,16 @@
   }
 
   function getNoPredictionUiMeta(m, topTip) {
+    if (m && ['stale', 'unknown', 'delayed'].includes(String(m.status || '').toLowerCase())) {
+      return {
+        isFormGated: false,
+        mainLabel: 'Fixture Status Unconfirmed',
+        subLabel: 'Awaiting provider update',
+        settledBadge: 'STATUS UNCONFIRMED',
+        settledOddsBadge: 'Check',
+        title: 'The provider has not confirmed whether this fixture started or finished. Predictions are disabled until its status is verified.'
+      };
+    }
     if (m && m.odds_status === 'unavailable') {
       return {
         isFormGated: false,
@@ -3985,6 +3995,7 @@
     const isFinished = m.status === 'finished';
     const isLive = m.status === 'live';
     const isPostponed = m.status === 'postponed';
+    const isStale = ['stale', 'unknown', 'delayed'].includes(String(m.status || '').toLowerCase());
     let timeColText = m.time_wat || m.time || '--:--';
     if (m.match_date && !isLive && !isPostponed && !m.time_wat) {
       try {
@@ -4001,13 +4012,15 @@
     if (isFinished) {
       // A kickoff time beside a final score makes completed games look upcoming.
       timeColText = 'FT';
-      statusColText = 'FINAL';
+      showStatusBadge = false;
     } else if (isLive) {
       timeColText = isBanter ? 'DEY PLAY' : 'LIVE';
       statusColText = isBanter ? 'LIVE' : 'IN-PLAY';
     } else if (isPostponed) {
       timeColText = 'POSTP';
       statusColText = 'POSTPONED';
+    } else if (isStale) {
+      statusColText = 'VERIFY';
     }
 
     const country = m.country || (lg && lg.country) || 'International';
@@ -4258,6 +4271,7 @@
     const isFinished = m.status === 'finished';
     const isLive = m.status === 'live';
     const isPostponed = m.status === 'postponed';
+    const isStale = ['stale', 'unknown', 'delayed'].includes(String(m.status || '').toLowerCase());
 
     let localTimeStr = m.time_wat || m.time || '--:--';
     if (m.match_date && !isLive && !isPostponed && !m.time_wat) {
@@ -4277,6 +4291,8 @@
       timeTagHtml = `<span class="grid-time-tag live" style="background: rgba(239, 68, 68, 0.2); color: #ef4444; font-weight: 800; border: 1px solid rgba(239, 68, 68, 0.4);"><span class="today-pulse-dot" style="display:inline-block; width:6px; height:6px; background:#ef4444; border-radius:50%; margin-right:4px;"></span>LIVE</span>`;
     } else if (isPostponed) {
       timeTagHtml = `<span class="grid-time-tag postponed" style="background: rgba(234, 179, 8, 0.2); color: #eab308; font-weight: 700; border: 1px solid rgba(234, 179, 8, 0.4); font-size: 0.72rem;">POSTPONED</span>`;
+    } else if (isStale) {
+      timeTagHtml = `<span class="grid-time-tag stale" style="background: rgba(234, 179, 8, 0.14); color: #fbbf24; font-weight: 700; border: 1px solid rgba(234, 179, 8, 0.35); font-size: 0.68rem;">CHECK STATUS</span>`;
     }
 
     const hasFinalScore = m.home_score != null && m.away_score != null &&
@@ -4428,10 +4444,10 @@
           <!-- Upcoming Ineligible Match: Clear Informational Notice without betting odds or slip button -->
           <div class="grid-odds-box">
             <div class="grid-odds-top-inline em-ineligible-wrap">
-              <div class="em-ineligible-pill" title="Predictions Ineligible: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.">
+              <div class="em-ineligible-pill" title="${escapeHtmlUtil(noPredUi.title)}">
                 <span class="ineligible-badge-dot"></span>
-                <span class="ineligible-main-lbl">Predictions Ineligible</span>
-                <span class="ineligible-sub-lbl">Info Only &bull; No Odds</span>
+                <span class="ineligible-main-lbl">${escapeHtmlUtil(noPredUi.mainLabel)}</span>
+                <span class="ineligible-sub-lbl">${escapeHtmlUtil(noPredUi.subLabel)}</span>
               </div>
             </div>
           </div>
