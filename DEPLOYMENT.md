@@ -41,6 +41,7 @@ SECRET_KEY=<generate-a-64-character-random-hex-string>
 ADMIN_TOKEN=<generate-a-random-token-for-admin-endpoints>
 FOOTBALL_API_KEY=<your-api-sports-key>
 FOOTBALL_API_BASE=https://v3.football.api-sports.io
+LIVE_FOOTBALL_API_KEY=<your-live-football-api-key-for-team-history>
 PAYSTACK_SECRET_KEY=<your-live-paystack-secret-key>
 PAYSTACK_PUBLIC_KEY=<your-live-paystack-public-key>
 PRO_PRICE=20000

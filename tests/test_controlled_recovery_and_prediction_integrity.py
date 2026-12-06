@@ -32,7 +32,7 @@ from pathlib import Path
 BASE_DIR = Path(__file__).resolve().parent.parent
 DB_PATH = BASE_DIR / "tipalgo.db"
 PROTECTED_BASELINE_HASH = "faf9fdd19e644d331c171bc1bb676a01994cdb3fd650c13d6ae34cb81702238a"
-INTEGRATED_MAIN_HASH = "a38902bad9873c2015587d9a0fc7b54d5918868977d7a49aa3bf45bfffe0bec8"
+INTEGRATED_MAIN_HASH = "6dd1ee188ce9a0c65322037971e430d196ee5e8ec32dd4cbd5a0e515cae74f7a"
 
 class TestControlledRecoveryAndIntegrity:
 

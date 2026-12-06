@@ -42,13 +42,13 @@ async def test_pagination_deterministic_and_no_overlap():
 
 @pytest.mark.asyncio
 async def test_pagination_limit_clamping():
-    """Verify limit > 500 is clamped safely to 500 max in metadata."""
+    """Verify large calendar requests are clamped to the 20-fixture page size."""
     transport = ASGITransport(app=app)
     async with AsyncClient(transport=transport, base_url="http://test") as client:
         r = await client.get("/api/calendar/daily-slate?date=2026-11-17&page=1&limit=1000")
         assert r.status_code == 200
         d = r.json()
-        assert d.get("limit") <= 500
+        assert d.get("limit") == 20
         assert d.get("page") == 1
 
 @pytest.mark.asyncio

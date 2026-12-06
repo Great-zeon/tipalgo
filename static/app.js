@@ -3627,31 +3627,36 @@
       ? formArray.map(x => String(x || '').trim().charAt(0).toUpperCase()).filter(ch => ch === 'W' || ch === 'D' || ch === 'L').slice(0, 5)
       : [];
     const details = Array.isArray(detailsArray) ? detailsArray : [];
-    const pills = [];
-    for (let i = 0; i < 5; i++) {
-      if (i < list.length) {
-        const ch = list[i];
-        const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
-        const det = details[i];
-        const title = det
-          ? `${ch === 'W' ? 'Win' : (ch === 'L' ? 'Loss' : 'Draw')} vs ${det.opponent || 'Opponent'} (${det.score || ''}) • ${det.date_display || ''} • #${det.fixture_id || ''}`
-          : (ch === 'W' ? 'Win (Verified match result)' : (ch === 'L' ? 'Loss (Verified match result)' : 'Draw (Verified match result)'));
-        pills.push(`<span class="em-form-pill ${cls}" title="${esc(title)}">${ch}</span>`);
-      } else {
-        const emptyTitle = (metaObj && metaObj.error_message)
-          ? `Provider error: ${metaObj.error_message}`
-          : (list.length > 0 ? `Only ${list.length}/5 verified matches available` : 'Recent form unavailable');
-        pills.push(`<span class="em-form-pill empty" title="${esc(emptyTitle)}" style="background:rgba(148,163,184,0.12);color:#64748b;border:1px solid rgba(148,163,184,0.22);">-</span>`);
-      }
-    }
+    const pills = list.map((ch, i) => {
+      const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
+      const det = details[i];
+      const title = det
+        ? `${ch === 'W' ? 'Win' : (ch === 'L' ? 'Loss' : 'Draw')} vs ${det.opponent || 'Opponent'} (${det.score || ''}) • ${det.date_display || ''} • #${det.fixture_id || ''}`
+        : (ch === 'W' ? 'Win (Verified match result)' : (ch === 'L' ? 'Loss (Verified match result)' : 'Draw (Verified match result)'));
+      return `<span class="em-form-pill ${cls}" title="${esc(title)}">${ch}</span>`;
+    });
+    const diag = metaObj && metaObj.diagnostic;
+    const errorCode = String((metaObj && metaObj.error_code) || (diag && diag.error_code) || '').toUpperCase();
+    const errorLabel = errorCode === 'AUTH_FAILURE' ? 'History key error'
+      : (errorCode === 'INSUFFICIENT_CREDITS' ? 'History credits exhausted'
+        : (errorCode === 'RATE_LIMITED' ? 'History rate limited'
+          : (errorCode === 'TEAM_NOT_FOUND' || errorCode === 'TEAM_HISTORY_NOT_FOUND' ? 'Team history not found'
+            : (errorCode === 'TEAM_ID_RESOLUTION_FAILED' ? 'Team ID mismatch' : 'History unavailable'))));
+    const incompleteLabel = list.length >= 5
+      ? ''
+      : (!list.length
+        ? (metaObj && metaObj.loading ? 'Loading history…' : ((metaObj && metaObj.error_message) || (diag && diag.error_code) ? errorLabel : 'No verified history'))
+        : `${list.length}/5${metaObj && metaObj.loading ? ' · loading' : ''}`);
+    const diagTitle = diag
+      ? `${diag.source || 'Provider scan'}: ${Number(diag.validated_matches || 0)} valid of ${Number(diag.raw_matches || 0)} raw results; ${Number(diag.pages_fetched || 0)} pages; team ID ${diag.requested_team_id || 'unknown'}${diag.resolved_team_id && diag.resolved_team_id !== diag.requested_team_id ? ` resolved to ${diag.resolved_team_id}` : ''}; seasons checked: ${(diag.seasons_checked || []).join(', ') || 'none'}; advertised seasons: ${(diag.available_seasons || []).join(', ') || 'none'}; all three form samples complete: ${diag.coverage_complete ? 'yes' : 'no'}${diag.error_code ? `; ${diag.error_code}: ${diag.error_message || ''}` : ''}`
+      : '';
     const containerTitle = (metaObj && metaObj.error_message && list.length === 0)
       ? `Provider error: ${metaObj.error_message}`
-      : (list.length < 5 && metaObj && metaObj.loading
-        ? 'Loading verified recent form…'
       : (list.length === 5
         ? '5/5 verified Live Football API matches — click to inspect'
-        : (list.length > 0 ? `${list.length}/5 verified matches — click to inspect` : 'Recent form unavailable')));
-    return `<div class="em-form-pills-row" title="${esc(containerTitle)}">${pills.join('')}</div>`;
+        : (list.length > 0 ? `${list.length}/5 verified matches — click to inspect` : (metaObj && metaObj.loading ? 'Loading verified recent form…' : 'No verified recent history')));
+    const fullTitle = [containerTitle, diagTitle, metaObj && metaObj.error_message].filter(Boolean).join(' • ');
+    return `<div class="em-form-pills-row" title="${esc(fullTitle)}">${pills.join('')}${incompleteLabel ? `<span class="em-form-count-tag">${esc(incompleteLabel)}</span>` : ''}</div>`;
   }
 
   function renderInlineFormProofHtml(teamName, scopeLabel, details) {
@@ -3708,15 +3713,15 @@
       : (sideVenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
     const venErrSuffix = isVenRateLimited ? ' • Rate-limited' : (sideVenErr ? ' • Error' : '');
     const venLbl = venCnt === 0
-      ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · unavailable`)))
+      ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · no history`)))
       : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away'));
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
-        ${renderFormRunPills(genArr, teamName, genDet, { loading: isHydrating, error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
+        ${renderFormRunPills(genArr, teamName, genDet, { loading: isHydrating, error_code: sideGenComp.error_code || m.form_error_code, error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null), diagnostic: m.history_diagnostics && m.history_diagnostics[isHome ? 'home' : 'away'] })}
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
-        ${renderFormRunPills(venArr, teamName, venDet, { loading: isHydrating, error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
+        ${renderFormRunPills(venArr, teamName, venDet, { loading: isHydrating, error_code: sideVenComp.error_code || m.form_error_code, error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null), diagnostic: m.history_diagnostics && m.history_diagnostics[isHome ? 'home' : 'away'] })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
       <div class="em-form-proof-drawer" hidden></div>
@@ -3731,7 +3736,6 @@
       const eid = String(m && m.external_id || '').trim();
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
-      if (m.form_error_code && m.form_error_code !== 'RATE_LIMITED') return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
       const hvLen = Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0;
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
@@ -3778,6 +3782,7 @@
               away_team_id: m.away_team_id || null,
               league_id: m.league_id || '',
               country: m.country || '',
+              provider: m.provider || 'live-football-api',
               match_date_utc: m.match_date_utc || m.match_date || null
             }))
           })
@@ -3869,7 +3874,7 @@
         subLabel: 'Live prices not supplied by provider',
         settledBadge: 'NO PRICED PREDICTION',
         settledOddsBadge: 'Unavailable',
-        title: 'This fixture is genuine, but the connected provider does not supply bookmaker prices for this match.'
+        title: 'This fixture was returned by the connected feed, which does not supply bookmaker prices for this match.'
       };
     }
     const isFormGated = Boolean(
@@ -5353,6 +5358,7 @@
       if (f.match_date_utc || f.match_date) qs.set('match_date', String(f.match_date_utc || f.match_date));
       if (f.home_team_id) qs.set('home_team_id', String(f.home_team_id));
       if (f.away_team_id) qs.set('away_team_id', String(f.away_team_id));
+      if (f.provider) qs.set('provider', String(f.provider));
       const url = `/api/match-analytics?${qs.toString()}`;
       const data = await api(url);
       if (data && (data.status === 'insufficient_data' || !data.match_info)) {
@@ -6497,10 +6503,9 @@
 
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
     const targetEndpoint = endpointId || 'all';
-    const isMultiDayTarget = (targetDate === 'next-5-days' || targetDate === 'upcoming');
     const curPage = Math.max(1, parseInt(page, 10) || 1);
-    const defaultLim = isMultiDayTarget ? 1000 : 20;
-    const maxCap = isMultiDayTarget ? 1000 : 500;
+    const defaultLim = 20;
+    const maxCap = 20;
     const curLimit = Math.max(1, Math.min(maxCap, parseInt(limit, 10) || defaultLim));
 
     state.calendar.selectedDate = targetDate;
@@ -8002,7 +8007,7 @@
         emptyMsg = providerMsg ? esc(providerMsg) : `Live football data is currently unavailable from our data provider. Please check provider account credits or connectivity.`;
       } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
         emptyTitle = 'No Eligible Predictions';
-        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} genuine fixtures are available, but none match the current prediction filters. You can still inspect the verified fixtures and their data status.`;
+        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} fixtures were returned by the connected feed, but none match the current prediction filters. You can still inspect them and their data status.`;
       } else if (state.calendar.searchQuery) {
         emptyMsg = `No matches match your search "<strong>${esc(state.calendar.searchQuery)}</strong>" on ${esc(dateTitle)}.`;
       } else if (hasActiveFilters) {
@@ -8049,7 +8054,7 @@
             ` : `
               ${(hasActiveFilters || state.calendar.searchQuery || ((state.calendar.data?.total_fixtures || 0) > 0 && !isShowingAll)) ? `
                 <button class="btn-empty-today" id="btnEmptyResetFilters">
-                  ${hasActiveFilters || state.calendar.searchQuery ? 'Reset Filters &amp; Show Fixtures' : 'Show Verified Fixtures'}
+                  ${hasActiveFilters || state.calendar.searchQuery ? 'Reset Filters &amp; Show Fixtures' : 'Show All Listed Fixtures'}
                 </button>
               ` : `
                 <button class="btn-empty-today" id="btnEmptyRetryCurrentSlate" style="background: #00d665; color: #052e16; font-weight: 800; border: none; display: inline-flex; align-items: center; gap: 0.45rem;">
@@ -8559,7 +8564,7 @@
         const isExpanded = state.calendar.expandedLeagues && state.calendar.expandedLeagues.has(lg.id);
 
         let displayedMatches;
-        if (state.calendar.showAllFixtures || state.calendar.isClubSearchActive) {
+        if (state.calendar.isClubSearchActive) {
           displayedMatches = sortedLgMatches;
         } else if (isExpanded) {
           displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
@@ -8610,12 +8615,12 @@
       const totalPages = calData.total_pages || Math.ceil((calData.total_fixtures || matches.length) / (calData.limit || 100));
       const totalFixtures = calData.total_fixtures || matches.length;
       const curLimit = calData.limit || 100;
-      const remaining = Math.max(0, totalFixtures - (curPage * curLimit));
+      const pageFixtures = Number(calData.matches_count || curLimit);
 
       const paginationHtml = `
         <div class="calendar-pagination-toolbar" style="margin-top: 2rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: var(--bg-card, #131b2e); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="font-size: 0.88rem; color: #94a3b8; font-weight: 600;">
-            Showing Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${matches.length}</span> of <span style="color: #ffffff; font-weight: 700;">${totalFixtures}</span> Total Verified Matches
+            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${pageFixtures}</span> fixtures on this page &bull; <span style="color: #ffffff; font-weight: 700;">${totalFixtures}</span> in the selected slate
           </div>
           <div style="display: flex; align-items: center; gap: 0.65rem;">
             ${curPage > 1 ? `
@@ -8625,7 +8630,7 @@
             ` : ''}
             ${curPage < totalPages ? `
               <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: #00d665; border: none; color: #052e16; border-radius: 8px; font-weight: 800;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage + 1}, ${curLimit})">
-                Next Page (${remaining} more) &rarr;
+                Next page &rarr;
               </button>
             ` : ''}
           </div>
@@ -8665,10 +8670,14 @@
 
         try {
           if (!state.calendar.leagueFullSlates[lid]) {
-            const res = await fetch(`/api/calendar/league-slate?league_id=${encodeURIComponent(lid)}`);
+            const slateDate = /^\d{4}-\d{2}-\d{2}$/.test(String(state.calendar.selectedDate || ''))
+              ? state.calendar.selectedDate
+              : getSystemTodayDateStr();
+            const res = await fetch(`/api/calendar/league-slate?league_id=${encodeURIComponent(lid)}&date=${encodeURIComponent(slateDate)}`);
             const data = await res.json();
             if (data && Array.isArray(data.matches)) {
               state.calendar.leagueFullSlates[lid] = data.matches;
+              scheduleProgressiveFormHydration(data.matches, currentSlateRequestId);
             }
           }
           if (!state.calendar.expandedLeagues) state.calendar.expandedLeagues = new Set();
@@ -10115,7 +10124,7 @@
           }
           if (scope === 'upcoming' && state.calendar.selectedDate !== 'upcoming' && state.calendar.selectedDate !== 'next-5-days') {
             if (selectedDateScopeDisplay) selectedDateScopeDisplay.textContent = 'Scanning upcoming days...';
-            await loadCalendarSlate('upcoming', 'all', 1, 1000);
+            await loadCalendarSlate('upcoming', 'all', 1, 20);
             if (selectedDateScopeDisplay) selectedDateScopeDisplay.textContent = 'All Upcoming Days';
             updateFilterDrawerUI(false);
           } else if (scope === 'single' && (state.calendar.selectedDate === 'upcoming' || state.calendar.selectedDate === 'next-5-days')) {
@@ -10174,7 +10183,7 @@
         toggleFilterDrawer(false);
         updateFilterDrawerUI(false);
         if (state.calendar.filterDateScope === 'upcoming' && state.calendar.selectedDate !== 'upcoming' && state.calendar.selectedDate !== 'next-5-days') {
-          await loadCalendarSlate('upcoming', 'all', 1, 1000);
+          await loadCalendarSlate('upcoming', 'all', 1, 20);
         } else {
           renderCalendarMatchesFeed();
         }

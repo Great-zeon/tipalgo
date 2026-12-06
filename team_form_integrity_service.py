@@ -117,14 +117,38 @@ _CLUB_STOP_TOKENS = frozenset({
 
 
 def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
-    """Resolve the active Live Football API key from explicit value or environment."""
-    candidates = [
-        explicit_key,
-        os.getenv("LIVE_FOOTBALL_API_KEY"),
-        os.getenv("FOOTBALL_API_KEY"),
-    ]
+    """Resolve the Live Football key from dedicated or active app configuration.
+
+    The fixture service has a shared active-provider resolver (including its configured
+    fallback); history must use the same LFA credential when LFA is active, but must not
+    send an API-Sports key to the LFA host.
+    """
+    candidates = [explicit_key, os.getenv("LIVE_FOOTBALL_API_KEY")]
     for cand in candidates:
         val = str(cand or "").strip()
+        if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
+            return val
+
+    try:
+        # Imported lazily to avoid coupling module initialization to main.py's config.
+        from main import config
+        from football_ingestion import FootballDataService
+
+        active = FootballDataService(
+            api_key=config.FOOTBALL_API_KEY,
+            base_url=config.FOOTBALL_API_BASE,
+        )
+        if active.provider == AUTHORITATIVE_PROVIDER:
+            val = str(active.api_key or "").strip()
+            if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
+                return val
+    except Exception as exc:
+        logger.debug("Could not resolve shared football provider credentials: %s", exc)
+
+    # Standalone client use (for example an offline maintenance command).
+    raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
+    if "api-sports.io" not in raw_base:
+        val = str(os.getenv("FOOTBALL_API_KEY") or "").strip()
         if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
             return val
     return ""
@@ -555,6 +579,7 @@ def compute_independent_team_form(
             "league_id": rec.get("league_id", ""),
             "status": rec["status_display"],
             "provider": AUTHORITATIVE_PROVIDER,
+            "_local_synced_at_ts": rec.get("_local_synced_at_ts"),
             "_sort_dt": ko_utc,
         })
 
@@ -563,6 +588,9 @@ def compute_independent_team_form(
     selected = candidates[: max(0, int(limit))]
     for item in selected:
         item.pop("_sort_dt", None)
+        local_sync_ts = item.pop("_local_synced_at_ts", None)
+        if local_sync_ts is not None:
+            item["history_synced_at"] = local_sync_ts
 
     symbols = [item["result"] for item in selected]
     verified_count = len(symbols)
@@ -1106,13 +1134,14 @@ class LiveFootballHistoryClient:
         team_name: str = "",
         target_kickoff_utc: Optional[datetime] = None,
         min_venue_count: int = 5,
+        require_venue_coverage: bool = True,
         max_extra_seasons: Optional[int] = None,
     ) -> Dict[str, Any]:
         """
         Fetch authentic completed matches for `team_id` from `/api/v1/team_matches`,
         automatically stepping back into earlier seasons from `available_seasons` (newest-first)
-        until `min_venue_count` overall/home/away verified results are established or all
-        available seasons are exhausted.
+        until the requested overall history is complete, and optionally until both venue
+        histories are also complete, or all available seasons are exhausted.
         """
         first = await self.fetch_team_matches_season(team_id)
         if not first["success"]:
@@ -1122,6 +1151,7 @@ class LiveFootballHistoryClient:
         checked_seasons: Set[str] = {first["season"]} if first.get("season") else set()
         avail = list(first.get("available_seasons") or [])
         total_pages_fetched = int(first.get("pages_fetched") or 1)
+        total_raw_matches = int(first.get("raw_matches_count") or len(first["matches"]))
 
         def _has_full_coverage(items: List[Dict[str, Any]]) -> bool:
             if not team_name and not team_id:
@@ -1138,10 +1168,9 @@ class LiveFootballHistoryClient:
                 items, team_name=team_name, team_id=team_id, venue="away",
                 target_kickoff_utc=target_kickoff_utc, limit=min_venue_count
             )
-            return (
-                gen["verified_count"] >= min_venue_count
-                and hm["verified_count"] >= min_venue_count
-                and aw["verified_count"] >= min_venue_count
+            return gen["verified_count"] >= min_venue_count and (
+                not require_venue_coverage
+                or (hm["verified_count"] >= min_venue_count and aw["verified_count"] >= min_venue_count)
             )
 
         partial_err_code: Optional[str] = first.get("error_code")
@@ -1166,6 +1195,7 @@ class LiveFootballHistoryClient:
                 more = await self.fetch_team_matches_season(team_id, season=cand_season)
                 extras_checked += 1
                 total_pages_fetched += int(more.get("pages_fetched") or 1)
+                total_raw_matches += int(more.get("raw_matches_count") or len(more.get("matches") or []))
                 if more["success"]:
                     all_verified.extend(more["matches"])
                     if more.get("error_code"):
@@ -1194,6 +1224,9 @@ class LiveFootballHistoryClient:
             "error_message": partial_err_msg,
             "matches": all_verified,
             "seasons_checked": list(checked_seasons),
+            "available_seasons": avail,
+            "coverage_complete": _has_full_coverage(all_verified),
+            "raw_matches_count": total_raw_matches,
             "pages_fetched": total_pages_fetched,
             "credits_remaining": self.last_credits_remaining,
         }
@@ -1256,6 +1289,8 @@ class TeamFormIntegrityEngine:
         self.team_sync_ttl = max(60, int(team_sync_ttl_seconds))
         self.recency_stale_hours = max(1, int(recency_stale_hours))
         self._team_sync_ts: Dict[str, float] = {}
+        self._team_sync_requires_venue: Set[str] = set()
+        self._team_history_diagnostics: Dict[str, Dict[str, Any]] = {}
         self._team_errors: Dict[str, Tuple[float, Dict[str, Optional[str]]]] = {}
         self._team_memory_records: Dict[str, List[Dict[str, Any]]] = {}
         self._resolved_team_ids: Dict[str, str] = {}
@@ -1265,13 +1300,21 @@ class TeamFormIntegrityEngine:
         self._circuit_broken_until: float = 0.0
         self._circuit_error: Optional[Dict[str, Optional[str]]] = None
 
-    def _is_team_synced_recently(self, team_id: Optional[str], team_name: str) -> bool:
+    def _is_team_synced_recently(
+        self,
+        team_id: Optional[str],
+        team_name: str,
+        *,
+        require_venue_coverage: bool = False,
+    ) -> bool:
         tid = str(team_id or "").strip()
         if not tid and team_name:
             tid = self._resolved_team_ids.get(canon_team_keys(team_name)[0], "")
         if not tid:
             return False
         last_ts = self._team_sync_ts.get(tid, 0.0)
+        if require_venue_coverage and tid not in self._team_sync_requires_venue:
+            return False
         return last_ts > 0.0 and (time.time() - last_ts) < self.team_sync_ttl
 
     def _needs_team_sync(
@@ -1283,14 +1326,33 @@ class TeamFormIntegrityEngine:
         team_id: Optional[str],
         team_name: str,
         limit: int,
+        require_venue_coverage: bool = True,
+        force_refresh: bool = False,
     ) -> Tuple[bool, bool]:
         """
-        Return (needs_sync, has_full_local_sample).
-        Data completeness and freshness take priority over API-call conservation:
-        neither 5 existing DB rows, a <36h newest DB row, nor a 30-minute TTL
-        prevents verifying the latest eligible matches from the live provider.
+        Return (needs_sync, has_full_overall_sample).
+        A complete local sample is reused. Incomplete samples are refreshed at most once
+        per cache window, except when a caller explicitly needs venue coverage that was
+        not part of the cached display-form lookup.
         """
         has_five = gen_res["verified_count"] >= limit
+        def _fresh_local_sample(dataset: Dict[str, Any]) -> bool:
+            rows = dataset.get("matches") or []
+            if len(rows) < limit:
+                return False
+            now_ts = time.time()
+            return all(
+                row.get("history_synced_at") is not None
+                and (now_ts - float(row["history_synced_at"])) < self.team_sync_ttl
+                for row in rows[:limit]
+            )
+
+        if not force_refresh and has_five and _fresh_local_sample(gen_res) and (
+            not require_venue_coverage or _fresh_local_sample(venue_res)
+        ):
+            return False, True
+        if not force_refresh and self._is_team_synced_recently(team_id, team_name, require_venue_coverage=require_venue_coverage):
+            return False, has_five
         return True, has_five
 
     def _get_lock(self, key: str) -> asyncio.Lock:
@@ -1425,6 +1487,11 @@ class TeamFormIntegrityEngine:
                 "provider_status": st_disp,
             })
             if norm:
+                synced_at = getattr(r, "synced_at", None)
+                if isinstance(synced_at, datetime):
+                    if synced_at.tzinfo is None:
+                        synced_at = synced_at.replace(tzinfo=timezone.utc)
+                    norm["_local_synced_at_ts"] = synced_at.timestamp()
                 verified.append(norm)
         return verified
 
@@ -1528,6 +1595,8 @@ class TeamFormIntegrityEngine:
         target_kickoff_utc: Optional[datetime] = None,
         force_refresh: bool = False,
         persist_to_db: bool = True,
+        team_id_provider: Optional[str] = None,
+        require_venue_coverage: bool = True,
         max_extra_seasons: Optional[int] = None,
     ) -> Tuple[List[Dict[str, Any]], Optional[Dict[str, Optional[str]]]]:
         """
@@ -1543,6 +1612,45 @@ class TeamFormIntegrityEngine:
         if not tid and canon_key in self._resolved_team_ids:
             tid = self._resolved_team_ids[canon_key]
 
+        if (
+            team_id_provider
+            and str(team_id_provider).lower() != AUTHORITATIVE_PROVIDER
+            and team_name
+            and self.client.is_configured()
+        ):
+            if not force_refresh:
+                resolution_error = self._team_errors.get(canon_key)
+                if resolution_error and (time.time() - resolution_error[0]) < min(300, self.team_sync_ttl):
+                    return (list(self._team_memory_records.get(tid, [])), resolution_error[1])
+            lfa_tid = self._resolved_team_ids.get(canon_key) or await self.client.search_team_id(team_name, country=country)
+            if not lfa_tid:
+                err_obj = {
+                    "error_code": "TEAM_ID_RESOLUTION_FAILED",
+                    "error_message": f"Could not resolve {team_name} to a Live Football API team ID.",
+                }
+                self._team_errors[canon_key] = (time.time(), err_obj)
+                self._team_history_diagnostics[canon_key] = {
+                    "provider": AUTHORITATIVE_PROVIDER,
+                    "requested_team_id": tid,
+                    "resolved_team_id": None,
+                    "seasons_checked": [],
+                    "available_seasons": [],
+                    "coverage_complete": False,
+                    "pages_fetched": 0,
+                    "raw_matches": 0,
+                    "validated_matches": 0,
+                    "error_code": err_obj["error_code"],
+                    "error_message": err_obj["error_message"],
+                }
+                return ([], err_obj)
+            tid = lfa_tid
+            self._resolved_team_ids[canon_key] = lfa_tid
+
+        if not tid and not force_refresh and canon_key:
+            err_entry = self._team_errors.get(canon_key)
+            if err_entry and (time.time() - err_entry[0]) < self.team_sync_ttl:
+                return ([], err_entry[1])
+
         if not tid and team_name and self.client.is_configured():
             resolved = await self.client.search_team_id(team_name, country=country)
             if resolved:
@@ -1550,31 +1658,42 @@ class TeamFormIntegrityEngine:
                 self._resolved_team_ids[canon_key] = resolved
 
         if not tid:
-            return ([], {
-                "error_code": "MISSING_TEAM_ID" if not self.client.is_configured() else None,
-                "error_message": None,
-            })
+            err_obj = {
+                "error_code": "TEAM_NOT_FOUND" if self.client.is_configured() else "AUTH_FAILURE",
+                "error_message": "No provider team ID was found for this club." if self.client.is_configured() else "Live Football history key is not configured.",
+            }
+            if canon_key:
+                self._team_errors[canon_key] = (time.time(), err_obj)
+                self._team_sync_ts[canon_key] = time.time()
+            return ([], err_obj)
 
         now = time.time()
         last_ts = self._team_sync_ts.get(tid, 0.0)
-        if not force_refresh and (now - last_ts) < self.team_sync_ttl:
+        if not force_refresh:
             err_entry = self._team_errors.get(tid)
-            cached_err = err_entry[1] if (err_entry and (now - err_entry[0]) < 300) else None
-            return (list(self._team_memory_records.get(tid, [])), cached_err)
+            if err_entry and (now - err_entry[0]) < min(300, self.team_sync_ttl):
+                return (list(self._team_memory_records.get(tid, [])), err_entry[1])
+            scope_is_cached = not require_venue_coverage or tid in self._team_sync_requires_venue
+            if scope_is_cached and last_ts > 0.0 and (now - last_ts) < self.team_sync_ttl:
+                return (list(self._team_memory_records.get(tid, [])), None)
 
         lock = self._get_lock(tid)
         async with lock:
             now = time.time()
             last_ts = self._team_sync_ts.get(tid, 0.0)
-            if not force_refresh and (now - last_ts) < self.team_sync_ttl:
+            if not force_refresh:
                 err_entry = self._team_errors.get(tid)
-                cached_err = err_entry[1] if (err_entry and (now - err_entry[0]) < 300) else None
-                return (list(self._team_memory_records.get(tid, [])), cached_err)
+                if err_entry and (now - err_entry[0]) < min(300, self.team_sync_ttl):
+                    return (list(self._team_memory_records.get(tid, [])), err_entry[1])
+                scope_is_cached = not require_venue_coverage or tid in self._team_sync_requires_venue
+                if scope_is_cached and last_ts > 0.0 and (now - last_ts) < self.team_sync_ttl:
+                    return (list(self._team_memory_records.get(tid, [])), None)
 
             res = await self.client.fetch_team_history_with_fallback(
                 tid,
                 team_name=team_name,
                 target_kickoff_utc=target_kickoff_utc,
+                require_venue_coverage=require_venue_coverage,
                 max_extra_seasons=max_extra_seasons,
             )
             if not res["success"] and res.get("status_code") == 404 and team_name and self.client.is_configured():
@@ -1586,12 +1705,67 @@ class TeamFormIntegrityEngine:
                         tid,
                         team_name=team_name,
                         target_kickoff_utc=target_kickoff_utc,
+                        require_venue_coverage=require_venue_coverage,
                         max_extra_seasons=max_extra_seasons,
                     )
+
+            # Fixture providers can use a different numeric team ID namespace from LFA.
+            # A 200 response for a colliding ID is especially dangerous: it looks healthy,
+            # but contains no records for the named club. On incomplete coverage, resolve
+            # the club through LFA and prefer that history only when it improves evidence.
+            if (
+                res["success"]
+                and not res.get("coverage_complete")
+                and team_name
+                and team_id_provider
+                and str(team_id_provider).lower() != AUTHORITATIVE_PROVIDER
+                and self.client.is_configured()
+            ):
+                lfa_tid = await self.client.search_team_id(team_name, country=country)
+                if lfa_tid and lfa_tid != tid:
+                    lfa_res = await self.client.fetch_team_history_with_fallback(
+                        lfa_tid,
+                        team_name=team_name,
+                        target_kickoff_utc=target_kickoff_utc,
+                        require_venue_coverage=require_venue_coverage,
+                        max_extra_seasons=max_extra_seasons,
+                    )
+
+                    def _coverage_score(history: Dict[str, Any], history_tid: str) -> int:
+                        records = history.get("matches") or []
+                        return sum(
+                            compute_independent_team_form(
+                                records,
+                                team_name=team_name,
+                                team_id=history_tid,
+                                venue=venue,
+                                target_kickoff_utc=target_kickoff_utc,
+                                limit=5,
+                            )["verified_count"]
+                            for venue in (None, "home", "away")
+                        )
+
+                    if lfa_res.get("success") and _coverage_score(lfa_res, lfa_tid) > _coverage_score(res, tid):
+                        tid = lfa_tid
+                        self._resolved_team_ids[canon_key] = lfa_tid
+                        res = lfa_res
 
             if res["success"]:
                 matches = res["matches"]
                 self._team_memory_records[tid] = matches
+                self._team_history_diagnostics[tid] = {
+                    "provider": AUTHORITATIVE_PROVIDER,
+                    "requested_team_id": str(team_id or ""),
+                    "resolved_team_id": tid,
+                    "seasons_checked": list(res.get("seasons_checked") or ([res.get("season")] if res.get("season") else [])),
+                    "available_seasons": list(res.get("available_seasons") or []),
+                    "coverage_complete": bool(res.get("coverage_complete")),
+                    "pages_fetched": int(res.get("pages_fetched") or 0),
+                    "raw_matches": int(res.get("raw_matches_count") or len(matches)),
+                    "validated_matches": len(matches),
+                    "error_code": res.get("error_code"),
+                    "error_message": res.get("error_message"),
+                }
                 if persist_to_db and db is not None and matches:
                     await self._persist_verified_matches_to_db(db, matches)
                 partial_err = None
@@ -1606,17 +1780,47 @@ class TeamFormIntegrityEngine:
                 else:
                     self._team_sync_ts[tid] = time.time()
                     self._team_errors.pop(tid, None)
+                    if require_venue_coverage:
+                        self._team_sync_requires_venue.add(tid)
                 return (matches, partial_err)
 
             if res.get("status_code") == 404:
                 # Unknown team_id / no provider history for this club: treat as unavailable, not a provider outage
-                self._team_sync_ts.pop(tid, None)
+                self._team_sync_ts[tid] = time.time()
                 self._team_errors.pop(tid, None)
+                self._team_history_diagnostics[tid] = {
+                    "provider": AUTHORITATIVE_PROVIDER,
+                    "requested_team_id": str(team_id or ""),
+                    "resolved_team_id": tid,
+                    "seasons_checked": [],
+                    "available_seasons": [],
+                    "coverage_complete": False,
+                    "pages_fetched": 1,
+                    "raw_matches": 0,
+                    "validated_matches": 0,
+                    "error_code": "TEAM_HISTORY_NOT_FOUND",
+                    "error_message": "Provider returned no history for this team ID.",
+                }
+                if require_venue_coverage:
+                    self._team_sync_requires_venue.add(tid)
                 return (list(self._team_memory_records.get(tid, [])), None)
 
             err_obj = {
                 "error_code": res.get("error_code"),
                 "error_message": res.get("error_message"),
+            }
+            self._team_history_diagnostics[tid] = {
+                "provider": AUTHORITATIVE_PROVIDER,
+                "requested_team_id": str(team_id or ""),
+                "resolved_team_id": tid,
+                "seasons_checked": list(res.get("seasons_checked") or []),
+                "available_seasons": list(res.get("available_seasons") or []),
+                "coverage_complete": False,
+                "pages_fetched": int(res.get("pages_fetched") or 0),
+                "raw_matches": int(res.get("raw_matches_count") or 0),
+                "validated_matches": len(res.get("matches") or []),
+                "error_code": err_obj["error_code"],
+                "error_message": err_obj["error_message"],
             }
             self._trip_circuit_if_fatal(
                 res.get("error_code"),
@@ -1709,6 +1913,7 @@ class TeamFormIntegrityEngine:
         away_team: str,
         home_team_id: Optional[str] = None,
         away_team_id: Optional[str] = None,
+        team_id_provider: Optional[str] = None,
         league_id: str = "",
         country: Optional[str] = None,
         target_kickoff_utc: Optional[datetime] = None,
@@ -1752,10 +1957,12 @@ class TeamFormIntegrityEngine:
         if allow_live_fetch and self.client.is_configured():
             tasks = []
             need_home, h_stale_triggered = self._needs_team_sync(
-                h_gen, h_hm, cutoff=cutoff, team_id=home_team_id, team_name=home_team, limit=limit
+                h_gen, h_hm, cutoff=cutoff, team_id=home_team_id, team_name=home_team, limit=limit,
+                force_refresh=True,
             )
             need_away, a_stale_triggered = self._needs_team_sync(
-                a_gen, a_aw, cutoff=cutoff, team_id=away_team_id, team_name=away_team, limit=limit
+                a_gen, a_aw, cutoff=cutoff, team_id=away_team_id, team_name=away_team, limit=limit,
+                force_refresh=True,
             )
             if need_home:
                 tasks.append(("home", home_team, home_team_id))
@@ -1768,10 +1975,12 @@ class TeamFormIntegrityEngine:
                             None,
                             team_name=spec_name,
                             team_id=spec_id,
+                            team_id_provider=team_id_provider,
                             country=country,
                             target_kickoff_utc=cutoff,
                             force_refresh=True,
                             persist_to_db=False,
+                            require_venue_coverage=True,
                             max_extra_seasons=None,
                         )
                         for _, spec_name, spec_id in tasks
@@ -1798,23 +2007,25 @@ class TeamFormIntegrityEngine:
                 if db is not None and to_persist:
                     await self._persist_verified_matches_to_db(db, to_persist)
 
+                home_form_id = self._resolved_team_ids.get(canon_team_keys(home_team)[0], home_team_id)
+                away_form_id = self._resolved_team_ids.get(canon_team_keys(away_team)[0], away_team_id)
                 h_gen = compute_independent_team_form(
-                    pool, team_name=home_team, team_id=home_team_id, league_id=league_id,
+                    pool, team_name=home_team, team_id=home_form_id, league_id=league_id,
                     venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=h_err, freshness_unconfirmed=bool(h_stale_triggered and h_err),
                 )
                 h_hm = compute_independent_team_form(
-                    pool, team_name=home_team, team_id=home_team_id, league_id=league_id,
+                    pool, team_name=home_team, team_id=home_form_id, league_id=league_id,
                     venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=h_err, freshness_unconfirmed=bool(h_stale_triggered and h_err),
                 )
                 a_gen = compute_independent_team_form(
-                    pool, team_name=away_team, team_id=away_team_id, league_id=league_id,
+                    pool, team_name=away_team, team_id=away_form_id, league_id=league_id,
                     venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=a_err, freshness_unconfirmed=bool(a_stale_triggered and a_err),
                 )
                 a_aw = compute_independent_team_form(
-                    pool, team_name=away_team, team_id=away_team_id, league_id=league_id,
+                    pool, team_name=away_team, team_id=away_form_id, league_id=league_id,
                     venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=a_err, freshness_unconfirmed=bool(a_stale_triggered and a_err),
                 )
@@ -1977,7 +2188,8 @@ class TeamFormIntegrityEngine:
             lg = str((fx.get("league_id") if is_d else getattr(fx, "league_id", "")) or "").strip()
             country = str((fx.get("country") if is_d else getattr(fx, "country", "")) or "").strip()
             ko = parse_to_utc_aware(fx.get("match_date") if is_d else getattr(fx, "match_date", None))
-            return {"key": fid, "ht": ht, "at": at, "hid": hid, "aid": aid, "lg": lg, "country": country, "ko": ko}
+            provider = str((fx.get("provider") if is_d else getattr(fx, "provider", "")) or "").strip()
+            return {"key": fid, "ht": ht, "at": at, "hid": hid, "aid": aid, "lg": lg, "country": country, "ko": ko, "provider": provider}
 
         meta_list = [_extract_fields(fx, i) for i, fx in enumerate(fixtures)]
         sync_keys = {
@@ -2010,7 +2222,8 @@ class TeamFormIntegrityEngine:
                 venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
             h_need, h_stale = self._needs_team_sync(
-                h_gen, h_hm, cutoff=cutoff, team_id=info["hid"], team_name=info["ht"], limit=limit
+                h_gen, h_hm, cutoff=cutoff, team_id=info["hid"], team_name=info["ht"], limit=limit,
+                require_venue_coverage=True,
             )
             if h_need and (info["hid"] or info["ht"]):
                 mk = info["hid"] or canon_team_keys(info["ht"])[0]
@@ -2020,11 +2233,13 @@ class TeamFormIntegrityEngine:
                     missing_teams[mk] = {
                         "team_name": info["ht"],
                         "team_id": info["hid"],
+                        "team_id_provider": info["provider"],
                         "country": info["country"],
                         "target_kickoff_utc": cutoff,
                     }
             a_need, a_stale = self._needs_team_sync(
-                a_gen, a_aw, cutoff=cutoff, team_id=info["aid"], team_name=info["at"], limit=limit
+                a_gen, a_aw, cutoff=cutoff, team_id=info["aid"], team_name=info["at"], limit=limit,
+                require_venue_coverage=True,
             )
             if a_need and (info["aid"] or info["at"]):
                 mk = info["aid"] or canon_team_keys(info["at"])[0]
@@ -2034,11 +2249,18 @@ class TeamFormIntegrityEngine:
                     missing_teams[mk] = {
                         "team_name": info["at"],
                         "team_id": info["aid"],
+                        "team_id_provider": info["provider"],
                         "country": info["country"],
                         "target_kickoff_utc": cutoff,
                     }
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
+        if allow_live_fetch and missing_teams and not self.client.is_configured():
+            missing_key = {
+                "error_code": "AUTH_FAILURE",
+                "error_message": "Live Football history key is not configured for this service.",
+            }
+            team_err_by_key.update({mk: missing_key for mk in missing_teams})
         if allow_live_fetch and missing_teams and self.client.is_configured():
             sem = asyncio.Semaphore(3)
 
@@ -2050,10 +2272,12 @@ class TeamFormIntegrityEngine:
                         None,
                         team_name=spec["team_name"],
                         team_id=spec["team_id"],
+                        team_id_provider=spec.get("team_id_provider"),
                         country=spec.get("country"),
                         target_kickoff_utc=spec.get("target_kickoff_utc"),
-                        force_refresh=True,
+                        force_refresh=False,
                         persist_to_db=False,
+                        require_venue_coverage=True,
                         max_extra_seasons=None,
                     )
                     return mk, recs, err
@@ -2109,36 +2333,74 @@ class TeamFormIntegrityEngine:
             cutoff = info["ko"] or datetime.now(timezone.utc)
             h_mk = info["hid"] or canon_team_keys(info["ht"])[0]
             a_mk = info["aid"] or canon_team_keys(info["at"])[0]
+            h_form_id = self._resolved_team_ids.get(canon_team_keys(info["ht"])[0], info["hid"])
+            a_form_id = self._resolved_team_ids.get(canon_team_keys(info["at"])[0], info["aid"])
             h_err = team_err_by_key.get(h_mk)
             a_err = team_err_by_key.get(a_mk)
-            h_slice = _team_slice(pool_index, info["ht"], info["hid"])
-            a_slice = _team_slice(pool_index, info["at"], info["aid"])
+            h_slice = _team_slice(pool_index, info["ht"], h_form_id)
+            a_slice = _team_slice(pool_index, info["at"], a_form_id)
 
             h_gen = compute_independent_team_form(
-                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=h_form_id, league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=h_err,
                 freshness_unconfirmed=bool(h_err and h_mk in stale_team_keys),
             )
             h_hm = compute_independent_team_form(
-                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                h_slice, team_name=info["ht"], team_id=h_form_id, league_id=info["lg"],
                 venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=h_err,
                 freshness_unconfirmed=bool(h_err and h_mk in stale_team_keys),
             )
             a_gen = compute_independent_team_form(
-                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=a_form_id, league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=a_err,
                 freshness_unconfirmed=bool(a_err and a_mk in stale_team_keys),
             )
             a_aw = compute_independent_team_form(
-                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                a_slice, team_name=info["at"], team_id=a_form_id, league_id=info["lg"],
                 venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
                 limit=limit, provider_error=a_err,
                 freshness_unconfirmed=bool(a_err and a_mk in stale_team_keys),
             )
-            out[info["key"]] = self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw)
+            bundle = self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw)
+
+            def _form_history_diag(
+                team_name: str,
+                requested_id: Optional[str],
+                resolved_id: Optional[str],
+                records: List[Dict[str, Any]],
+                overall: Dict[str, Any],
+                venue_form: Dict[str, Any],
+            ) -> Dict[str, Any]:
+                key = str(resolved_id or requested_id or canon_team_keys(team_name)[0])
+                cached = (
+                    self._team_history_diagnostics.get(key)
+                    or self._team_history_diagnostics.get(canon_team_keys(team_name)[0])
+                )
+                if cached:
+                    return cached
+                return {
+                    "provider": AUTHORITATIVE_PROVIDER,
+                    "source": "persistent history cache",
+                    "requested_team_id": str(requested_id or ""),
+                    "resolved_team_id": str(resolved_id or requested_id or ""),
+                    "seasons_checked": [],
+                    "available_seasons": [],
+                    "coverage_complete": overall["verified_count"] >= limit and venue_form["verified_count"] >= limit,
+                    "pages_fetched": 0,
+                    "raw_matches": len(records),
+                    "validated_matches": len(records),
+                    "error_code": None,
+                    "error_message": None,
+                }
+
+            bundle["history_diagnostics"] = {
+                "home": _form_history_diag(info["ht"], info["hid"], h_form_id, h_slice, h_gen, h_hm),
+                "away": _form_history_diag(info["at"], info["aid"], a_form_id, a_slice, a_gen, a_aw),
+            }
+            out[info["key"]] = bundle
 
         return out
 

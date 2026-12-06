@@ -693,6 +693,11 @@ class TTLCache:
     def delete(self, key: str):
         self._cache.pop(key, None)
 
+    def delete_prefix(self, prefix: str):
+        for key in list(self._cache):
+            if key.startswith(prefix):
+                self._cache.pop(key, None)
+
 venue_form_cache = TTLCache(ttl_seconds=config.VENUE_FORM_CACHE_TTL)
 league_table_cache = TTLCache(ttl_seconds=config.LEAGUE_TABLE_CACHE_TTL)
 recent_matches_cache = TTLCache(ttl_seconds=config.RECENT_MATCHES_CACHE_TTL)
@@ -7391,7 +7396,9 @@ async def get_predictions_history(
                                 for raw_m in prov_res.matches[:35]:
                                     fetched_items.append(LiveFixtureItem(raw_m, provider=service.provider, fallback_date=dt_s))
                         if fetched_items:
-                            await format_fixture_cards_helper(fetched_items[:60], db, predictor, "all")
+                            await format_fixture_cards_helper(
+                                fetched_items[:60], db, predictor, "all", allow_live_form_fetch=False
+                            )
                     await _settle_pending_predictions_impl(db)
                     total_audited = (await db.execute(select(func.count(PredictionLog.id)).where(verified_base))).scalar() or 0
                     if total_audited == 0:
@@ -9106,8 +9113,10 @@ async def format_fixture_cards_helper(
             "form_readiness": readiness_info,
             "confidence_capped": readiness_info["confidence_capped"],
             "form_provider": _fb_bundle.get("form_provider", "live-football-api"),
+            "history_diagnostics": _fb_bundle.get("history_diagnostics"),
             "form_error_code": _fb_bundle.get("form_error_code"),
             "form_error_message": _fb_bundle.get("form_error_message"),
+            "provider": getattr(m, "provider", "live-football-api"),
             "status": m_status,
             "home_score": h_score,
             "away_score": a_score,
@@ -9310,8 +9319,9 @@ async def get_calendar_daily_slate(
     safe_page = max(1, int(page or 1))
     raw_date = str(date or "").strip().lower()
     is_multi_day_upcoming = raw_date in ["next-5-days", "upcoming", "all-upcoming", "multi-day"]
-    max_allowed_limit = 1000 if is_multi_day_upcoming else 500
-    safe_limit = max(1, min(max_allowed_limit, int(limit or (500 if is_multi_day_upcoming else 100))))
+    # The calendar is paged in fixed 20-fixture slices for both single-date and
+    # multi-day views; never let an upcoming request materialize the full slate.
+    safe_limit = max(1, min(20, int(limit or 20)))
 
     if not raw_date or raw_date in ["today", "undefined", "null", "none"]:
         target_date = today_str
@@ -9666,6 +9676,7 @@ async def hydrate_calendar_fixture_forms(
             "away_team_id": str(item.get("away_team_id") or "").strip() or None,
             "league_id": str(item.get("league_id") or "").strip(),
             "country": str(item.get("country") or "").strip(),
+            "provider": str(item.get("provider") or "live-football-api").strip(),
             "match_date": ko,
         })
 
@@ -9692,13 +9703,23 @@ async def hydrate_calendar_fixture_forms(
             "away_form_details": list(bundle.get("away_form_details") or []),
             "away_venue_form_details": list(bundle.get("away_venue_form_details") or []),
             "form_completeness": bundle.get("form_completeness"),
+            "history_diagnostics": bundle.get("history_diagnostics"),
             "form_readiness": evaluate_form_readiness(bundle),
             "form_provider": bundle.get("form_provider", "live-football-api"),
             "form_error_code": bundle.get("form_error_code"),
             "form_error_message": bundle.get("form_error_message"),
         }
     if forms_out:
-        calendar_slate_cache.clear()
+        affected_dates = {
+            item["match_date"].astimezone(WAT).strftime("%Y-%m-%d")
+            for item in normalized_objs
+            if isinstance(item.get("match_date"), datetime)
+        }
+        for date_key in affected_dates:
+            # Invalidate rendered prediction cards for these dates, but retain raw
+            # provider fixture responses so form hydration does not cost fixture credits.
+            calendar_slate_cache.delete_prefix(f"slate:{date_key}:")
+        calendar_slate_cache.delete_prefix("slate:upcoming:")
 
     # Re-evaluate predictions using the freshly hydrated verified forms
     predictions_out: Dict[str, Any] = {}
@@ -9720,7 +9741,7 @@ async def hydrate_calendar_fixture_forms(
                     self.home_odds = raw_d.get("home_odds")
                     self.draw_odds = raw_d.get("draw_odds")
                     self.away_odds = raw_d.get("away_odds")
-                    self.provider = "live-football-api"
+                    self.provider = d.get("provider") or "live-football-api"
                     self.provider_status = raw_d.get("provider_status") or self.status
 
             raw_by_eid = {str(r.get("external_id") or "").strip(): r for r in batch_items if isinstance(r, dict)}
@@ -9821,7 +9842,9 @@ async def search_team_all_dates(
                     raw_candidates.append((dt_label, m))
                     
     fixture_items = [LiveFixtureItem(m, provider=service.provider, fallback_date=dt_label) for dt_label, m in raw_candidates]
-    match_cards, endpoint_counts = await format_fixture_cards_helper(fixture_items, db, predictor, endpoint or "all")
+    match_cards, endpoint_counts = await format_fixture_cards_helper(
+        fixture_items, db, predictor, endpoint or "all", allow_live_form_fetch=False
+    )
     
     today_str = lagos_now.strftime("%Y-%m-%d")
     upcoming_cards = [c for c in match_cards if str(c.get("match_date_wat", "")) >= today_str]
@@ -9852,7 +9875,9 @@ async def get_calendar_league_slate(
     _prov_res, items = await _fetch_fixtures_for_lagos_date(service, target_date)
     matched = [f for f in items if str(f.league_id).lower() == clean_lid.lower() or clean_lid.lower() in str(getattr(f, "league_name", "")).lower()]
     
-    match_cards, endpoint_counts = await format_fixture_cards_helper(matched, db, predictor, "all")
+    match_cards, endpoint_counts = await format_fixture_cards_helper(
+        matched, db, predictor, "all", allow_live_form_fetch=False
+    )
     return Response(
         content=json.dumps({
             "league_id": clean_lid,
@@ -10425,6 +10450,7 @@ async def get_match_analytics(
     match_date: Optional[str] = None,
     home_team_id: Optional[str] = None,
     away_team_id: Optional[str] = None,
+    provider: str = "live-football-api",
     db: AsyncSession = Depends(get_db),
     predictor: PredictorService = Depends(get_predictor)
 ):
@@ -10464,6 +10490,7 @@ async def get_match_analytics(
         away_team=away_team,
         home_team_id=resolved_h_id,
         away_team_id=resolved_a_id,
+        team_id_provider=provider,
         league_id=league_id,
         country=get_league_country(league_id),
         target_kickoff_utc=target_kickoff_utc,

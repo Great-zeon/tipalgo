@@ -666,6 +666,112 @@ async def test_rate_limit_429_retry_and_500_recovery(async_db):
 
 
 @pytest.mark.asyncio
+async def test_batch_hydration_fetches_venue_history_when_overall_sample_is_cached(async_db):
+    """A cached five-match overall sample must not suppress missing home form."""
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    for i in range(5):
+        async_db.add(HistoricalMatch(
+            external_id=f"cached_away_{i}",
+            home_team=f"Opponent {i}", away_team="Venue FC",
+            home_team_id=str(6000 + i), away_team_id="5000",
+            home_score=0, away_score=1, league_id="TEST_L",
+            match_date=datetime(2026, 11, 10 + i, 15, 0),
+            status="finished", provider="live-football-api",
+            source_classification="provider_verified", provider_status="FT",
+            synced_at=now,
+        ))
+    await async_db.commit()
+
+    provider_matches = []
+    for i in range(5):
+        provider_matches.append(_lfa_match(
+            f"provider_home_{i}", f"2026-11-{1 + i:02d} 15:00",
+            "Venue FC", f"Home Opponent {i}", 2, 0,
+            home_id="5000", away_id=str(7000 + i),
+        ))
+        provider_matches.append(_lfa_match(
+            f"provider_away_{i}", f"2026-11-{6 + i:02d} 15:00",
+            f"Away Opponent {i}", "Venue FC", 0, 1,
+            home_id=str(8000 + i), away_id="5000",
+        ))
+
+    calls = []
+
+    async def mock_provider(url):
+        calls.append(url)
+        team_id = "9000" if "team_id=9000" in url else "5000"
+        matches = [] if team_id == "9000" else provider_matches
+        return (200, {
+            "success": True,
+            "data": {
+                "team_id": team_id,
+                "season": "2026",
+                "available_seasons": ["2026"],
+                "matches": matches,
+            },
+        })
+
+    engine = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_provider))
+    hydrated = await engine.hydrate_fixtures_batch(async_db, [{
+        "external_id": "venue_target",
+        "home_team": "Venue FC", "away_team": "Other FC",
+        "home_team_id": "5000", "away_team_id": "9000",
+        "league_id": "TEST_L", "provider": "live-football-api",
+        "match_date": "2026-12-08T15:00:00Z",
+    }], allow_live_fetch=True, limit=5)
+
+    result = hydrated["venue_target"]
+    assert len(result["home_form"]) == 5
+    assert len(result["home_venue_form"]) == 5
+    assert result["home_venue_form"] == ["W"] * 5
+    assert sum("team_id=5000" in url for url in calls) == 1
+
+
+@pytest.mark.asyncio
+async def test_history_resolves_fixture_ids_from_other_provider_before_fetch(async_db):
+    calls = []
+
+    async def mock_provider(url):
+        calls.append(url)
+        if "/team_search?" in url:
+            return (200, {
+                "success": True,
+                "data": {"teams": [{"id": 5000, "name": "Mapped FC", "country": "England"}]},
+            })
+        if "team_id=5000" in url:
+            return (200, {
+                "success": True,
+                "data": {
+                    "team_id": 5000,
+                    "season": "2026/2027",
+                    "available_seasons": ["2026/2027"],
+                    "matches": [_lfa_match(
+                        "mapped_fixture", "2026-11-21 15:00", "Mapped FC", "Other FC", 1, 0,
+                        home_id="5000", away_id="8000",
+                    )],
+                },
+            })
+        pytest.fail(f"Unexpected request used the fixture provider's team ID: {url}")
+
+    engine = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_provider))
+    records, error = await engine.sync_team_history_if_needed(
+        async_db,
+        team_name="Mapped FC",
+        team_id="9999",  # The fixture provider's ID namespace.
+        team_id_provider="api-sports",
+        country="England",
+        persist_to_db=False,
+        require_venue_coverage=False,
+    )
+
+    assert error is None
+    assert records[0]["fixture_id"] == "mapped_fixture"
+    assert "5000" in engine._resolved_team_ids.values()
+    assert any("team_search" in url for url in calls)
+    assert all("team_id=9999" not in url for url in calls)
+
+
+@pytest.mark.asyncio
 async def test_real_esteli_and_diriangen_multi_season_reconciliation_and_cache_reuse(async_db):
     """
     Regression test modeled directly on Dec 2, 2026 Real Estelí (8756) vs Diriangén (9149):
