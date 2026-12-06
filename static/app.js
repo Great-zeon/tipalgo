@@ -3646,9 +3646,11 @@
     }
     const containerTitle = (metaObj && metaObj.error_message && list.length === 0)
       ? `Provider error: ${metaObj.error_message}`
+      : (list.length < 5 && metaObj && metaObj.loading
+        ? 'Loading verified recent form…'
       : (list.length === 5
         ? '5/5 verified Live Football API matches — click to inspect'
-        : (list.length > 0 ? `${list.length}/5 verified matches — click to inspect` : 'Recent form unavailable'));
+        : (list.length > 0 ? `${list.length}/5 verified matches — click to inspect` : 'Recent form unavailable')));
     return `<div class="em-form-pills-row" title="${esc(containerTitle)}">${pills.join('')}</div>`;
   }
 
@@ -3711,10 +3713,10 @@
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
-        ${renderFormRunPills(genArr, teamName, genDet, { error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
+        ${renderFormRunPills(genArr, teamName, genDet, { loading: isHydrating, error_message: sideGenErr || (isGenRateLimited ? sideGenComp.error_message : null) })}
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
-        ${renderFormRunPills(venArr, teamName, venDet, { error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
+        ${renderFormRunPills(venArr, teamName, venDet, { loading: isHydrating, error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null) })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
       <div class="em-form-proof-drawer" hidden></div>
@@ -3750,10 +3752,9 @@
         if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
       }
     };
-    // The hydration endpoint accepts up to 16 fixtures. Larger batches avoid
-    // one network round trip and cooldown per pair of cards while the server
-    // still throttles provider calls internally.
-    const chunkSize = 16;
+    // Smaller batches let the first visible cards finish hydration sooner;
+    // the server still throttles provider calls internally.
+    const chunkSize = 4;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
@@ -3762,6 +3763,7 @@
       const batch = needsSync.slice(i, i + chunkSize);
       batch.forEach(m => {
         m.__hydratingForms = true;
+        refreshCardFormColumns(m);
       });
       try {
         const res = await api('/api/calendar/hydrate-forms', {
