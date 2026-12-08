@@ -6498,7 +6498,9 @@
     }
   }
 
-  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = 20, isRefresh = false) {
+  const INITIAL_CALENDAR_PAGE_SIZE = 6;
+
+  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false) {
     if (!dom.calendarMatchesFeed) return;
 
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
@@ -6514,6 +6516,13 @@
     state.calendar.limit = curLimit;
 
     const cacheKey = `${targetDate}__${targetEndpoint}__p${curPage}__l${curLimit}`;
+
+    // Reuse an in-flight request before changing its request ID. Advancing the
+    // ID here would make the original response look stale and leave the UI on
+    // its loading skeleton forever.
+    if (!isRefresh && activeSlateRequestKey === cacheKey && activeSlateRequestPromise) {
+      return activeSlateRequestPromise;
+    }
 
     const thisRequestId = ++currentSlateRequestId;
 
@@ -6551,12 +6560,7 @@
       renderShimmeringSkeletonCards();
     }
 
-    // 2. Prevent duplicate in-flight requests for the same date/market (unless forced refresh)
-    if (!isRefresh && activeSlateRequestKey === cacheKey && activeSlateRequestPromise) {
-      return activeSlateRequestPromise;
-    }
-
-    // 3. Network fetch in background (stale-while-revalidate)
+    // 2. Network fetch in background (stale-while-revalidate)
     activeSlateRequestKey = cacheKey;
     activeSlateRequestPromise = (async () => {
       try {
