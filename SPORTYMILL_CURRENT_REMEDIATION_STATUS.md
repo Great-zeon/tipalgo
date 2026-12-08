@@ -2,7 +2,7 @@
 
 **Updated:** 2026-12-08 (Africa/Lagos)  
 **Workspace:** `Great-zeon/tipalgo`  
-**Release state:** local remediation prepared; push/deployment not yet confirmed
+**Release state:** commit `d1d7676` deployed; Render health confirmed healthy
 
 This file is the handoff note for any AI or developer continuing this work. Read it together with `SPORTYMILL_FULL_FUNCTIONAL_AUDIT_2026-12-03.md` and the owner supplied grievance list at `~/.codex/attachments/50893039-c319-4f03-ab9c-1d40d8e6bc06/Pasted text.txt` when available.
 
@@ -56,7 +56,7 @@ Do not claim the system is ready or that all 33 actionable priced picks work unt
 7. Exercise Bestslip add/remove/validate/save/reload on desktop and mobile; determine and fix the reported freeze.
 8. Re-run contact form validation and calendar past/future/timezone tests.
 9. Measure cold boot separately from warm response time. Render service plan/start behavior and custom domain/DNS/SSL need owner/service access; `sportymill.com` and `www.sportymill.com` returned 403 in the prior check.
-10. Run the full suite on a fresh migrated disposable DB; triage every failure. Then use a real browser to test rendered user flows. The owner requested deployment; push and production verification remain pending working GitHub/network authorization.
+10. Run the full suite on a fresh migrated disposable DB; triage every failure. Then use a real browser to test rendered user flows. Commit `d1d7676` is pushed and Render `/health` reports `status: ok`, commit `d1d7676`, database connected. Verify the live UI in a browser before treating user flows as accepted.
 
 ## Important implementation notes
 
