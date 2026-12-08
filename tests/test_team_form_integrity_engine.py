@@ -202,10 +202,15 @@ def test_explicit_neutral_fixture_is_excluded_from_home_and_away_form():
         [neutral], team_name="Boca Juniors", team_id="17958", venue="away",
         target_kickoff_utc=cutoff,
     )
+    home_listed = compute_independent_team_form(
+        [neutral], team_name="Atl. Mineiro", team_id="1209", venue="home",
+        target_kickoff_utc=cutoff, include_unverified_venue=True,
+    )
     assert overall["symbols"] == ["L"]
     assert overall["matches"][0]["venue"] == "neutral"
     assert home["symbols"] == []
     assert away["symbols"] == []
+    assert home_listed["symbols"] == []
 
 
 def test_venue_form_rejects_unknown_neutral_status():
@@ -217,6 +222,42 @@ def test_venue_form_rejects_unknown_neutral_status():
         target_kickoff_utc=cutoff,
     )
     assert result["symbols"] == []
+
+    listed = compute_independent_team_form(
+        [raw], team_name="Atl. Mineiro", team_id="1209", venue="home",
+        target_kickoff_utc=cutoff, include_unverified_venue=True,
+    )
+    assert listed["symbols"] == ["L"]
+    assert listed["matches"][0]["venue_verified"] is False
+    assert listed["matches"][0]["venue"] == "unknown"
+    assert listed["venue_scope_verified"] is False
+
+
+def test_venue_listed_display_is_separate_from_prediction_verified_form():
+    from team_form_integrity_service import evaluate_form_readiness
+
+    cutoff = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)
+    raw = _lfa_match("display_only", "2026-11-21T22:30:00Z", "Atl. Mineiro", "Boca Juniors", 0, 2, home_id="1209", away_id="17958")
+    raw.pop("is_neutral")
+    overall = compute_independent_team_form(
+        [raw], team_name="Atl. Mineiro", team_id="1209", venue=None, target_kickoff_utc=cutoff,
+    )
+    strict_home = compute_independent_team_form(
+        [raw], team_name="Atl. Mineiro", team_id="1209", venue="home", target_kickoff_utc=cutoff,
+    )
+    listed_home = compute_independent_team_form(
+        [raw], team_name="Atl. Mineiro", team_id="1209", venue="home", target_kickoff_utc=cutoff,
+        include_unverified_venue=True,
+    )
+    empty = compute_independent_team_form([], team_name="Boca Juniors", team_id="17958", venue="away", target_kickoff_utc=cutoff)
+    bundle = TeamFormIntegrityEngine._format_fixture_form_bundle(
+        overall, strict_home, empty, empty, listed_home, empty,
+    )
+    assert bundle["home_form"] == ["L"]
+    assert bundle["home_venue_form"] == []
+    assert bundle["home_venue_listed_form"] == ["L"]
+    assert bundle["home_venue_scope_verified"] is False
+    assert evaluate_form_readiness(bundle)["readiness"] != "READY"
 
 
 # ==============================================================================

@@ -8375,12 +8375,18 @@ async def format_fixture_cards_helper(
                 "away_logo": getattr(m, "away_logo", None),
                 "home_form": list(_fb_bundle.get("home_form") or []),
                 "home_venue_form": list(_fb_bundle.get("home_venue_form") or []),
+                "home_venue_listed_form": list(_fb_bundle.get("home_venue_listed_form") or []),
                 "away_form": list(_fb_bundle.get("away_form") or []),
                 "away_venue_form": list(_fb_bundle.get("away_venue_form") or []),
+                "away_venue_listed_form": list(_fb_bundle.get("away_venue_listed_form") or []),
                 "home_form_details": list(_fb_bundle.get("home_form_details") or []),
                 "home_venue_form_details": list(_fb_bundle.get("home_venue_form_details") or []),
+                "home_venue_listed_form_details": list(_fb_bundle.get("home_venue_listed_form_details") or []),
                 "away_form_details": list(_fb_bundle.get("away_form_details") or []),
                 "away_venue_form_details": list(_fb_bundle.get("away_venue_form_details") or []),
+                "away_venue_listed_form_details": list(_fb_bundle.get("away_venue_listed_form_details") or []),
+                "home_venue_scope_verified": bool(_fb_bundle.get("home_venue_scope_verified")),
+                "away_venue_scope_verified": bool(_fb_bundle.get("away_venue_scope_verified")),
                 "form_completeness": _fb_bundle.get("form_completeness"),
                 "form_provider": _fb_bundle.get("form_provider", "live-football-api"),
                 "form_error_code": _fb_bundle.get("form_error_code"),
@@ -9121,12 +9127,18 @@ async def format_fixture_cards_helper(
             "away_logo": getattr(m, "away_logo", None),
             "home_form": h_form,
             "home_venue_form": h_venue_form,
+            "home_venue_listed_form": list(_fb_bundle.get("home_venue_listed_form") or []),
             "away_form": a_form,
             "away_venue_form": a_venue_form,
+            "away_venue_listed_form": list(_fb_bundle.get("away_venue_listed_form") or []),
             "home_form_details": list(_fb_bundle.get("home_form_details") or []),
             "home_venue_form_details": list(_fb_bundle.get("home_venue_form_details") or []),
+            "home_venue_listed_form_details": list(_fb_bundle.get("home_venue_listed_form_details") or []),
             "away_form_details": list(_fb_bundle.get("away_form_details") or []),
             "away_venue_form_details": list(_fb_bundle.get("away_venue_form_details") or []),
+            "away_venue_listed_form_details": list(_fb_bundle.get("away_venue_listed_form_details") or []),
+            "home_venue_scope_verified": bool(_fb_bundle.get("home_venue_scope_verified")),
+            "away_venue_scope_verified": bool(_fb_bundle.get("away_venue_scope_verified")),
             "form_completeness": _fb_bundle.get("form_completeness"),
             "form_readiness": readiness_info,
             "confidence_capped": readiness_info["confidence_capped"],
@@ -9798,7 +9810,7 @@ async def hydrate_calendar_fixture_forms(
     for fixture in normalized_objs:
         bundle = hydrated.get(fixture["external_id"]) or {}
         needs_history = any(len(bundle.get(field) or []) < 5 for field in (
-            "home_form", "home_venue_form", "away_form", "away_venue_form"
+            "home_form", "home_venue_listed_form", "away_form", "away_venue_listed_form"
         ))
         fixture_id = fixture["external_id"]
         if needs_history and fixture_id:
@@ -9819,12 +9831,18 @@ async def hydrate_calendar_fixture_forms(
         forms_out[key] = {
             "home_form": list(bundle.get("home_form") or []),
             "home_venue_form": list(bundle.get("home_venue_form") or []),
+            "home_venue_listed_form": list(bundle.get("home_venue_listed_form") or []),
             "away_form": list(bundle.get("away_form") or []),
             "away_venue_form": list(bundle.get("away_venue_form") or []),
+            "away_venue_listed_form": list(bundle.get("away_venue_listed_form") or []),
             "home_form_details": list(bundle.get("home_form_details") or []),
             "home_venue_form_details": list(bundle.get("home_venue_form_details") or []),
+            "home_venue_listed_form_details": list(bundle.get("home_venue_listed_form_details") or []),
             "away_form_details": list(bundle.get("away_form_details") or []),
             "away_venue_form_details": list(bundle.get("away_venue_form_details") or []),
+            "away_venue_listed_form_details": list(bundle.get("away_venue_listed_form_details") or []),
+            "home_venue_scope_verified": bool(bundle.get("home_venue_scope_verified")),
+            "away_venue_scope_verified": bool(bundle.get("away_venue_scope_verified")),
             "form_completeness": bundle.get("form_completeness"),
             "history_diagnostics": bundle.get("history_diagnostics"),
             "form_readiness": evaluate_form_readiness(bundle),

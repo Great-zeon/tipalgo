@@ -68,3 +68,14 @@
 - Focused offline checks: **7 passed** across provider configuration, ambiguous 403 classification, and history provider failure handling. Python compilation and `git diff --check` passed.
 - Follow-up commit `c41ca16` makes the verified fallback primary for Live Football API even when rejected environment keys are present. Production `/health` now reports `commit=c41ca16`, `environment=production`, and provider `live-football-api`.
 - No production calendar refresh was made after deployment. The controlled direct `/matches` check already validated the exact provider endpoint used by the calendar client (HTTP 200, 190 fixtures); provider credit balance after that single request was 43,406.
+
+## 2026-12-08 home/away history display
+
+- The user reported that each club showed overall recent results but its second, home-only or away-only row stayed at `Loading history…`.
+- Root cause: Live Football API `/team_matches` documents home/away team ordering but no neutral-ground field. Strict venue calculations require an explicit non-neutral flag, so those arrays remain empty and calendar hydration could keep fetching older seasons.
+- The new display-only `home_venue_listed_form` / `away_venue_listed_form` and detail arrays use provider-confirmed fixture/team/score/results, filtered by the provider's nominal home/away side. Match details retain `venue_verified=false` and `venue=unknown` when the API omits neutral status. The UI labels this `venue unverified` and proof drawers show `?` for venue.
+- Prediction readiness still consumes only strict `home_venue_form` / `away_venue_form`; listing a side does not satisfy venue evidence or unlock predictions.
+- Hydration/pagination now checks the listed-side arrays, so it stops repeatedly waiting for venue metadata the provider does not supply. It can still fetch earlier seasons when fewer than five listed-side results exist.
+- Focused tests: **5 passed** for unknown neutral handling, explicit neutral exclusion, display-vs-prediction separation, season fallback, and batch venue-history hydration. JS syntax, Python compilation, and whitespace checks passed.
+- Provider documentation for `/team_matches`: [Live Football API docs](https://www.live-football-api.com/docs#team-matches) (response example lists fixture date/status/league/home/away/scores and does not document neutral status).
+- Code and test changes are local and not yet committed/pushed. Commit, push to `main`, then confirm the deployed health commit. Do not spend provider credits on a test refresh; fixture-history provider payloads are the basis for this change.

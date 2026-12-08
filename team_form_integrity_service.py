@@ -494,10 +494,13 @@ def compute_independent_team_form(
     limit: int = 5,
     provider_error: Optional[Dict[str, Optional[str]]] = None,
     freshness_unconfirmed: bool = False,
+    include_unverified_venue: bool = False,
 ) -> Dict[str, Any]:
     """
-    Pure, deterministic calculator computing a single team's verified form dataset
-    (General, Home-only, or Away-only) from validated Live Football API match records.
+    Pure, deterministic calculator computing a team's form from validated Live
+    Football API records. Strict home/away venue form requires an explicit
+    non-neutral flag; include_unverified_venue is display-only and accepts the
+    provider's nominal home/away ordering when that flag is absent.
 
     Sorted strictly newest-to-oldest (`kickoff_utc DESC`) using only matches strictly
     before `target_kickoff_utc` and excluding `exclude_fixture_id`.
@@ -545,8 +548,11 @@ def compute_independent_team_form(
             continue
         # Home/away side ordering is not proof of the actual venue (neutral-ground
         # finals exist). Only explicitly non-neutral records support venue form.
-        if req_venue in {"home", "away"} and rec.get("is_neutral") is not False:
-            continue
+        if req_venue in {"home", "away"}:
+            if rec.get("is_neutral") is True:
+                continue
+            if rec.get("is_neutral") is None and not include_unverified_venue:
+                continue
         if req_venue == "home" and not side:
             continue
         if req_venue == "away" and side:
@@ -601,6 +607,10 @@ def compute_independent_team_form(
             "provider_competition_id": rec.get("provider_competition_id"),
             "is_neutral": rec.get("is_neutral"),
             "venue_verified": rec.get("is_neutral") is False,
+            "venue_scope_source": (
+                "verified_venue" if rec.get("is_neutral") is False
+                else ("provider_home_away_order_unverified" if req_venue in {"home", "away"} else "not_applicable")
+            ),
             "status": rec["status_display"],
             "provider": AUTHORITATIVE_PROVIDER,
             "_local_synced_at_ts": rec.get("_local_synced_at_ts"),
@@ -682,6 +692,11 @@ def compute_independent_team_form(
         "error_message": out_err_msg,
         "provider": AUTHORITATIVE_PROVIDER,
         "matches": selected,
+        "venue_scope_verified": bool(
+            req_venue in {"home", "away"}
+            and selected
+            and all(item.get("venue_verified") for item in selected)
+        ),
     }
 
 
@@ -1154,8 +1169,9 @@ class LiveFootballHistoryClient:
         """
         Fetch authentic completed matches for `team_id` from `/api/v1/team_matches`,
         automatically stepping back into earlier seasons from `available_seasons` (newest-first)
-        until the requested overall history is complete, and optionally until both venue
-        histories are also complete, or all available seasons are exhausted.
+        until the requested overall history and, when requested, provider-listed home/away
+        samples are complete. The provider response does not establish neutral-ground status,
+        so listed-side samples do not count as strict venue evidence.
         """
         first = await self.fetch_team_matches_season(team_id)
         if not first["success"]:
@@ -1174,18 +1190,45 @@ class LiveFootballHistoryClient:
                 items, team_name=team_name, team_id=team_id, venue=None,
                 target_kickoff_utc=target_kickoff_utc, limit=min_venue_count
             )
-            hm = compute_independent_team_form(
+            hm_listed = compute_independent_team_form(
                 items, team_name=team_name, team_id=team_id, venue="home",
-                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count
+                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count,
+                include_unverified_venue=True,
             )
-            aw = compute_independent_team_form(
+            aw_listed = compute_independent_team_form(
                 items, team_name=team_name, team_id=team_id, venue="away",
-                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count
+                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count,
+                include_unverified_venue=True,
             )
             return gen["verified_count"] >= min_venue_count and (
                 not require_venue_coverage
-                or (hm["verified_count"] >= min_venue_count and aw["verified_count"] >= min_venue_count)
+                or (
+                    hm_listed["verified_count"] >= min_venue_count
+                    and aw_listed["verified_count"] >= min_venue_count
+                )
             )
+
+        def _has_strict_venue_coverage(items: List[Dict[str, Any]]) -> bool:
+            if not team_name and not team_id:
+                return False
+            hm = compute_independent_team_form(
+                items, team_name=team_name, team_id=team_id, venue="home",
+                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count,
+            )
+            aw = compute_independent_team_form(
+                items, team_name=team_name, team_id=team_id, venue="away",
+                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count,
+            )
+            return hm["verified_count"] >= min_venue_count and aw["verified_count"] >= min_venue_count
+
+        def _has_overall_coverage(items: List[Dict[str, Any]]) -> bool:
+            if not team_name and not team_id:
+                return len(items) >= min_venue_count
+            gen = compute_independent_team_form(
+                items, team_name=team_name, team_id=team_id, venue=None,
+                target_kickoff_utc=target_kickoff_utc, limit=min_venue_count
+            )
+            return gen["verified_count"] >= min_venue_count
 
         partial_err_code: Optional[str] = first.get("error_code")
         partial_err_msg: Optional[str] = first.get("error_message")
@@ -1239,7 +1282,9 @@ class LiveFootballHistoryClient:
             "matches": all_verified,
             "seasons_checked": list(checked_seasons),
             "available_seasons": avail,
-            "coverage_complete": _has_full_coverage(all_verified),
+            "coverage_complete": _has_overall_coverage(all_verified) and _has_strict_venue_coverage(all_verified),
+            "display_coverage_complete": _has_full_coverage(all_verified),
+            "strict_venue_coverage_complete": _has_strict_venue_coverage(all_verified),
             "raw_matches_count": total_raw_matches,
             "pages_fetched": total_pages_fetched,
             "credits_remaining": self.last_credits_remaining,
@@ -1290,7 +1335,8 @@ class TeamFormIntegrityEngine:
     Central coordinator combining:
     - Strict Live Football API PostgreSQL/SQLite verified match history cache
     - Live `/api/v1/team_matches` & `/api/v1/h2h` on-demand sync with TTL caching
-    - Independent pre-kickoff calculation of Overall / Home / Away / H2H form datasets
+    - Independent pre-kickoff calculation of Overall, strict venue form, provider-listed
+      home/away display form, and H2H datasets
     """
 
     def __init__(
@@ -1784,6 +1830,8 @@ class TeamFormIntegrityEngine:
                     "seasons_checked": list(res.get("seasons_checked") or ([res.get("season")] if res.get("season") else [])),
                     "available_seasons": list(res.get("available_seasons") or []),
                     "coverage_complete": bool(res.get("coverage_complete")),
+                    "display_coverage_complete": bool(res.get("display_coverage_complete")),
+                    "venue_scope_verified": bool(res.get("strict_venue_coverage_complete")),
                     "pages_fetched": int(res.get("pages_fetched") or 0),
                     "raw_matches": int(res.get("raw_matches_count") or len(matches)),
                     "validated_matches": len(matches),
@@ -1965,6 +2013,11 @@ class TeamFormIntegrityEngine:
             pool, team_name=home_team, team_id=home_team_id, league_id=league_id,
             venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id, limit=limit,
         )
+        h_hm_listed = compute_independent_team_form(
+            pool, team_name=home_team, team_id=home_team_id, league_id=league_id,
+            venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
+            limit=limit, include_unverified_venue=True,
+        )
         a_gen = compute_independent_team_form(
             pool, team_name=away_team, team_id=away_team_id, league_id=league_id,
             venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id, limit=limit,
@@ -1972,6 +2025,11 @@ class TeamFormIntegrityEngine:
         a_aw = compute_independent_team_form(
             pool, team_name=away_team, team_id=away_team_id, league_id=league_id,
             venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id, limit=limit,
+        )
+        a_aw_listed = compute_independent_team_form(
+            pool, team_name=away_team, team_id=away_team_id, league_id=league_id,
+            venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
+            limit=limit, include_unverified_venue=True,
         )
 
         h_err = None
@@ -1981,11 +2039,11 @@ class TeamFormIntegrityEngine:
         if allow_live_fetch and self.client.is_configured():
             tasks = []
             need_home, h_stale_triggered = self._needs_team_sync(
-                h_gen, h_hm, cutoff=cutoff, team_id=home_team_id, team_name=home_team, limit=limit,
+                h_gen, h_hm_listed, cutoff=cutoff, team_id=home_team_id, team_name=home_team, limit=limit,
                 force_refresh=True,
             )
             need_away, a_stale_triggered = self._needs_team_sync(
-                a_gen, a_aw, cutoff=cutoff, team_id=away_team_id, team_name=away_team, limit=limit,
+                a_gen, a_aw_listed, cutoff=cutoff, team_id=away_team_id, team_name=away_team, limit=limit,
                 force_refresh=True,
             )
             if need_home:
@@ -2043,6 +2101,12 @@ class TeamFormIntegrityEngine:
                     venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=h_err, freshness_unconfirmed=bool(h_stale_triggered and h_err),
                 )
+                h_hm_listed = compute_independent_team_form(
+                    pool, team_name=home_team, team_id=home_form_id, league_id=league_id,
+                    venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
+                    limit=limit, provider_error=h_err, freshness_unconfirmed=bool(h_stale_triggered and h_err),
+                    include_unverified_venue=True,
+                )
                 a_gen = compute_independent_team_form(
                     pool, team_name=away_team, team_id=away_form_id, league_id=league_id,
                     venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
@@ -2053,8 +2117,14 @@ class TeamFormIntegrityEngine:
                     venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
                     limit=limit, provider_error=a_err, freshness_unconfirmed=bool(a_stale_triggered and a_err),
                 )
+                a_aw_listed = compute_independent_team_form(
+                    pool, team_name=away_team, team_id=away_form_id, league_id=league_id,
+                    venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=target_external_id,
+                    limit=limit, provider_error=a_err, freshness_unconfirmed=bool(a_stale_triggered and a_err),
+                    include_unverified_venue=True,
+                )
 
-        return self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw)
+        return self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw, h_hm_listed, a_aw_listed)
 
     @staticmethod
     def _format_fixture_form_bundle(
@@ -2062,7 +2132,11 @@ class TeamFormIntegrityEngine:
         h_hm: Dict[str, Any],
         a_gen: Dict[str, Any],
         a_aw: Dict[str, Any],
+        h_hm_listed: Optional[Dict[str, Any]] = None,
+        a_aw_listed: Optional[Dict[str, Any]] = None,
     ) -> Dict[str, Any]:
+        h_hm_listed = h_hm_listed or h_hm
+        a_aw_listed = a_aw_listed or a_aw
         err_code = h_gen.get("error_code") or h_hm.get("error_code") or a_gen.get("error_code") or a_aw.get("error_code")
         err_msg = h_gen.get("error_message") or h_hm.get("error_message") or a_gen.get("error_message") or a_aw.get("error_message")
         return {
@@ -2072,8 +2146,14 @@ class TeamFormIntegrityEngine:
             "away_venue_form": a_aw["symbols"],
             "home_form_details": h_gen["matches"],
             "home_venue_form_details": h_hm["matches"],
+            "home_venue_listed_form": h_hm_listed["symbols"],
+            "home_venue_listed_form_details": h_hm_listed["matches"],
             "away_form_details": a_gen["matches"],
             "away_venue_form_details": a_aw["matches"],
+            "away_venue_listed_form": a_aw_listed["symbols"],
+            "away_venue_listed_form_details": a_aw_listed["matches"],
+            "home_venue_scope_verified": h_hm_listed.get("venue_scope_verified", False),
+            "away_venue_scope_verified": a_aw_listed.get("venue_scope_verified", False),
             "home_overall": h_gen,
             "home_home": h_hm,
             "away_overall": a_gen,
@@ -2241,6 +2321,11 @@ class TeamFormIntegrityEngine:
                 h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
                 venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
+            h_hm_listed = compute_independent_team_form(
+                h_slice, team_name=info["ht"], team_id=info["hid"], league_id=info["lg"],
+                venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
+                include_unverified_venue=True,
+            )
             a_gen = compute_independent_team_form(
                 a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
@@ -2249,8 +2334,13 @@ class TeamFormIntegrityEngine:
                 a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
                 venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
             )
+            a_aw_listed = compute_independent_team_form(
+                a_slice, team_name=info["at"], team_id=info["aid"], league_id=info["lg"],
+                venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"], limit=limit,
+                include_unverified_venue=True,
+            )
             h_need, h_stale = self._needs_team_sync(
-                h_gen, h_hm, cutoff=cutoff, team_id=info["hid"], team_name=info["ht"], limit=limit,
+                h_gen, h_hm_listed, cutoff=cutoff, team_id=info["hid"], team_name=info["ht"], limit=limit,
                 require_venue_coverage=True,
             )
             if h_need and (info["hid"] or info["ht"]):
@@ -2266,7 +2356,7 @@ class TeamFormIntegrityEngine:
                         "target_kickoff_utc": cutoff,
                     }
             a_need, a_stale = self._needs_team_sync(
-                a_gen, a_aw, cutoff=cutoff, team_id=info["aid"], team_name=info["at"], limit=limit,
+                a_gen, a_aw_listed, cutoff=cutoff, team_id=info["aid"], team_name=info["at"], limit=limit,
                 require_venue_coverage=True,
             )
             if a_need and (info["aid"] or info["at"]):
@@ -2380,6 +2470,13 @@ class TeamFormIntegrityEngine:
                 limit=limit, provider_error=h_err,
                 freshness_unconfirmed=bool(h_err and h_mk in stale_team_keys),
             )
+            h_hm_listed = compute_independent_team_form(
+                h_slice, team_name=info["ht"], team_id=h_form_id, league_id=info["lg"],
+                venue="home", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
+                limit=limit, provider_error=h_err,
+                freshness_unconfirmed=bool(h_err and h_mk in stale_team_keys),
+                include_unverified_venue=True,
+            )
             a_gen = compute_independent_team_form(
                 a_slice, team_name=info["at"], team_id=a_form_id, league_id=info["lg"],
                 venue=None, target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
@@ -2392,7 +2489,14 @@ class TeamFormIntegrityEngine:
                 limit=limit, provider_error=a_err,
                 freshness_unconfirmed=bool(a_err and a_mk in stale_team_keys),
             )
-            bundle = self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw)
+            a_aw_listed = compute_independent_team_form(
+                a_slice, team_name=info["at"], team_id=a_form_id, league_id=info["lg"],
+                venue="away", target_kickoff_utc=cutoff, exclude_fixture_id=info["key"],
+                limit=limit, provider_error=a_err,
+                freshness_unconfirmed=bool(a_err and a_mk in stale_team_keys),
+                include_unverified_venue=True,
+            )
+            bundle = self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw, h_hm_listed, a_aw_listed)
 
             def _form_history_diag(
                 team_name: str,

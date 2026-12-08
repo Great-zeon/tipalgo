@@ -3683,7 +3683,7 @@
         ? (metaObj && metaObj.loading ? 'Loading history…' : ((metaObj && metaObj.error_message) || (diag && diag.error_code) ? errorLabel : 'No verified history'))
         : `${list.length}/5${metaObj && metaObj.loading ? ' · loading' : ''}`);
     const diagTitle = diag
-      ? `${diag.source || 'Provider scan'}: ${Number(diag.validated_matches || 0)} valid of ${Number(diag.raw_matches || 0)} raw results; ${Number(diag.pages_fetched || 0)} pages; team ID ${diag.requested_team_id || 'unknown'}${diag.resolved_team_id && diag.resolved_team_id !== diag.requested_team_id ? ` resolved to ${diag.resolved_team_id}` : ''}; seasons checked: ${(diag.seasons_checked || []).join(', ') || 'none'}; advertised seasons: ${(diag.available_seasons || []).join(', ') || 'none'}; all three form samples complete: ${diag.coverage_complete ? 'yes' : 'no'}${diag.error_code ? `; ${diag.error_code}: ${diag.error_message || ''}` : ''}`
+      ? `${diag.source || 'Provider scan'}: ${Number(diag.validated_matches || 0)} valid of ${Number(diag.raw_matches || 0)} raw results; ${Number(diag.pages_fetched || 0)} pages; team ID ${diag.requested_team_id || 'unknown'}${diag.resolved_team_id && diag.resolved_team_id !== diag.requested_team_id ? ` resolved to ${diag.resolved_team_id}` : ''}; seasons checked: ${(diag.seasons_checked || []).join(', ') || 'none'}; advertised seasons: ${(diag.available_seasons || []).join(', ') || 'none'}; all three strictly venue-verified form samples complete: ${diag.coverage_complete ? 'yes' : 'no'}; venue verification available: ${diag.venue_scope_verified ? 'yes' : 'no'}${diag.error_code ? `; ${diag.error_code}: ${diag.error_message || ''}` : ''}`
       : '';
     const containerTitle = (metaObj && metaObj.error_message && list.length === 0)
       ? `Provider error: ${metaObj.error_message}`
@@ -3725,16 +3725,22 @@
     const fxIdKey = String(m.external_id || m.id || `${m.home_team}_${m.away_team}`);
     const teamName = isHome ? m.home_team : m.away_team;
     const genArr = isHome ? m.home_form : m.away_form;
-    const venArr = isHome ? m.home_venue_form : m.away_venue_form;
+    const strictVenArr = isHome ? m.home_venue_form : m.away_venue_form;
+    const listedVenArr = isHome ? m.home_venue_listed_form : m.away_venue_listed_form;
+    const venArr = Array.isArray(listedVenArr) ? listedVenArr : strictVenArr;
     const genDet = Array.isArray(isHome ? m.home_form_details : m.away_form_details) ? (isHome ? m.home_form_details : m.away_form_details) : [];
-    const venDet = Array.isArray(isHome ? m.home_venue_form_details : m.away_venue_form_details) ? (isHome ? m.home_venue_form_details : m.away_venue_form_details) : [];
+    const strictVenDet = isHome ? m.home_venue_form_details : m.away_venue_form_details;
+    const listedVenDet = isHome ? m.home_venue_listed_form_details : m.away_venue_listed_form_details;
+    const venDet = Array.isArray(listedVenDet) ? listedVenDet : (Array.isArray(strictVenDet) ? strictVenDet : []);
     const genKey = `${fxIdKey}::${isHome ? 'h_gen' : 'a_gen'}`;
     const venKey = `${fxIdKey}::${isHome ? 'h_home' : 'a_away'}`;
     const genLabelTitle = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
     const venLabelTitle = isHome ? (isBanter ? 'Last 5 Home Matches' : 'Last 5 Home Games') : (isBanter ? 'Last 5 Away Matches' : 'Last 5 Away Games');
 
     if (genDet.length) window.__sportymillFormProofs[genKey] = { teamName, scopeLabel: genLabelTitle, details: genDet };
-    if (venDet.length) window.__sportymillFormProofs[venKey] = { teamName, scopeLabel: venLabelTitle, details: venDet };
+    const venScopeVerified = isHome ? m.home_venue_scope_verified === true : m.away_venue_scope_verified === true;
+    const venScopeLabel = venScopeVerified ? venLabelTitle : `${venLabelTitle} · provider-listed; venue unverified`;
+    if (venDet.length) window.__sportymillFormProofs[venKey] = { teamName, scopeLabel: venScopeLabel, details: venDet };
 
     const genCnt = Array.isArray(genArr) ? genArr.length : 0;
     const venCnt = Array.isArray(venArr) ? venArr.length : 0;
@@ -3752,7 +3758,9 @@
     const venErrSuffix = isVenRateLimited ? ' • Rate-limited' : (sideVenErr ? ' • Error' : '');
     const venLbl = venCnt === 0
       ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · no history`)))
-      : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away'));
+      : (!venScopeVerified
+        ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5 · venue unverified`
+        : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away')));
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">
@@ -3775,9 +3783,9 @@
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
-      const hvLen = Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0;
+      const hvLen = Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : (Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0);
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
-      const avLen = Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0;
+      const avLen = Array.isArray(m.away_venue_listed_form) ? m.away_venue_listed_form.length : (Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0);
       return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5;
     });
     if (!needsSync.length) return;
