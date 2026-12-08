@@ -5,17 +5,16 @@ from datetime import datetime, timezone
 from httpx import AsyncClient, ASGITransport
 from sqlalchemy import select, text
 
-from main import app, AsyncSessionLocal, HistoricalMatch, PredictionLog, calendar_slate_cache, purge_synthetic_records_on_startup
+from main import app, config, AsyncSessionLocal, HistoricalMatch, PredictionLog, calendar_slate_cache, purge_synthetic_records_on_startup
 from football_ingestion import FootballDataService, ProviderResult, LiveFixtureItem
 
 
 @pytest.mark.asyncio
-async def test_provider_insufficient_credits_returns_honest_error_and_zero_fixtures():
+async def test_ambiguous_provider_403_does_not_claim_credits_exhausted():
     """
     Forensic Verification:
-    When the live football API provider returns HTTP 403 with credit exhaustion notice,
-    FootballDataService MUST return an error ProviderResult with error_code='INSUFFICIENT_CREDITS',
-    the required transparent user notice, and ZERO fixtures.
+    A generic 403 lists several possible causes. The app must not tell the user that
+    credits are exhausted unless the provider confirms that specific cause.
     """
     service = FootballDataService(api_key="mock_key_test", base_url="https://live-football-api.com/api/v1")
     
@@ -35,20 +34,21 @@ async def test_provider_insufficient_credits_returns_honest_error_and_zero_fixtu
         
         assert res.success is False
         assert res.status_code == 403
-        assert res.error_code == "INSUFFICIENT_CREDITS"
-        assert "insufficient API credits" in res.user_message
+        assert res.error_code == "PROVIDER_ACCESS_DENIED"
+        assert "Credits are not confirmed exhausted" in res.user_message
         assert res.matches == []
         assert len(res.matches) == 0
 
 
 @pytest.mark.asyncio
-async def test_calendar_daily_slate_returns_transparent_error_on_credit_exhaustion():
+async def test_calendar_daily_slate_reports_ambiguous_provider_access_denial(monkeypatch):
     """
     Executive Directive Verification:
     The calendar daily slate endpoint must return honest error metadata and ZERO matches
-    when the provider reports insufficient credits. It MUST NOT fall back to database records.
+    when the provider returns an ambiguous access denial. It MUST NOT fall back to database records.
     """
     calendar_slate_cache.clear()
+    monkeypatch.setattr(config, "FOOTBALL_API_KEY", "mock_test_provider_key_1234567890")
     
     mock_403_body = json.dumps({
         "success": False,
@@ -69,8 +69,8 @@ async def test_calendar_daily_slate_returns_transparent_error_on_credit_exhausti
             
             assert data["status"] == "error"
             assert data["provider_status"] == "error"
-            assert data["provider_error_code"] == "INSUFFICIENT_CREDITS"
-            assert "insufficient API credits" in data["provider_message"]
+            assert data["provider_error_code"] == "PROVIDER_ACCESS_DENIED"
+            assert "Credits are not confirmed exhausted" in data["provider_message"]
             assert data["total_fixtures"] == 0
             assert data["matches_count"] == 0
             assert data["matches"] == []
@@ -104,7 +104,7 @@ async def test_database_is_never_used_as_fallback_for_daily_slate():
         ))
         await session.commit()
 
-    # Provider reports credit exhaustion
+    # Provider returns an ambiguous access denial
     mock_403_body = json.dumps({
         "success": False,
         "message": "Access denied. Possible reasons: Invalid key, insufficient credits, daily limit exceeded, or inactive account."

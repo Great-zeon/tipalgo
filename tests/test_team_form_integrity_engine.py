@@ -306,6 +306,19 @@ async def test_provider_failure_modes_and_season_fallback(async_db):
     assert out_credits["error_code"] == "INSUFFICIENT_CREDITS"
     assert out_credits["symbols"] == []
 
+    async def mock_ambiguous_access_denied(url):
+        return (403, {"success": False, "message": "Access denied. Possible reasons: Invalid key, insufficient credits, daily limit exceeded, or inactive account."})
+
+    eng_ambiguous = TeamFormIntegrityEngine(
+        LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_ambiguous_access_denied)
+    )
+    out_ambiguous = await eng_ambiguous.get_team_form(
+        async_db, team_name="Atl. Mineiro", team_id="1209"
+    )
+    assert out_ambiguous["error_code"] == "PROVIDER_ACCESS_DENIED"
+    assert "Credits are not confirmed exhausted" in out_ambiguous["error_message"]
+    assert out_ambiguous["symbols"] == []
+
     # 2. Invalid auth key -> AUTH_FAILURE
     async def mock_auth_fail(url):
         return (401, {"success": False, "message": "Invalid API key"})

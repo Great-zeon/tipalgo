@@ -22,13 +22,26 @@ import aiohttp
 from dotenv import load_dotenv
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
+from provider_errors import classify_live_football_error
 
 load_dotenv()
 
 logger = logging.getLogger("tipalgo.ingestion")
 
 API_BASE_DEFAULT = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com/api/v1")
-API_KEY = os.getenv("FOOTBALL_API_KEY", "")
+
+
+def _configured_api_key(base_url: str) -> str:
+    """Resolve the key for the selected provider without crossing credentials."""
+    if "live-football-api.com" in str(base_url or "").lower():
+        return (
+            os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
+            or os.getenv("FOOTBALL_API_KEY", "").strip()
+        )
+    return os.getenv("FOOTBALL_API_KEY", "").strip()
+
+
+API_KEY = _configured_api_key(API_BASE_DEFAULT)
 
 # Mapping internal TipAlgo codes to API-Sports numeric IDs
 LEAGUE_ID_MAP = {
@@ -497,13 +510,13 @@ DEFAULT_ACTIVE_BASE = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.
 
 class FootballDataService:
     def __init__(self, api_key: Optional[str] = None, base_url: Optional[str] = None):
+        self.base_url = (base_url or os.getenv("FOOTBALL_API_BASE", DEFAULT_ACTIVE_BASE)).strip()
         if api_key is None:
-            raw_key = os.getenv("FOOTBALL_API_KEY", "").strip()
+            raw_key = _configured_api_key(self.base_url)
         else:
             raw_key = api_key.strip()
 
         self.api_key = raw_key
-        self.base_url = (base_url or os.getenv("FOOTBALL_API_BASE", DEFAULT_ACTIVE_BASE)).strip()
         self.last_error: Optional[str] = None
 
     @property
@@ -629,14 +642,16 @@ class FootballDataService:
                                 )
                             else:
                                 err_msg = str(data.get("message") or "Provider returned unsuccessful status")
-                                err_lower = err_msg.lower()
-                                if any(term in err_lower for term in ("credit", "limit", "inactive", "quota", "balance")):
+                                error_code, user_message = classify_live_football_error(
+                                    403, data, credits_remaining=data.get("credits_remaining")
+                                )
+                                if error_code != "PROVIDER_ERROR":
                                     return ProviderResult(
                                         success=False,
                                         status_code=403,
-                                        error_code="INSUFFICIENT_CREDITS",
-                                        user_message="Live football data is currently unavailable because the football data provider has rejected the request due to insufficient API credits. Please replenish the provider account and try again.",
-                                        raw_error=err_msg
+                                        error_code=error_code,
+                                        user_message=user_message,
+                                        raw_error=err_msg,
                                     )
                                 return ProviderResult(
                                     success=False,
@@ -646,31 +661,14 @@ class FootballDataService:
                                     raw_error=err_msg
                                 )
                         elif resp.status in (401, 403):
-                            err_lower = body_text.lower()
-                            if any(term in err_lower for term in ("credit", "limit", "inactive", "quota", "balance")):
-                                return ProviderResult(
-                                    success=False,
-                                    status_code=403,
-                                    error_code="INSUFFICIENT_CREDITS",
-                                    user_message="Live football data is currently unavailable because the football data provider has rejected the request due to insufficient API credits. Please replenish the provider account and try again.",
-                                    raw_error=body_text
-                                )
-                            elif resp.status == 401 or "key" in err_lower:
-                                return ProviderResult(
-                                    success=False,
-                                    status_code=401,
-                                    error_code="AUTH_FAILURE",
-                                    user_message="Football data authentication failed. The service administrator needs to verify the provider configuration.",
-                                    raw_error=body_text
-                                )
-                            else:
-                                return ProviderResult(
-                                    success=False,
-                                    status_code=resp.status,
-                                    error_code="INSUFFICIENT_CREDITS",
-                                    user_message="Live football data is currently unavailable because the football data provider has rejected the request due to insufficient API credits. Please replenish the provider account and try again.",
-                                    raw_error=body_text
-                                )
+                            error_code, user_message = classify_live_football_error(resp.status, data)
+                            return ProviderResult(
+                                success=False,
+                                status_code=resp.status,
+                                error_code=error_code,
+                                user_message=user_message,
+                                raw_error=body_text,
+                            )
                         elif resp.status == 429:
                             return ProviderResult(
                                 success=False,

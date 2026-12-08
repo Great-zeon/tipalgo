@@ -1,9 +1,9 @@
 # SportyMill Controlled Preview Deployment Readiness
 
-**Status:** Prepared locally; **not deployed**  
+**Status:** Pushed to `main` and confirmed running on the existing production app; isolated preview **not deployed**  
 **Audit time:** 2026-12-08 18:30 Africa/Lagos  
 **Production release status:** Not approved  
-**Production app, database, DNS, and Render settings changed:** No
+**Production app code:** Updated through `main` at the user's request. Production DB, DNS, and Render settings were not changed.
 
 ## 1. Preview URL
 
@@ -11,15 +11,16 @@
 
 ## 2. Exact code revision and files
 
-- Current base commit: `60a06e3780e5382ac9cf19f07d88fdc0d415a7ed`.
+- Base commit before the update: `60a06e3780e5382ac9cf19f07d88fdc0d415a7ed`.
 - Base branch: `main`, tracking `origin/main`.
-- The preview changes and reports are committed locally as `f5ed845` (`Prepare isolated SportyMill preview`) on `codex/sportymill-preview-handoff`. `main` was not changed. Deploying `main` would therefore **not** deploy these changes.
-- The tracked/untracked worktree files currently present are:
+- The preview changes and reports were committed as `eb6ada0` (`Prepare isolated SportyMill preview`) on `codex/sportymill-preview-handoff` and pushed to `origin/main` at the user's direct request. A public `GET /health` confirmed the existing Render app reports commit `eb6ada0`.
+- The health response identifies the app as `environment=production`, `preview_mode=false`, `payments_enabled=true`. This is the existing app at `https://sporty-cn2q.onrender.com`; the separate preview Blueprint has not been linked or deployed.
+- Files included in the pushed commit are:
   - `main.py`, `football_ingestion.py`, `static/app.js`, `static/index.html`, `static/style.css`, `team_form_integrity_service.py`
   - `tests/integration/test_football_api.py`, `tests/test_audit_pipeline_regressions.py`, `tests/test_fixture_integrity_service.py`, `tests/test_phase1_phase2_integrity_and_migrations.py`, `tests/test_prediction_readiness_and_recency.py`, `tests/test_team_form_integrity_engine.py`, `tests/unit/test_fixture_lifecycle.py`, `tests/unit/test_model_math.py`, `tests/unit/test_pagination_integrity.py`, `tests/unit/test_preview_safety.py`, `tests/unit/test_provider_config_safety.py`
   - `SPORTYMILL_FIXTURE_VERIFICATION_REPORT.md`, `SPORTYMILL_FULL_REGRESSION_STABILIZATION_REPORT.md`, `SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md`, `SPORTYMILL_RELEASE_READINESS_REPORT.md`, `SPORTYMILL_STAGING_PROVIDER_VERIFICATION.md`, `SPORTYMILL_PREVIEW_DEPLOYMENT_READINESS.md`, `SPORTYMILL_NEXT_TOOL_HANDOFF.md`, `render.preview.yaml`
 
-No files were pushed or merged. The production branch remains unchanged. The user authorized a local commit; automatic review rejected publishing the branch because remote push authorization was not clear. Do not retry the push unless the user explicitly authorizes publishing this exact branch to `origin`.
+The commit was pushed to `origin/main` at the user's explicit request. No merge was performed. This updated the existing production app, confirmed via its public health endpoint.
 
 ## 3. Hosting environment
 
@@ -58,12 +59,12 @@ The [historical accuracy report](SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md) 
 
 ## 9. Failed and pending checks
 
-- Hosting/account access: blocked by lack of a Render dashboard session or deployment connector. GitHub publishing is also unavailable because the configured token is invalid and DNS/network access to GitHub failed.
-- Preview branch: local branch `codex/sportymill-preview-handoff` exists at `f5ed845`; it has not been pushed. Do not deploy `main` or merge into it.
+- Hosting/account access: no Render dashboard session or deployment connector. GitHub CLI's stored token is invalid, but escalated Git push succeeded.
+- Preview branch: local branch `codex/sportymill-preview-handoff` is at `eb6ada0`, now also on `origin/main`. The configured preview service remains unlinked and undeployed.
 - Preview Blueprint: validated locally, not linked/synced in Render.
 - Preview credentials/login: not configured.
 - Remote feature, responsiveness, console, logs, network, and isolation checks: not run.
-- No deployment URL or deployed revision exists to report.
+- No isolated preview URL exists. The production deployment serves commit `eb6ada0` at `https://sporty-cn2q.onrender.com`.
 
 ## 10. Steps required to produce the preview
 
@@ -73,4 +74,4 @@ The [historical accuracy report](SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md) 
 4. Manually trigger the preview service, then verify `/health` says `environment=staging`, `preview_mode=true`, `database_engine=sqlite`, and the expected deployed commit. Confirm login and the blocked/unavailable views before sharing the URL.
 5. Record the actual URL, deployment commit/time, health response, browser/backend checks, and network/database isolation evidence in this report.
 
-No deployment is attempted from this environment until the separate preview service can be identified and its isolation verified. Production is not a fallback path.
+The existing production app was updated by the user's direct instruction to push to `main`. No isolated preview deployment is attempted until a separate preview service can be identified and its isolation verified.

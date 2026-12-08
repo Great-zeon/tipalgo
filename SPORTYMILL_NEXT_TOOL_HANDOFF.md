@@ -6,11 +6,20 @@
 ## Current Git state
 
 - Base revision before this handoff: `60a06e3780e5382ac9cf19f07d88fdc0d415a7ed` (`main`).
-- The user asked to commit the completed work so Render can use the latest Git revision.
-- Changes were committed on `codex/sportymill-preview-handoff`; keep `main` and production untouched.
-- Local commit: `f5ed845` (`Prepare isolated SportyMill preview`). The worktree was clean immediately after the commit.
-- This handoff and the readiness report are included in that commit.
-- A local commit alone does not make code available to Render. A dedicated preview branch must be pushed and linked to the separate `render.preview.yaml` Blueprint. Do not point the preview Blueprint at `main` or the production service.
+- The user asked for the changes to be pushed to `main` so they could see them.
+- Commit `eb6ada0` (`Prepare isolated SportyMill preview`) is on `origin/main` and local branch `codex/sportymill-preview-handoff`.
+- `origin/main` was verified at base `60a06e3` before the push. The push succeeded at the user's direct request.
+- A read-only `GET /health` to `https://sporty-cn2q.onrender.com/health` returned HTTP 200 and `commit=eb6ada0`, confirming the existing Render service is running that revision.
+- Health reports `environment=production`, `preview_mode=false`, `payments_enabled=true`. This updated the existing production app; it did not create the separate preview service below. Do not call this a staging deployment.
+
+## Latest production error fix (not yet pushed)
+
+- The production screen showed `Live Football API Credits Exhausted`, but the provider's generic 403 body says only: “Possible reasons: Invalid key, insufficient credits, daily limit exceeded, or inactive account.” That is ambiguous, so it must not be classified as exhausted credits.
+- Added `provider_errors.py` to classify only explicit zero-credit responses as `INSUFFICIENT_CREDITS`; generic 403s are now `PROVIDER_ACCESS_DENIED`, explicit 401s are auth failures, and 429s are rate limits.
+- Fixed key resolution: when the configured host is Live Football API, `LIVE_FOOTBALL_API_KEY` is selected first, with `FOOTBALL_API_KEY` retained as backwards-compatible fallback. API-Sports continues to use only `FOOTBALL_API_KEY`.
+- Targeted verification after this change: **6 passed** (`tests/unit/test_provider_config_safety.py`, ambiguous 403 fixture test, history provider error test). No real provider request was made and no credits were consumed.
+- A broader API-only test invocation had five unrelated failures because the ad hoc SQLite DB did not have the full schema. Do not classify those as code regressions; rerun using the project's proper isolated test DB setup if broad integration verification is needed.
+- These latest fixes are currently local and have not yet been committed or pushed. Next tool should commit them, push `HEAD:main` at the user's explicit request, and verify `/health` reports the new commit. Then check the user-visible calendar status (it should say provider access denied until provider confirms the actual cause).
 
 ## Implemented in this worktree
 
@@ -30,7 +39,7 @@
 
 ## Still open / do not misrepresent
 
-- No preview deployment or URL has been created or verified.
+- No isolated preview deployment or URL has been created or verified. The production app URL above serves the pushed revision.
 - The existing `tipalgo_staging` database is documented only in an older report; it is not evidence of an available preview web service and is not connected by this preview config.
 - The new preview database is empty. It can show the app and safe unavailable/blocked states, but cannot prove real fixtures or five-match histories.
 - Historical report records nine kickoff discrepancies in the Atlético–Vasco sample, missing raw timestamp/provider identity and missing venue/neutral evidence. Incomplete histories must continue to block predictions.
@@ -40,7 +49,7 @@
 
 - `render`, `railway`, and `flyctl` CLIs are absent. No Render deployment connector is available. Browser automation reached the Render sign-in page, but no account session was established; do not bypass login or ask for credential values in chat.
 - GitHub CLI is installed but reports an invalid saved token. A direct `git ls-remote` failed because this machine could not resolve `github.com`.
-- A push of `codex/sportymill-preview-handoff` to `origin` was attempted after the commit and rejected by automatic review: it determined that the user authorized local commit but did not clearly authorize publishing the full source/reports externally, and previous instructions withheld push approval. Do not retry by another mechanism. The user must explicitly approve pushing this exact branch to `origin` before another push attempt.
-- Next tool: verify GitHub/Render access has been restored. Push only `codex/sportymill-preview-handoff` (never `main`), then create/link a **new standalone Render service** using `render.preview.yaml`. Keep `autoDeployTrigger: off`; manually deploy the branch after confirming the service is isolated from `sporty-cn2q`, production env groups, production DB, and production secrets.
+- GitHub CLI reports an invalid saved token, but the escalated push succeeded. Render dashboard login is not established; the public health endpoint was used for verification.
+- Next tool: a separate preview still requires a **new standalone Render service** using `render.preview.yaml`. Keep `autoDeployTrigger: off`; confirm it is isolated from `sporty-cn2q`, production env groups, production DB, and production secrets.
 - After deployment, verify health (`environment=staging`, `preview_mode=true`, `database_engine=sqlite`), preview banner, login, and safe unavailable/blocked states; record URL and exact deployed commit in `SPORTYMILL_PREVIEW_DEPLOYMENT_READINESS.md`.
 - Payment behavior is not the user's priority; its preview disablement is just a staging safety guard, not a deployment blocker.

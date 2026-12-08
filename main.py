@@ -145,10 +145,17 @@ class Config:
             ADMIN_DEVICE_OVERRIDE_STATUS = "ENABLED_DEV_SAFE_DEFAULT"
     MAX_SYSTEM_DEVICES = int(os.getenv("MAX_SYSTEM_DEVICES", "5"))
     REGISTRATION_ENABLED = os.getenv("REGISTRATION_ENABLED", "false").lower() == "true"
-    # Never fall back to a credential embedded in source. Besides exposing a
-    # secret, a fallback makes offline tests unexpectedly contact a live API.
-    FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "").strip()
     FOOTBALL_API_BASE = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com/api/v1").strip()
+    # Prefer the provider-specific key when this service is configured for Live
+    # Football API. Keep FOOTBALL_API_KEY as the backwards-compatible fallback.
+    _provider_base_lower = FOOTBALL_API_BASE.lower()
+    if "live-football-api.com" in _provider_base_lower:
+        FOOTBALL_API_KEY = (
+            os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
+            or os.getenv("FOOTBALL_API_KEY", "").strip()
+        )
+    else:
+        FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "").strip()
     PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
     PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", secrets.token_urlsafe(32))

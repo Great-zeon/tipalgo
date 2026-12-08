@@ -28,6 +28,7 @@ from typing import Any, Callable, Dict, Iterable, List, Optional, Sequence, Set,
 from zoneinfo import ZoneInfo
 
 import aiohttp
+from provider_errors import classify_live_football_error
 from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -927,21 +928,13 @@ class LiveFootballHistoryClient:
                             "credits_remaining": parsed.get("credits_remaining"),
                         }
                     msg = str(parsed.get("message") or "Provider returned unsuccessful status")
-                    low = msg.lower()
-                    if any(k in low for k in ("credit", "limit", "quota", "balance", "inactive")):
+                    error_code, error_message = classify_live_football_error(403, parsed)
+                    if error_code != "PROVIDER_ERROR":
                         return {
                             "success": False,
                             "status_code": 403,
-                            "error_code": "INSUFFICIENT_CREDITS",
-                            "error_message": "Live Football API credits exhausted.",
-                            "data": None,
-                        }
-                    if "key" in low or "auth" in low or "unauthorized" in low:
-                        return {
-                            "success": False,
-                            "status_code": 401,
-                            "error_code": "AUTH_FAILURE",
-                            "error_message": "Live Football API authentication failed.",
+                            "error_code": error_code,
+                            "error_message": error_message,
                             "data": None,
                         }
                     return {
@@ -952,21 +945,13 @@ class LiveFootballHistoryClient:
                         "data": None,
                     }
 
-                low_body = (body_text or "").lower()
                 if status_code in (401, 403):
-                    if any(k in low_body for k in ("credit", "limit", "quota", "balance")):
-                        return {
-                            "success": False,
-                            "status_code": status_code,
-                            "error_code": "INSUFFICIENT_CREDITS",
-                            "error_message": "Live Football API credits exhausted.",
-                            "data": None,
-                        }
+                    error_code, error_message = classify_live_football_error(status_code, parsed if isinstance(parsed, dict) else body_text)
                     return {
                         "success": False,
                         "status_code": status_code,
-                        "error_code": "AUTH_FAILURE",
-                        "error_message": "Live Football API authentication failed.",
+                        "error_code": error_code,
+                        "error_message": error_message,
                         "data": None,
                     }
                 if status_code == 429:
@@ -1407,7 +1392,9 @@ class TeamFormIntegrityEngine:
         if error_code == "INSUFFICIENT_CREDITS" and self.client.last_credits_remaining in (None, 0):
             self._circuit_broken_until = time.time() + 120.0
             self._circuit_error = {"error_code": error_code, "error_message": error_message}
-        elif error_code == "AUTH_FAILURE" and (status_code == 401 or not self.client.is_configured()):
+        elif error_code in ("AUTH_FAILURE", "PROVIDER_ACCESS_DENIED") and (
+            status_code in (401, 403) or not self.client.is_configured()
+        ):
             self._circuit_broken_until = time.time() + 120.0
             self._circuit_error = {"error_code": error_code, "error_message": error_message}
 

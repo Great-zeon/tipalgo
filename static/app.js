@@ -3673,9 +3673,10 @@
     const errorCode = String((metaObj && metaObj.error_code) || (diag && diag.error_code) || '').toUpperCase();
     const errorLabel = errorCode === 'AUTH_FAILURE' ? 'History key error'
       : (errorCode === 'INSUFFICIENT_CREDITS' ? 'History credits exhausted'
+        : (errorCode === 'PROVIDER_ACCESS_DENIED' ? 'History provider access denied'
         : (errorCode === 'RATE_LIMITED' ? 'History rate limited'
           : (errorCode === 'TEAM_NOT_FOUND' || errorCode === 'TEAM_HISTORY_NOT_FOUND' ? 'Team history not found'
-            : (errorCode === 'TEAM_ID_RESOLUTION_FAILED' ? 'Team ID mismatch' : 'History unavailable'))));
+            : (errorCode === 'TEAM_ID_RESOLUTION_FAILED' ? 'Team ID mismatch' : 'History unavailable')))));
     const incompleteLabel = list.length >= 5
       ? ''
       : (!list.length
@@ -8071,8 +8072,10 @@
       if (isProviderError) {
         emptyTitle = providerErrCode === 'INSUFFICIENT_CREDITS'
           ? 'Live Football API Credits Exhausted'
-          : (providerErrCode === 'AUTH_FAILURE' ? 'Live Football API Authentication Error' : 'Live Football Provider Offline');
-        emptyMsg = providerMsg ? esc(providerMsg) : `Live football data is currently unavailable from our data provider. Please check provider account credits or connectivity.`;
+          : (providerErrCode === 'AUTH_FAILURE'
+            ? 'Live Football API Authentication Error'
+            : (providerErrCode === 'PROVIDER_ACCESS_DENIED' ? 'Live Football Provider Access Denied' : 'Live Football Provider Offline'));
+        emptyMsg = providerMsg ? esc(providerMsg) : `Live football data is currently unavailable from our data provider. The cause has not been confirmed.`;
       } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
         emptyTitle = 'No Eligible Predictions';
         emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} fixtures were returned by the connected feed, but none match the current prediction filters. You can still inspect them and their data status.`;
