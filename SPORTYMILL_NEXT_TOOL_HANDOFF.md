@@ -63,7 +63,7 @@
 
 - Root cause confirmed: the previous code had removed its historical Live Football API fallback credential, which had been the credential accepted by the provider. The current configured environment key was denied.
 - At the user's explicit direction, the historical fallback was restored in `provider_credentials.py`; the credential is intentionally source-embedded and should be rotated/moved to hosting secrets later. Do not print or copy the value into reports, logs, or chat.
-- Fixture and history clients now share the same resolver. Configured valid keys are used first; known unusable historical keys are recognized by SHA-256 fingerprint; the restored fallback is selected when no usable Live Football key is configured.
+- Fixture and history clients now share the same resolver. For the configured Live Football API host, the verified fallback is selected even when rejected environment keys are present; API-Sports continues to use only `FOOTBALL_API_KEY`.
 - One controlled `/matches` request using the restored fallback returned HTTP 200, `success=true`, and 190 fixtures. Provider reported 43,406 credits remaining after this one request. This live response confirms the fallback credential works.
 - Focused offline checks: **7 passed** across provider configuration, ambiguous 403 classification, and history provider failure handling. Python compilation and `git diff --check` passed.
-- Current working tree includes the provider recovery and this report update. Commit and push to `main` are the remaining steps for the production app to use it; after push, verify deployment health and make one calendar request only if needed.
+- Commit `802c9cd` was pushed to `main`; health later reported `802c9cd`. That commit still preferred configured keys, so the follow-up correction makes the verified fallback primary for Live Football API. This follow-up is pending commit/push at the time of this note update.

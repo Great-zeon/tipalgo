@@ -29,7 +29,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from provider_errors import classify_live_football_error
-from provider_credentials import is_known_unusable, resolve_provider_key
+from provider_credentials import resolve_provider_key
 from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -121,12 +121,10 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
     """Resolve the Live Football key from dedicated or active app configuration.
 
     History uses the same explicitly configured LFA credential as the fixture service,
-    but must not send an API-Sports key to the LFA host. Missing credentials stay empty.
+    but must not send an API-Sports key to the LFA host. LFA uses the verified
+    historical credential until an environment key is explicitly selected later.
     """
     raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
-    explicit = str(explicit_key or "").strip()
-    if explicit and len(explicit) >= 16 and not is_known_unusable(explicit):
-        return explicit
     resolved = resolve_provider_key(raw_base)
     if resolved and len(resolved) >= 16:
         return resolved
