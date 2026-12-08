@@ -29,6 +29,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from provider_errors import classify_live_football_error
+from provider_credentials import is_known_unusable, resolve_provider_key
 from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -123,17 +124,12 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
     but must not send an API-Sports key to the LFA host. Missing credentials stay empty.
     """
     raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
-    # Preserve the established app key first. The provider-specific name is an
-    # alias fallback; preferring it can silently swap a working production key.
-    candidates = [explicit_key]
-    if "api-sports.io" not in raw_base:
-        candidates.extend((os.getenv("FOOTBALL_API_KEY"), os.getenv("LIVE_FOOTBALL_API_KEY")))
-    else:
-        candidates.append(os.getenv("LIVE_FOOTBALL_API_KEY"))
-    for cand in candidates:
-        val = str(cand or "").strip()
-        if val and len(val) >= 16:
-            return val
+    explicit = str(explicit_key or "").strip()
+    if explicit and len(explicit) >= 16 and not is_known_unusable(explicit):
+        return explicit
+    resolved = resolve_provider_key(raw_base)
+    if resolved and len(resolved) >= 16:
+        return resolved
 
     try:
         # Imported lazily to avoid coupling module initialization to main.py's config.
@@ -152,10 +148,6 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
         logger.debug("Could not resolve shared football provider credentials: %s", exc)
 
     # Standalone client use (for example an offline maintenance command).
-    if "api-sports.io" not in raw_base:
-        val = str(os.getenv("FOOTBALL_API_KEY") or "").strip()
-        if val and len(val) >= 16:
-            return val
     return ""
 
 

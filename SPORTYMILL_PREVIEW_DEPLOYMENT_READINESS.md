@@ -1,6 +1,6 @@
 # SportyMill Controlled Preview Deployment Readiness
 
-**Status:** Fix `f66f65d` pushed to `main`; production serves corrected access-denied state; isolated preview **not deployed**  
+**Status:** Key-priority correction `86019ce` pushed and health-verified on production; isolated preview **not deployed**  
 **Audit time:** 2026-12-08 18:30 Africa/Lagos  
 **Production release status:** Not approved  
 **Production app code:** Updated through `main` at the user's request. Production DB, DNS, and Render settings were not changed.
@@ -20,7 +20,7 @@
   - `tests/integration/test_football_api.py`, `tests/test_audit_pipeline_regressions.py`, `tests/test_fixture_integrity_service.py`, `tests/test_phase1_phase2_integrity_and_migrations.py`, `tests/test_prediction_readiness_and_recency.py`, `tests/test_team_form_integrity_engine.py`, `tests/unit/test_fixture_lifecycle.py`, `tests/unit/test_model_math.py`, `tests/unit/test_pagination_integrity.py`, `tests/unit/test_preview_safety.py`, `tests/unit/test_provider_config_safety.py`
   - `SPORTYMILL_FIXTURE_VERIFICATION_REPORT.md`, `SPORTYMILL_FULL_REGRESSION_STABILIZATION_REPORT.md`, `SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md`, `SPORTYMILL_RELEASE_READINESS_REPORT.md`, `SPORTYMILL_STAGING_PROVIDER_VERIFICATION.md`, `SPORTYMILL_PREVIEW_DEPLOYMENT_READINESS.md`, `SPORTYMILL_NEXT_TOOL_HANDOFF.md`, `render.preview.yaml`
 
-Commit `f66f65d` was pushed to `origin/main` at the user's explicit request. The production health endpoint confirms the deployed revision. Provider account shows 43,407 credits remaining; one refresh returned generic access denied. The user-visible issue is corrected after a hard reload, but valid provider access remains blocked pending inspection of the correct Render service configuration.
+Commit `f66f65d` and follow-up `86019ce` were pushed to `origin/main` at the user's explicit request. The production health endpoint confirms the deployed revision. Provider account shows 43,407 credits remaining; one refresh returned generic access denied. The user-visible issue is corrected after a hard reload, but valid provider access remains blocked pending inspection of the correct Render service configuration.
 
 ## 3. Hosting environment
 
@@ -64,7 +64,7 @@ The [historical accuracy report](SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md) 
 - Preview Blueprint: validated locally, not linked/synced in Render.
 - Preview credentials/login: not configured.
 - Remote feature, responsiveness, console, logs, network, and isolation checks: not run.
-- No isolated preview URL exists. Production at `https://sporty-cn2q.onrender.com` serves `f66f65d`; its calendar now reports access denied accurately but still cannot fetch fixtures.
+- No isolated preview URL exists. Production at `https://sporty-cn2q.onrender.com` serves `86019ce`. The calendar has not been refreshed after this key-priority correction, to avoid consuming another provider credit; next user refresh is the live verification.
 
 ## 10. Steps required to produce the preview
 
@@ -75,3 +75,7 @@ The [historical accuracy report](SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md) 
 5. Record the actual URL, deployment commit/time, health response, browser/backend checks, and network/database isolation evidence in this report.
 
 The existing production app was updated by the user's direct instruction to push to `main`. No isolated preview deployment is attempted until a separate preview service can be identified and its isolation verified.
+
+## 2026-12-08 live provider recovery update
+
+The production access-denied issue was traced to removal of the previously working embedded Live Football API fallback. At the user's direct instruction, that historical fallback has been restored through a shared resolver for fixture and team-history requests. A single controlled `/matches` request using it returned HTTP 200 with 190 fixtures and 43,406 credits remaining. Focused offline validation passed (7 tests), compilation passed, and the working tree is ready for a commit/push. The source-embedded key is intentionally retained at the user's request; it should be rotated and moved to hosting secrets later. No other live provider requests were made.

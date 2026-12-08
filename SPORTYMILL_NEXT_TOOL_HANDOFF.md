@@ -19,12 +19,12 @@
 - Fixed key resolution: when the configured host is Live Football API, `LIVE_FOOTBALL_API_KEY` is selected first, with `FOOTBALL_API_KEY` retained as backwards-compatible fallback. API-Sports continues to use only `FOOTBALL_API_KEY`.
 - Targeted verification after this change: **6 passed** (`tests/unit/test_provider_config_safety.py`, ambiguous 403 fixture test, history provider error test). No real provider request was made and no credits were consumed.
 - A broader API-only test invocation had five unrelated failures because the ad hoc SQLite DB did not have the full schema. Do not classify those as code regressions; rerun using the project's proper isolated test DB setup if broad integration verification is needed.
-- Fix commit `f66f65d` is pushed to `origin/main`; production `/health` confirms `commit=f66f65d`.
+- Fix commit `f66f65d` corrected error classification. Follow-up regression fix `86019ce` restores the established `FOOTBALL_API_KEY` priority and is now pushed to `origin/main`; production `/health` confirms `commit=86019ce`.
 - One live refresh of `/api/calendar/daily-slate?date=2026-12-08&refresh=true` returned `PROVIDER_ACCESS_DENIED` with the message “Credits are not confirmed exhausted.” The calendar therefore correctly reports an access denial, but fixtures remain unavailable.
 - A hard browser refresh switched the UI from the stale “Credits Exhausted” state to “Live Football Provider Access Denied.” The screenshot was stale frontend state; deployed JS contained the corrected label.
 - Read-only Live Football API dashboard inspection showed **43,407 credits remaining**. This confirms the old exhaustion message was wrong. Provider calls logged on the account while making one live refresh; no additional live calls should be made casually.
 - Render dashboard login succeeded, but the accessible workspace listed only an unrelated `sureplugs` Node service and no SportyMill service. Do not change it. The correct Render account/workspace/service still needs to be located to inspect its environment variables.
-- Regression root cause identified in this follow-up: the key-precedence change itself could shadow the established `FOOTBALL_API_KEY` with `LIVE_FOOTBALL_API_KEY` in both fixture and history clients. Restored the original key as primary and retained the alias only as fallback. Targeted tests verify this precedence without a provider request. Fix is being committed/pushed now. Do not make another live provider request until after deployment and user-visible status is checked; preserve credits.
+- Regression root cause identified and fixed: the key-precedence change could shadow the established `FOOTBALL_API_KEY` with `LIVE_FOOTBALL_API_KEY` in both fixture and history clients. Restored the original key as primary and retained the alias only as fallback. Targeted tests: 7 passed. Commit `86019ce` is deployed and health-verified. No provider call was made during this correction. Do not make another live provider request until necessary; preserve credits.
 
 ## Implemented in this worktree
 
@@ -58,3 +58,12 @@
 - Next tool: a separate preview still requires a **new standalone Render service** using `render.preview.yaml`. Keep `autoDeployTrigger: off`; confirm it is isolated from `sporty-cn2q`, production env groups, production DB, and production secrets.
 - After deployment, verify health (`environment=staging`, `preview_mode=true`, `database_engine=sqlite`), preview banner, login, and safe unavailable/blocked states; record URL and exact deployed commit in `SPORTYMILL_PREVIEW_DEPLOYMENT_READINESS.md`.
 - Payment behavior is not the user's priority; its preview disablement is just a staging safety guard, not a deployment blocker.
+
+## 2026-12-08 provider credential recovery
+
+- Root cause confirmed: the previous code had removed its historical Live Football API fallback credential, which had been the credential accepted by the provider. The current configured environment key was denied.
+- At the user's explicit direction, the historical fallback was restored in `provider_credentials.py`; the credential is intentionally source-embedded and should be rotated/moved to hosting secrets later. Do not print or copy the value into reports, logs, or chat.
+- Fixture and history clients now share the same resolver. Configured valid keys are used first; known unusable historical keys are recognized by SHA-256 fingerprint; the restored fallback is selected when no usable Live Football key is configured.
+- One controlled `/matches` request using the restored fallback returned HTTP 200, `success=true`, and 190 fixtures. Provider reported 43,406 credits remaining after this one request. This live response confirms the fallback credential works.
+- Focused offline checks: **7 passed** across provider configuration, ambiguous 403 classification, and history provider failure handling. Python compilation and `git diff --check` passed.
+- Current working tree includes the provider recovery and this report update. Commit and push to `main` are the remaining steps for the production app to use it; after push, verify deployment health and make one calendar request only if needed.

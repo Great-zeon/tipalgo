@@ -27,6 +27,7 @@ from timezone_service import (
     WAT, UTC, now_utc as tz_now_utc, now_lagos, lagos_today_str,
     parse_to_utc, utc_to_lagos, get_lagos_day_utc_bounds, format_fixture_datetime_meta
 )
+from provider_credentials import DEFAULT_LFA_BASE, is_legacy_fallback, resolve_provider_key
 from fixture_integrity_service import (
     validate_and_normalize_fixture,
     normalize_lifecycle_status,
@@ -146,16 +147,9 @@ class Config:
     MAX_SYSTEM_DEVICES = int(os.getenv("MAX_SYSTEM_DEVICES", "5"))
     REGISTRATION_ENABLED = os.getenv("REGISTRATION_ENABLED", "false").lower() == "true"
     FOOTBALL_API_BASE = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com/api/v1").strip()
-    # Preserve the established FOOTBALL_API_KEY priority. The provider-specific
-    # name is an alias fallback so it cannot silently replace the production key.
-    _provider_base_lower = FOOTBALL_API_BASE.lower()
-    if "live-football-api.com" in _provider_base_lower:
-        FOOTBALL_API_KEY = (
-            os.getenv("FOOTBALL_API_KEY", "").strip()
-            or os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
-        )
-    else:
-        FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "").strip()
+    FOOTBALL_API_KEY = resolve_provider_key(FOOTBALL_API_BASE)
+    if is_legacy_fallback(FOOTBALL_API_KEY):
+        FOOTBALL_API_BASE = DEFAULT_LFA_BASE
     PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
     PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", secrets.token_urlsafe(32))

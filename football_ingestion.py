@@ -23,6 +23,7 @@ from dotenv import load_dotenv
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from provider_errors import classify_live_football_error
+from provider_credentials import resolve_provider_key
 
 load_dotenv()
 
@@ -33,12 +34,7 @@ API_BASE_DEFAULT = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com
 
 def _configured_api_key(base_url: str) -> str:
     """Resolve the key for the selected provider without crossing credentials."""
-    if "live-football-api.com" in str(base_url or "").lower():
-        return (
-            os.getenv("FOOTBALL_API_KEY", "").strip()
-            or os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
-        )
-    return os.getenv("FOOTBALL_API_KEY", "").strip()
+    return resolve_provider_key(base_url)
 
 
 API_KEY = _configured_api_key(API_BASE_DEFAULT)
