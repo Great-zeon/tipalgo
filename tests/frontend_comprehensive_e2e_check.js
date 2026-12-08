@@ -25,6 +25,16 @@ async function runFrontendChecks() {
   // 1. DOM Structure & Required Element IDs in index.html
   console.log('1. Auditing static/index.html DOM IDs & Interactive Elements...');
   const html = fs.readFileSync(path.join(__dirname, '../static/index.html'), 'utf8');
+  const appJs = fs.readFileSync(path.join(__dirname, '../static/app.js'), 'utf8');
+
+  console.log('0. Auditing data integrity fallbacks in frontend code...');
+  const streakRenderer = appJs.slice(appJs.indexOf('function renderStreakBadges'), appJs.indexOf('// Render Odds Breakup Grid'));
+  const fixturePayloadBuilder = appJs.slice(appJs.indexOf('function buildFixturePayload'), appJs.indexOf('// Execute Live Prediction'));
+  assert(streakRenderer.includes('No verified history'), 'Empty recent history is identified as unavailable');
+  assert(!/\{\s*result:\s*'W'\s*\}/.test(streakRenderer), 'Empty recent history does not inject synthetic wins');
+  assert(!/home_odds:\s*1\.65|draw_odds:\s*3\.80|away_odds:\s*5\.20/.test(fixturePayloadBuilder), 'Prediction payloads contain no hardcoded 1X2 fallback prices');
+  assert(fixturePayloadBuilder.includes("getQuote('double_chance_1x')") && fixturePayloadBuilder.includes("getQuote('double_chance_x2')"), 'Double chance payload uses its own 1X and X2 prices');
+  assert(appJs.includes('Verified bookmaker odds for this exact market are unavailable'), 'Prediction UI blocks when exact verified market prices are missing');
   
   const requiredIds = [
     'btnViewModeGrid', 'btnViewModeTable',
@@ -89,8 +99,6 @@ async function runFrontendChecks() {
 
   // 4. Client Logic & Betslip Arithmetic Validation
   console.log('\n4. Validating Betslip Arithmetic & Multi-Leg Multipliers in app.js...');
-  const appJs = fs.readFileSync(path.join(__dirname, '../static/app.js'), 'utf8');
-
   // Verify stale response race condition guard exists
   assert(appJs.includes('currentSlateRequestId'), 'app.js includes currentSlateRequestId sequence tracker');
   assert(appJs.includes('thisRequestId !== currentSlateRequestId'), 'app.js discards stale in-flight responses');

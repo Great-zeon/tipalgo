@@ -3596,7 +3596,8 @@ async def generate_away_win_tip(db, predictor, home_team, away_team, league_id, 
 
 @with_recent_matches
 async def generate_double_chance_tip(db, predictor, home_team, away_team, league_id,
-                                     home_odds, draw_odds, away_odds, bankroll, live_xg: Optional[float] = None,
+                                     home_odds, draw_odds, away_odds, double_chance_1x_odds,
+                                     double_chance_x2_odds, bankroll, live_xg: Optional[float] = None,
                                      personality_mode="PROFESSIONAL", locale="NG"):
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
@@ -3604,7 +3605,9 @@ async def generate_double_chance_tip(db, predictor, home_team, away_team, league
         return ResponseBuilder.unavailable("double_chance", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
     guard = evaluate_endpoint_readiness(
         "double_chance", f"{home_team} vs {away_team}", probs=probs,
-        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds,
+                       "double_chance_1x_odds": double_chance_1x_odds,
+                       "double_chance_x2_odds": double_chance_x2_odds},
     )
     if guard is not None:
         return guard
@@ -3625,8 +3628,8 @@ async def generate_double_chance_tip(db, predictor, home_team, away_team, league
         raw_x2, away_info, home_info, away_form, home_form, 0,
         away_rest, home_rest, None
     )
-    implied_1x = 1/home_odds + 1/draw_odds
-    implied_x2 = 1/away_odds + 1/draw_odds
+    implied_1x = 1/double_chance_1x_odds
+    implied_x2 = 1/double_chance_x2_odds
     edge_1x = adj_1x - implied_1x
     edge_x2 = adj_x2 - implied_x2
     sub_result = SubStrategyDetector.detect_all(home_odds, away_odds, home_form, away_form)
@@ -3637,8 +3640,8 @@ async def generate_double_chance_tip(db, predictor, home_team, away_team, league
             f"Edge {best_edge*100:.1f}% < {min_edge*100:.1f}%",
             sub_strategies_detected=sub_result['labels'],
             dual_confirmation=sub_result['dual_confirmation'])
-    dc_1x_odds = _derive_dc_odds_from_1x2(home_odds, draw_odds)
-    dc_x2_odds = _derive_dc_odds_from_1x2(away_odds, draw_odds)
+    dc_1x_odds = double_chance_1x_odds
+    dc_x2_odds = double_chance_x2_odds
     if edge_1x >= edge_x2:
         sel = "1X (Home or Draw)"; prob = adj_1x
         odds_approx = dc_1x_odds
@@ -4245,11 +4248,9 @@ async def generate_sure_bet_tip(db, predictor, home_team, away_team, league_id,
     all_probs = probs_data.get("all_probs", {})
     if not all_probs:
         return ResponseBuilder.failure("sure_bet", f"{home_team} vs {away_team}", "Could not compute probabilities")
+    # Each supplied price must be an independently quoted bookmaker market.
+    # In particular, never derive a double-chance price from 1X2 prices.
     effective_market_odds = dict(market_odds or {})
-    if "home_win" in effective_market_odds and "draw" in effective_market_odds and "double_chance_1x" not in effective_market_odds:
-        effective_market_odds["double_chance_1x"] = _derive_dc_odds_from_1x2(effective_market_odds["home_win"], effective_market_odds["draw"])
-    if "away_win" in effective_market_odds and "draw" in effective_market_odds and "double_chance_x2" not in effective_market_odds:
-        effective_market_odds["double_chance_x2"] = _derive_dc_odds_from_1x2(effective_market_odds["away_win"], effective_market_odds["draw"])
 
     candidates = []
     for market, odds in effective_market_odds.items():
@@ -4417,7 +4418,7 @@ async def generate_no_three_goals_tip(db, predictor, home_team, away_team, leagu
 
 @with_recent_matches
 async def generate_strong_home_dc_tip(db, predictor, home_team, away_team, league_id, 
-                                      home_odds, draw_odds, away_odds, bankroll, 
+                                      home_odds, draw_odds, away_odds, double_chance_1x_odds, bankroll,
                                       personality_mode="PROFESSIONAL", locale="NG"):
     try:
         probs = await predictor.get_probabilities(db, home_team, away_team, league_id)
@@ -4425,7 +4426,8 @@ async def generate_strong_home_dc_tip(db, predictor, home_team, away_team, leagu
         return ResponseBuilder.unavailable("strong_home_dc", f"{home_team} vs {away_team}", str(e), missing_inputs=["verified_data"])
     guard = evaluate_endpoint_readiness(
         "strong_home_dc", f"{home_team} vs {away_team}", probs=probs,
-        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds},
+        required_odds={"home_odds": home_odds, "draw_odds": draw_odds, "away_odds": away_odds,
+                       "double_chance_1x_odds": double_chance_1x_odds},
     )
     if guard is not None:
         return guard
@@ -4446,7 +4448,7 @@ async def generate_strong_home_dc_tip(db, predictor, home_team, away_team, leagu
         return ResponseBuilder.failure("strong_home_dc", f"{home_team} vs {away_team}", 
             "Does not meet Strong Home DC criteria")
 
-    dc_1x_odds = _derive_dc_odds_from_1x2(home_odds, draw_odds)
+    dc_1x_odds = double_chance_1x_odds
     edge = adj_1x - (1.0 / dc_1x_odds)
     
     if edge < 0.02:
@@ -5223,7 +5225,10 @@ class AwayWinRequest(BaseModel):
 class DoubleChanceRequest(BaseModel):
     home_team: str; away_team: str; league_id: str = "PL"
     home_odds: float = Field(..., gt=1.0); draw_odds: float = Field(..., gt=1.0)
-    away_odds: float = Field(..., gt=1.0); bankroll: Optional[float] = None
+    away_odds: float = Field(..., gt=1.0)
+    double_chance_1x_odds: float = Field(..., gt=1.0)
+    double_chance_x2_odds: float = Field(..., gt=1.0)
+    bankroll: Optional[float] = None
     live_xg: Optional[float] = None
     personality_mode: str = "PROFESSIONAL"; locale: str = "NG"
 
@@ -5372,6 +5377,7 @@ class StrongHomeDCRequest(BaseModel):
     home_odds: float = Field(..., gt=1.0)
     draw_odds: float = Field(..., gt=1.0)
     away_odds: float = Field(..., gt=1.0)
+    double_chance_1x_odds: float = Field(..., gt=1.0)
     bankroll: Optional[float] = None
     personality_mode: str = "PROFESSIONAL"; locale: str = "NG"
 
@@ -10478,6 +10484,16 @@ async def get_match_analytics(
         )
         curr_match = match_res.scalar_one_or_none()
 
+    # This legacy view creates recommendation prices from probabilities
+    # (including goal totals and double chance). The active fixture provider
+    # exposes no bookmaker-market feed, so the prices cannot be trusted as
+    # market quotes. Return a clear unavailable response before extra history
+    # provider calls are made.
+    raise HTTPException(
+        status_code=503,
+        detail="Match recommendations are unavailable until verified bookmaker prices for the exact markets are connected.",
+    )
+
     resolved_ext_id = str(external_id or getattr(curr_match, "external_id", "") or "").strip() or None
     resolved_h_id = str(home_team_id or getattr(curr_match, "home_team_id", "") or "").strip() or None
     resolved_a_id = str(away_team_id or getattr(curr_match, "away_team_id", "") or "").strip() or None
@@ -10509,6 +10525,7 @@ async def get_match_analytics(
         allow_live_fetch=True,
         limit=5,
     )
+
     h_recent_matches = list(form_bundle.get("home_form_details") or [])
     a_recent_matches = list(form_bundle.get("away_form_details") or [])
     real_h_form = "".join(form_bundle.get("home_form") or []) or "N/A"
@@ -11128,7 +11145,8 @@ async def ep_double_chance(req: DoubleChanceRequest, db: AsyncSession = Depends(
                            predictor: PredictorService = Depends(get_predictor)):
     tip = await generate_double_chance_tip(db, predictor, req.home_team, req.away_team,
                                            req.league_id, req.home_odds, req.draw_odds,
-                                           req.away_odds, req.bankroll or user.bankroll,
+                                           req.away_odds, req.double_chance_1x_odds,
+                                           req.double_chance_x2_odds, req.bankroll or user.bankroll,
                                            req.live_xg, req.personality_mode, req.locale)
     return await enrich_with_total_predictions(tip, "double_chance", db)
 
@@ -11469,7 +11487,7 @@ async def ep_strong_home_dc(req: StrongHomeDCRequest, db: AsyncSession = Depends
     tip = await generate_strong_home_dc_tip(
         db, predictor,
         req.home_team, req.away_team, req.league_id,
-        req.home_odds, req.draw_odds, req.away_odds,
+        req.home_odds, req.draw_odds, req.away_odds, req.double_chance_1x_odds,
         req.bankroll or user.bankroll, req.personality_mode, req.locale
     )
     return await enrich_with_total_predictions(tip, "strong_home_dc", db)

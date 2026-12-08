@@ -26,8 +26,8 @@ MATCH_BASE = {
 MARKET_TEST_CASES = [
     ("home-win", {**MATCH_BASE, "home_odds": 1.65}),
     ("straight-home-win", {**MATCH_BASE, "home_odds": 1.65, "away_odds": 5.20}),
-    ("strong-home-dc", {**MATCH_BASE, "home_odds": 1.40, "draw_odds": 4.50, "away_odds": 7.50}),
-    ("double-chance", {**MATCH_BASE, "home_odds": 1.65, "draw_odds": 3.80, "away_odds": 5.20, "live_xg": 2.1}),
+    ("strong-home-dc", {**MATCH_BASE, "home_odds": 1.40, "draw_odds": 4.50, "away_odds": 7.50, "double_chance_1x_odds": 1.15}),
+    ("double-chance", {**MATCH_BASE, "home_odds": 1.65, "draw_odds": 3.80, "away_odds": 5.20, "double_chance_1x_odds": 1.24, "double_chance_x2_odds": 1.55, "live_xg": 2.1}),
     ("away-win", {**MATCH_BASE, "away_odds": 5.20}),
     ("draw", {**MATCH_BASE, "draw_odds": 3.80}),
     ("over-1-5", {**MATCH_BASE, "over_odds": 1.25}),

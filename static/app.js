@@ -867,7 +867,11 @@
   // Update Hero Commentary
   function updateHeroCommentary(res) {
     if (!dom.heroCommentaryText) return;
-    const f = state.activeFixture || { home_team: 'Home', away_team: 'Away', home_odds: 2.0 };
+    const f = state.activeFixture;
+    if (!f || !res || res.probability == null || res.odds == null || !(Number(res.odds) > 1)) {
+      dom.heroCommentaryText.textContent = 'Prediction unavailable: verified model inputs and the exact bookmaker market price are required.';
+      return;
+    }
 
     if (dom.quoteModeTag) {
       dom.quoteModeTag.textContent = 'SportyMill Model Verdict';
@@ -904,7 +908,7 @@
 
     const prob = res.probability;
     const edge = res.edge;
-    const odds = (f && f.home_odds) ? f.home_odds : (res.odds || 2.0);
+    const odds = Number(res.odds);
     const kellyStake = res.stake_suggestion || '₦0';
     const headline = res?.explanation?.headline || 'Statistical edge detected.';
 
@@ -914,11 +918,15 @@
   // Render Streak Badges
   function renderStreakBadges(container, matches) {
     if (!container) return;
-    const past5 = (matches && matches.length) ? matches.slice(0, 5) : [
-      { result: 'W' }, { result: 'D' }, { result: 'W' }, { result: 'W' }, { result: 'D' }
-    ];
+    const past5 = Array.isArray(matches)
+      ? matches.filter(m => ['W', 'D', 'L'].includes(String(m?.result || '').toUpperCase())).slice(0, 5)
+      : [];
+    if (!past5.length) {
+      container.innerHTML = '<span class="em-form-count-tag">No verified history</span>';
+      return;
+    }
     container.innerHTML = past5.map(m => {
-      const res = (m.result || 'W').toUpperCase();
+      const res = String(m.result).toUpperCase();
       const cls = res === 'W' ? 'w' : (res === 'D' ? 'd' : 'l');
       return `<span class="streak-pill ${cls}" title="${m.venue || ''} vs ${m.opponent || ''} (${m.score || ''})">${res}</span>`;
     }).join('');
@@ -926,70 +934,14 @@
 
   // Render Odds Breakup Grid (3 Tiers)
   function renderMarketBreakupGrid(f) {
-    const homeOdds = f.home_odds || 1.65;
-    const drawOdds = f.draw_odds || 3.80;
-    const awayOdds = f.away_odds || 5.20;
-
-    // Derived odds
-    const overOdds = 1.65;
-    const dcOdds = roundToDec(1 / (1 / homeOdds + 1 / drawOdds) * 1.05, 2);
-
-    const cards = [
-      {
-        rank: '#1 BEST VALUE PICK',
-        type: 'gold',
-        title: `${f.home_team} Win`,
-        odds: homeOdds,
-        edge: '+5.7%',
-        prob: '66.4%',
-        marketPath: '/predict/home-win',
-        desc: 'Home pitch advantage & recent form momentum'
-      },
-      {
-        rank: '#2 GOALS BANKER',
-        type: 'silver',
-        title: 'Over 2.5 Goals',
-        odds: overOdds,
-        edge: '+12.4%',
-        prob: '81.9%',
-        marketPath: '/predict/over-2-5',
-        desc: 'High open chance creation & dual attacking volume'
-      },
-      {
-        rank: '#3 SAFE DOUBLE CHANCE',
-        type: 'bronze',
-        title: `${f.home_team} or Draw (1X)`,
-        odds: dcOdds,
-        edge: '+4.8%',
-        prob: '87.1%',
-        marketPath: '/predict/double-chance',
-        desc: 'Maximum safety coverage against draw outcome'
-      }
-    ];
-
-    dom.breakupGrid.innerHTML = cards.map(c => `
-      <div class="tier-card" data-market-path="${c.marketPath}">
-        <div class="tier-top-bar ${c.type}">
-          <span>${c.rank}</span>
-          <span>@${c.odds.toFixed(2)}</span>
+    if (!dom.breakupGrid) return;
+    dom.breakupGrid.innerHTML = `
+      <div class="tier-card" role="status">
+        <div class="tier-top-bar neutral"><span>MARKET PRICES UNAVAILABLE</span></div>
+        <div style="padding:1.15rem 1.25rem;color:#64748b;">
+          No verified bookmaker prices were supplied for ${escapeHtmlUtil(f?.home_team || 'this match')} vs ${escapeHtmlUtil(f?.away_team || 'this match')}. Picks remain unavailable until the exact market prices are provided.
         </div>
-        <div style="padding: 1.15rem 1.25rem;">
-          <div style="font-weight: 800; font-size: 1.02rem; margin-bottom: 0.35rem; color: #0f172a;">${c.title}</div>
-          <div style="font-size: 0.78rem; color: #64748b; margin-bottom: 0.85rem; line-height: 1.4;">${c.desc}</div>
-          <div style="display: flex; justify-content: space-between; font-size: 0.78rem; border-top: 1px solid #f1f5f9; padding-top: 0.65rem;">
-            <span>Win Likelihood: <strong style="color: #059669;">${c.prob}</strong></span>
-            <span>Edge: <strong style="color: #4f46e5;">${c.edge}</strong></span>
-          </div>
-        </div>
-      </div>
-    `).join('');
-
-    dom.breakupGrid.querySelectorAll('.tier-card').forEach(card => {
-      card.addEventListener('click', () => {
-        const path = card.getAttribute('data-market-path');
-        runLivePrediction(path);
-      });
-    });
+      </div>`;
   }
 
   // Render 33 Categorized Markets
@@ -1024,14 +976,8 @@
       ? state.calendar.data.matches[0]
       : (state.fixtures && state.fixtures.length > 0 ? state.fixtures[0] : null);
 
-    const f = state.activeFixture || fallbackMatch || {
-      home_team: 'Arsenal',
-      away_team: 'Chelsea',
-      league_id: 'PL',
-      home_odds: 1.65,
-      draw_odds: 3.80,
-      away_odds: 5.20
-    };
+    const f = state.activeFixture || fallbackMatch;
+    if (!f) return null;
     const persona = state.personalityMode;
     const base = {
       home_team: f.home_team,
@@ -1043,64 +989,80 @@
       locale: 'NG'
     };
 
-    const hOdds = (typeof f.home_odds === 'number' && f.home_odds > 1.0) ? f.home_odds : 1.85;
-    const dOdds = (typeof f.draw_odds === 'number' && f.draw_odds > 1.0) ? f.draw_odds : 3.40;
-    const aOdds = (typeof f.away_odds === 'number' && f.away_odds > 1.0) ? f.away_odds : 4.20;
+    const marketQuotes = f.bookmaker_odds?.markets || f.market_odds || {};
+    const getQuote = (market) => {
+      const quote = marketQuotes[market];
+      if (!quote || typeof quote !== 'object') return null;
+      const price = Number(quote.price ?? quote.odds);
+      const fixtureId = String(quote.fixture_id ?? quote.provider_fixture_id ?? '');
+      const expectedFixtureId = String(f.external_id ?? f.provider_fixture_id ?? '');
+      if (!(price > 1) || !quote.provider || !quote.bookmaker || !quote.market_id || !quote.observed_at || !expectedFixtureId || fixtureId !== expectedFixtureId) return null;
+      return price;
+    };
+    const hOdds = getQuote('home_win');
+    const dOdds = getQuote('draw');
+    const aOdds = getQuote('away_win');
+    const requiredQuote = (market, field) => {
+      const price = getQuote(market);
+      return price ? { [field]: price } : null;
+    };
 
     switch (path) {
       case '/predict/home-win':
-        return { ...base, home_odds: hOdds };
+        return { ...base, ...(requiredQuote('home_win', 'home_odds') || {}) };
       case '/predict/draw':
-        return { ...base, draw_odds: dOdds };
+        return { ...base, ...(requiredQuote('draw', 'draw_odds') || {}) };
       case '/predict/away-win':
-        return { ...base, away_odds: aOdds };
+        return { ...base, ...(requiredQuote('away_win', 'away_odds') || {}) };
       case '/predict/double-chance':
       case '/predict/ml-predictor':
       case '/predict/super-tips':
       case '/predict/strong-home-dc':
-        return { ...base, home_odds: hOdds, draw_odds: dOdds, away_odds: aOdds };
+        return { ...base, home_odds: hOdds, draw_odds: dOdds, away_odds: aOdds,
+          double_chance_1x_odds: getQuote('double_chance_1x'),
+          double_chance_x2_odds: getQuote('double_chance_x2') };
       case '/predict/over-1-5':
-        return { ...base, over_odds: f.over_1_5_odds || f.market_odds?.over_1_5 || 1.28 };
+        return { ...base, ...(requiredQuote('over_1_5', 'over_odds') || {}) };
       case '/predict/over-2-5':
-        return { ...base, over_odds: f.over_2_5_odds || f.market_odds?.over_2_5 || 1.85 };
+        return { ...base, ...(requiredQuote('over_2_5', 'over_odds') || {}) };
       case '/predict/over-3-5':
-        return { ...base, over_odds: f.over_3_5_odds || f.market_odds?.over_3_5 || 3.10 };
+        return { ...base, ...(requiredQuote('over_3_5', 'over_odds') || {}) };
       case '/predict/btts-yes':
-        return { ...base, btts_odds: f.btts_yes_odds || f.market_odds?.btts_yes || 1.80 };
+        return { ...base, ...(requiredQuote('btts_yes', 'btts_odds') || {}) };
       case '/predict/btts-no':
-        return { ...base, btts_no_odds: f.btts_no_odds || f.market_odds?.btts_no || 2.00 };
+        return { ...base, ...(requiredQuote('btts_no', 'btts_no_odds') || {}) };
       case '/predict/ht-result':
         return {
           ...base,
-          h_odds: f.ht_home_odds || f.market_odds?.ht_home || 2.45,
-          d_odds: f.ht_draw_odds || f.market_odds?.ht_draw || 2.15,
-          a_odds: f.ht_away_odds || f.market_odds?.ht_away || 4.50
+          h_odds: getQuote('ht_home'),
+          d_odds: getQuote('ht_draw'),
+          a_odds: getQuote('ht_away')
         };
       case '/predict/win-to-nil':
-        return { ...base, odds: f.win_to_nil_odds || f.market_odds?.win_to_nil || 2.90 };
+        return { ...base, ...(requiredQuote('win_to_nil', 'odds') || {}) };
       case '/predict/correct-score':
         return base;
       case '/predict/corners-total':
-        return { ...base, line: 9.5, over_odds: f.corners_over_odds || f.market_odds?.corners_over || 1.85, under_odds: f.corners_under_odds || f.market_odds?.corners_under || 1.85 };
+        return { ...base, line: 9.5, over_odds: getQuote('corners_over_9_5'), under_odds: getQuote('corners_under_9_5') };
       case '/predict/corners-1x2':
         return base;
       case '/predict/cards-total':
-        return { ...base, line: 3.5, over_odds: f.cards_over_odds || f.market_odds?.cards_over || 1.85, under_odds: f.cards_under_odds || f.market_odds?.cards_under || 1.85 };
+        return { ...base, line: 3.5, over_odds: getQuote('cards_over_3_5'), under_odds: getQuote('cards_under_3_5') };
       case '/predict/cards-1x2':
         return {
           ...base,
-          home_odds: f.cards_home_odds || f.market_odds?.cards_home || 2.10,
-          draw_odds: f.cards_draw_odds || f.market_odds?.cards_draw || 4.00,
-          away_odds: f.cards_away_odds || f.market_odds?.cards_away || 2.40
+          home_odds: getQuote('cards_home'),
+          draw_odds: getQuote('cards_draw'),
+          away_odds: getQuote('cards_away')
         };
       case '/predict/goal-both-halves':
-        return { ...base, odds: f.goal_both_halves_odds || f.market_odds?.goal_both_halves || 1.75 };
+        return { ...base, ...(requiredQuote('goal_both_halves', 'odds') || {}) };
       case '/predict/team-total-goals':
-        return { ...base, target_team: f.home_team, venue: 'home', line: 1.5, over_odds: f.team_total_over_odds || f.market_odds?.team_total_over || 1.85, under_odds: f.team_total_under_odds || f.market_odds?.team_total_under || 1.85 };
+        return { ...base, target_team: f.home_team, venue: 'home', line: 1.5, over_odds: getQuote('home_over_1_5'), under_odds: getQuote('home_under_1_5') };
       case '/predict/btts-over-2-5':
-        return { ...base, odds: f.btts_over_2_5_odds || f.market_odds?.btts_over_2_5 || 2.20 };
+        return { ...base, ...(requiredQuote('btts_over_2_5', 'odds') || {}) };
       case '/predict/away-underdog':
-        return { ...base, away_odds: aOdds };
+        return { ...base, ...(requiredQuote('away_win', 'away_odds') || {}) };
       case '/predict/fade-underdog':
       case '/predict/form-gap':
       case '/predict/underdog-trap':
@@ -1108,9 +1070,9 @@
       case '/predict/team-to-score':
         return { ...base, home_odds: hOdds, away_odds: aOdds };
       case '/predict/sure-bet':
-        return { ...base, market_odds: { home_win: hOdds, draw: dOdds, away_win: aOdds }, min_edge: 0.02 };
+        return { ...base, market_odds: Object.fromEntries(Object.entries(marketQuotes).filter(([key]) => getQuote(key)).map(([key]) => [key, getQuote(key)])), min_edge: 0.02 };
       case '/predict/no-three-goals':
-        return { ...base, home_odds: hOdds, away_odds: aOdds, no_three_odds: (typeof f.no_three_odds === 'number' && f.no_three_odds > 1.0) ? f.no_three_odds : (f.market_odds?.no_three || 1.45) };
+        return { ...base, home_odds: hOdds, away_odds: aOdds, ...(requiredQuote('under_2_5', 'no_three_odds') || {}) };
       case '/predict/value-screener':
         return {
           ...base,
@@ -1139,6 +1101,41 @@
 
     try {
       const payload = buildFixturePayload(path);
+      if (!payload) throw new Error('Select a verified fixture before requesting a prediction.');
+      const marketPriceWiringPending = new Set([
+        '/predict/correct-score', '/predict/corners-1x2', '/predict/team-to-score',
+        '/predict/accumulator', '/predict/batch-scan'
+      ]);
+      if (marketPriceWiringPending.has(path)) {
+        throw new Error('This endpoint is blocked until its selected market price is wired directly to the bookmaker quote.');
+      }
+      const quoteSpec = {
+        '/predict/home-win': ['home_win'], '/predict/draw': ['draw'], '/predict/away-win': ['away_win'],
+        '/predict/double-chance': ['double_chance_1x', 'double_chance_x2'], '/predict/strong-home-dc': ['double_chance_1x'],
+        '/predict/straight-home-win': ['home_win'], '/predict/over-1-5': ['over_1_5'], '/predict/over-2-5': ['over_2_5'],
+        '/predict/over-3-5': ['over_3_5'], '/predict/btts-yes': ['btts_yes'], '/predict/btts-no': ['btts_no'],
+        '/predict/btts-over-2-5': ['btts_over_2_5'], '/predict/goal-both-halves': ['goal_both_halves'],
+        '/predict/no-three-goals': ['under_2_5'], '/predict/team-total-goals': ['home_over_1_5','home_under_1_5'],
+        '/predict/team-to-score': ['home_over_0_5','away_over_0_5'], '/predict/win-to-nil': ['home_win_to_nil','away_win_to_nil'],
+        '/predict/ht-result': ['ht_home','ht_draw','ht_away'], '/predict/corners-total': ['corners_over_9_5','corners_under_9_5'],
+        '/predict/corners-1x2': ['corners_home','corners_draw','corners_away'], '/predict/cards-total': ['cards_over_3_5','cards_under_3_5'],
+        '/predict/cards-1x2': ['cards_home','cards_draw','cards_away'], '/predict/away-underdog': ['away_win'],
+        '/predict/correct-score': ['correct_score'],
+        '/predict/fade-underdog': ['home_win','away_win'], '/predict/form-gap': ['home_win','away_win'],
+        '/predict/underdog-trap': ['home_win','away_win'], '/predict/ml-predictor': ['home_win','draw','away_win'],
+        '/predict/super-tips': ['home_win','draw','away_win'], '/predict/value-screener': ['home_win','draw','away_win'],
+        '/predict/sure-bet': ['home_win','draw','away_win']
+      }[path];
+      const selectedFixture = state.activeFixture || (state.calendar?.data?.matches || [])[0] || (state.fixtures || [])[0] || null;
+      const quotedMarkets = selectedFixture?.bookmaker_odds?.markets || selectedFixture?.market_odds || {};
+      const selectedFixtureId = String(selectedFixture?.external_id ?? selectedFixture?.provider_fixture_id ?? '');
+      if (quoteSpec && !quoteSpec.every(market => {
+        const q = quotedMarkets[market];
+        const quoteFixtureId = String(q?.fixture_id ?? q?.provider_fixture_id ?? '');
+        return q && typeof q === 'object' && Number(q.price ?? q.odds) > 1 && q.provider && q.bookmaker && q.market_id && q.observed_at && selectedFixtureId && quoteFixtureId === selectedFixtureId;
+      })) {
+        throw new Error('Verified bookmaker odds for this exact market are unavailable. The prediction is blocked until the odds provider supplies them.');
+      }
       const res = await api(path, {
         method: 'POST',
         body: JSON.stringify(payload)
@@ -1150,7 +1147,7 @@
       const prob = res.probability !== undefined ? `${res.probability}%` : (res.overall_probability || 'N/A');
       const edge = res.edge !== undefined ? `${res.edge > 0 ? '+' : ''}${res.edge}%` : 'N/A';
       const stake = res.stake_suggestion || 'N/A';
-      const odds = res.odds || payload.home_odds || 1.65;
+      const odds = res.odds != null ? Number(res.odds) : null;
       const expl = res.explanation || {};
       const headline = expl.headline || (matched ? 'Positive Value Detected (+EV)' : 'No Significant Edge Found');
       const rule = expl.rule || (matched ? (res.message || 'Analyzed against strict statistical value criteria.') : (res.message || 'Fails the mandatory +4.0% value threshold.'));
@@ -1346,6 +1343,8 @@
           : (fallbackLeagueMap[rawLeagueCode] || (b.country && rawLeagueCode ? `${b.country} · ${rawLeagueCode}` : (rawLeagueCode || 'Verified Slate')));
         const leagueLabel = cleanLeagueName;
         const inSlip = slipItems.some(i => i.match === b.match && (i.market === marketName || i.market === b.market || i.selection === b.selection));
+        const quotedOdd = Number(b.odds);
+        const hasVerifiedOdds = quotedOdd > 1 && b.odds_status === 'available' && b.odds_provider && b.bookmaker && b.market_id && b.observed_at;
 
         return `
           <div class="banker-card">
@@ -1357,7 +1356,7 @@
               <div class="banker-match-title">${esc(b.match)}</div>
               <div class="banker-market-row">
                 <span class="banker-selection-name">${isBanter ? 'Game:' : 'Pick:'} <strong>${esc(b.selection)}</strong></span>
-                <span class="banker-odds-val">@${Number(b.odds || 1.45).toFixed(2)}</span>
+                <span class="banker-odds-val">${hasVerifiedOdds ? `@${quotedOdd.toFixed(2)}` : 'Odds unavailable'}</span>
               </div>
               <div class="banker-metrics-strip">
                 <span>${isBanter ? 'Gain:' : 'Edge:'} <strong class="edge-green">+${edgePct.toFixed(1)}%</strong></span>
@@ -1365,7 +1364,7 @@
               </div>
             </div>
             <div style="display: flex; gap: 0.5rem; margin-top: 0.85rem; flex-wrap: wrap;">
-              <button type="button" class="btn-banker-add-slip ${inSlip ? 'in-slip' : ''}" data-match="${esc(b.match)}" data-selection="${esc(b.selection)}" data-odds="${b.odds}" data-home="${esc(b.home || b.home_team || '')}" data-away="${esc(b.away || b.away_team || '')}" data-league="${esc(b.league || b.league_id || 'INTL')}" data-market="${esc(marketName)}" style="flex: 1;">
+              <button type="button" class="btn-banker-add-slip ${inSlip ? 'in-slip' : ''}" data-match="${esc(b.match)}" data-selection="${esc(b.selection)}" data-odds="${hasVerifiedOdds ? quotedOdd : ''}" data-home="${esc(b.home || b.home_team || '')}" data-away="${esc(b.away || b.away_team || '')}" data-league="${esc(b.league || b.league_id || 'INTL')}" data-market="${esc(marketName)}" ${hasVerifiedOdds ? '' : 'disabled'} style="flex: 1;">
                 ${inSlip ? (isBanter ? 'Dey Slip ✓' : 'Added ✓') : (isBanter ? '+ Add to Chop Slip' : '+ Add to Slip')}
               </button>
               <button type="button" class="btn-banker-copy" data-home="${esc(b.home || b.home_team || (b.match ? b.match.split(' vs ')[0] : 'Home'))}" data-away="${esc(b.away || b.away_team || (b.match ? b.match.split(' vs ')[1] : 'Away'))}" data-league="${esc(b.league || b.league_id || 'PL')}" data-odds="${b.odds}" style="flex: 1;">
@@ -1381,7 +1380,8 @@
         btn.addEventListener('click', () => {
           const match = btn.getAttribute('data-match');
           const selection = btn.getAttribute('data-selection');
-          const odds = parseFloat(btn.getAttribute('data-odds')) || 1.45;
+          const odds = parseFloat(btn.getAttribute('data-odds'));
+          if (!(odds > 1)) return;
           const home = btn.getAttribute('data-home');
           const away = btn.getAttribute('data-away');
           const league = btn.getAttribute('data-league') || 'INTL';
@@ -1409,7 +1409,7 @@
           const home = btn.getAttribute('data-home') || 'Home';
           const away = btn.getAttribute('data-away') || 'Away';
           const league = btn.getAttribute('data-league') || 'PL';
-          const odds = parseFloat(btn.getAttribute('data-odds')) || 1.45;
+          const odds = parseFloat(btn.getAttribute('data-odds'));
           const fixturePool = [
             ...(state.fixtures || []),
             ...(state.calendar?.data?.matches || [])
@@ -1417,14 +1417,11 @@
           const matched = fixturePool.find(f =>
             (f.home_team && f.home_team.toLowerCase() === home.toLowerCase() && f.away_team && f.away_team.toLowerCase() === away.toLowerCase()) ||
             (`${f.home_team} vs ${f.away_team}`.toLowerCase() === `${home} vs ${away}`.toLowerCase())
-          ) || {
-            home_team: home,
-            away_team: away,
-            league_id: league,
-            home_odds: odds,
-            draw_odds: 3.40,
-            away_odds: 4.50
-          };
+          );
+          if (!matched) {
+            alert('Verified fixture data is unavailable for this match.');
+            return;
+          }
           openMatchAnalytics(matched);
         });
       });
@@ -1559,12 +1556,17 @@
       const btnAddSlip = document.getElementById('btnScreenerAddSlip');
       if (btnAddSlip && isPatternMatched) {
         btnAddSlip.addEventListener('click', () => {
+          const verifiedOdd = Number(res.odds);
+          if (!(verifiedOdd > 1) || res.odds_status !== 'available' || !res.odds_provider || !res.bookmaker || !res.market_id || !res.observed_at) {
+            alert('This pick has no verified bookmaker price and cannot be added to the Bet Slip.');
+            return;
+          }
           const marketName = res.selection || 'Value Screener +EV';
           addToSlip({
             match: matchTitle,
             market: marketName,
             selection: res.selection,
-            odds: res.odds || 1.85,
+            odds: verifiedOdd,
             home_team: state.activeFixture?.home_team,
             away_team: state.activeFixture?.away_team,
             league_id: state.activeFixture?.league_id || 'INTL',

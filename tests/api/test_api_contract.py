@@ -57,20 +57,14 @@ def test_calendar_daily_slate_invalid_date_format(client):
 # =====================================================================
 def test_match_analytics_valid_fixture(client):
     res = client.get("/api/match-analytics?home_team=Arsenal&away_team=Chelsea&league_id=PL&personality_mode=PROFESSIONAL")
-    assert res.status_code == 200
+    assert res.status_code == 503
     data = res.json()
-    assert "match_info" in data
-    assert "verdict" in data
-    assert "audit_endpoints" in data
-    assert data["match_info"]["home_team"] == "Arsenal"
-    assert data["match_info"]["away_team"] == "Chelsea"
+    assert "verified bookmaker prices" in data["detail"].lower()
 
 def test_match_analytics_banter_mode(client):
     res = client.get("/api/match-analytics?home_team=Arsenal&away_team=Chelsea&league_id=PL&personality_mode=AUTHENTIC_NAIJA_BANTER")
-    assert res.status_code == 200
-    data = res.json()
-    assert "match_info" in data
-    assert "verdict" in data
+    assert res.status_code == 503
+    assert "verified bookmaker prices" in res.json()["detail"].lower()
 
 def test_match_analytics_missing_parameters(client):
     # Calling without required home_team and away_team should return 422 Unprocessable Entity

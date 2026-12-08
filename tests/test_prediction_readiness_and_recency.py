@@ -122,7 +122,7 @@ ALL_33_REQUESTS = [
     ("home-win", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10}),
     ("draw", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "draw_odds": 3.40}),
     ("away-win", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "away_odds": 4.20}),
-    ("double-chance", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20}),
+    ("double-chance", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20, "double_chance_1x_odds": 1.25, "double_chance_x2_odds": 1.60}),
     ("over-1-5", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "over_odds": 1.35}),
     ("over-2-5", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "over_odds": 1.95}),
     ("over-3-5", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "over_odds": 3.20}),
@@ -150,7 +150,7 @@ ALL_33_REQUESTS = [
     ("batch-scan", {"matches": [{"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20}], "min_edge": 0.01}),
     ("accumulator", {"target_odds": 3.0, "max_legs": 3, "min_edge": 0.01, "min_probability": 0.50}),
     ("no-three-goals", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "away_odds": 4.20, "no_three_odds": 2.10}),
-    ("strong-home-dc", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20}),
+    ("strong-home-dc", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20, "double_chance_1x_odds": 1.25}),
     ("value-screener", {"home_team": "HomeClub", "away_team": "AwayClub", "league_id": "TST_LG", "home_odds": 2.10, "draw_odds": 3.40, "away_odds": 4.20}),
 ]
 

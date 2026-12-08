@@ -59,9 +59,8 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
         }, headers=self.auth_headers)
         self.assertEqual(resp.status_code, 422)
         data = resp.json()
-        self.assertFalse(data.get("pattern_matched"))
-        self.assertEqual(data.get("status"), "insufficient_data")
-        self.assertIn("insufficient", data.get("message", "").lower())
+        self.assertIn("detail", data)
+        self.assertTrue(any("double_chance_1x_odds" in str(item) or "double_chance_x2_odds" in str(item) for item in data["detail"]))
 
     # REGRESSION-002: Different teams cannot receive identical fallback statistics (60.2%, 12.6%, 2.1)
     async def test_regression_002_no_identical_mock_fallbacks(self):
@@ -158,12 +157,8 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
 
         # Check full match analytics endpoint
         resp = await self.client.get("/api/match-analytics?home_team=Arsenal&away_team=Chelsea&league_id=PL")
-        self.assertEqual(resp.status_code, 200)
-        data = resp.json()
-        raw_str = str(data)
-        self.assertNotIn("Top Striker", raw_str)
-        self.assertNotIn("GK", raw_str)
-        self.assertNotIn("Winger", raw_str)
+        self.assertEqual(resp.status_code, 503)
+        self.assertIn("verified bookmaker prices", resp.json().get("detail", "").lower())
 
     # REGRESSION-008: Fabricated odds cannot appear
     async def test_regression_008_no_fabricated_odds_fallbacks(self):
@@ -178,13 +173,8 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
     async def test_regression_009_narrative_follows_numbers(self):
         # Match where Away team (Arsenal) is vastly superior to Home team (Sheffield United)
         resp = await self.client.get("/api/match-analytics?home_team=Sheffield United&away_team=Arsenal&league_id=PL")
-        self.assertEqual(resp.status_code, 200)
-        data = resp.json()
-        narrative = data.get("verdict", {}).get("narrative", "")
-        # Narrative MUST NOT state that Sheffield United has statistical superiority
-        self.assertNotIn("Statistical Superiority of Sheffield United", narrative)
-        # Narrative must recognize Arsenal's advantage
-        self.assertIn("Arsenal", narrative)
+        self.assertEqual(resp.status_code, 503)
+        self.assertIn("verified bookmaker prices", resp.json().get("detail", "").lower())
 
     # REGRESSION-010: Completed matches cannot appear as upcoming fixtures
     async def test_regression_010_no_finished_matches_in_upcoming(self):

@@ -430,7 +430,7 @@ async def test_all_33_predict_endpoints_independently_and_contact_form(isolated_
                 ("/predict/home-win", {**base, "home_odds": 1.65}),
                 ("/predict/draw", {**base, "draw_odds": 4.20}),
                 ("/predict/away-win", {**base, "away_odds": 5.50}),
-                ("/predict/double-chance", {**base, "home_odds": 1.43, "draw_odds": 4.50, "away_odds": 7.20}),
+                ("/predict/double-chance", {**base, "home_odds": 1.43, "draw_odds": 4.50, "away_odds": 7.20, "double_chance_1x_odds": 1.12, "double_chance_x2_odds": 1.43}),
                 ("/predict/over-1-5", {**base, "over_odds": 1.28}),
                 ("/predict/over-2-5", {**base, "over_odds": 1.95}),
                 ("/predict/over-3-5", {**base, "over_odds": 3.40}),
@@ -458,7 +458,7 @@ async def test_all_33_predict_endpoints_independently_and_contact_form(isolated_
                 ("/predict/batch-scan", {"matches": [{**base, "home_odds": 1.65, "draw_odds": 4.20, "away_odds": 5.50}], "min_edge": 0.01}),
                 ("/predict/accumulator", {"target_odds": 2.5, "max_legs": 3, "min_edge": 0.01, "min_probability": 0.50}),
                 ("/predict/no-three-goals", {**base, "home_odds": 1.95, "away_odds": 3.80, "no_three_odds": 1.95}),
-                ("/predict/strong-home-dc", {**base, "home_odds": 1.43, "draw_odds": 4.50, "away_odds": 7.20}),
+                ("/predict/strong-home-dc", {**base, "home_odds": 1.43, "draw_odds": 4.50, "away_odds": 7.20, "double_chance_1x_odds": 1.12}),
                 ("/predict/value-screener", {**base, "home_odds": 1.65, "draw_odds": 4.20, "away_odds": 5.50, "min_edge": 0.02}),
             ]
             assert len(endpoint_payloads) == 33
@@ -484,8 +484,7 @@ async def test_all_33_predict_endpoints_independently_and_contact_form(isolated_
                     assert float(body.get("probability") or 0) > 0.0, f"{path} returned 0 probability"
 
             if dc_odd_seen is not None:
-                assert dc_odd_seen != 1.43
-                assert dc_odd_seen in (1.12, 2.85)
+                assert dc_odd_seen in (1.12, 1.43)
             if tts_odd_seen is not None:
                 assert tts_odd_seen != 1.43
     finally:
