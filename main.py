@@ -707,6 +707,8 @@ h2h_cache = TTLCache(ttl_seconds=86400)
 leagues_teams_cache = TTLCache(ttl_seconds=86400)
 upcoming_fixtures_cache = TTLCache(ttl_seconds=86400)
 banker_slate_cache = TTLCache(ttl_seconds=60)
+_calendar_form_jobs_active: set[str] = set()
+_calendar_form_jobs_done: Dict[str, float] = {}
 
 # ------------------------------------------------------------------
 # DATABASE
@@ -8097,7 +8099,10 @@ async def persist_finished_provider_records_to_history(db: AsyncSession, records
             await db.commit()
             recent_matches_cache.clear()
             venue_form_cache.clear()
-            calendar_slate_cache.clear()
+            # Historical-result changes affect rendered form cards, not the
+            # provider's raw fixture response. Preserve raw_prov date snapshots
+            # so form backfills cannot reshuffle the same day's slate.
+            calendar_slate_cache.delete_prefix("slate:")
             _invalidate_history_form_index()
         return changed
     except Exception as ex:
@@ -8137,28 +8142,19 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                     )
                 )
             ).scalar() or 0
-            max_lfa_dt = (
-                await db.execute(
-                    select(func.max(HistoricalMatch.match_date)).where(
-                        and_(
-                            HistoricalMatch.provider == "live-football-api",
-                            HistoricalMatch.source_classification == "provider_verified",
-                            HistoricalMatch.home_score.isnot(None),
-                            HistoricalMatch.away_score.isnot(None),
-                        )
-                    )
-                )
-            ).scalar()
-
             snapshot_path = Path(BASE_DIR) / "static" / "data" / "verified_historical_snapshot.json.gz"
-            needs_snapshot = ver_cnt < 15000 or max_lfa_dt is None or max_lfa_dt < datetime(2026, 11, 30)
-            if needs_snapshot and snapshot_path.exists():
+            # Aggregate row count and latest date do not prove that each league
+            # or team is represented. Reconcile the verified snapshot on every
+            # process start so sparse competitions are repaired as well.
+            if snapshot_path.exists():
                 import gzip
                 with gzip.open(snapshot_path, "rt", encoding="utf-8") as gz_f:
                     snap_rows = json.load(gz_f)
                 lfa_only = [
                     r for r in (snap_rows or [])
-                    if isinstance(r, dict) and str(r.get("provider") or "").strip().lower() == "live-football-api"
+                    if isinstance(r, dict)
+                    and str(r.get("provider") or "").strip().lower() == "live-football-api"
+                    and str(r.get("source_classification") or "").strip().lower() == "provider_verified"
                 ]
                 if lfa_only:
                     for idx in range(0, len(lfa_only), 500):
@@ -9273,8 +9269,8 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     return primary_res, merged
 
 
-def _calendar_fixture_sort_key(fixture: Any):
-    """Show not-yet-started and live events before completed/stale results."""
+def _calendar_fixture_status_rank(fixture: Any) -> int:
+    """Rank lifecycle states for filters without letting status reorder a date slate."""
     status = resolve_fixture_lifecycle_state(
         status=getattr(fixture, "status", None),
         provider_status=getattr(fixture, "provider_status", None),
@@ -9297,8 +9293,18 @@ def _calendar_fixture_sort_key(fixture: Any):
         "abandoned": 4,
         "cancelled": 4,
     }.get(status, 2)
+
+
+def _calendar_fixture_sort_key(fixture: Any):
+    """Keep fixtures in stable kickoff order as their lifecycle status changes."""
     kickoff = parse_to_utc(getattr(fixture, "match_date", None))
-    return rank, kickoff or datetime.max.replace(tzinfo=timezone.utc)
+    return (
+        kickoff or datetime.max.replace(tzinfo=timezone.utc),
+        _calendar_fixture_status_rank(fixture),
+        str(getattr(fixture, "home_team", "") or "").casefold(),
+        str(getattr(fixture, "away_team", "") or "").casefold(),
+        str(getattr(fixture, "external_id", "") or ""),
+    )
 
 
 @app.get("/api/calendar/daily-slate")
@@ -9325,9 +9331,9 @@ async def get_calendar_daily_slate(
     safe_page = max(1, int(page or 1))
     raw_date = str(date or "").strip().lower()
     is_multi_day_upcoming = raw_date in ["next-5-days", "upcoming", "all-upcoming", "multi-day"]
-    # The calendar is paged in fixed 20-fixture slices for both single-date and
+    # The calendar is paged in fixed 25-fixture slices for both single-date and
     # multi-day views; never let an upcoming request materialize the full slate.
-    safe_limit = max(1, min(20, int(limit or 20)))
+    safe_limit = max(1, min(25, int(limit or 25)))
 
     if not raw_date or raw_date in ["today", "undefined", "null", "none"]:
         target_date = today_str
@@ -9430,7 +9436,7 @@ async def get_calendar_daily_slate(
         fixture_items = list(raw_fixtures_by_id.values()) + fixture_items
 
         if is_multi_day_upcoming:
-            fixture_items = [item for item in fixture_items if _calendar_fixture_sort_key(item)[0] <= 1]
+            fixture_items = [item for item in fixture_items if _calendar_fixture_status_rank(item) <= 1]
 
         # Put upcoming events on the first page; retain completed/stale events
         # in the calendar after actionable schedule entries.
@@ -9654,9 +9660,78 @@ TEAM_SEARCH_ALIASES = {
     "villa": ["Aston Villa"],
 }
 
+async def _run_calendar_form_hydration_job(fixtures: List[Dict[str, Any]], fixture_ids: List[str]):
+    """Refresh verified team histories outside the user-facing request."""
+    try:
+        import gzip
+        from team_form_integrity_service import get_team_form_integrity_engine, canon_team_keys
+        engine = get_team_form_integrity_engine()
+        async with AsyncSessionLocal() as session:
+            # Repair holes in a previously populated database from the bundled,
+            # provenance-tagged provider snapshot before spending live API calls.
+            snapshot_path = BASE_DIR / "static" / "data" / "verified_historical_snapshot.json.gz"
+            if snapshot_path.exists():
+                target_ids = {
+                    str(fixture.get(field) or "").strip()
+                    for fixture in fixtures
+                    for field in ("home_team_id", "away_team_id")
+                    if str(fixture.get(field) or "").strip()
+                }
+                target_names = {
+                    canon_team_keys(fixture.get(field) or "")[0]
+                    for fixture in fixtures
+                    for field in ("home_team", "away_team")
+                    if fixture.get(field)
+                }
+                with gzip.open(snapshot_path, "rt", encoding="utf-8") as snapshot_file:
+                    snapshot_rows = json.load(snapshot_file)
+                relevant_rows = [
+                    row for row in snapshot_rows
+                    if isinstance(row, dict)
+                    and str(row.get("provider") or "").strip().lower() == "live-football-api"
+                    and str(row.get("source_classification") or "").strip().lower() == "provider_verified"
+                    and (
+                        str(row.get("home_team_id") or "").strip() in target_ids
+                        or str(row.get("away_team_id") or "").strip() in target_ids
+                        or canon_team_keys(row.get("home_team") or "")[0] in target_names
+                        or canon_team_keys(row.get("away_team") or "")[0] in target_names
+                    )
+                ]
+                if relevant_rows:
+                    await persist_finished_provider_records_to_history(session, relevant_rows)
+
+            await engine.hydrate_fixtures_batch(
+                session,
+                fixtures,
+                sync_candidate_slice=fixtures,
+                allow_live_fetch=True,
+                limit=5,
+            )
+        affected_dates = {
+            item["match_date"].astimezone(WAT).strftime("%Y-%m-%d")
+            for item in fixtures
+            if isinstance(item.get("match_date"), datetime)
+        }
+        for date_key in affected_dates:
+            calendar_slate_cache.delete_prefix(f"slate:{date_key}:")
+        calendar_slate_cache.delete_prefix("slate:upcoming:")
+    except Exception as exc:
+        logger.warning(f"Background verified form hydration notice: {exc}")
+    finally:
+        done_at = time.time()
+        for fixture_id in fixture_ids:
+            _calendar_form_jobs_active.discard(fixture_id)
+            _calendar_form_jobs_done[fixture_id] = done_at
+        # Keep this process-local completion map bounded.
+        expired = [key for key, ts in _calendar_form_jobs_done.items() if done_at - ts > 900]
+        for key in expired:
+            _calendar_form_jobs_done.pop(key, None)
+
+
 @app.post("/api/calendar/hydrate-forms")
 async def hydrate_calendar_fixture_forms(
     payload: Dict[str, Any],
+    background_tasks: BackgroundTasks,
     db: AsyncSession = Depends(get_db),
 ):
     """
@@ -9690,14 +9765,40 @@ async def hydrate_calendar_fixture_forms(
         return {"status": "ok", "forms": {}}
 
     engine = get_team_form_integrity_engine()
+    # Read only the local verified history cache on the request path. Missing
+    # history is refreshed after this response so a slow provider never holds
+    # up the cards or cached form data.
     hydrated = await engine.hydrate_fixtures_batch(
         db,
         normalized_objs,
-        sync_candidate_slice=normalized_objs,
-        allow_live_fetch=True,
+        sync_candidate_slice=[],
+        allow_live_fetch=False,
         limit=5,
     )
     forms_out = {}
+    pending_fixtures = []
+    refresh_candidates = []
+    now_ts = time.time()
+    for fixture in normalized_objs:
+        bundle = hydrated.get(fixture["external_id"]) or {}
+        needs_history = any(len(bundle.get(field) or []) < 5 for field in (
+            "home_form", "home_venue_form", "away_form", "away_venue_form"
+        ))
+        fixture_id = fixture["external_id"]
+        if needs_history and fixture_id:
+            done_ts = _calendar_form_jobs_done.get(fixture_id, 0.0)
+            if now_ts - done_ts > 300:
+                pending_fixtures.append(fixture_id)
+                if fixture_id not in _calendar_form_jobs_active:
+                    _calendar_form_jobs_active.add(fixture_id)
+                    refresh_candidates.append(fixture)
+    if refresh_candidates:
+        background_tasks.add_task(
+            _run_calendar_form_hydration_job,
+            refresh_candidates,
+            [fixture["external_id"] for fixture in refresh_candidates],
+        )
+
     for key, bundle in hydrated.items():
         forms_out[key] = {
             "home_form": list(bundle.get("home_form") or []),
@@ -9715,21 +9816,9 @@ async def hydrate_calendar_fixture_forms(
             "form_error_code": bundle.get("form_error_code"),
             "form_error_message": bundle.get("form_error_message"),
         }
-    if forms_out:
-        affected_dates = {
-            item["match_date"].astimezone(WAT).strftime("%Y-%m-%d")
-            for item in normalized_objs
-            if isinstance(item.get("match_date"), datetime)
-        }
-        for date_key in affected_dates:
-            # Invalidate rendered prediction cards for these dates, but retain raw
-            # provider fixture responses so form hydration does not cost fixture credits.
-            calendar_slate_cache.delete_prefix(f"slate:{date_key}:")
-        calendar_slate_cache.delete_prefix("slate:upcoming:")
-
     # Re-evaluate predictions using the freshly hydrated verified forms
     predictions_out: Dict[str, Any] = {}
-    if normalized_objs:
+    if normalized_objs and not pending_fixtures:
         try:
             class _HydratedFixtureProxy:
                 def __init__(self, d: Dict[str, Any], raw_d: Dict[str, Any]):
@@ -9781,7 +9870,13 @@ async def hydrate_calendar_fixture_forms(
         except Exception as re_err:
             logger.warning(f"Post-hydration prediction re-evaluation notice: {re_err}")
 
-    return {"status": "ok", "forms": forms_out, "predictions": predictions_out}
+    return {
+        "status": "ok",
+        "forms": forms_out,
+        "predictions": predictions_out,
+        "pending": bool(pending_fixtures),
+        "pending_fixtures": pending_fixtures,
+    }
 
 
 @app.get("/api/calendar/search-team")

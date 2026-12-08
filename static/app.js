@@ -3702,7 +3702,7 @@
 
     const genCnt = Array.isArray(genArr) ? genArr.length : 0;
     const venCnt = Array.isArray(venArr) ? venArr.length : 0;
-    const isHydrating = Boolean(m.__hydratingForms);
+    const isHydrating = Boolean(m.__hydratingForms || m.__formsPending);
     const sideGenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_overall' : 'away_overall']) || {};
     const sideVenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_home' : 'away_away']) || {};
     const isGenRateLimited = sideGenComp.error_code === 'RATE_LIMITED';
@@ -3731,7 +3731,7 @@
   }
 
   window.__sportymillHydratedFxIds = window.__sportymillHydratedFxIds || new Set();
-  async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId) {
+  async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId, pollAttempt = 0) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
     renderedMatches.forEach(m => { if (m) m.__hydratingForms = false; });
     const needsSync = renderedMatches.filter(m => {
@@ -3758,9 +3758,10 @@
         if (aCol) aCol.innerHTML = buildTeamFormColumnHtml(m, 'away', isBanter);
       }
     };
-    // Smaller batches let the first visible cards finish hydration sooner;
-    // the server still throttles provider calls internally.
-    const chunkSize = 4;
+    // The server returns cached history immediately and refreshes misses in
+    // the background. Larger reads avoid repeating the same team-history DB
+    // query for every few cards while staying within the endpoint's 16 limit.
+    const chunkSize = 16;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
@@ -3795,15 +3796,19 @@
         }
         const formsMap = (res && res.forms) ? res.forms : {};
         const predsMap = (res && res.predictions) ? res.predictions : {};
+        const pendingIds = new Set((res && Array.isArray(res.pending_fixtures)) ? res.pending_fixtures.map(String) : []);
+        const pendingBatch = [];
         batch.forEach(m => {
           m.__hydratingForms = false;
           const eid = String(m.external_id).trim();
+          m.__formsPending = pendingIds.has(eid);
+          if (m.__formsPending) pendingBatch.push(m);
           const upd = formsMap[eid];
           if (upd) {
             Object.assign(m, upd);
-            if (upd.form_error_code === 'RATE_LIMITED') {
+            if (m.__formsPending || upd.form_error_code === 'RATE_LIMITED') {
               window.__sportymillHydratedFxIds.delete(eid);
-              extraCooldownMs = 2000;
+              if (upd.form_error_code === 'RATE_LIMITED') extraCooldownMs = 2000;
             } else {
               window.__sportymillHydratedFxIds.add(eid);
             }
@@ -3825,6 +3830,18 @@
             }
           }
         });
+        if (pendingBatch.length && pollAttempt < 18) {
+          setTimeout(() => {
+            if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
+              scheduleProgressiveFormHydration(pendingBatch, requestSnapshotId, pollAttempt + 1);
+            }
+          }, 10000);
+        } else if (pendingBatch.length) {
+          pendingBatch.forEach(m => {
+            m.__formsPending = false;
+            refreshCardFormColumns(m);
+          });
+        }
       } catch (err) {
         batch.forEach(m => {
           m.__hydratingForms = false;
@@ -6476,6 +6493,16 @@
 
       // Auto-bind activeFixture to today's real first match and sync fixture lists
       if (data.matches && data.matches.length > 0) {
+        data.matches.forEach(m => {
+          const eid = String(m && m.external_id || '').trim();
+          if (!eid) return;
+          const formLengths = [m.home_form, m.home_venue_form, m.away_form, m.away_venue_form]
+            .map(form => Array.isArray(form) ? form.length : 0);
+          if (formLengths.some(length => length < 5)) {
+            // A fixture cache may predate its separately hydrated form data.
+            window.__sportymillHydratedFxIds.delete(eid);
+          }
+        });
         state.fixtures = data.matches;
         const fixtureOpts = state.fixtures.map((f, i) => `
           <option value="${i}">${esc(f.home_team)} vs ${esc(f.away_team)} (${esc(f.league_id || f.league || 'PL')})</option>
@@ -6500,7 +6527,7 @@
     }
   }
 
-  const INITIAL_CALENDAR_PAGE_SIZE = 6;
+  const INITIAL_CALENDAR_PAGE_SIZE = 25;
 
   async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false) {
     if (!dom.calendarMatchesFeed) return;
@@ -6508,8 +6535,8 @@
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
     const targetEndpoint = endpointId || 'all';
     const curPage = Math.max(1, parseInt(page, 10) || 1);
-    const defaultLim = 20;
-    const maxCap = 20;
+    const defaultLim = 25;
+    const maxCap = 25;
     const curLimit = Math.max(1, Math.min(maxCap, parseInt(limit, 10) || defaultLim));
 
     state.calendar.selectedDate = targetDate;
