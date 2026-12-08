@@ -107,24 +107,29 @@ class Config:
     ALGORITHM = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES = int(os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", str(60 * 24 * 30)))  # 30 Days Persistent Session
     ALLOWED_USERNAMES = ["tip_algo", "tip_partner"]
+    PREVIEW_MODE = (
+        os.getenv("PREVIEW_MODE", "false").strip().lower() == "true"
+        or ENVIRONMENT in ("preview", "staging")
+    )
     _raw_dev_key = os.getenv("ADMIN_DEVICE_KEY", "").strip()
     _is_prod = ENVIRONMENT in ("production", "prod")
+    _is_hardened_env = _is_prod or PREVIEW_MODE or ENVIRONMENT in ("preview", "staging")
     # Universal master password authentication is strictly disabled in production.
     # Individual accounts must authenticate solely via unique bcrypt password hashes.
-    if _is_prod:
+    if _is_hardened_env:
         TIPALGO_MASTER_PASSWORD = None
         MASTER_PASSWORD_BYPASS_ENABLED = False
-        MASTER_PASSWORD_STATUS = "DISABLED: Universal master password authentication is disabled in production."
+        MASTER_PASSWORD_STATUS = "DISABLED: Universal master password authentication is disabled in this environment."
     else:
         TIPALGO_MASTER_PASSWORD = os.getenv("TIPALGO_MASTER_PASSWORD", "TipAlgo2026!")
         MASTER_PASSWORD_BYPASS_ENABLED = bool(TIPALGO_MASTER_PASSWORD)
         MASTER_PASSWORD_STATUS = "ENABLED_DEVELOPMENT_ONLY"
     _weak_keys = {"9821", "1234", "0000", "admin", "password", "default", "secret", "root"}
-    if _is_prod:
+    if _is_hardened_env:
         if not _raw_dev_key or _raw_dev_key.lower() in _weak_keys or len(_raw_dev_key) < 16:
             ADMIN_DEVICE_KEY = None
             ADMIN_DEVICE_OVERRIDE_ENABLED = False
-            ADMIN_DEVICE_OVERRIDE_STATUS = "DISABLED: ADMIN_DEVICE_KEY missing, weak, or shorter than 16 characters in production."
+            ADMIN_DEVICE_OVERRIDE_STATUS = "DISABLED: ADMIN_DEVICE_KEY missing, weak, or shorter than 16 characters in a hardened environment."
         else:
             ADMIN_DEVICE_KEY = _raw_dev_key
             ADMIN_DEVICE_OVERRIDE_ENABLED = True
@@ -140,14 +145,10 @@ class Config:
             ADMIN_DEVICE_OVERRIDE_STATUS = "ENABLED_DEV_SAFE_DEFAULT"
     MAX_SYSTEM_DEVICES = int(os.getenv("MAX_SYSTEM_DEVICES", "5"))
     REGISTRATION_ENABLED = os.getenv("REGISTRATION_ENABLED", "false").lower() == "true"
-    _raw_key = os.getenv("FOOTBALL_API_KEY", "").strip()
-    if not _raw_key or _raw_key in ("9c939656325deeb68d2f7677b05d3b1416828ff0ecf076dc", "0e675581454210763d7ef79017265356"):
-        FOOTBALL_API_KEY = "7ea8cbf1d4f2228ab459a9cfb55ece644c6fec39eb80da35"
-    else:
-        FOOTBALL_API_KEY = _raw_key
+    # Never fall back to a credential embedded in source. Besides exposing a
+    # secret, a fallback makes offline tests unexpectedly contact a live API.
+    FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "").strip()
     FOOTBALL_API_BASE = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com/api/v1").strip()
-    if "api-sports.io" in FOOTBALL_API_BASE and (len(FOOTBALL_API_KEY) in (48, 64) or FOOTBALL_API_KEY.startswith(("7ea8", "3495", "9c93", "494e"))):
-        FOOTBALL_API_BASE = "https://live-football-api.com/api/v1"
     PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
     PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", secrets.token_urlsafe(32))
@@ -171,7 +172,7 @@ class Config:
         os.getenv("SITE_URL")
         or os.getenv("CANONICAL_BASE_URL")
         or os.getenv("RENDER_EXTERNAL_URL")
-        or DEFAULT_SITE_URL
+        or ("http://localhost:8000" if PREVIEW_MODE else DEFAULT_SITE_URL)
     ).strip().rstrip("/")
     GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
     GA4_MEASUREMENT_ID = os.getenv("GA4_MEASUREMENT_ID", "").strip()
@@ -1107,7 +1108,10 @@ def verify_password(password: str, hashed: str) -> bool:
         return False
 
 async def ensure_whitelisted_users(db: AsyncSession):
-    default_pwd = os.getenv("TIPALGO_DEFAULT_PASSWORD", "TipAlgo2026!")
+    configured_default_pwd = os.getenv("TIPALGO_DEFAULT_PASSWORD", "").strip()
+    if config.PREVIEW_MODE and len(configured_default_pwd) < 16:
+        raise RuntimeError("PREVIEW_MODE requires an explicit TIPALGO_DEFAULT_PASSWORD of at least 16 characters.")
+    default_pwd = configured_default_pwd or "TipAlgo2026!"
     accounts = [
         {"username": "tip_algo", "email": "tip_algo@tipalgo.com", "is_admin": True},
         {"username": "tip_partner", "email": "tip_partner@tipalgo.com", "is_admin": False}
@@ -5755,6 +5759,15 @@ def _render_seo_html(page_path: Path, status_code: int = 200) -> HTMLResponse:
     content = page_path.read_text(encoding="utf-8")
     if config.SITE_URL and config.SITE_URL != config.DEFAULT_SITE_URL:
         content = content.replace(config.DEFAULT_SITE_URL, config.SITE_URL)
+    if config.PREVIEW_MODE:
+        content = re.sub(
+            r'<meta name="robots" content="[^"]*">',
+            '<meta name="robots" content="noindex, nofollow">',
+            content,
+            count=1,
+            flags=re.IGNORECASE,
+        )
+        content = content.replace('id="previewEnvironmentBanner" hidden', 'id="previewEnvironmentBanner"')
     head_injections = []
     if config.GOOGLE_SITE_VERIFICATION:
         token = html_lib.escape(config.GOOGLE_SITE_VERIFICATION, quote=True)
@@ -6015,7 +6028,9 @@ async def health(request: Request):
             "loaded": screener_loaded,
             "active_method": active_method
         },
-        "environment": config.ENVIRONMENT
+        "environment": config.ENVIRONMENT,
+        "preview_mode": config.PREVIEW_MODE,
+        "payments_enabled": not config.PREVIEW_MODE,
     }
 
 @app.get("/status", response_class=HTMLResponse)
@@ -10307,6 +10322,8 @@ async def payment_initialize(
     user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
+    if config.PREVIEW_MODE:
+        raise HTTPException(status_code=503, detail="Payments are disabled in the staging preview.")
     callback = req.callback_url or "http://localhost:8000/static/index.html?payment=success"
     if config.PAYSTACK_SECRET_KEY:
         try:
@@ -10337,6 +10354,8 @@ async def payment_verify(
     user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
+    if config.PREVIEW_MODE:
+        raise HTTPException(status_code=503, detail="Payment verification is disabled in the staging preview.")
     verified = False
     if config.PAYSTACK_SECRET_KEY:
         try:
@@ -11797,6 +11816,8 @@ async def submit_support_contact(req: SupportContactRequest, _ = Depends(rate_li
 
 @app.post("/webhook/paystack")
 async def paystack_webhook(request: Request, db: AsyncSession = Depends(get_db)):
+    if config.PREVIEW_MODE:
+        raise HTTPException(status_code=404, detail="Not Found")
     payload = await request.body()
     signature = request.headers.get("x-paystack-signature")
     if not signature or not verify_paystack_signature(payload, signature):

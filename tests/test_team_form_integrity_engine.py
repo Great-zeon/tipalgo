@@ -48,6 +48,8 @@ def _lfa_match(
         "id": fid,
         "provider": provider,
         "source_classification": source_classification,
+        # Synthetic fixtures explicitly identify ordinary home/away venues.
+        "is_neutral": False,
         "date": date_str,
         "status": status,
         "league": {"id": league_id, "name": comp, "country": country},
@@ -125,7 +127,24 @@ def test_overall_form_all_wins_all_losses_all_draws_mixed_partial_and_empty():
     assert res_empty["symbols"] == []
     assert res_empty["verified_count"] == 0
     assert res_empty["status"] == "unavailable"
+    assert res_empty["audit_state"] == "EMPTY"
     assert res_empty["label"] == "Recent form unavailable"
+
+
+@pytest.mark.asyncio
+async def test_historical_match_season_survives_verified_cache_persistence(async_db):
+    raw = _lfa_match("season_fixture_1", "2026-11-20T20:00:00Z", "Alpha FC", "Beta FC", 2, 1)
+    raw["league"]["season"] = 2026
+    record = validate_provider_historical_fixture(raw)
+    assert record is not None
+    assert record["season"] == 2026
+
+    engine = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key=""))
+    await engine._persist_verified_matches_to_db(async_db, [record])
+    loaded = await engine._load_verified_db_matches(async_db, team_ids={"100"})
+    assert len(loaded) == 1
+    assert loaded[0]["fixture_id"] == "season_fixture_1"
+    assert loaded[0]["season"] == 2026
 
 
 # ==============================================================================
@@ -159,6 +178,45 @@ def test_home_away_venue_isolation_and_perspective():
     assert opp1_home["matches"][0]["team_goals"] == 0
     assert opp1_home["matches"][0]["opp_goals"] == 2
     assert opp1_home["matches"][0]["opponent"] == "Alpha FC"
+
+
+def test_explicit_neutral_fixture_is_excluded_from_home_and_away_form():
+    cutoff = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)
+    neutral = _lfa_match(
+        "neutral_final", "2026-11-21T22:30:00Z", "Atl. Mineiro", "Boca Juniors",
+        0, 2, home_id="1209", away_id="17958",
+    )
+    neutral["is_neutral"] = True
+    parsed = validate_provider_historical_fixture(neutral)
+    assert parsed is not None and parsed["is_neutral"] is True
+
+    overall = compute_independent_team_form(
+        [neutral], team_name="Atl. Mineiro", team_id="1209", venue=None,
+        target_kickoff_utc=cutoff,
+    )
+    home = compute_independent_team_form(
+        [neutral], team_name="Atl. Mineiro", team_id="1209", venue="home",
+        target_kickoff_utc=cutoff,
+    )
+    away = compute_independent_team_form(
+        [neutral], team_name="Boca Juniors", team_id="17958", venue="away",
+        target_kickoff_utc=cutoff,
+    )
+    assert overall["symbols"] == ["L"]
+    assert overall["matches"][0]["venue"] == "neutral"
+    assert home["symbols"] == []
+    assert away["symbols"] == []
+
+
+def test_venue_form_rejects_unknown_neutral_status():
+    cutoff = datetime(2026, 11, 26, 15, 0, tzinfo=timezone.utc)
+    raw = _lfa_match("unknown_venue", "2026-11-21T22:30:00Z", "Atl. Mineiro", "Boca Juniors", 0, 2, home_id="1209", away_id="17958")
+    raw.pop("is_neutral")
+    result = compute_independent_team_form(
+        [raw], team_name="Atl. Mineiro", team_id="1209", venue="home",
+        target_kickoff_utc=cutoff,
+    )
+    assert result["symbols"] == []
 
 
 # ==============================================================================
@@ -244,6 +302,7 @@ async def test_provider_failure_modes_and_season_fallback(async_db):
     eng_err = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key="a" * 48, http_get=mock_zero_credits))
     out_credits = await eng_err.get_team_form(async_db, team_name="Atl. Mineiro", team_id="1209")
     assert out_credits["status"] == "provider_error"
+    assert out_credits["audit_state"] == "PROVIDER_ERROR"
     assert out_credits["error_code"] == "INSUFFICIENT_CREDITS"
     assert out_credits["symbols"] == []
 
@@ -358,7 +417,7 @@ async def test_db_seed_espn_rejected_and_prediction_uses_live_football_api_only(
         home_score=0, away_score=2,
         league_id="SOU_CONM", match_date=datetime(2026, 11, 21, 22, 30),
         status="finished", provider="live-football-api", source_classification="provider_verified",
-        provider_status="FT", raw_payload=json.dumps({"league": {"name": "CONMEBOL Sudamericana"}}),
+        provider_status="FT", raw_payload=json.dumps({"is_neutral": True, "league": {"name": "CONMEBOL Sudamericana"}}),
     ))
     async_db.add(HistoricalMatch(
         external_id="879527",
@@ -367,7 +426,7 @@ async def test_db_seed_espn_rejected_and_prediction_uses_live_football_api_only(
         home_score=0, away_score=0,
         league_id="BRA_SERI", match_date=datetime(2026, 11, 14, 21, 30),
         status="finished", provider="live-football-api", source_classification="provider_verified",
-        provider_status="FT", raw_payload=json.dumps({"league": {"name": "Serie A"}}),
+        provider_status="FT", raw_payload=json.dumps({"is_neutral": False, "league": {"name": "Serie A"}}),
     ))
     # The target fixture itself (finished after kickoff) -> MUST NOT enter pre-match form
     async_db.add(HistoricalMatch(
@@ -418,19 +477,20 @@ async def test_db_seed_espn_rejected_and_prediction_uses_live_football_api_only(
         exclude_fixture_id="879546",
         team_id="1209",
     )
-    assert home_v == "L"  # Mirassol was away, Boca Juniors was home
+    assert home_v == ""  # Boca–Atlético was neutral; Mirassol was away
 
     # 3. format_fixture_cards_helper attaches verified details, never falls back to LeagueTable.last_5_form
     target_fx = SimpleNamespace(
         id=1, external_id="879546", league_id="BRA_SERI",
+        provider_competition_id="live_comp_1",
         home_team="Atl. Mineiro", away_team="Corinthians",
         home_team_id="1209", away_team_id="69157",
-        home_score=1, away_score=1, status="finished",
-        provider_status="FT", provider_display_status="FT",
+        home_score=None, away_score=None, status="scheduled",
+        provider_status="NS", provider_display_status="NS",
         source_classification="provider_verified",
-        match_date=datetime(2026, 11, 25, 23, 0),
+        match_date=datetime(2026, 12, 20, 23, 0),
         home_odds=2.05, draw_odds=3.20, away_odds=3.60,
-        home_logo=None, away_logo=None, raw_payload=None,
+        home_logo=None, away_logo=None, raw_payload={"league": {"name": "Serie A", "country": "Brazil"}},
         provider_updated_at=None, synced_at=None,
     )
     cards, _ = await format_fixture_cards_helper(
@@ -439,7 +499,7 @@ async def test_db_seed_espn_rejected_and_prediction_uses_live_football_api_only(
     assert len(cards) == 1
     card = cards[0]
     assert card["home_form"] == ["L", "D"]
-    assert card["home_venue_form"] == ["L"]
+    assert card["home_venue_form"] == []  # source snapshot has no venue/neutral confirmation
     assert card["away_form"] == []
     assert card["away_venue_form"] == []
     assert [d["fixture_id"] for d in card["home_form_details"]] == ["1388261", "879527"]
@@ -565,8 +625,8 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
         "away_venue_form": [],
     })
     assert r_partial["readiness"] == "PARTIAL"
-    assert r_partial["eligible_for_prediction"] is True
-    assert r_partial["confidence_capped"] is True
+    assert r_partial["eligible_for_prediction"] is False
+    assert r_partial["confidence_capped"] is False
     assert "home_overall (2/5)" in r_partial["missing_inputs"]
     assert "away_away (0/5)" in r_partial["missing_inputs"]
 
@@ -578,14 +638,14 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
     })
     assert r_unavail["readiness"] == "UNAVAILABLE"
     assert r_unavail["eligible_for_prediction"] is False
-    assert r_unavail["confidence_capped"] is True
+    assert r_unavail["confidence_capped"] is False
 
     # 2. Integration with PredictorService.get_probabilities & format_fixture_cards_helper
     async_db.add_all([
         LeagueTable(league_id="TST_L", team_name="Alpha FC", position=1, played=10, wins=8, draws=1, losses=1, goals_for=22, goals_against=6, goal_difference=16, points=25, last_5_form=""),
         LeagueTable(league_id="TST_L", team_name="Beta FC", position=12, played=10, wins=2, draws=2, losses=6, goals_for=8, goals_against=18, goal_difference=-10, points=8, last_5_form=""),
-        HistoricalMatch(external_id="m_gate_1", league_id="TST_L", home_team="Alpha FC", away_team="Gamma", home_team_id="90001", away_team_id="90003", home_score=2, away_score=0, match_date=datetime(2026, 11, 20, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
-        HistoricalMatch(external_id="m_gate_2", league_id="TST_L", home_team="Delta", away_team="Beta FC", home_team_id="90004", away_team_id="90002", home_score=3, away_score=0, match_date=datetime(2026, 11, 21, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="m_gate_1", league_id="TST_L", home_team="Alpha FC", away_team="Gamma", home_team_id="90001", away_team_id="90003", home_score=2, away_score=0, match_date=datetime(2026, 11, 20, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="m_gate_2", league_id="TST_L", home_team="Delta", away_team="Beta FC", home_team_id="90004", away_team_id="90002", home_score=3, away_score=0, match_date=datetime(2026, 11, 21, 15, 0), status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
     ])
     await async_db.commit()
 
@@ -597,21 +657,23 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
         allow_live_fetch=False,
     )
     assert probs_partial["form_readiness"]["readiness"] == "PARTIAL"
-    assert probs_partial["confidence_capped"] is True
+    assert probs_partial["confidence_capped"] is False
+    assert probs_partial["prediction_eligible"] is False
     assert probs_partial["home_venue_form_raw"] == "W"
     assert probs_partial["away_venue_form_raw"] == "L"
     assert "home_venue_form_score" in probs_partial["feature_vector"]
 
     fx_unavail = SimpleNamespace(
         id=99, external_id="fx_gate_unavail", league_id="TST_L",
+        provider_competition_id="test_comp",
         home_team="Alpha FC", away_team="Unknown FC",
         home_team_id="90001", away_team_id="99998",
         home_score=None, away_score=None, status="scheduled",
         provider_status="NS", provider_display_status="NS",
         source_classification="provider_verified",
-        match_date=datetime(2026, 12, 1, 15, 0),
+        match_date=datetime(2026, 12, 20, 15, 0),
         home_odds=1.25, draw_odds=5.50, away_odds=11.00,
-        home_logo=None, away_logo=None, raw_payload=None,
+        home_logo=None, away_logo=None, raw_payload={"league": {"name": "Test League", "country": "Testland"}},
         provider_updated_at=None, synced_at=None,
     )
     cards, _ = await format_fixture_cards_helper([fx_unavail], async_db, pred, "all", allow_live_form_fetch=False)
@@ -619,7 +681,8 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
     assert cards[0]["form_readiness"]["readiness"] == "UNAVAILABLE"
     assert cards[0]["prediction_eligible"] is False
     assert cards[0]["is_banker_80"] is False
-    assert cards[0]["top_prob"] <= 52
+    assert cards[0]["top_prob"] is None
+    assert cards[0]["tips"] == []
 
 
 @pytest.mark.asyncio

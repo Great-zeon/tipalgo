@@ -64,7 +64,6 @@ _NON_SENIOR_RE = re.compile(
 )
 
 DEFAULT_LFA_BASE = "https://live-football-api.com/api/v1"
-KNOWN_SUSPENDED_KEYS = {"", "9c93c02b9226681e63b4bd8b7e8170d333c09ef98718d3a8"}
 
 # Canonical club alias equivalences shared cleanly with tipalgo normalization
 _FORM_TEAM_ALIAS_MAP: Dict[str, str] = {
@@ -119,14 +118,13 @@ _CLUB_STOP_TOKENS = frozenset({
 def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
     """Resolve the Live Football key from dedicated or active app configuration.
 
-    The fixture service has a shared active-provider resolver (including its configured
-    fallback); history must use the same LFA credential when LFA is active, but must not
-    send an API-Sports key to the LFA host.
+    History uses the same explicitly configured LFA credential as the fixture service,
+    but must not send an API-Sports key to the LFA host. Missing credentials stay empty.
     """
     candidates = [explicit_key, os.getenv("LIVE_FOOTBALL_API_KEY")]
     for cand in candidates:
         val = str(cand or "").strip()
-        if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
+        if val and len(val) >= 16:
             return val
 
     try:
@@ -140,7 +138,7 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
         )
         if active.provider == AUTHORITATIVE_PROVIDER:
             val = str(active.api_key or "").strip()
-            if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
+            if val and len(val) >= 16:
                 return val
     except Exception as exc:
         logger.debug("Could not resolve shared football provider credentials: %s", exc)
@@ -149,7 +147,7 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
     raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
     if "api-sports.io" not in raw_base:
         val = str(os.getenv("FOOTBALL_API_KEY") or "").strip()
-        if val and val not in KNOWN_SUSPENDED_KEYS and len(val) >= 16:
+        if val and len(val) >= 16:
             return val
     return ""
 
@@ -369,6 +367,7 @@ def validate_provider_historical_fixture(
         return None
 
     league_obj = raw.get("league") if isinstance(raw.get("league"), dict) else {}
+    season = raw.get("season") or league_obj.get("season")
     comp_name = str(
         raw.get("competition")
         or raw.get("league_name")
@@ -378,6 +377,19 @@ def validate_provider_historical_fixture(
     ).strip()
     country_name = str(raw.get("country") or league_obj.get("country") or "").strip()
     league_id = str(raw.get("league_id") or league_obj.get("id") or "").strip()
+    # Some feeds expose a neutral-ground flag; preserve it rather than treating the
+    # nominal home/away ordering as evidence of venue. Missing flags remain unknown.
+    neutral_value = raw.get("is_neutral")
+    if neutral_value is None:
+        neutral_value = raw.get("neutral")
+    if neutral_value is None:
+        neutral_value = raw.get("venue_neutral")
+    if isinstance(neutral_value, bool):
+        is_neutral: Optional[bool] = neutral_value
+    elif neutral_value is None or str(neutral_value).strip() == "":
+        is_neutral = None
+    else:
+        is_neutral = str(neutral_value).strip().lower() in {"1", "true", "yes", "y"}
 
     if not allow_youth:
         if _NON_SENIOR_RE.search(home_team) or _NON_SENIOR_RE.search(away_team) or _NON_SENIOR_RE.search(comp_name):
@@ -411,6 +423,8 @@ def validate_provider_historical_fixture(
         "date_display": kickoff_wat.strftime("%b %d"),
         "competition": comp_name or league_id or "Official Competition",
         "country": country_name,
+        "season": season,
+        "is_neutral": is_neutral,
         "league_id": league_id or comp_name or "INTL",
         "provider_competition_id": str(league_obj.get("id") or raw.get("provider_competition_id") or "").strip() or None,
     }
@@ -532,6 +546,10 @@ def compute_independent_team_form(
         )
         if side is None:
             continue
+        # Home/away side ordering is not proof of the actual venue (neutral-ground
+        # finals exist). Only explicitly non-neutral records support venue form.
+        if req_venue in {"home", "away"} and rec.get("is_neutral") is not False:
+            continue
         if req_venue == "home" and not side:
             continue
         if req_venue == "away" and side:
@@ -558,11 +576,16 @@ def compute_independent_team_form(
             "fixture_id": fid,
             "opponent": opp_name,
             "opponent_id": opp_id,
-            "venue": "home" if side else "away",
+            "venue": (
+                "neutral" if rec.get("is_neutral") is True
+                else (("home" if side else "away") if rec.get("is_neutral") is False else "unknown")
+            ),
             "team_goals": team_goals,
             "opp_goals": opp_goals,
             "home_team": rec["home_team"],
             "away_team": rec["away_team"],
+            "home_team_id": rec.get("home_team_id"),
+            "away_team_id": rec.get("away_team_id"),
             "home_score": hs,
             "away_score": as_,
             "score": f"{hs} - {as_}",
@@ -576,7 +599,11 @@ def compute_independent_team_form(
             "date_display": rec["date_display"],
             "competition": rec["competition"],
             "country": rec.get("country", ""),
+            "season": rec.get("season"),
             "league_id": rec.get("league_id", ""),
+            "provider_competition_id": rec.get("provider_competition_id"),
+            "is_neutral": rec.get("is_neutral"),
+            "venue_verified": rec.get("is_neutral") is False,
             "status": rec["status_display"],
             "provider": AUTHORITATIVE_PROVIDER,
             "_local_synced_at_ts": rec.get("_local_synced_at_ts"),
@@ -601,12 +628,14 @@ def compute_independent_team_form(
     if verified_count >= limit:
         if freshness_unconfirmed and has_err:
             status = "stale"
+            audit_state = "STALE"
             retrieval_status = "stale_provider_error"
             label = f"{verified_count}/{limit} verified (stale: {err_code})"
             out_err_code = err_code
             out_err_msg = err_msg
         else:
             status = "complete"
+            audit_state = "READY"
             retrieval_status = "complete"
             label = f"{verified_count}/{limit} verified"
             # Dataset achieved full requested sample; do not mark complete result as errored
@@ -614,6 +643,7 @@ def compute_independent_team_form(
             out_err_msg = None
     elif verified_count > 0:
         status = "partial"
+        audit_state = "PARTIAL"
         if has_err:
             retrieval_status = "partial_provider_error"
             label = f"{verified_count}/{limit} verified (incomplete: {err_code})"
@@ -626,12 +656,14 @@ def compute_independent_team_form(
             out_err_msg = None
     elif has_err:
         status = "provider_error"
+        audit_state = "PROVIDER_ERROR"
         retrieval_status = "provider_error"
         label = err_msg or "Form provider unavailable"
         out_err_code = err_code
         out_err_msg = err_msg
     else:
         status = "unavailable"
+        audit_state = "EMPTY"
         retrieval_status = "genuinely_unavailable"
         label = "Recent form unavailable"
         out_err_code = None
@@ -646,6 +678,7 @@ def compute_independent_team_form(
         "verified_count": verified_count,
         "requested_count": limit,
         "status": status,
+        "audit_state": audit_state,
         "retrieval_status": retrieval_status,
         "label": label,
         "error_code": out_err_code,
@@ -811,7 +844,7 @@ class LiveFootballHistoryClient:
             explicit = str(api_key).strip()
             self.api_key = (
                 explicit
-                if (explicit and explicit not in KNOWN_SUSPENDED_KEYS and len(explicit) >= 16)
+                if (explicit and len(explicit) >= 16)
                 else ""
             )
         else:
@@ -1455,6 +1488,8 @@ class TeamFormIntegrityEngine:
         for r in rows:
             comp_name = r.league_id
             country_name = ""
+            season = None
+            is_neutral = None
             st_disp = r.provider_status or r.status
             if getattr(r, "raw_payload", None):
                 try:
@@ -1463,6 +1498,8 @@ class TeamFormIntegrityEngine:
                         lg_obj = rp.get("league") if isinstance(rp.get("league"), dict) else {}
                         comp_name = lg_obj.get("name") or rp.get("competition") or comp_name
                         country_name = lg_obj.get("country") or rp.get("country") or ""
+                        season = rp.get("season") or lg_obj.get("season")
+                        is_neutral = rp.get("is_neutral", rp.get("neutral", rp.get("venue_neutral")))
                         if not st_disp and rp.get("status"):
                             st_disp = rp.get("status")
                 except Exception:
@@ -1482,6 +1519,8 @@ class TeamFormIntegrityEngine:
                 "league_id": r.league_id,
                 "competition": comp_name,
                 "country": country_name,
+                "season": season,
+                "is_neutral": is_neutral,
                 "match_date": r.match_date,
                 "status": r.status,
                 "provider_status": st_disp,
@@ -1530,7 +1569,9 @@ class TeamFormIntegrityEngine:
                     "id": m.get("provider_competition_id"),
                     "name": m.get("competition"),
                     "country": m.get("country"),
+                    "season": m.get("season"),
                 },
+                "is_neutral": m.get("is_neutral"),
                 "status": m.get("status_display", "FT"),
             })
             row = existing_map.get(fid)
@@ -2059,6 +2100,7 @@ class TeamFormIntegrityEngine:
                     "verified": h_gen["verified_count"],
                     "requested": h_gen["requested_count"],
                     "status": h_gen["status"],
+                    "audit_state": h_gen.get("audit_state"),
                     "retrieval_status": h_gen.get("retrieval_status"),
                     "label": h_gen["label"],
                     "error_code": h_gen.get("error_code"),
@@ -2068,6 +2110,7 @@ class TeamFormIntegrityEngine:
                     "verified": h_hm["verified_count"],
                     "requested": h_hm["requested_count"],
                     "status": h_hm["status"],
+                    "audit_state": h_hm.get("audit_state"),
                     "retrieval_status": h_hm.get("retrieval_status"),
                     "label": h_hm["label"],
                     "error_code": h_hm.get("error_code"),
@@ -2077,6 +2120,7 @@ class TeamFormIntegrityEngine:
                     "verified": a_gen["verified_count"],
                     "requested": a_gen["requested_count"],
                     "status": a_gen["status"],
+                    "audit_state": a_gen.get("audit_state"),
                     "retrieval_status": a_gen.get("retrieval_status"),
                     "label": a_gen["label"],
                     "error_code": a_gen.get("error_code"),
@@ -2086,6 +2130,7 @@ class TeamFormIntegrityEngine:
                     "verified": a_aw["verified_count"],
                     "requested": a_aw["requested_count"],
                     "status": a_aw["status"],
+                    "audit_state": a_aw.get("audit_state"),
                     "retrieval_status": a_aw.get("retrieval_status"),
                     "label": a_aw["label"],
                     "error_code": a_aw.get("error_code"),

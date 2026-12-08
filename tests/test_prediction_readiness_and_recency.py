@@ -51,6 +51,7 @@ def _seed_verified_5_for_both(db, *, end_dt=datetime(2026, 11, 29, 15, 0)):
                 provider_status="FT",
                 provider="live-football-api",
                 source_classification="provider_verified",
+                raw_payload=json.dumps({"is_neutral": False}),
             )
         )
         rows.append(
@@ -68,6 +69,7 @@ def _seed_verified_5_for_both(db, *, end_dt=datetime(2026, 11, 29, 15, 0)):
                 provider_status="FT",
                 provider="live-football-api",
                 source_classification="provider_verified",
+                raw_payload=json.dumps({"is_neutral": False}),
             )
         )
     db.add_all(rows)
@@ -312,7 +314,8 @@ async def test_33_endpoints_missing_form_provider_429_and_independent_bypass(iso
 async def test_legacy_defaults_removed_and_genuine_zero_preserved(isolated_db, monkeypatch):
     """
     - Missing corners/cards columns MUST reject cleanly (no 5.2, 4.6, 2.1, 2.2 fallback).
-    - Genuine 0.0 corners/cards stats MUST NOT be treated as missing.
+    - Genuine 0.0 league averages are preserved, but do not bypass the requirement
+      for provider-verified event provenance at prediction time.
     - Missing odds MUST reject cleanly on odds-requiring endpoints.
     - team-to-score MUST reject when verified form is unavailable even if LeagueTable.last_5_form is populated.
     """
@@ -352,6 +355,9 @@ async def test_legacy_defaults_removed_and_genuine_zero_preserved(isolated_db, m
         await db.execute(main.LeagueTable.__table__.delete())
         _seed_league_table(db, zero_stats=True)
         await db.commit()
+        table = await main.fetch_league_table(db, "TST_LG")
+        assert table["HomeClub"]["home_corners_avg"] == 0.0
+        assert table["HomeClub"]["home_cards_avg"] == 0.0
 
     _make_client_overrides(isolated_db)
     try:
@@ -361,7 +367,10 @@ async def test_legacy_defaults_removed_and_genuine_zero_preserved(isolated_db, m
                 resp = await ac.post(f"/predict/{slug}", json=payload)
                 assert resp.status_code == 200
                 body = resp.json()
-                assert body.get("status") != "unavailable", f"{slug} rejected genuine 0.0 stat: {body}"
+                assert body.get("status") == "unavailable", f"{slug} accepted unproven event data: {body}"
+                assert body.get("readiness_reason") in {
+                    "MISSING_VERIFIED_CORNERS_EVENTS", "MISSING_VERIFIED_CARD_EVENTS"
+                }
     finally:
         _clear_overrides()
 
@@ -402,6 +411,7 @@ async def test_stale_five_short_circuit_and_diriangen_10169809_regression(isolat
                     home_team_id=hid, home_team=hn, away_team_id=aid, away_team=an,
                     home_score=hs, away_score=as_, status="finished", provider_status="FT",
                     provider="live-football-api", source_classification="provider_verified",
+                        raw_payload=json.dumps({"is_neutral": False}),
                 )
             )
         await db.commit()
@@ -412,6 +422,7 @@ async def test_stale_five_short_circuit_and_diriangen_10169809_regression(isolat
         "home_full_canon": "diriangen", "home_short_canon": "diriangen",
         "away_full_canon": "matagalpa", "away_short_canon": "matagalpa",
         "home_score": 4, "away_score": 0, "status": "finished", "status_display": "FT",
+        "is_neutral": False,
         "kickoff_utc": datetime(2026, 11, 27, 0, 0, tzinfo=timezone.utc),
         "kickoff_utc_iso": "2026-11-27T00:00:00+00:00", "kickoff_wat_iso": "2026-11-27T01:00:00+01:00",
         "date_display": "Nov 27", "competition": "Liga Primera", "country": "Nicaragua", "league_id": "1615",
@@ -599,6 +610,7 @@ async def test_pagination_unlimited_seasons_and_batch_dedup(isolated_db):
     def _mk(fid, dt_s, hid, hname, aid, aname, hs, as_):
         return {
             "id": fid, "date": dt_s, "status": "FT",
+            "is_neutral": False,
             "league": {"id": 1615, "name": "Liga", "country": "Nicaragua"},
             "home": {"id": hid, "name": hname, "score": str(hs)},
             "away": {"id": aid, "name": aname, "score": str(as_)},

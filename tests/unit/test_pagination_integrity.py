@@ -48,7 +48,7 @@ async def test_pagination_limit_clamping():
         r = await client.get("/api/calendar/daily-slate?date=2026-11-17&page=1&limit=1000")
         assert r.status_code == 200
         d = r.json()
-        assert d.get("limit") == 20
+        assert d.get("limit") == 25
         assert d.get("page") == 1
 
 @pytest.mark.asyncio

@@ -505,6 +505,7 @@ async def test_auto_persist_finished_history_and_club_disambiguation(isolated_db
             home_team_id="sv_inter_99", away_team_id="sv_ali_88",
             match_date=base_dt, home_score=0, away_score=2,
             status="finished", provider="live-football-api", source_classification="provider_verified",
+            raw_payload=json.dumps({"is_neutral": False}),
         ),
         HistoricalMatch(
             external_id="hist_it_inter_1", league_id="SA",
@@ -512,6 +513,7 @@ async def test_auto_persist_finished_history_and_club_disambiguation(isolated_db
             home_team_id="it_inter_1", away_team_id="it_bol_2",
             match_date=base_dt + timedelta(hours=1), home_score=3, away_score=0,
             status="finished", provider="live-football-api", source_classification="provider_verified",
+            raw_payload=json.dumps({"is_neutral": False}),
         ),
     ])
     await db.commit()
@@ -559,10 +561,10 @@ async def test_auto_persist_finished_history_and_club_disambiguation(isolated_db
     main._invalidate_history_form_index()
     base_d = datetime(2026, 10, 1, 20, 0)
     db.add_all([
-        HistoricalMatch(external_id="lfa_bra_1", league_id="BSA", home_team="Atlético Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified"),
-        HistoricalMatch(external_id="live_bra_1", league_id="BSA", home_team="Atl. Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified"),  # duplicate signature across feeds must dedup!
-        HistoricalMatch(external_id="lfa_bra_2", league_id="BSA", home_team="Palmeiras", away_team="Atlético Mineiro", match_date=base_d + timedelta(days=10), home_score=1, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified"),
-        HistoricalMatch(external_id="lfa_col_1", league_id="COL", home_team="Independiente Medellín", away_team="Cali", match_date=base_d + timedelta(days=8), home_score=3, away_score=0, status="finished", provider="live-football-api", source_classification="provider_verified"),
+        HistoricalMatch(external_id="lfa_bra_1", league_id="BSA", home_team="Atlético Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="live_bra_1", league_id="BSA", home_team="Atl. Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),  # duplicate signature across feeds must dedup!
+        HistoricalMatch(external_id="lfa_bra_2", league_id="BSA", home_team="Palmeiras", away_team="Atlético Mineiro", match_date=base_d + timedelta(days=10), home_score=1, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="lfa_col_1", league_id="COL", home_team="Independiente Medellín", away_team="Cali", match_date=base_d + timedelta(days=8), home_score=3, away_score=0, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
     ])
     await db.commit()
     main._invalidate_history_form_index()

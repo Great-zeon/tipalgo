@@ -91,10 +91,10 @@ def test_lifecycle_in_play_with_scores_remains_live():
     )
     assert state == "live"
 
-def test_lifecycle_delayed_kickoff():
+def test_lifecycle_past_kickoff_without_provider_update_is_stale():
     """
-    Scheduled kickoff > 4 hours in past with no events or scores transitions to 'delayed',
-    NEVER 'finished'.
+    Scheduled kickoff > 4 hours in past with no events or scores is stale and blocked,
+    NEVER assumed finished or left available as a pre-match opportunity.
     """
     now = datetime(2026, 11, 17, 18, 0, 0, tzinfo=timezone.utc)
     match_start = now - timedelta(hours=5)
@@ -107,7 +107,7 @@ def test_lifecycle_delayed_kickoff():
         away_score=None,
         now_utc=now
     )
-    assert state == "delayed"
+    assert state == "stale"
     assert state != "finished"
 
 def test_lifecycle_postponed_suspended_abandoned():

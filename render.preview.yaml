@@ -1,0 +1,37 @@
+# Separate manual Render Blueprint for a disposable, no-provider preview.
+# Create it as a new service from a dedicated preview branch; never attach it
+# to the existing production service or production environment groups.
+services:
+  - type: web
+    name: sportymill-controlled-preview
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: python3 run.py
+    healthCheckPath: /health
+    autoDeployTrigger: "off"
+    envVars:
+      - key: ENVIRONMENT
+        value: staging
+      - key: PREVIEW_MODE
+        value: "true"
+      - key: DEBUG
+        value: "false"
+      - key: DATABASE_PATH
+        value: /tmp/sportymill-preview.db
+      - key: REGISTRATION_ENABLED
+        value: "false"
+      - key: FOOTBALL_API_KEY
+        value: ""
+      - key: LIVE_FOOTBALL_API_KEY
+        value: ""
+      - key: PAYSTACK_SECRET_KEY
+        value: ""
+      - key: PAYSTACK_PUBLIC_KEY
+        value: ""
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ADMIN_TOKEN
+        generateValue: true
+      - key: TIPALGO_DEFAULT_PASSWORD
+        sync: false

@@ -238,9 +238,9 @@ class TestReadinessGatingAndFallbackRemoval:
                 "away_away": {"retrieval_status": "complete", "error_code": None},
             },
         })
-        assert r_short_genuine["readiness"] == "READY"
-        assert r_short_genuine["eligible_for_prediction"] is True
-        assert r_short_genuine["verified_short_history"] is True
+        assert r_short_genuine["readiness"] == "PARTIAL"
+        assert r_short_genuine["eligible_for_prediction"] is False
+        assert r_short_genuine["verified_short_history"] is False
 
         r_short_error = evaluate_form_readiness({
             "home_form": ["W", "D", "L"],

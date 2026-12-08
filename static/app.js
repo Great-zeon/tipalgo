@@ -30,6 +30,7 @@
   // Global Application State
   const state = {
     token: null,
+    previewMode: false,
     user: {
       username: 'demopro',
       phone_number: '08012345678',
@@ -611,7 +612,38 @@
   }
 
   // App Bootstrap
+  async function initPreviewEnvironment() {
+    try {
+      const response = await fetch('/health', { headers: { Accept: 'application/json' } });
+      if (!response.ok) return;
+      const health = await response.json();
+      if (health.preview_mode !== true) return;
+
+      state.previewMode = true;
+      const banner = document.getElementById('previewEnvironmentBanner');
+      if (banner) banner.hidden = false;
+
+      const checkout = document.getElementById('btnPaystackInitiate');
+      if (checkout) {
+        checkout.disabled = true;
+        checkout.setAttribute('aria-disabled', 'true');
+        checkout.title = 'Payments are disabled in the staging preview.';
+        checkout.innerHTML = '<span>Payments disabled in staging preview</span>';
+      }
+      const paymentStatus = document.getElementById('paystackStatusMsg');
+      if (paymentStatus) {
+        paymentStatus.textContent = 'Staging preview: payment and subscription changes are disabled.';
+        paymentStatus.style.display = 'block';
+      }
+      return true;
+    } catch (error) {
+      console.warn('Preview-mode detection unavailable:', error);
+    }
+    return false;
+  }
+
   async function init() {
+    void initPreviewEnvironment();
     state.calendar.isLoading = true;
     if (typeof renderShimmeringSkeletonCards === 'function') {
       renderShimmeringSkeletonCards();
@@ -3670,13 +3702,16 @@
         <span>Live Football API</span>
       </div>
       ${details.map(d => {
-        const vTag = String(d.venue || '').toLowerCase() === 'away' ? 'A' : 'H';
+        const venue = String(d.venue || '').toLowerCase();
+        const vTag = venue === 'away' ? 'A' : (venue === 'home' ? 'H' : (venue === 'neutral' ? 'N' : '?'));
         const ch = String(d.result || 'D').toUpperCase();
         const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
+        const fullDate = d.kickoff_wat || d.kickoff_utc || d.date_display || '';
+        const evidenceMeta = [fullDate, d.competition, d.provider_competition_id ? `Comp ID ${d.provider_competition_id}` : null, d.country, d.season ? `Season ${d.season}` : null, `Teams ${d.home_team_id || '?'}–${d.away_team_id || '?'}`, `#${String(d.fixture_id || '')}`].filter(Boolean).join(' • ');
         return `
           <div class="em-form-proof-row">
             <span><span class="em-form-pill ${cls}" style="width:15px;height:15px;font-size:0.58rem;margin-right:4px;">${ch}</span>[${vTag}] vs <strong>${esc(d.opponent || 'Opponent')}</strong></span>
-            <span><strong>${esc(d.score || '')}</strong> <span class="em-form-proof-meta">${esc(d.date_display || '')} • ${esc(d.competition || '')} • #${esc(String(d.fixture_id || ''))}</span></span>
+            <span><strong>${esc(d.team_score_display || d.score || '')}</strong> <span class="em-form-proof-meta">${esc(evidenceMeta)}</span></span>
           </div>
         `;
       }).join('')}

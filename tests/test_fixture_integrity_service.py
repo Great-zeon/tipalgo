@@ -141,8 +141,8 @@ def test_midnight_rollover_panama():
     assert record["match_date_wat"] == "2026-11-18"
 
 
-def test_stale_match_past_24h_classified_finished():
-    # Stale match scheduled 30 hours ago with no provider FT update
+def test_stale_match_past_24h_without_score_is_quarantined():
+    # Stale match scheduled 30 hours ago with no provider FT update or score
     stale_fixture = {
         "external_id": "stale_alg_match",
         "home_team": "CR Témouchent",
@@ -154,7 +154,7 @@ def test_stale_match_past_24h_classified_finished():
     now = datetime(2026, 11, 18, 12, 0, tzinfo=UTC)
     verdict, record, _ = validate_and_normalize_fixture(stale_fixture, now=now)
     assert verdict == VerificationStatus.VERIFIED
-    assert record["status"] == FixtureLifecycleStatus.FINISHED.value
+    assert record["status"] == FixtureLifecycleStatus.STALE.value
 
 
 def test_audit_logging_of_rejected_fixtures():

@@ -95,9 +95,9 @@ def test_form_score_and_streak_math():
     assert compute_form_score("LLLLL") == 0.05  # Clamped minimum
     # Neutral draws
     assert math.isclose(compute_form_score("DDDDD"), 0.50, abs_tol=1e-5)
-    # Empty or short string default
+    # Empty input defaults to neutral; a single W uses sample-size shrinkage.
     assert compute_form_score("") == 0.50
-    assert compute_form_score("W") == 0.50
+    assert math.isclose(compute_form_score("W"), 0.60, abs_tol=1e-5)
     
     # Streaks
     assert compute_streak("WWWDW") == 3

@@ -1,5 +1,6 @@
 import pytest
 import asyncio
+import os
 from unittest.mock import patch, MagicMock
 from football_ingestion import FootballDataService
 
@@ -72,8 +73,10 @@ async def test_api_service_server_error_500():
 
 @pytest.mark.asyncio
 async def test_live_api_connectivity():
-    """Verify live API-Sports connectivity with active credentials."""
+    """Run live provider checks only after an explicit opt-in."""
     service = FootballDataService()
+    if os.getenv("SPORTYMILL_RUN_LIVE_PROVIDER_TESTS") != "1":
+        pytest.skip("Set SPORTYMILL_RUN_LIVE_PROVIDER_TESTS=1 to authorize live provider calls")
     if not service.is_configured:
         pytest.skip("FOOTBALL_API_KEY not configured in environment")
     
