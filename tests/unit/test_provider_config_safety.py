@@ -30,10 +30,39 @@ def test_missing_provider_key_does_not_enable_embedded_fallback(tmp_path):
     assert result.stdout.strip().endswith("unconfigured")
 
 
-def test_live_football_key_alias_is_used_for_fixture_and_history_clients(tmp_path):
+def test_established_football_key_wins_over_alias_for_fixture_and_history_clients(tmp_path):
     env = os.environ.copy()
     env["FOOTBALL_API_BASE"] = "https://live-football-api.com/api/v1"
-    env["FOOTBALL_API_KEY"] = "legacy_wrong_test_key"
+    env["FOOTBALL_API_KEY"] = "established_provider_key_123456"
+    env["LIVE_FOOTBALL_API_KEY"] = "other_alias_key_654321"
+    env["DATABASE_PATH"] = str(tmp_path / "isolated.sqlite3")
+    env["PYTHONDONTWRITEBYTECODE"] = "1"
+    result = subprocess.run(
+        [
+            sys.executable,
+            "-c",
+            "import main; from football_ingestion import FootballDataService; "
+            "from team_form_integrity_service import LiveFootballHistoryClient; "
+            "assert main.config.FOOTBALL_API_KEY == 'established_provider_key_123456'; "
+            "assert FootballDataService().api_key == 'established_provider_key_123456'; "
+            "assert LiveFootballHistoryClient().api_key == 'established_provider_key_123456'; "
+            "print('established key priority preserved')",
+        ],
+        cwd=ROOT,
+        env=env,
+        text=True,
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert result.stdout.strip().endswith("established key priority preserved")
+
+
+def test_live_football_key_alias_is_fallback_when_established_key_is_missing(tmp_path):
+    env = os.environ.copy()
+    env["FOOTBALL_API_BASE"] = "https://live-football-api.com/api/v1"
+    env["FOOTBALL_API_KEY"] = ""
     env["LIVE_FOOTBALL_API_KEY"] = "provider_specific_test_key_123456"
     env["DATABASE_PATH"] = str(tmp_path / "isolated.sqlite3")
     env["PYTHONDONTWRITEBYTECODE"] = "1"
@@ -46,7 +75,7 @@ def test_live_football_key_alias_is_used_for_fixture_and_history_clients(tmp_pat
             "assert main.config.FOOTBALL_API_KEY == 'provider_specific_test_key_123456'; "
             "assert FootballDataService().api_key == 'provider_specific_test_key_123456'; "
             "assert LiveFootballHistoryClient().api_key == 'provider_specific_test_key_123456'; "
-            "print('provider-specific key selected')",
+            "print('alias fallback selected')",
         ],
         cwd=ROOT,
         env=env,
@@ -56,7 +85,7 @@ def test_live_football_key_alias_is_used_for_fixture_and_history_clients(tmp_pat
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip().endswith("provider-specific key selected")
+    assert result.stdout.strip().endswith("alias fallback selected")
 
 
 def test_live_football_key_is_not_used_for_api_sports(tmp_path):

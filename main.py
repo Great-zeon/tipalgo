@@ -146,13 +146,13 @@ class Config:
     MAX_SYSTEM_DEVICES = int(os.getenv("MAX_SYSTEM_DEVICES", "5"))
     REGISTRATION_ENABLED = os.getenv("REGISTRATION_ENABLED", "false").lower() == "true"
     FOOTBALL_API_BASE = os.getenv("FOOTBALL_API_BASE", "https://live-football-api.com/api/v1").strip()
-    # Prefer the provider-specific key when this service is configured for Live
-    # Football API. Keep FOOTBALL_API_KEY as the backwards-compatible fallback.
+    # Preserve the established FOOTBALL_API_KEY priority. The provider-specific
+    # name is an alias fallback so it cannot silently replace the production key.
     _provider_base_lower = FOOTBALL_API_BASE.lower()
     if "live-football-api.com" in _provider_base_lower:
         FOOTBALL_API_KEY = (
-            os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
-            or os.getenv("FOOTBALL_API_KEY", "").strip()
+            os.getenv("FOOTBALL_API_KEY", "").strip()
+            or os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
         )
     else:
         FOOTBALL_API_KEY = os.getenv("FOOTBALL_API_KEY", "").strip()

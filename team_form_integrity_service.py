@@ -122,7 +122,14 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
     History uses the same explicitly configured LFA credential as the fixture service,
     but must not send an API-Sports key to the LFA host. Missing credentials stay empty.
     """
-    candidates = [explicit_key, os.getenv("LIVE_FOOTBALL_API_KEY")]
+    raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
+    # Preserve the established app key first. The provider-specific name is an
+    # alias fallback; preferring it can silently swap a working production key.
+    candidates = [explicit_key]
+    if "api-sports.io" not in raw_base:
+        candidates.extend((os.getenv("FOOTBALL_API_KEY"), os.getenv("LIVE_FOOTBALL_API_KEY")))
+    else:
+        candidates.append(os.getenv("LIVE_FOOTBALL_API_KEY"))
     for cand in candidates:
         val = str(cand or "").strip()
         if val and len(val) >= 16:
@@ -145,7 +152,6 @@ def resolve_lfa_api_key(explicit_key: Optional[str] = None) -> str:
         logger.debug("Could not resolve shared football provider credentials: %s", exc)
 
     # Standalone client use (for example an offline maintenance command).
-    raw_base = str(os.getenv("FOOTBALL_API_BASE") or DEFAULT_LFA_BASE).lower()
     if "api-sports.io" not in raw_base:
         val = str(os.getenv("FOOTBALL_API_KEY") or "").strip()
         if val and len(val) >= 16:

@@ -1,6 +1,6 @@
 # SportyMill Controlled Preview Deployment Readiness
 
-**Status:** Pushed to `main` and confirmed running on the existing production app; isolated preview **not deployed**  
+**Status:** Fix `f66f65d` pushed to `main`; production serves corrected access-denied state; isolated preview **not deployed**  
 **Audit time:** 2026-12-08 18:30 Africa/Lagos  
 **Production release status:** Not approved  
 **Production app code:** Updated through `main` at the user's request. Production DB, DNS, and Render settings were not changed.
@@ -20,7 +20,7 @@
   - `tests/integration/test_football_api.py`, `tests/test_audit_pipeline_regressions.py`, `tests/test_fixture_integrity_service.py`, `tests/test_phase1_phase2_integrity_and_migrations.py`, `tests/test_prediction_readiness_and_recency.py`, `tests/test_team_form_integrity_engine.py`, `tests/unit/test_fixture_lifecycle.py`, `tests/unit/test_model_math.py`, `tests/unit/test_pagination_integrity.py`, `tests/unit/test_preview_safety.py`, `tests/unit/test_provider_config_safety.py`
   - `SPORTYMILL_FIXTURE_VERIFICATION_REPORT.md`, `SPORTYMILL_FULL_REGRESSION_STABILIZATION_REPORT.md`, `SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md`, `SPORTYMILL_RELEASE_READINESS_REPORT.md`, `SPORTYMILL_STAGING_PROVIDER_VERIFICATION.md`, `SPORTYMILL_PREVIEW_DEPLOYMENT_READINESS.md`, `SPORTYMILL_NEXT_TOOL_HANDOFF.md`, `render.preview.yaml`
 
-The commit was pushed to `origin/main` at the user's explicit request. No merge was performed. This updated the existing production app, confirmed via its public health endpoint.
+Commit `f66f65d` was pushed to `origin/main` at the user's explicit request. The production health endpoint confirms the deployed revision. Provider account shows 43,407 credits remaining; one refresh returned generic access denied. The user-visible issue is corrected after a hard reload, but valid provider access remains blocked pending inspection of the correct Render service configuration.
 
 ## 3. Hosting environment
 
@@ -59,12 +59,12 @@ The [historical accuracy report](SPORTYMILL_HISTORICAL_FORM_ACCURACY_REPORT.md) 
 
 ## 9. Failed and pending checks
 
-- Hosting/account access: no Render dashboard session or deployment connector. GitHub CLI's stored token is invalid, but escalated Git push succeeded.
+- Hosting/account access: Render login worked, but the accessible workspace contains only an unrelated `sureplugs` service; SportyMill's Render service/config is not accessible in that workspace. GitHub CLI token is invalid, though escalated Git push succeeded.
 - Preview branch: local branch `codex/sportymill-preview-handoff` is at `eb6ada0`, now also on `origin/main`. The configured preview service remains unlinked and undeployed.
 - Preview Blueprint: validated locally, not linked/synced in Render.
 - Preview credentials/login: not configured.
 - Remote feature, responsiveness, console, logs, network, and isolation checks: not run.
-- No isolated preview URL exists. The production deployment serves commit `eb6ada0` at `https://sporty-cn2q.onrender.com`.
+- No isolated preview URL exists. Production at `https://sporty-cn2q.onrender.com` serves `f66f65d`; its calendar now reports access denied accurately but still cannot fetch fixtures.
 
 ## 10. Steps required to produce the preview
 

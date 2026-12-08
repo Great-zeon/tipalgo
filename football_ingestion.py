@@ -35,8 +35,8 @@ def _configured_api_key(base_url: str) -> str:
     """Resolve the key for the selected provider without crossing credentials."""
     if "live-football-api.com" in str(base_url or "").lower():
         return (
-            os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
-            or os.getenv("FOOTBALL_API_KEY", "").strip()
+            os.getenv("FOOTBALL_API_KEY", "").strip()
+            or os.getenv("LIVE_FOOTBALL_API_KEY", "").strip()
         )
     return os.getenv("FOOTBALL_API_KEY", "").strip()
 

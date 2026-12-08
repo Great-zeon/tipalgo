@@ -12,14 +12,19 @@
 - A read-only `GET /health` to `https://sporty-cn2q.onrender.com/health` returned HTTP 200 and `commit=eb6ada0`, confirming the existing Render service is running that revision.
 - Health reports `environment=production`, `preview_mode=false`, `payments_enabled=true`. This updated the existing production app; it did not create the separate preview service below. Do not call this a staging deployment.
 
-## Latest production error fix (not yet pushed)
+## Latest production error fix and live verification
 
 - The production screen showed `Live Football API Credits Exhausted`, but the provider's generic 403 body says only: “Possible reasons: Invalid key, insufficient credits, daily limit exceeded, or inactive account.” That is ambiguous, so it must not be classified as exhausted credits.
 - Added `provider_errors.py` to classify only explicit zero-credit responses as `INSUFFICIENT_CREDITS`; generic 403s are now `PROVIDER_ACCESS_DENIED`, explicit 401s are auth failures, and 429s are rate limits.
 - Fixed key resolution: when the configured host is Live Football API, `LIVE_FOOTBALL_API_KEY` is selected first, with `FOOTBALL_API_KEY` retained as backwards-compatible fallback. API-Sports continues to use only `FOOTBALL_API_KEY`.
 - Targeted verification after this change: **6 passed** (`tests/unit/test_provider_config_safety.py`, ambiguous 403 fixture test, history provider error test). No real provider request was made and no credits were consumed.
 - A broader API-only test invocation had five unrelated failures because the ad hoc SQLite DB did not have the full schema. Do not classify those as code regressions; rerun using the project's proper isolated test DB setup if broad integration verification is needed.
-- These latest fixes are currently local and have not yet been committed or pushed. Next tool should commit them, push `HEAD:main` at the user's explicit request, and verify `/health` reports the new commit. Then check the user-visible calendar status (it should say provider access denied until provider confirms the actual cause).
+- Fix commit `f66f65d` is pushed to `origin/main`; production `/health` confirms `commit=f66f65d`.
+- One live refresh of `/api/calendar/daily-slate?date=2026-12-08&refresh=true` returned `PROVIDER_ACCESS_DENIED` with the message “Credits are not confirmed exhausted.” The calendar therefore correctly reports an access denial, but fixtures remain unavailable.
+- A hard browser refresh switched the UI from the stale “Credits Exhausted” state to “Live Football Provider Access Denied.” The screenshot was stale frontend state; deployed JS contained the corrected label.
+- Read-only Live Football API dashboard inspection showed **43,407 credits remaining**. This confirms the old exhaustion message was wrong. Provider calls logged on the account while making one live refresh; no additional live calls should be made casually.
+- Render dashboard login succeeded, but the accessible workspace listed only an unrelated `sureplugs` Node service and no SportyMill service. Do not change it. The correct Render account/workspace/service still needs to be located to inspect its environment variables.
+- Regression root cause identified in this follow-up: the key-precedence change itself could shadow the established `FOOTBALL_API_KEY` with `LIVE_FOOTBALL_API_KEY` in both fixture and history clients. Restored the original key as primary and retained the alias only as fallback. Targeted tests verify this precedence without a provider request. Fix is being committed/pushed now. Do not make another live provider request until after deployment and user-visible status is checked; preserve credits.
 
 ## Implemented in this worktree
 
