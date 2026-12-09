@@ -289,6 +289,36 @@ async def test_lfa_time_only_2300_fixture_uses_query_lagos_date_not_next_day(mon
 
 
 @pytest.mark.asyncio
+async def test_ineligible_youth_card_keeps_provider_team_ids_for_history(isolated_db):
+    """Youth fixtures stay prediction-ineligible while history uses exact IDs."""
+    db, _, _ = isolated_db
+    fixture = LiveFixtureItem(
+        {
+            "id": "8434879",
+            "home": {"id": "138058", "name": "Kairat U19", "score": "1"},
+            "away": {"id": "71483", "name": "H. Kralove U19", "score": "0"},
+            "kickoff": "09:00",
+            "league": {"id": "7976", "name": "UEFA Youth League", "country": "Europe"},
+            "status": {"status": "finished", "display": "FT", "state": "postGame"},
+        },
+        provider="live-football-api",
+        fallback_date="2026-12-09",
+    )
+
+    cards, _ = await format_fixture_cards_helper(
+        [fixture], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False
+    )
+
+    assert len(cards) == 1
+    card = cards[0]
+    assert card["home_team_id"] == "138058"
+    assert card["away_team_id"] == "71483"
+    assert card["provider_competition_id"] == "7976"
+    assert card["prediction_eligible"] is False
+    assert card["odds_status"] == "exhibition_no_tips"
+
+
+@pytest.mark.asyncio
 async def test_independent_general_home_away_form_never_duplicated(isolated_db):
     db, _, _ = isolated_db
     item = LiveFixtureItem(

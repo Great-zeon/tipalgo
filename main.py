@@ -8369,6 +8369,15 @@ async def format_fixture_cards_helper(
                 "odds_status": "exhibition_no_tips",
                 "home_team": m.home_team,
                 "away_team": raw_away_name or m.away_team,
+                # Keep exact provider identity on informational/ineligible
+                # cards too. The browser hydrates real form independently of
+                # prediction eligibility and must not fall back to fuzzy club
+                # name searches for youth, cup, women's, or reserve fixtures.
+                "home_team_id": m.home_team_id,
+                "away_team_id": m.away_team_id,
+                "provider_competition_id": getattr(m, "provider_competition_id", None),
+                "provider": getattr(m, "provider", "live-football-api"),
+                "source_classification": getattr(m, "source_classification", "provider_verified"),
                 "home_prob_pct": 0,
                 "away_prob_pct": 0,
                 "home_logo": getattr(m, "home_logo", None),
