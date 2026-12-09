@@ -260,6 +260,38 @@ def test_venue_listed_display_is_separate_from_prediction_verified_form():
     assert evaluate_form_readiness(bundle)["readiness"] != "READY"
 
 
+def test_complete_provider_listed_home_away_form_can_satisfy_role_readiness():
+    from team_form_integrity_service import evaluate_form_readiness
+
+    readiness = evaluate_form_readiness({
+        "home_form": ["W", "D", "W", "L", "W"],
+        "home_venue_form": [],
+        "home_venue_listed_form": ["W", "W", "D", "W", "W"],
+        "home_venue_scope_verified": False,
+        "away_form": ["L", "D", "W", "L", "D"],
+        "away_venue_form": [],
+        "away_venue_listed_form": ["L", "L", "D", "L", "W"],
+        "away_venue_scope_verified": False,
+    })
+    assert readiness["readiness"] == "READY"
+    assert readiness["eligible_for_prediction"] is True
+    assert readiness["venue_scope_verified"] == {"home_home": False, "away_away": False}
+    assert readiness["venue_role_form_basis"] == {
+        "home_home": "provider_listed_home", "away_away": "provider_listed_away"
+    }
+
+
+def test_youth_team_history_can_be_verified_without_making_youth_predictions_eligible():
+    raw = _lfa_match(
+        "youth-history-1", "2026-11-21T22:30:00Z", "Kairat U19", "H. Kralove U19", 1, 0,
+        home_id="138058", away_id="71483", comp="UEFA Youth League", league_id="7976",
+    )
+    normalized = validate_provider_historical_fixture(raw)
+    assert normalized is not None
+    assert normalized["home_team_id"] == "138058"
+    assert normalized["away_team_id"] == "71483"
+
+
 # ==============================================================================
 # C. Boundary, Exclusions, Timezone & Mixed Competitions
 # ==============================================================================
@@ -737,6 +769,58 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
     assert cards[0]["is_banker_80"] is False
     assert cards[0]["top_prob"] is None
     assert cards[0]["tips"] == []
+
+
+@pytest.mark.asyncio
+async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(async_db):
+    """General reference prices support a model pick; they are never bookmaker quotes."""
+    target = datetime(2026, 12, 20, 15, 0, tzinfo=timezone.utc)
+    async_db.add_all([
+        LeagueTable(league_id="TST_PRICELESS", team_name="Home Alpha", position=2, played=10,
+                    wins=7, draws=2, losses=1, goals_for=20, goals_against=7,
+                    goal_difference=13, points=23, last_5_form=""),
+        LeagueTable(league_id="TST_PRICELESS", team_name="Away Beta", position=8, played=10,
+                    wins=4, draws=3, losses=3, goals_for=14, goals_against=12,
+                    goal_difference=2, points=15, last_5_form=""),
+    ])
+    for i in range(5):
+        async_db.add(HistoricalMatch(
+            external_id=f"ha{i}", league_id="TST_PRICELESS", home_team="Home Alpha",
+            away_team=f"Home Opponent {i}", home_team_id="91001", away_team_id=str(92000 + i),
+            home_score=2 if i % 2 == 0 else 1, away_score=0, match_date=datetime(2026, 11, 1 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            raw_payload=json.dumps({"is_neutral": False}),
+        ))
+        async_db.add(HistoricalMatch(
+            external_id=f"ab{i}", league_id="TST_PRICELESS", home_team=f"Away Opponent {i}",
+            away_team="Away Beta", home_team_id=str(93000 + i), away_team_id="91002",
+            home_score=0, away_score=1 if i % 2 == 0 else 0, match_date=datetime(2026, 11, 11 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            raw_payload=json.dumps({"is_neutral": False}),
+        ))
+    await async_db.commit()
+
+    fixture = SimpleNamespace(
+        id=101, external_id="991001", league_id="TST_PRICELESS", provider_competition_id="comp-price-less",
+        home_team="Home Alpha", away_team="Away Beta", home_team_id="91001", away_team_id="91002",
+        home_score=None, away_score=None, status="scheduled", provider_status="NS",
+        provider_display_status="NS", source_classification="provider_verified", provider="live-football-api",
+        match_date=datetime(2026, 12, 20, 15), home_odds=None, draw_odds=None, away_odds=None,
+        home_logo=None, away_logo=None, raw_payload={"league": {"name": "Test League", "country": "Testland"}},
+        odds_source="unavailable", provider_updated_at=None, synced_at=None,
+    )
+    cards, _ = await format_fixture_cards_helper(
+        [fixture], async_db, PredictorService(), "all", allow_live_form_fetch=False,
+    )
+    assert len(cards) == 1
+    card = cards[0]
+    assert card["form_readiness"]["readiness"] == "READY"
+    assert card["prediction_status"] == "READY"
+    assert card["top_tip"]["odds_type"] == "estimated_reference"
+    assert card["odds_status"] == "estimated_reference"
+    assert card["odds_provider"] is None
+    assert card["bookmaker_odds"]["home"] is None
+    assert card["top_tip"]["odds"] > 1
 
 
 @pytest.mark.asyncio

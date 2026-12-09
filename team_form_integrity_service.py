@@ -284,7 +284,7 @@ def parse_score_pair(home_score_raw: Any, away_score_raw: Any = None, score_str:
 def validate_provider_historical_fixture(
     raw: Dict[str, Any],
     *,
-    allow_youth: bool = False,
+    allow_youth: bool = True,
 ) -> Optional[Dict[str, Any]]:
     """
     Validate and normalize a historical fixture into canonical Live Football API schema.
@@ -545,6 +545,13 @@ def compute_independent_team_form(
             league_id=league_id,
         )
         if side is None:
+            continue
+        # Provider IDs are authoritative only while their age-grade identity agrees
+        # with the requested team. This prevents a stale/mis-mapped senior ID from
+        # importing U19/U20 results, while still allowing youth teams to display
+        # their own verified historical fixtures.
+        matched_team_name = rec.get("home_team") if side else rec.get("away_team")
+        if bool(_NON_SENIOR_RE.search(str(team_name or ""))) != bool(_NON_SENIOR_RE.search(str(matched_team_name or ""))):
             continue
         # Home/away side ordering is not proof of the actual venue (neutral-ground
         # finals exist). Only explicitly non-neutral records support venue form.
@@ -2433,10 +2440,10 @@ class TeamFormIntegrityEngine:
                         persist_to_db=False,
                         require_venue_coverage=True,
                         required_venues=set(spec.get("required_venues") or {"home", "away"}),
-                        # The calendar only needs the target team's nominal
-                        # match side. Two earlier seasons bound credit use and
-                        # latency; incomplete samples remain prediction-ineligible.
-                        max_extra_seasons=2,
+                        # Stop as soon as the overall and provider-listed role
+                        # samples reach five. Continue through older seasons
+                        # only when the provider's current seasons are sparse.
+                        max_extra_seasons=None,
                     )
                     return mk, recs, err
 
@@ -2642,15 +2649,20 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
     """
     Central form-readiness validation layer for the prediction engine.
     Classifies fixture form completeness into:
-    - READY: all 4 datasets (home_overall, home_home, away_overall, away_away) have 5/5 verified matches.
+    - READY: both teams have 5/5 overall matches and 5/5 provider-listed matches
+      in their applicable home/away role. Venue-neutral status remains separate.
     - PARTIAL: at least one dataset has fewer than 5 verified matches, including genuine short history.
     - UNAVAILABLE: a team's overall history is empty, or history is stale-unconfirmed.
     """
     bundle = form_bundle or {}
     h_gen = len(bundle.get("home_form") or [])
-    h_hm = len(bundle.get("home_venue_form") or [])
+    h_hm_strict = len(bundle.get("home_venue_form") or [])
+    h_hm_listed = len(bundle.get("home_venue_listed_form") or [])
+    h_hm = h_hm_strict if h_hm_strict >= 5 else h_hm_listed
     a_gen = len(bundle.get("away_form") or [])
-    a_aw = len(bundle.get("away_venue_form") or [])
+    a_aw_strict = len(bundle.get("away_venue_form") or [])
+    a_aw_listed = len(bundle.get("away_venue_listed_form") or [])
+    a_aw = a_aw_strict if a_aw_strict >= 5 else a_aw_listed
     comp = bundle.get("form_completeness") or {}
 
     missing_inputs: List[str] = []
@@ -2704,6 +2716,14 @@ def evaluate_form_readiness(form_bundle: Optional[Dict[str, Any]]) -> Dict[str, 
             "home_home": h_hm,
             "away_overall": a_gen,
             "away_away": a_aw,
+        },
+        "venue_scope_verified": {
+            "home_home": bool(bundle.get("home_venue_scope_verified")),
+            "away_away": bool(bundle.get("away_venue_scope_verified")),
+        },
+        "venue_role_form_basis": {
+            "home_home": "verified_venue" if h_hm_strict >= 5 else ("provider_listed_home" if h_hm_listed >= 5 else "incomplete"),
+            "away_away": "verified_venue" if a_aw_strict >= 5 else ("provider_listed_away" if a_aw_listed >= 5 else "incomplete"),
         },
         "provider_error_code": bundle.get("form_error_code") or (next(iter(provider_errors.values()), None)),
     }

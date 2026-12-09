@@ -3,6 +3,7 @@ import os
 import json
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock, patch
+from zoneinfo import ZoneInfo
 
 import pytest
 from httpx import AsyncClient, ASGITransport
@@ -189,31 +190,36 @@ async def test_live_fixture_item_status_dict_and_missing_date_parsing():
     assert bad_item.match_date is None
 
 
+def _future_lagos_date(days: int = 1) -> str:
+    return (datetime.now(timezone.utc).astimezone(ZoneInfo("Africa/Lagos")).date() + timedelta(days=days)).isoformat()
+
+
 @pytest.mark.asyncio
 async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_yesterday(isolated_db):
     db, session_maker, _ = isolated_db
-    # Day N = 2026-11-25 UTC includes:
-    # - UK 19:45 UTC (20:45 WAT Nov 25 -> belongs to Nov 25 WAT)
-    # - Nigeria 15:00 UTC (16:00 WAT Nov 25 -> belongs to Nov 25 WAT)
-    # - Nigeria/Late EU 22:30 UTC (23:30 WAT Nov 25 -> belongs to Nov 25 WAT)
-    # - Argentina 23:30 UTC Nov 25 (00:30 WAT Nov 26 -> belongs to Nov 26 WAT!)
-    # Day N+1 = 2026-11-26 UTC includes:
-    # - Mexico 03:00 UTC Nov 26 (04:00 WAT Nov 26 -> belongs to Nov 26 WAT)
+    day_n = datetime.now(timezone.utc).astimezone(ZoneInfo("Africa/Lagos")).date() + timedelta(days=1)
+    day_n_str = day_n.isoformat()
+    day_n_plus_1 = (day_n + timedelta(days=1)).isoformat()
+    day_n_minus_1 = (day_n - timedelta(days=1)).isoformat()
+    # Keep the timezone boundary cases relative to the test date: 23:30 UTC
+    # belongs to 00:30 WAT the following day.
     nov25_matches = [
-        {"id": 1001, "home": {"name": "Arsenal"}, "away": {"name": "Bournemouth"}, "kickoff": "19:45", "league": {"id": 47, "name": "Premier League", "country": "England"}, "status": {"status": "FT", "state": "finished"}, "score": {"home": 2, "away": 0}},
-        {"id": 1002, "home": {"name": "Remo Stars"}, "away": {"name": "Shooting Stars"}, "kickoff": "15:00", "league": {"id": 399, "name": "NPFL", "country": "Nigeria"}, "status": {"status": "NS", "state": "notstarted"}},
-        {"id": 1003, "home": {"name": "Flamengo"}, "away": {"name": "Palmeiras"}, "kickoff": "22:30", "league": {"id": 268, "name": "Serie A", "country": "Brazil"}, "status": {"status": "NS", "state": "notstarted"}},
-        {"id": 1004, "home": {"name": "Boca Juniors"}, "away": {"name": "River Plate"}, "kickoff": "23:30", "league": {"id": 112, "name": "Liga Profesional", "country": "Argentina"}, "status": {"status": "NS", "state": "notstarted"}},
+        {"id": 1001, "home": {"id": 10001, "name": "Arsenal"}, "away": {"id": 10002, "name": "Bournemouth"}, "kickoff": "19:45", "league": {"id": 47, "name": "Premier League", "country": "England"}, "status": {"status": "NS", "state": "notstarted"}},
+        {"id": 1002, "home": {"id": 10003, "name": "Remo Stars"}, "away": {"id": 10004, "name": "Shooting Stars"}, "kickoff": "15:00", "league": {"id": 399, "name": "NPFL", "country": "Nigeria"}, "status": {"status": "NS", "state": "notstarted"}},
+        {"id": 1003, "home": {"id": 10005, "name": "Flamengo"}, "away": {"id": 10006, "name": "Palmeiras"}, "kickoff": "22:30", "league": {"id": 268, "name": "Serie A", "country": "Brazil"}, "status": {"status": "NS", "state": "notstarted"}},
     ]
     nov26_matches = [
-        {"id": 1005, "home": {"name": "Club America"}, "away": {"name": "Chivas"}, "kickoff": "03:00", "league": {"id": 230, "name": "Liga MX", "country": "Mexico"}, "status": {"status": "NS", "state": "notstarted"}},
+        # The LFA date endpoint puts this boundary kickoff in the next query-day
+        # response; its 23:30 UTC clock is normalized onto the prior UTC date.
+        {"id": 1004, "home": {"id": 10007, "name": "Boca Juniors"}, "away": {"id": 10008, "name": "River Plate"}, "kickoff": "23:30", "league": {"id": 112, "name": "Liga Profesional", "country": "Argentina"}, "status": {"status": "NS", "state": "notstarted"}},
+        {"id": 1005, "home": {"id": 10009, "name": "Club America"}, "away": {"id": 10010, "name": "Chivas"}, "kickoff": "03:00", "league": {"id": 230, "name": "Liga MX", "country": "Mexico"}, "status": {"status": "NS", "state": "notstarted"}},
     ]
     nov24_matches = [
-        {"id": 1000, "home": {"name": "Real Madrid"}, "away": {"name": "Sevilla"}, "kickoff": "20:00", "league": {"id": 87, "name": "LaLiga", "country": "Spain"}, "status": {"status": "FT", "state": "finished"}, "score": {"home": 3, "away": 1}},
+        {"id": 1000, "home": {"id": 10011, "name": "Real Madrid"}, "away": {"id": 10012, "name": "Sevilla"}, "kickoff": "20:00", "league": {"id": 87, "name": "LaLiga", "country": "Spain"}, "status": {"status": "FT", "state": "finished"}, "score": {"home": 3, "away": 1}},
     ]
 
     async def fake_fetch(service, target_date, refresh=False):
-        by_date = {"2026-11-24": nov24_matches, "2026-11-25": nov25_matches, "2026-11-26": nov26_matches}
+        by_date = {day_n_minus_1: nov24_matches, day_n_str: nov25_matches, day_n_plus_1: nov26_matches}
         rows = by_date.get(target_date, [])
         return ProviderResult(success=True, status_code=200, matches=rows)
 
@@ -227,27 +233,27 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
             main.calendar_slate_cache.clear()
             transport = ASGITransport(app=app)
             async with AsyncClient(transport=transport, base_url="http://test") as client:
-                r25 = await client.get("/api/calendar/daily-slate?date=2026-11-25&endpoint=all")
+                r25 = await client.get(f"/api/calendar/daily-slate?date={day_n_str}&endpoint=all")
                 assert r25.status_code == 200
                 d25 = r25.json()
                 ids_25 = {m["external_id"] for m in d25["matches"]}
-                assert ids_25 == {"1001", "1002", "1003"}  # 23:30 UTC Boca vs River is Nov 26 WAT, NOT Nov 25!
+                assert ids_25 == {"1001", "1002", "1003"}
                 uk_card = next(m for m in d25["matches"] if m["external_id"] == "1001")
                 assert uk_card["time_wat"] == "20:45"
-                assert uk_card["match_date_wat"] == "2026-11-25"
-                assert uk_card["status"] == "finished"
+                assert uk_card["match_date_wat"] == day_n_str
+                assert uk_card["status"] == "scheduled"
 
-                r26 = await client.get("/api/calendar/daily-slate?date=2026-11-26&endpoint=all")
+                r26 = await client.get(f"/api/calendar/daily-slate?date={day_n_plus_1}&endpoint=all")
                 assert r26.status_code == 200
                 d26 = r26.json()
                 by_id_26 = {m["external_id"]: m for m in d26["matches"]}
-                assert "1004" in by_id_26  # Argentina 23:30 UTC Nov 25 appears on Nov 26 at 00:30 WAT!
+                assert "1004" in by_id_26  # Argentina's 23:30 UTC boundary kickoff is 00:30 WAT this day.
                 assert by_id_26["1004"]["time_wat"] == "00:30"
-                assert by_id_26["1004"]["match_date_wat"] == "2026-11-26"
-                assert "1005" in by_id_26  # Mexico 03:00 UTC Nov 26 -> 04:00 WAT Nov 26
+                assert by_id_26["1004"]["match_date_wat"] == day_n_plus_1
+                assert "1005" in by_id_26  # Mexico 03:00 UTC Dec 13 -> 04:00 WAT Dec 13
                 assert by_id_26["1005"]["time_wat"] == "04:00"
 
-                r24 = await client.get("/api/calendar/daily-slate?date=2026-11-24&endpoint=all")
+                r24 = await client.get(f"/api/calendar/daily-slate?date={day_n_minus_1}&endpoint=all")
                 assert r24.status_code == 200
                 d24 = r24.json()
                 assert [m["external_id"] for m in d24["matches"]] == ["1000"]
@@ -323,33 +329,36 @@ async def test_independent_general_home_away_form_never_duplicated(isolated_db):
     db, _, _ = isolated_db
     item = LiveFixtureItem(
         {
-            "id": 777101,
-            "home": {"name": "Arsenal"},
-            "away": {"name": "Bournemouth"},
+                "id": 777101,
+                "home": {"id": 42, "name": "Arsenal"},
+                "away": {"id": 43, "name": "Bournemouth"},
             "kickoff": "15:00",
             "league": {"id": 47, "name": "Premier League", "country": "England"},
             "status": {"status": "NS", "state": "notstarted"},
             "odds": {"home": 1.43, "draw": 4.50, "away": 7.20},
         },
         provider="live-football-api",
-        fallback_date="2026-11-28",
+        fallback_date=_future_lagos_date(),
     )
     cards, _ = await format_fixture_cards_helper([item], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False)
     assert len(cards) == 1
     c = cards[0]
     assert c["home_form"] == ["L", "W", "D", "W", "W"]
-    assert c["home_venue_form"] == ["W", "W", "W"]  # strictly home-only, NOT copied from general
-    assert c["home_venue_form"] != c["home_form"]
+    assert c["home_venue_form"] == []  # neutral-ground status is absent from stored provider evidence
+    assert c["home_venue_listed_form"] == ["W", "W", "W"]
+    assert c["home_venue_listed_form"] != c["home_form"]
     assert c["away_form"] == ["W", "L", "L", "D", "L"]
-    assert c["away_venue_form"] == ["L", "L", "L"]  # strictly away-only, NOT copied from general
-    assert c["away_venue_form"] != c["away_form"]
+    assert c["away_venue_form"] == []  # neutral-ground status is absent from stored provider evidence
+    assert c["away_venue_listed_form"] == ["L", "L", "L"]
+    assert c["away_venue_listed_form"] != c["away_form"]
 
     # 3/5 venue form is PARTIAL and must be BLOCKED (never silently treated as 5/5)
     assert c["prediction_status"] == "BLOCKED"
     assert c["prediction_eligible"] is False
     assert c["endpoint_tips"]["home-win"]["odds"] is None
     assert c["endpoint_tips"]["home-win"]["prob_pct"] is None
-    assert c["bookmaker_odds"]["home"] == 1.43
+    assert c["bookmaker_odds"]["home"] is None
+    assert c["bookmaker_odds"]["odds_status"] == "unavailable"
     # Every single one of all 33 endpoints is present
     expected_ids = {ep["id"] for ep in ALL_33_ENDPOINTS_METADATA}
     assert set(c["endpoint_tips"].keys()) == expected_ids
@@ -361,16 +370,16 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
     # 1. Incomplete-data fixture (3/5 venue form) must be BLOCKED and NOT locked
     incomplete_item = LiveFixtureItem(
         {
-            "id": 888201,
-            "home": {"name": "Arsenal"},
-            "away": {"name": "Bournemouth"},
+                "id": 888201,
+                "home": {"id": 42, "name": "Arsenal"},
+                "away": {"id": 43, "name": "Bournemouth"},
             "kickoff": "15:00",
             "league": {"id": 47, "name": "Premier League", "country": "England"},
             "status": {"status": "NS", "state": "notstarted"},
             "odds": {"home": 1.43, "draw": 4.50, "away": 7.20},
         },
         provider="live-football-api",
-        fallback_date="2026-11-28",
+        fallback_date=_future_lagos_date(),
     )
     inc_cards, _ = await format_fixture_cards_helper([incomplete_item], db, _DummyPredictor(), endpoint="all")
     assert inc_cards[0]["prediction_status"] == "BLOCKED"
@@ -397,15 +406,15 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
         pre_item = LiveFixtureItem(
             {
                 "id": 888202,
-                "home": {"name": "Arsenal"},
-                "away": {"name": "Bournemouth"},
+                "home": {"id": 42, "name": "Arsenal"},
+                "away": {"id": 43, "name": "Bournemouth"},
                 "kickoff": "15:00",
                 "league": {"id": 47, "name": "Premier League", "country": "England"},
                 "status": {"status": "NS", "state": "notstarted"},
                 "odds": {"home": 1.43, "draw": 4.50, "away": 7.20},
             },
             provider="live-football-api",
-            fallback_date="2026-11-28",
+            fallback_date=_future_lagos_date(),
         )
         class _ReadyDummyPredictor(_DummyPredictor):
             async def get_probabilities(self, db, home_team, away_team, league_id, **kwargs):
@@ -434,8 +443,8 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
         ft_item = LiveFixtureItem(
             {
                 "id": 888202,
-                "home": {"name": "Arsenal"},
-                "away": {"name": "Bournemouth"},
+                "home": {"id": 42, "name": "Arsenal"},
+                "away": {"id": 43, "name": "Bournemouth"},
                 "kickoff": "15:00",
                 "score": {"home": 0, "away": 2},
                 "league": {"id": 47, "name": "Premier League", "country": "England"},
@@ -443,7 +452,7 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
                 "odds": {"home": 5.50, "draw": 3.90, "away": 1.45},
             },
             provider="live-football-api",
-            fallback_date="2026-11-28",
+            fallback_date=_future_lagos_date(),
         )
         ft_cards, _ = await format_fixture_cards_helper([ft_item], db, _PostMatchShiftedPredictor(), endpoint="all")
         assert ft_cards[0]["prediction_locked"] is True

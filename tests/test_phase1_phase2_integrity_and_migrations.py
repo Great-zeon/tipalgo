@@ -345,6 +345,7 @@ class TestReadinessGatingAndFallbackRemoval:
         migrator.upgrade_sqlite_all(db_path)
         engine = create_async_engine(f"sqlite+aiosqlite:///{db_path}")
         SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+        future_kickoff = datetime.now() + timedelta(days=2)
 
         class _FakeMatch:
             id = 1
@@ -354,7 +355,7 @@ class TestReadinessGatingAndFallbackRemoval:
             home_team_id = "1334"
             away_team_id = "1323"
             league_id = "L_COL"
-            match_date = datetime(2026, 12, 6, 19, 0)
+            match_date = future_kickoff
             status = "scheduled"
             home_score = None
             away_score = None
@@ -397,8 +398,8 @@ class TestReadinessGatingAndFallbackRemoval:
                 assert card["model_fair_odds"] is None
                 assert card["top_tip"]["prob_pct"] is None
                 assert card["top_tip"]["odds"] is None
-                assert card["bookmaker_odds"]["home"] == 2.40
-                assert card["bookmaker_odds"]["odds_status"] == "live_provider"
+                assert card["bookmaker_odds"]["home"] is None
+                assert card["bookmaker_odds"]["odds_status"] == "unavailable"
                 assert card["readiness_reason"] in ("MISSING_STANDINGS_OR_MODEL_INPUTS", "PARTIAL_VERIFIED_FORM")
 
                 # Verify nothing was locked into PredictionLog

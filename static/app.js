@@ -3885,10 +3885,17 @@
           }, pollDelayMs);
         } else if (pendingBatch.length) {
           pendingBatch.forEach(m => {
-            m.__formsPending = false;
-            window.__sportymillHydratedFxIds.add(String(m.external_id || '').trim());
+            // Do not memoize an unfinished provider job as hydrated. If the
+            // page needs more than twelve polls (season fallback or throttling),
+            // leave it loading and resume polling at a slower cadence.
+            m.__formsPending = true;
             refreshCardFormColumns(m);
           });
+          setTimeout(() => {
+            if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
+              scheduleProgressiveFormHydration(pendingBatch, requestSnapshotId, 0);
+            }
+          }, 12000);
         }
       } catch (err) {
         batch.forEach(m => {
@@ -4054,7 +4061,9 @@
 
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    if (!hasVerifiedOdds && !m.prediction_locked) {
+    const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
+    if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
       topTip = {
         label: 'Bookmaker odds unavailable',
         odds: null,
@@ -4276,12 +4285,12 @@
             ` : `
               <!-- Active Match: Clean Inline Pick + Probability + Odds Pill + Info Button (No Probability Track Box) -->
               <div class="em-canva-pred-row">
-                <div class="em-pred-pill-wrap pick-trigger ${inSlipTop ? 'in-slip' : ''}"
+                <div class="em-pred-pill-wrap ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}"
                   data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-market="${esc(topTip.market)}" data-odds="${topTip.odds}"
-                  title="${inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')}">
+                  title="${canAddToSlip ? (inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')) : esc(topTip.odds_label || 'Estimated model reference price; bookmaker odds unavailable')}" aria-disabled="${canAddToSlip ? 'false' : 'true'}">
                   <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                   <span class="em-canva-prob-badge">${isBanter ? topTip.prob_pct + '% Sure' : topTip.prob_pct + '%'}</span>
-                  <span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}">@${Number(topTip.odds).toFixed(2)}${inSlipTop ? (isBanter ? ' Don Enter' : ' Added') : ''}</span>
+                  <span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || '')}">${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}${inSlipTop ? (isBanter ? ' Don Enter' : ' Added') : ''}</span>
                 </div>
 
                 <button type="button" class="em-info-circle-btn btn-grid-details"
@@ -4327,7 +4336,9 @@
     }
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    if (!hasVerifiedOdds && !m.prediction_locked) {
+    const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
+    if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
       topTip = {
         label: 'Bookmaker odds unavailable',
         odds: null,
@@ -4531,10 +4542,10 @@
             <div class="grid-odds-top-inline">
               <span class="grid-pick-name" title="${escapeHtmlUtil(topTip.label)}">${escapeHtmlUtil(topTip.label)}.</span>
               <span class="grid-prob-badge">${topTip.prob_pct}%</span>
-              <button class="grid-odds-val pick-trigger ${inSlipTop ? 'in-slip' : ''}" 
+              <button class="grid-odds-val ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
                 data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-odds="${topTip.odds}"
-                title="Add to slip @${Number(topTip.odds).toFixed(2)}">
-                @${Number(topTip.odds).toFixed(2)}
+                title="${escapeHtmlUtil(canAddToSlip ? `Add to slip @${Number(topTip.odds).toFixed(2)}` : (topTip.odds_label || 'Estimated price; live bookmaker odds unavailable'))}">
+                ${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}
               </button>
             </div>
           </div>
@@ -4556,17 +4567,17 @@
             <span>${isBanter ? 'Check Gist' : (isFinished ? 'Analytics & Form' : 'Analytics')}</span>
           </button>
           ${(isFinished || isPredictionIneligible) ? '' : `
-            <button class="btn-card-add-slip-v2 pick-trigger ${inSlipTop ? 'in-slip' : ''}" 
+            <button class="btn-card-add-slip-v2 ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
               data-home="${escapeHtmlUtil(m.home_team)}" 
               data-away="${escapeHtmlUtil(m.away_team)}" 
               data-league="${m.league_id || ''}" 
               data-market="${escapeHtmlUtil(topTip.market)}" 
               data-odds="${topTip.odds}" 
-              title="Add to Bet Slip">
+              title="${escapeHtmlUtil(canAddToSlip ? 'Add to Bet Slip' : 'Live bookmaker odds are required for Bet Slip placement')}" >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M12 5v14M5 12h14"></path>
               </svg>
-              <span>${inSlipTop ? (isBanter ? 'Don Enter' : 'In Slip') : (isBanter ? 'Chop Am' : 'Add to Slip')}</span>
+              <span>${canAddToSlip ? (inSlipTop ? (isBanter ? 'Don Enter' : 'In Slip') : (isBanter ? 'Chop Am' : 'Add to Slip')) : 'Live Odds Required'}</span>
             </button>
           `}
         </div>

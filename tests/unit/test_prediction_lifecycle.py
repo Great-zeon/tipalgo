@@ -2,11 +2,12 @@ import pytest
 import uuid
 import json
 from datetime import datetime, timezone
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy import select
-from main import AsyncSessionLocal, PredictionLog, BetSlip, HistoricalMatch, User, hash_password
+from main import Base, PredictionLog, BetSlip, HistoricalMatch, User, hash_password
 
 @pytest.mark.asyncio
-async def test_prediction_log_and_betslip_lifecycle():
+async def test_prediction_log_and_betslip_lifecycle(tmp_path):
     """
     Test the complete prediction logging and slip settlement lifecycle:
     1. Log a prediction in PredictionLog with probability distribution.
@@ -18,7 +19,14 @@ async def test_prediction_log_and_betslip_lifecycle():
     unique_pred = f"PRED-{uuid.uuid4().hex[:8]}"
     unique_slip = f"TIP-{uuid.uuid4().hex[:6].upper()}"
 
-    async with AsyncSessionLocal() as session:
+    # Use an isolated, fully-created schema. AsyncSessionLocal can point at a
+    # developer's long-lived SQLite file with an obsolete BetSlip schema.
+    engine = create_async_engine(f"sqlite+aiosqlite:///{tmp_path / 'prediction-lifecycle.db'}")
+    async with engine.begin() as conn:
+        await conn.run_sync(Base.metadata.create_all)
+    SessionLocal = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+
+    async with SessionLocal() as session:
         # 1. Create or get user
         user = User(
             username=f"bettor_{uuid.uuid4().hex[:6]}",
@@ -77,7 +85,7 @@ async def test_prediction_log_and_betslip_lifecycle():
         pred_id = pred_entry.id
 
     # 5. Settlement: Arsenal wins 2-1 -> Condition satisfied -> WON
-    async with AsyncSessionLocal() as session:
+    async with SessionLocal() as session:
         slip_res = await session.execute(select(BetSlip).where(BetSlip.id == slip_id))
         slip_obj = slip_res.scalar_one()
         assert slip_obj.status == "active"
@@ -92,10 +100,11 @@ async def test_prediction_log_and_betslip_lifecycle():
         await session.commit()
 
     # 6. Verify settled state
-    async with AsyncSessionLocal() as session:
+    async with SessionLocal() as session:
         slip_res = await session.execute(select(BetSlip).where(BetSlip.id == slip_id))
         settled_slip = slip_res.scalar_one()
         assert settled_slip.status == "won"
         assert settled_slip.potential_payout == 92500.0
         pnl = settled_slip.potential_payout - settled_slip.stake
         assert pnl == 42500.0 # ₦42,500 net profit
+    await engine.dispose()

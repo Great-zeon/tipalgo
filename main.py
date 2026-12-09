@@ -2528,10 +2528,16 @@ class PredictorService:
             )
         from team_form_integrity_service import evaluate_form_readiness
         readiness_info = evaluate_form_readiness(form_bundle)
-        verified_home_form = "".join(form_bundle["home_form"])
-        verified_away_form = "".join(form_bundle["away_form"])
-        verified_home_venue_form = "".join(form_bundle["home_venue_form"])
-        verified_away_venue_form = "".join(form_bundle["away_venue_form"])
+        verified_home_form = "".join(form_bundle.get("home_form") or [])
+        verified_away_form = "".join(form_bundle.get("away_form") or [])
+        home_venue_records = form_bundle.get("home_venue_form") or []
+        if len(home_venue_records) < 5 and len(form_bundle.get("home_venue_listed_form") or []) >= 5:
+            home_venue_records = form_bundle.get("home_venue_listed_form") or []
+        away_venue_records = form_bundle.get("away_venue_form") or []
+        if len(away_venue_records) < 5 and len(form_bundle.get("away_venue_listed_form") or []) >= 5:
+            away_venue_records = form_bundle.get("away_venue_listed_form") or []
+        verified_home_venue_form = "".join(home_venue_records)
+        verified_away_venue_form = "".join(away_venue_records)
         verified_h2h_wins = int(h2h_bundle.get("home_wins") or 0)
 
         if advanced_stats:
@@ -7145,9 +7151,12 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                         if existing.outcome in (None, "PENDING", "pending"):
                             ex_odds = odds_val
                             ex_sel = sel_text
+                            ex_odds_type = "estimated_reference"
                             try:
                                 if existing.market_probs_json:
-                                    ex_odds = float(json.loads(existing.market_probs_json).get("odds", odds_val))
+                                    ex_market = json.loads(existing.market_probs_json)
+                                    ex_odds = float(ex_market.get("odds", odds_val))
+                                    ex_odds_type = str(ex_market.get("odds_type") or ex_odds_type)
                                 if existing.fixture_json:
                                     ex_sel = str(json.loads(existing.fixture_json).get("selection") or sel_text)
                             except Exception:
@@ -7156,6 +7165,9 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                                 existing.endpoint, ex_sel, ex_odds, int(hs), int(as_),
                                 existing.home_team, existing.away_team, float(existing.confidence_percent or prob_val)
                             )
+                            if ex_odds_type != "provider_verified":
+                                u_ret = None
+                                note += " Estimated reference odds are not bookmaker prices; no profit return was calculated."
                             existing.actual_home_score = int(hs)
                             existing.actual_away_score = int(as_)
                             existing.outcome = out_val
@@ -7178,6 +7190,9 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 outcome_val, unit_ret, notes = _evaluate_prediction_outcome(
                     ep_id, sel_text, odds_val, int(hs), int(as_), h_team, a_team, prob_val
                 )
+                if str(top_tip.get("odds_type") or "estimated_reference") != "provider_verified":
+                    unit_ret = None
+                    notes += " Estimated reference odds are not bookmaker prices; no profit return was calculated."
                 a_hs = int(hs)
                 a_as = int(as_)
                 settled_dt = _naive_utc_now()
@@ -7202,6 +7217,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 }),
                 market_probs_json=json.dumps({
                     "odds": odds_val,
+                    "odds_type": str(top_tip.get("odds_type") or "estimated_reference"),
                     "bookmaker_odds": c.get("bookmaker_odds"),
                 }),
                 confidence_percent=prob_val,
@@ -7221,6 +7237,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                     "form_counts": r_info_card.get("counts"),
                     "verified_short_history": r_info_card.get("verified_short_history", False),
                     "odds_status": c.get("odds_status"),
+                    "odds_type": c.get("odds_type"),
                     "form_provider": c.get("form_provider"),
                 },
             )
@@ -8249,47 +8266,6 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
         }
 
 
-def _verified_1x2_quote_for_prediction(
-    endpoint_id: str,
-    prediction: Dict[str, Any],
-    quote_set: Dict[str, Dict[str, Any]],
-    home_team: str,
-    away_team: str,
-) -> Optional[Dict[str, Any]]:
-    """Return only the provider quote matching this prediction's 1X2 outcome."""
-    supported = {
-        "home-win": "home",
-        "straight-home-win": "home",
-        "away-win": "away",
-        "away-underdog": "away",
-        "draw": "draw",
-    }
-    selection = supported.get(endpoint_id)
-    if selection is None and endpoint_id in {
-        "fade-underdog", "form-gap", "underdog-trap", "ml-predictor", "value-screener"
-    }:
-        market = str(prediction.get("market") or "")
-        label = str(prediction.get("label") or "")
-        text = f"{market} {label}".casefold()
-        home_hit = bool(home_team and home_team.casefold() in text)
-        away_hit = bool(away_team and away_team.casefold() in text)
-        if home_hit != away_hit and "draw" not in text and "1x" not in text and "x2" not in text:
-            selection = "home" if home_hit else "away"
-    quote = quote_set.get(selection or "")
-    if not isinstance(quote, dict):
-        return None
-    try:
-        price = float(quote.get("price"))
-    except (TypeError, ValueError):
-        return None
-    required = ("provider", "bookmaker", "market_id", "observed_at", "fixture_id", "sportmonks_fixture_id")
-    if price <= 1 or any(not quote.get(key) for key in required):
-        return None
-    if quote.get("provider") != "sportmonks" or quote.get("selection") != selection:
-        return None
-    return quote
-
-
 async def format_fixture_cards_helper(
     fixtures,
     db: AsyncSession,
@@ -8947,55 +8923,27 @@ async def format_fixture_cards_helper(
             }
         }
 
-        # Only expose predictions backed by the matching fresh SportMonks 1X2
-        # selection. Model-derived prices remain internal and never reach the UI.
-        quote_set = {}
-        if odds_source == "sportmonks_verified":
-            quote_set = (getattr(m, "endpoint_quotes", None) or {}).get("1x2", {})
-        allowed_1x2_endpoints = {
-            "home-win", "straight-home-win", "away-win", "away-underdog", "draw",
-            "fade-underdog", "form-gap", "underdog-trap", "ml-predictor", "value-screener",
-        }
-        verified_endpoint_tips = {}
-        for candidate_id, candidate in endpoint_tip_map.items():
-            if candidate_id not in allowed_1x2_endpoints or candidate_id not in q_eps:
-                continue
-            quote = _verified_1x2_quote_for_prediction(
-                candidate_id, candidate, quote_set, m.home_team, raw_away_name or m.away_team
-            )
-            if not quote or str(quote.get("fixture_id")) != str(m.external_id or ""):
-                continue
-            verified_endpoint_tips[candidate_id] = {
-                **candidate,
-                "odds": round(float(quote["price"]), 3),
-                "odds_status": "available",
-                "odds_provider": "sportmonks",
-                "provider": "sportmonks",
-                "bookmaker": quote["bookmaker"],
-                "market_id": quote["market_id"],
-                "observed_at": quote["observed_at"],
-                "fixture_id": quote["fixture_id"],
-                "sportmonks_fixture_id": quote["sportmonks_fixture_id"],
-                "odds_quote": dict(quote),
-            }
-        endpoint_tip_map = verified_endpoint_tips
-        q_eps = set(endpoint_tip_map)
-        if ep_filter != "all" and ep_filter not in endpoint_tip_map:
+        # Endpoint qualification and odds estimates come from main.py. These
+        # general reference prices can support model selection, but are not
+        # bookmaker quotes and must never enable bet-slip placement.
+        for ep_key in q_eps:
+            endpoint_counts[ep_key] = endpoint_counts.get(ep_key, 0) + 1
+        if ep_filter != "all" and ep_filter not in q_eps:
             continue
-        for _verified_id in endpoint_tip_map:
-            endpoint_counts[_verified_id] = endpoint_counts.get(_verified_id, 0) + 1
-        tips = list(endpoint_tip_map.values())
 
         # If a specific endpoint was requested, ONLY show that endpoint's exact prediction
         if ep_filter != "all" and ep_filter in endpoint_tip_map:
             top_tip = endpoint_tip_map[ep_filter]
         else:
+            qualified_endpoint_tips = [
+                value for key, value in endpoint_tip_map.items() if key in q_eps
+            ]
             top_tip = max(
-                endpoint_tip_map.values(),
+                qualified_endpoint_tips,
                 key=lambda item: float(item.get("prob_pct") or 0),
                 default={"label": "No verified 1X2 prediction", "odds": None,
                          "prob_pct": None, "market": "Prediction Unavailable",
-                         "endpoint_id": "odds-unavailable", "qualified": False},
+                         "endpoint_id": "no-qualified-pick", "qualified": False},
             )
 
         # Dynamic, fixture-specific Nigerian pidgin commentary
@@ -9077,24 +9025,12 @@ async def format_fixture_cards_helper(
         readiness_info = evaluate_form_readiness(_fb_bundle)
         readiness_info["model_fallback"] = bool(is_fallback)
         is_confirmed_pre_match = m_status in ("scheduled", "not_started")
-        bookmaker_quotes = quote_set if odds_source == "sportmonks_verified" else {}
-        complete_quote_set = bool(
-            all(
-                isinstance(bookmaker_quotes.get(side), dict)
-                and bookmaker_quotes[side].get("provider") == "sportmonks"
-                and bookmaker_quotes[side].get("fixture_id") == str(m.external_id or "")
-                and bookmaker_quotes[side].get("price")
-                and float(bookmaker_quotes[side]["price"]) > 1.0
-                for side in ("home", "draw", "away")
-            )
-        )
         is_card_blocked = (not prediction_locked) and (
             bool(is_fallback)
             or readiness_info["readiness"] != "READY"
             or not readiness_info.get("eligible_for_prediction", False)
             or not is_confirmed_pre_match
-            or not complete_quote_set
-            or not endpoint_tip_map
+            or not q_eps
         )
         card_readiness_reason = None
         if is_card_blocked:
@@ -9104,15 +9040,8 @@ async def format_fixture_cards_helper(
                 else (
                     "MISSING_STANDINGS_OR_MODEL_INPUTS"
                     if is_fallback
-                    else (
-                        "MISSING_VERIFIED_BOOKMAKER_ODDS"
-                        if not complete_quote_set
-                        else (
-                            "NO_QUALIFYING_VERIFIED_1X2_PICK"
-                            if not endpoint_tip_map
-                            else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
-                        )
-                    )
+                    else ("NO_QUALIFYING_SCRIPT_PREDICTION" if not q_eps
+                          else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM"))
                 )
             )
             prediction_status = "BLOCKED"
@@ -9157,35 +9086,48 @@ async def format_fixture_cards_helper(
                 top_tip["probability"] = round(float(_p_pct), 1) if _p_pct is not None else None
                 top_tip["model_fair_odds"] = round(100.0 / float(_p_pct), 2) if (_p_pct and float(_p_pct) > 0) else None
 
-        if not complete_quote_set:
+        if prediction_status != "READY" and not prediction_locked:
             tips = []
-            endpoint_tip_map = {}
-            q_eps = set()
-            prediction_status = "BLOCKED"
-            card_readiness_reason = "MISSING_VERIFIED_BOOKMAKER_ODDS"
-            top_tip = {
-                "market": "Prediction Unavailable",
-                "odds": None,
-                "prob_pct": None,
-                "probability": None,
-                "model_fair_odds": None,
-                "label": "Prediction blocked: verified SportMonks 1X2 odds unavailable",
-                "endpoint_id": "odds-unavailable",
-                "qualified": False,
-                "prediction_status": "BLOCKED",
-                "readiness": readiness_info["readiness"],
-                "readiness_reason": card_readiness_reason,
+            endpoint_tip_map = {
+                key: {**value, "qualified": False, "prediction_status": "BLOCKED", "odds": None}
+                for key, value in endpoint_tip_map.items() if isinstance(value, dict)
             }
+        if isinstance(top_tip, dict) and top_tip.get("odds") is not None:
+            top_tip = {
+                **top_tip,
+                "odds_type": "estimated_reference",
+                "odds_source": "main_py_general_estimate",
+                "odds_is_bookmaker": False,
+                "odds_label": "Estimated reference price; not a live bookmaker quote",
+            }
+        for _tip in tips:
+            if isinstance(_tip, dict) and _tip.get("odds") is not None:
+                _tip.update({
+                    "odds_type": "estimated_reference",
+                    "odds_source": "main_py_general_estimate",
+                    "odds_is_bookmaker": False,
+                    "odds_label": "Estimated reference price; not a live bookmaker quote",
+                })
+        for _ep_tip in endpoint_tip_map.values():
+            if isinstance(_ep_tip, dict) and _ep_tip.get("odds") is not None:
+                _ep_tip.update({
+                    "odds_type": "estimated_reference",
+                    "odds_source": "main_py_general_estimate",
+                    "odds_is_bookmaker": False,
+                    "odds_label": "Estimated reference price; not a live bookmaker quote",
+                })
 
         match_cards.append({
             "id": m.id,
             "external_id": m.external_id,
             "is_synthetic": is_syn,
-            "odds_status": "provider_verified" if complete_quote_set else "unavailable",
-            "odds_provider": "sportmonks" if complete_quote_set else None,
-            "bookmaker": bookmaker_quotes.get("home", {}).get("bookmaker") if complete_quote_set else None,
-            "market_id": bookmaker_quotes.get("home", {}).get("market_id") if complete_quote_set else None,
-            "observed_at": min((bookmaker_quotes[k]["observed_at"] for k in ("home", "draw", "away")), default=None) if complete_quote_set else None,
+            "odds_status": "estimated_reference" if prediction_status == "READY" else "unavailable",
+            "odds_provider": None,
+            "odds_type": "estimated_reference" if prediction_status == "READY" else None,
+            "odds_label": "Estimated reference price; not a live bookmaker quote" if prediction_status == "READY" else "Bookmaker price unavailable",
+            "bookmaker": None,
+            "market_id": None,
+            "observed_at": None,
             "home_team": m.home_team,
             "away_team": raw_away_name or m.away_team,
             "home_team_id": getattr(m, "home_team_id", None),
@@ -9231,23 +9173,17 @@ async def format_fixture_cards_helper(
             "time_wat": meta["time_wat"],
             "provider_timezone": "UTC",
             "display_timezone": meta.get("display_timezone") or meta.get("timezone", "Africa/Lagos (WAT, UTC+1)"),
-            "home_odds": bookmaker_quotes.get("home", {}).get("price") if complete_quote_set else None,
-            "draw_odds": bookmaker_quotes.get("draw", {}).get("price") if complete_quote_set else None,
-            "away_odds": bookmaker_quotes.get("away", {}).get("price") if complete_quote_set else None,
+            "home_odds": None,
+            "draw_odds": None,
+            "away_odds": None,
             "bookmaker_odds": {
-                "home": bookmaker_quotes.get("home", {}).get("price") if complete_quote_set else None,
-                "draw": bookmaker_quotes.get("draw", {}).get("price") if complete_quote_set else None,
-                "away": bookmaker_quotes.get("away", {}).get("price") if complete_quote_set else None,
-                "odds_status": "available" if complete_quote_set else "unavailable",
-                "odds_provider": "sportmonks" if complete_quote_set else None,
-                "bookmaker": bookmaker_quotes.get("home", {}).get("bookmaker") if complete_quote_set else None,
-                "market_id": bookmaker_quotes.get("home", {}).get("market_id") if complete_quote_set else None,
-                "observed_at": min((bookmaker_quotes[k]["observed_at"] for k in ("home", "draw", "away")), default=None) if complete_quote_set else None,
-                "markets": {
-                    "home_win": bookmaker_quotes.get("home") if complete_quote_set else None,
-                    "draw": bookmaker_quotes.get("draw") if complete_quote_set else None,
-                    "away_win": bookmaker_quotes.get("away") if complete_quote_set else None,
-                },
+                "home": None,
+                "draw": None,
+                "away": None,
+                "odds_status": "unavailable",
+                "odds_type": "estimated_reference" if prediction_status == "READY" else None,
+                "odds_label": "Estimated reference price; not a live bookmaker quote" if prediction_status == "READY" else "Bookmaker price unavailable",
+                "markets": {},
             },
             "tips": tips,
             "endpoint_tips": endpoint_tip_map,
@@ -9570,17 +9506,6 @@ async def get_calendar_daily_slate(
         if is_multi_day_upcoming:
             fixture_items = [item for item in fixture_items if _calendar_fixture_status_rank(item) <= 1]
 
-        # SportMonks enriches, but never replaces, the Live Football API
-        # fixture identities used by main.py for eligibility and prediction.
-        for odds_fixture in fixture_items:
-            if not getattr(odds_fixture, "league_name", None):
-                try:
-                    odds_fixture.league_name = format_league_display_name(odds_fixture.league_id)
-                except Exception:
-                    pass
-        from sportmonks_odds import enrich_primary_fixtures_with_sportmonks_odds
-        odds_provider_diagnostics = await enrich_primary_fixtures_with_sportmonks_odds(fixture_items)
-
         # Put upcoming events on the first page; retain completed/stale events
         # in the calendar after actionable schedule entries.
         fixture_items.sort(key=_calendar_fixture_sort_key)
@@ -9656,7 +9581,7 @@ async def get_calendar_daily_slate(
             "matches_count": len(paginated_cards),
             "matches": paginated_cards,
             "provider_status": "ok",
-            "odds_provider": odds_provider_diagnostics,
+            "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
             "provider_sync_pending": False,
             "provider_message": f"Retrieved {total_fixtures_count} upcoming fixtures across {len(dates_with_matches)} matchdays."
         }
@@ -9707,17 +9632,6 @@ async def get_calendar_daily_slate(
         }
         calendar_slate_cache.delete(cache_key)
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
-
-    # Request a single cached SportMonks date-range slice and attach odds only
-    # to exact, unambiguous matches for the primary provider's fixtures.
-    for odds_fixture in fixture_items:
-        if not getattr(odds_fixture, "league_name", None):
-            try:
-                odds_fixture.league_name = format_league_display_name(odds_fixture.league_id)
-            except Exception:
-                pass
-    from sportmonks_odds import enrich_primary_fixtures_with_sportmonks_odds
-    odds_provider_diagnostics = await enrich_primary_fixtures_with_sportmonks_odds(fixture_items)
 
     # Avoid filling page one with early kickoffs that have already finished.
     fixture_items.sort(key=_calendar_fixture_sort_key)
@@ -9770,7 +9684,7 @@ async def get_calendar_daily_slate(
         "matches_count": len(paginated_cards),
         "matches": paginated_cards,
         "provider_status": "ok",
-        "odds_provider": odds_provider_diagnostics,
+        "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
         "provider_sync_pending": False,
         "provider_message": prov_result.user_message
     }
@@ -9937,9 +9851,12 @@ async def hydrate_calendar_fixture_forms(
     now_ts = time.time()
     for fixture in normalized_objs:
         bundle = hydrated.get(fixture["external_id"]) or {}
-        needs_history = any(len(bundle.get(field) or []) < 5 for field in (
-            "home_form", "home_venue_listed_form", "away_form", "away_venue_listed_form"
-        ))
+        needs_history = (
+            len(bundle.get("home_form") or []) < 5
+            or max(len(bundle.get("home_venue_form") or []), len(bundle.get("home_venue_listed_form") or [])) < 5
+            or len(bundle.get("away_form") or []) < 5
+            or max(len(bundle.get("away_venue_form") or []), len(bundle.get("away_venue_listed_form") or [])) < 5
+        )
         fixture_id = fixture["external_id"]
         if needs_history and fixture_id:
             done_ts = _calendar_form_jobs_done.get(fixture_id, 0.0)
