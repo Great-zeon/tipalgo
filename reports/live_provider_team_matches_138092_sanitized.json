@@ -1,0 +1,722 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41550,
+  "data": {
+    "team_id": 138092,
+    "team_logo": "https://live-football-api.com/teams/138092.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2023/2024",
+      "2022/2023",
+      "2021/2022",
+      "2020/2021",
+      "2019/2020",
+      "2018/2019",
+      "2017/2018",
+      "2016/2017",
+      "2015/2016",
+      "2014/2015",
+      "2013/2014",
+      "2012/2013",
+      "2011/2012"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 210120,
+        "date": "2026-08-30 14:00",
+        "timestamp": 1788098400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138095,
+          "name": "BKFSK",
+          "logo": "https://live-football-api.com/teams/138095.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 204584,
+        "date": "2026-09-06 10:00",
+        "timestamp": 1788688800,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8731,
+          "name": "Galatasaray",
+          "logo": "https://live-football-api.com/teams/8731.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 200743,
+        "date": "2026-09-12 12:00",
+        "timestamp": 1789214400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1200,
+          "name": "Trabzonspor",
+          "logo": "https://live-football-api.com/teams/1200.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 193358,
+        "date": "2026-09-20 14:00",
+        "timestamp": 1789912800,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17970,
+          "name": "1207 Antalya",
+          "logo": "https://live-football-api.com/teams/17970.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 189991,
+        "date": "2026-09-26 10:30",
+        "timestamp": 1790418600,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17969,
+          "name": "Fomget",
+          "logo": "https://live-football-api.com/teams/17969.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 167876,
+        "date": "2026-10-17 10:00",
+        "timestamp": 1792231200,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17978,
+          "name": "Sultanbeyli Gücü",
+          "logo": "https://live-football-api.com/teams/17978.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 151373,
+        "date": "2026-10-24 09:00",
+        "timestamp": 1792832400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17979,
+          "name": "Amed",
+          "logo": "https://live-football-api.com/teams/17979.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 138091,
+        "date": "2026-10-28 11:00",
+        "timestamp": 1793185200,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1201,
+          "name": "Beşiktaş",
+          "logo": "https://live-football-api.com/teams/1201.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 342859,
+        "date": "2026-11-02 09:00",
+        "timestamp": 1793610000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138088,
+          "name": "Çekmeköy",
+          "logo": "https://live-football-api.com/teams/138088.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 6291677,
+        "date": "2026-11-08 10:00",
+        "timestamp": 1794132000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138090,
+          "name": "Yüksekova Bld",
+          "logo": "https://live-football-api.com/teams/138090.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9317830,
+        "date": "2026-11-14 10:00",
+        "timestamp": 1794650400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 17972,
+          "name": "Sanayispor",
+          "logo": "https://live-football-api.com/teams/17972.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 9317842,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Postponed",
+        "home": {
+          "id": 17973,
+          "name": "Fenerbahçe",
+          "logo": "https://live-football-api.com/teams/17973.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317846,
+        "date": "2026-12-13 10:00",
+        "timestamp": 1797156000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17981,
+          "name": "Ünye Gücü",
+          "logo": "https://live-football-api.com/teams/17981.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317860,
+        "date": "2026-12-19 10:00",
+        "timestamp": 1797674400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17975,
+          "name": "Kayseri G.B",
+          "logo": "https://live-football-api.com/teams/17975.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317862,
+        "date": "2026-12-23 10:00",
+        "timestamp": 1798020000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17976,
+          "name": "Haymana",
+          "logo": "https://live-football-api.com/teams/17976.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317872,
+        "date": "2027-01-10 10:00",
+        "timestamp": 1799575200,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 138095,
+          "name": "BKFSK",
+          "logo": "https://live-football-api.com/teams/138095.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317879,
+        "date": "2027-01-17 11:00",
+        "timestamp": 1800183600,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8731,
+          "name": "Galatasaray",
+          "logo": "https://live-football-api.com/teams/8731.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317889,
+        "date": "2027-01-24 11:00",
+        "timestamp": 1800788400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1200,
+          "name": "Trabzonspor",
+          "logo": "https://live-football-api.com/teams/1200.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317899,
+        "date": "2027-01-31 00:00",
+        "timestamp": 1801353600,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17970,
+          "name": "1207 Antalya",
+          "logo": "https://live-football-api.com/teams/17970.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317903,
+        "date": "2027-02-07 00:00",
+        "timestamp": 1801958400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17969,
+          "name": "Fomget",
+          "logo": "https://live-football-api.com/teams/17969.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317914,
+        "date": "2027-02-13 00:00",
+        "timestamp": 1802476800,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17978,
+          "name": "Sultanbeyli Gücü",
+          "logo": "https://live-football-api.com/teams/17978.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317919,
+        "date": "2027-03-14 00:00",
+        "timestamp": 1804982400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17979,
+          "name": "Amed",
+          "logo": "https://live-football-api.com/teams/17979.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317926,
+        "date": "2027-03-21 00:00",
+        "timestamp": 1805587200,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 1201,
+          "name": "Beşiktaş",
+          "logo": "https://live-football-api.com/teams/1201.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317935,
+        "date": "2027-03-28 00:00",
+        "timestamp": 1806192000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138088,
+          "name": "Çekmeköy",
+          "logo": "https://live-football-api.com/teams/138088.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317943,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 138090,
+          "name": "Yüksekova Bld",
+          "logo": "https://live-football-api.com/teams/138090.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317951,
+        "date": "2027-04-28 00:00",
+        "timestamp": 1808870400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17972,
+          "name": "Sanayispor",
+          "logo": "https://live-football-api.com/teams/17972.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317962,
+        "date": "2027-05-02 00:00",
+        "timestamp": 1809216000,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17973,
+          "name": "Fenerbahçe",
+          "logo": "https://live-football-api.com/teams/17973.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317967,
+        "date": "2027-05-08 00:00",
+        "timestamp": 1809734400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17981,
+          "name": "Ünye Gücü",
+          "logo": "https://live-football-api.com/teams/17981.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317980,
+        "date": "2027-05-13 00:00",
+        "timestamp": 1810166400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "away": {
+          "id": 17975,
+          "name": "Kayseri G.B",
+          "logo": "https://live-football-api.com/teams/17975.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9317983,
+        "date": "2027-05-23 00:00",
+        "timestamp": 1811030400,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17976,
+          "name": "Haymana",
+          "logo": "https://live-football-api.com/teams/17976.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:38"
+}

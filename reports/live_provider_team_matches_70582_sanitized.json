@@ -1,0 +1,1485 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41557,
+  "data": {
+    "team_id": 70582,
+    "team_logo": "https://live-football-api.com/teams/70582.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 5131246,
+        "date": "2026-01-17 02:00",
+        "timestamp": 1768615200,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 199828,
+          "name": "Nobeoka",
+          "logo": "https://live-football-api.com/teams/199828.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 325955,
+        "date": "2026-02-08 04:00",
+        "timestamp": 1770523200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 5319731,
+        "date": "2026-02-09 03:00",
+        "timestamp": 1770606000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17813,
+          "name": "Avispa",
+          "logo": "https://live-football-api.com/teams/17813.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 322523,
+        "date": "2026-02-15 05:00",
+        "timestamp": 1771131600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69774,
+          "name": "Sagan",
+          "logo": "https://live-football-api.com/teams/69774.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 318562,
+        "date": "2026-02-22 04:00",
+        "timestamp": 1771732800,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 314239,
+        "date": "2026-03-01 04:00",
+        "timestamp": 1772337600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 308423,
+        "date": "2026-03-08 05:00",
+        "timestamp": 1772946000,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 303755,
+        "date": "2026-03-15 04:00",
+        "timestamp": 1773547200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 300948,
+        "date": "2026-03-21 05:00",
+        "timestamp": 1774069200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69785,
+          "name": "Tegevajaro",
+          "logo": "https://live-football-api.com/teams/69785.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 296130,
+        "date": "2026-03-29 04:00",
+        "timestamp": 1774756800,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 293097,
+        "date": "2026-04-04 08:00",
+        "timestamp": 1775289600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 285309,
+        "date": "2026-04-12 05:00",
+        "timestamp": 1775970000,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69785,
+          "name": "Tegevajaro",
+          "logo": "https://live-football-api.com/teams/69785.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 279648,
+        "date": "2026-04-19 06:00",
+        "timestamp": 1776578400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69774,
+          "name": "Sagan",
+          "logo": "https://live-football-api.com/teams/69774.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 276246,
+        "date": "2026-04-25 05:00",
+        "timestamp": 1777093200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 273013,
+        "date": "2026-04-29 05:00",
+        "timestamp": 1777438800,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 267496,
+        "date": "2026-05-03 05:00",
+        "timestamp": 1777784400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 266558,
+        "date": "2026-05-06 05:00",
+        "timestamp": 1778043600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 262676,
+        "date": "2026-05-10 05:00",
+        "timestamp": 1778389200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 257696,
+        "date": "2026-05-17 05:00",
+        "timestamp": 1778994000,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 255454,
+        "date": "2026-05-23 05:00",
+        "timestamp": 1779512400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 252837,
+        "date": "2026-05-30 07:00",
+        "timestamp": 1780124400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70567,
+          "name": "Ehime",
+          "logo": "https://live-football-api.com/teams/70567.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 248385,
+        "date": "2026-06-06 05:00",
+        "timestamp": 1780722000,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70564,
+          "name": "Sagamihara",
+          "logo": "https://live-football-api.com/teams/70564.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 224864,
+        "date": "2026-08-08 09:00",
+        "timestamp": 1786179600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70564,
+          "name": "Sagamihara",
+          "logo": "https://live-football-api.com/teams/70564.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 221178,
+        "date": "2026-08-15 10:00",
+        "timestamp": 1786788000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70566,
+          "name": "Tochigi",
+          "logo": "https://live-football-api.com/teams/70566.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 218677,
+        "date": "2026-08-19 10:00",
+        "timestamp": 1787133600,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 216568,
+        "date": "2026-08-22 10:00",
+        "timestamp": 1787392800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70575,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/70575.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210377,
+        "date": "2026-08-30 10:00",
+        "timestamp": 1788084000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70563,
+          "name": "Kochi Utd",
+          "logo": "https://live-football-api.com/teams/70563.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 208554,
+        "date": "2026-09-02 10:00",
+        "timestamp": 1788343200,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 204849,
+        "date": "2026-09-06 09:00",
+        "timestamp": 1788685200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70561,
+          "name": "Nara",
+          "logo": "https://live-football-api.com/teams/70561.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 201121,
+        "date": "2026-09-12 09:00",
+        "timestamp": 1789203600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70554,
+          "name": "Fukushima",
+          "logo": "https://live-football-api.com/teams/70554.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 196875,
+        "date": "2026-09-18 10:00",
+        "timestamp": 1789725600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70555,
+          "name": "Matsumoto",
+          "logo": "https://live-football-api.com/teams/70555.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 190258,
+        "date": "2026-09-26 08:00",
+        "timestamp": 1790409600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70570,
+          "name": "ThespaKusatsu",
+          "logo": "https://live-football-api.com/teams/70570.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 187968,
+        "date": "2026-09-29 10:00",
+        "timestamp": 1790676000,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 186526,
+        "date": "2026-10-02 10:00",
+        "timestamp": 1790935200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 176059,
+        "date": "2026-10-11 04:00",
+        "timestamp": 1791691200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70567,
+          "name": "Ehime",
+          "logo": "https://live-football-api.com/teams/70567.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 164663,
+        "date": "2026-10-18 05:00",
+        "timestamp": 1792299600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70560,
+          "name": "Kamatamare",
+          "logo": "https://live-football-api.com/teams/70560.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 161180,
+        "date": "2026-10-21 10:00",
+        "timestamp": 1792576800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 144775,
+        "date": "2026-10-25 04:00",
+        "timestamp": 1792900800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70557,
+          "name": "Gifu",
+          "logo": "https://live-football-api.com/teams/70557.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 70580,
+        "date": "2026-10-31 09:00",
+        "timestamp": 1793437200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238314,
+        "date": "2026-11-04 05:00",
+        "timestamp": 1793768400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70558,
+          "name": "Osaka",
+          "logo": "https://live-football-api.com/teams/70558.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238321,
+        "date": "2026-11-08 04:00",
+        "timestamp": 1794110400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1238331,
+        "date": "2026-11-15 05:00",
+        "timestamp": 1794718800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70569,
+          "name": "Zweigen",
+          "logo": "https://live-football-api.com/teams/70569.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1238342,
+        "date": "2026-11-22 04:00",
+        "timestamp": 1795320000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1238345,
+        "date": "2026-11-25 03:00",
+        "timestamp": 1795575600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238356,
+        "date": "2026-11-29 04:00",
+        "timestamp": 1795924800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70558,
+          "name": "Osaka",
+          "logo": "https://live-football-api.com/teams/70558.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1238372,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238380,
+        "date": "2026-12-13 04:00",
+        "timestamp": 1797134400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70569,
+          "name": "Zweigen",
+          "logo": "https://live-football-api.com/teams/70569.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238393,
+        "date": "2027-02-20 00:00",
+        "timestamp": 1803081600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238403,
+        "date": "2027-02-27 00:00",
+        "timestamp": 1803686400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238413,
+        "date": "2027-03-06 00:00",
+        "timestamp": 1804291200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70564,
+          "name": "Sagamihara",
+          "logo": "https://live-football-api.com/teams/70564.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238422,
+        "date": "2027-03-13 00:00",
+        "timestamp": 1804896000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70567,
+          "name": "Ehime",
+          "logo": "https://live-football-api.com/teams/70567.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238430,
+        "date": "2027-03-17 00:00",
+        "timestamp": 1805241600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70561,
+          "name": "Nara",
+          "logo": "https://live-football-api.com/teams/70561.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238443,
+        "date": "2027-03-20 00:00",
+        "timestamp": 1805500800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238447,
+        "date": "2027-03-27 00:00",
+        "timestamp": 1806105600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70575,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/70575.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238463,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70560,
+          "name": "Kamatamare",
+          "logo": "https://live-football-api.com/teams/70560.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238466,
+        "date": "2027-04-10 00:00",
+        "timestamp": 1807315200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70566,
+          "name": "Tochigi",
+          "logo": "https://live-football-api.com/teams/70566.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238483,
+        "date": "2027-04-17 00:00",
+        "timestamp": 1807920000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70554,
+          "name": "Fukushima",
+          "logo": "https://live-football-api.com/teams/70554.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238489,
+        "date": "2027-04-24 00:00",
+        "timestamp": 1808524800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70555,
+          "name": "Matsumoto",
+          "logo": "https://live-football-api.com/teams/70555.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238503,
+        "date": "2027-04-29 00:00",
+        "timestamp": 1808956800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70570,
+          "name": "ThespaKusatsu",
+          "logo": "https://live-football-api.com/teams/70570.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238509,
+        "date": "2027-05-03 00:00",
+        "timestamp": 1809302400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70557,
+          "name": "Gifu",
+          "logo": "https://live-football-api.com/teams/70557.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238523,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70563,
+          "name": "Kochi Utd",
+          "logo": "https://live-football-api.com/teams/70563.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238530,
+        "date": "2027-05-15 00:00",
+        "timestamp": 1810339200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": null
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238544,
+        "date": "2027-05-23 00:00",
+        "timestamp": 1811030400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": null
+        },
+        "away": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:23"
+}

@@ -1,0 +1,344 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41545,
+  "data": {
+    "team_id": 274704,
+    "team_logo": "https://live-football-api.com/teams/274704.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2023/2024",
+      "2022",
+      "2018"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 8762253,
+        "date": "2026-11-14 08:30",
+        "timestamp": 1794645000,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8762254,
+          "name": "Pasuruan Utd.",
+          "logo": "https://live-football-api.com/teams/8762254.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 8762269,
+        "date": "2026-11-18 08:30",
+        "timestamp": 1794990600,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8762257,
+          "name": "PSN Ngada",
+          "logo": "https://live-football-api.com/teams/8762257.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 8762282,
+        "date": "2026-11-22 08:30",
+        "timestamp": 1795336200,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 336519,
+          "name": "Perseden",
+          "logo": "https://live-football-api.com/teams/336519.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 8762291,
+        "date": "2026-11-26 08:30",
+        "timestamp": 1795681800,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 328983,
+          "name": "Persikutim",
+          "logo": "https://live-football-api.com/teams/328983.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 8762305,
+        "date": "2026-11-30 08:30",
+        "timestamp": 1796027400,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1212419,
+          "name": "Persipani",
+          "logo": "https://live-football-api.com/teams/1212419.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 8762316,
+        "date": "2026-12-05 08:30",
+        "timestamp": 1796459400,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 338874,
+          "name": "Persinab",
+          "logo": "https://live-football-api.com/teams/338874.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 8762327,
+        "date": "2026-12-09 08:30",
+        "timestamp": 1796805000,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 336301,
+          "name": "Persekabpas",
+          "logo": "https://live-football-api.com/teams/336301.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 8762339,
+        "date": "2026-12-13 08:30",
+        "timestamp": 1797150600,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        },
+        "away": {
+          "id": 1212419,
+          "name": "Persipani",
+          "logo": "https://live-football-api.com/teams/1212419.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762354,
+        "date": "2026-12-17 12:00",
+        "timestamp": 1797508800,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 336519,
+          "name": "Perseden",
+          "logo": "https://live-football-api.com/teams/336519.png",
+          "score": null
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762366,
+        "date": "2026-12-21 08:30",
+        "timestamp": 1797841800,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 328983,
+          "name": "Persikutim",
+          "logo": "https://live-football-api.com/teams/328983.png",
+          "score": null
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762375,
+        "date": "2027-01-07 08:30",
+        "timestamp": 1799310600,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        },
+        "away": {
+          "id": 8762257,
+          "name": "PSN Ngada",
+          "logo": "https://live-football-api.com/teams/8762257.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762387,
+        "date": "2027-01-11 08:30",
+        "timestamp": 1799656200,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8762254,
+          "name": "Pasuruan Utd.",
+          "logo": "https://live-football-api.com/teams/8762254.png",
+          "score": null
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762400,
+        "date": "2027-01-17 08:30",
+        "timestamp": 1800174600,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        },
+        "away": {
+          "id": 336301,
+          "name": "Persekabpas",
+          "logo": "https://live-football-api.com/teams/336301.png",
+          "score": null
+        }
+      },
+      {
+        "id": 8762413,
+        "date": "2027-01-21 00:00",
+        "timestamp": 1800489600,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 338874,
+          "name": "Persinab",
+          "logo": "https://live-football-api.com/teams/338874.png",
+          "score": null
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:46"
+}

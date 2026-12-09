@@ -1,0 +1,800 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41566,
+  "data": {
+    "team_id": 19957,
+    "team_logo": "https://live-football-api.com/teams/19957.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2024",
+      "2023/2024",
+      "2023",
+      "2022/2023",
+      "2022",
+      "2021/2022",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 215253,
+        "date": "2026-08-23 09:00",
+        "timestamp": 1787475600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210530,
+        "date": "2026-08-30 09:00",
+        "timestamp": 1788080400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 206570,
+        "date": "2026-09-05 09:00",
+        "timestamp": 1788598800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 201717,
+        "date": "2026-09-12 07:00",
+        "timestamp": 1789196400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 195919,
+        "date": "2026-09-19 09:00",
+        "timestamp": 1789808400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 192129,
+        "date": "2026-09-23 05:00",
+        "timestamp": 1790139600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 189184,
+        "date": "2026-09-27 04:00",
+        "timestamp": 1790481600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 183831,
+        "date": "2026-10-04 04:00",
+        "timestamp": 1791086400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 175311,
+        "date": "2026-10-12 05:00",
+        "timestamp": 1791781200,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19961,
+          "name": "Elfen",
+          "logo": "https://live-football-api.com/teams/19961.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 168586,
+        "date": "2026-10-17 04:00",
+        "timestamp": 1792209600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138350,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/138350.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 161215,
+        "date": "2026-10-21 09:30",
+        "timestamp": 1792575000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71100,
+          "name": "Nojima Stella",
+          "logo": "https://live-football-api.com/teams/71100.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 152278,
+        "date": "2026-10-24 04:00",
+        "timestamp": 1792814400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 19956,
+        "date": "2026-11-01 04:00",
+        "timestamp": 1793505600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 9735504,
+        "date": "2026-11-14 06:00",
+        "timestamp": 1794636000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 9735509,
+        "date": "2026-11-18 05:00",
+        "timestamp": 1794978000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19961,
+          "name": "Elfen",
+          "logo": "https://live-football-api.com/teams/19961.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 6147856,
+        "date": "2026-11-23 04:00",
+        "timestamp": 1795406400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10167833,
+        "date": "2026-11-28 04:00",
+        "timestamp": 1795838400,
+        "league": {
+          "id": 8166,
+          "name": "Empress's Cup Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 145603,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/145603.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10203289,
+        "date": "2026-12-06 02:00",
+        "timestamp": 1796522400,
+        "league": {
+          "id": 8166,
+          "name": "Empress's Cup Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1226405,
+          "name": "Yamanashi GU",
+          "logo": "https://live-football-api.com/teams/1226405.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 9735500,
+        "date": "2026-12-09 03:00",
+        "timestamp": 1796785200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10199672,
+        "date": "2026-12-13 02:30",
+        "timestamp": 1797129000,
+        "league": {
+          "id": 8166,
+          "name": "Empress's Cup Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735515,
+        "date": "2027-02-06 00:00",
+        "timestamp": 1801872000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19961,
+          "name": "Elfen",
+          "logo": "https://live-football-api.com/teams/19961.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735523,
+        "date": "2027-02-13 00:00",
+        "timestamp": 1802476800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735528,
+        "date": "2027-02-20 00:00",
+        "timestamp": 1803081600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1237693,
+        "date": "2027-02-27 00:00",
+        "timestamp": 1803686400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1237702,
+        "date": "2027-03-07 00:00",
+        "timestamp": 1804377600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735538,
+        "date": "2027-03-13 00:00",
+        "timestamp": 1804896000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735543,
+        "date": "2027-03-20 00:00",
+        "timestamp": 1805500800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735545,
+        "date": "2027-03-27 00:00",
+        "timestamp": 1806105600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735555,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 71100,
+          "name": "Nojima Stella",
+          "logo": "https://live-football-api.com/teams/71100.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735560,
+        "date": "2027-04-10 00:00",
+        "timestamp": 1807315200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735567,
+        "date": "2027-04-29 00:00",
+        "timestamp": 1808956800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735573,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138350,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/138350.png",
+          "score": null
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735579,
+        "date": "2027-05-15 00:00",
+        "timestamp": 1810339200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:09"
+}

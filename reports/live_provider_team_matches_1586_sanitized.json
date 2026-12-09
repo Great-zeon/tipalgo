@@ -1,0 +1,250 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41586,
+  "data": {
+    "team_id": 1586,
+    "team_logo": "https://live-football-api.com/teams/1586.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2026/2027",
+      "2025",
+      "2025/2026",
+      "2024",
+      "2024/2025",
+      "2023",
+      "2023/2024",
+      "2022/2023",
+      "2022",
+      "2021",
+      "2021/2022",
+      "2020",
+      "2020/2021",
+      "2019",
+      "2019/2020",
+      "2018/2019",
+      "2018",
+      "2017/2018",
+      "2016/2017",
+      "2015/2016",
+      "2015",
+      "2014/2015",
+      "2014",
+      "2013/2014",
+      "2013",
+      "2012/2013",
+      "2011/2012",
+      "2010/2011",
+      "2009/2010",
+      "2008/2009",
+      "2008",
+      "2007",
+      "2007/2008",
+      "2006/2007",
+      "2006",
+      "2005 Japan",
+      "2005/2006",
+      "2005",
+      "2004",
+      "2002",
+      "2001",
+      "1999",
+      "1998",
+      "1995",
+      "1993",
+      "1991/1992",
+      "1975",
+      "1969",
+      "1963"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 229493,
+        "date": "2026-07-30 00:00",
+        "timestamp": 1785369600,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1957,
+          "name": "UMECIT",
+          "logo": "https://live-football-api.com/teams/1957.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 226449,
+        "date": "2026-08-06 02:00",
+        "timestamp": 1785981600,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9162,
+          "name": "Alianza",
+          "logo": "https://live-football-api.com/teams/9162.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 222533,
+        "date": "2026-08-12 02:00",
+        "timestamp": 1786500000,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1604,
+          "name": "Mixco",
+          "logo": "https://live-football-api.com/teams/1604.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 212899,
+        "date": "2026-08-28 02:30",
+        "timestamp": 1787884200,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9160,
+          "name": "Olimpia",
+          "logo": "https://live-football-api.com/teams/9160.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 202953,
+        "date": "2026-09-10 01:06",
+        "timestamp": 1789002360,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 197316,
+        "date": "2026-09-17 00:30",
+        "timestamp": 1789605000,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 160542,
+        "date": "2026-10-22 00:30",
+        "timestamp": 1792629000,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1637,
+          "name": "Firpo",
+          "logo": "https://live-football-api.com/teams/1637.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 135021,
+        "date": "2026-10-29 00:30",
+        "timestamp": 1793233800,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1637,
+          "name": "Firpo",
+          "logo": "https://live-football-api.com/teams/1637.png",
+          "score": "1"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:36"
+}

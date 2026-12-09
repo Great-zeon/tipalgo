@@ -1,0 +1,1145 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41573,
+  "data": {
+    "team_id": 18574,
+    "team_logo": "https://live-football-api.com/teams/18574.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "2002",
+      "2001",
+      "2000",
+      "1999",
+      "1996",
+      "1994",
+      "1993",
+      "1991",
+      "1989",
+      "1988",
+      "1986",
+      "1985",
+      "1983",
+      "1979",
+      "1975",
+      "1973",
+      "1972",
+      "1971",
+      "1970",
+      "1968",
+      "1967",
+      "1966",
+      "1965",
+      "1961"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 5363384,
+        "date": "2026-01-25 01:45",
+        "timestamp": 1769305500,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9083,
+          "name": "U. de Chile",
+          "logo": "https://live-football-api.com/teams/9083.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 328904,
+        "date": "2026-02-01 23:00",
+        "timestamp": 1769986800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138221,
+          "name": "ADT",
+          "logo": "https://live-football-api.com/teams/138221.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 325943,
+        "date": "2026-02-08 01:00",
+        "timestamp": 1770512400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 323640,
+        "date": "2026-02-14 01:30",
+        "timestamp": 1771032600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135073,
+          "name": "Cienciano",
+          "logo": "https://live-football-api.com/teams/135073.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 318546,
+        "date": "2026-02-21 21:00",
+        "timestamp": 1771707600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1366,
+          "name": "Sp. Cristal",
+          "logo": "https://live-football-api.com/teams/1366.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 313736,
+        "date": "2026-03-01 23:00",
+        "timestamp": 1772406000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1367,
+          "name": "FC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1367.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 308406,
+        "date": "2026-03-08 20:30",
+        "timestamp": 1773001800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9147,
+          "name": "Los Chankas",
+          "logo": "https://live-football-api.com/teams/9147.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 303735,
+        "date": "2026-03-15 01:30",
+        "timestamp": 1773538200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1363,
+          "name": "UTC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1363.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 300933,
+        "date": "2026-03-21 18:15",
+        "timestamp": 1774116900,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123405,
+          "name": "Comerciantes",
+          "logo": "https://live-football-api.com/teams/123405.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 290934,
+        "date": "2026-04-05 01:00",
+        "timestamp": 1775350800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 289703,
+        "date": "2026-04-08 02:00",
+        "timestamp": 1775613600,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 284155,
+        "date": "2026-04-15 02:00",
+        "timestamp": 1776218400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69693,
+          "name": "Coquimbo",
+          "logo": "https://live-football-api.com/teams/69693.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 279124,
+        "date": "2026-04-19 22:15",
+        "timestamp": 1776636900,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1361,
+          "name": "Melgar",
+          "logo": "https://live-football-api.com/teams/1361.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 278355,
+        "date": "2026-04-23 01:30",
+        "timestamp": 1776907800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1364,
+          "name": "Deportivo G.",
+          "logo": "https://live-football-api.com/teams/1364.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 273518,
+        "date": "2026-04-26 23:00",
+        "timestamp": 1777244400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69722,
+          "name": "Alianza Atl.",
+          "logo": "https://live-football-api.com/teams/69722.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 272529,
+        "date": "2026-04-30 02:00",
+        "timestamp": 1777514400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 9132,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9132.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 267474,
+        "date": "2026-05-03 18:15",
+        "timestamp": 1777832100,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69723,
+          "name": "Juan Pablo",
+          "logo": "https://live-football-api.com/teams/69723.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 265856,
+        "date": "2026-05-08 00:00",
+        "timestamp": 1778198400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69693,
+          "name": "Coquimbo",
+          "logo": "https://live-football-api.com/teams/69693.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 262010,
+        "date": "2026-05-12 01:30",
+        "timestamp": 1778549400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18571,
+          "name": "Boys",
+          "logo": "https://live-football-api.com/teams/18571.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 259299,
+        "date": "2026-05-16 01:00",
+        "timestamp": 1778893200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18573,
+          "name": "Grau",
+          "logo": "https://live-football-api.com/teams/18573.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 256556,
+        "date": "2026-05-20 22:00",
+        "timestamp": 1779314400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9132,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9132.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 255430,
+        "date": "2026-05-23 17:45",
+        "timestamp": 1779558300,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18568,
+          "name": "Moquegua",
+          "logo": "https://live-football-api.com/teams/18568.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 253933,
+        "date": "2026-05-27 00:30",
+        "timestamp": 1779841800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 252080,
+        "date": "2026-05-31 01:00",
+        "timestamp": 1780189200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 6429406,
+        "date": "2026-07-04 14:30",
+        "timestamp": 1783175400,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": null
+        },
+        "away": {
+          "id": 18571,
+          "name": "Boys",
+          "logo": "https://live-football-api.com/teams/18571.png",
+          "score": null
+        }
+      },
+      {
+        "id": 235327,
+        "date": "2026-07-12 01:00",
+        "timestamp": 1783818000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 233649,
+        "date": "2026-07-18 18:15",
+        "timestamp": 1784398500,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138221,
+          "name": "ADT",
+          "logo": "https://live-football-api.com/teams/138221.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 231293,
+        "date": "2026-07-25 01:30",
+        "timestamp": 1784943000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227276,
+        "date": "2026-08-02 23:30",
+        "timestamp": 1785713400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135073,
+          "name": "Cienciano",
+          "logo": "https://live-football-api.com/teams/135073.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 224614,
+        "date": "2026-08-08 01:30",
+        "timestamp": 1786152600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1366,
+          "name": "Sp. Cristal",
+          "logo": "https://live-football-api.com/teams/1366.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 219970,
+        "date": "2026-08-16 20:30",
+        "timestamp": 1786912200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1367,
+          "name": "FC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1367.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 214605,
+        "date": "2026-08-23 23:30",
+        "timestamp": 1787527800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9147,
+          "name": "Los Chankas",
+          "logo": "https://live-football-api.com/teams/9147.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 211398,
+        "date": "2026-08-29 20:30",
+        "timestamp": 1788035400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1363,
+          "name": "UTC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1363.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 204731,
+        "date": "2026-09-06 01:30",
+        "timestamp": 1788658200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123405,
+          "name": "Comerciantes",
+          "logo": "https://live-football-api.com/teams/123405.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 199181,
+        "date": "2026-09-13 01:00",
+        "timestamp": 1789261200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 193484,
+        "date": "2026-09-19 23:00",
+        "timestamp": 1789858800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1364,
+          "name": "Deportivo G.",
+          "logo": "https://live-football-api.com/teams/1364.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 175923,
+        "date": "2026-10-11 00:00",
+        "timestamp": 1791676800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1361,
+          "name": "Melgar",
+          "logo": "https://live-football-api.com/teams/1361.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 164498,
+        "date": "2026-10-18 20:30",
+        "timestamp": 1792355400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69722,
+          "name": "Alianza Atl.",
+          "logo": "https://live-football-api.com/teams/69722.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 144552,
+        "date": "2026-10-25 00:30",
+        "timestamp": 1792888200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69723,
+          "name": "Juan Pablo",
+          "logo": "https://live-football-api.com/teams/69723.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 18572,
+        "date": "2026-11-01 20:30",
+        "timestamp": 1793565000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18573,
+          "name": "Grau",
+          "logo": "https://live-football-api.com/teams/18573.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 904958,
+        "date": "2026-11-05 01:30",
+        "timestamp": 1793842200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18571,
+          "name": "Boys",
+          "logo": "https://live-football-api.com/teams/18571.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 904967,
+        "date": "2026-11-09 01:30",
+        "timestamp": 1794187800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18568,
+          "name": "Moquegua",
+          "logo": "https://live-football-api.com/teams/18568.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 904973,
+        "date": "2026-11-22 20:00",
+        "timestamp": 1795377600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10170009,
+        "date": "2026-11-29 20:00",
+        "timestamp": 1795982400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10171903,
+        "date": "2026-12-05 01:30",
+        "timestamp": 1796434200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10193304,
+        "date": "2026-12-08 23:00",
+        "timestamp": 1796770800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10193754,
+        "date": "2026-12-13 22:00",
+        "timestamp": 1797199200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": null
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:59"
+}

@@ -1,0 +1,339 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41585,
+  "data": {
+    "team_id": 1587,
+    "team_logo": "https://live-football-api.com/teams/1587.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2026/2027",
+      "2025",
+      "2025/2026",
+      "2024",
+      "2024/2025",
+      "2023",
+      "2023/2024",
+      "2022/2023",
+      "2022",
+      "2021",
+      "2021/2022",
+      "2020",
+      "2020/2021",
+      "2019/2020",
+      "2018/2019",
+      "2017",
+      "2017/2018",
+      "2016/2017",
+      "2015/2016",
+      "2015",
+      "2014/2015",
+      "2014",
+      "2013/2014",
+      "2013",
+      "2012/2013",
+      "2011/2012",
+      "2010/2011",
+      "2009/2010",
+      "2008/2009",
+      "2007",
+      "2007/2008",
+      "2006",
+      "2006/2007",
+      "2005/2006",
+      "2005",
+      "2004",
+      "2003",
+      "2002",
+      "2000",
+      "1999",
+      "1998",
+      "1995",
+      "1992",
+      "1988",
+      "1986",
+      "1971"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 307469,
+        "date": "2026-03-11 03:00",
+        "timestamp": 1773198000,
+        "league": {
+          "id": 8317,
+          "name": "CONCACAF Champions Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1160,
+          "name": "Los Angeles",
+          "logo": "https://live-football-api.com/teams/1160.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 302439,
+        "date": "2026-03-18 01:00",
+        "timestamp": 1773795600,
+        "league": {
+          "id": 8317,
+          "name": "CONCACAF Champions Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1160,
+          "name": "Los Angeles",
+          "logo": "https://live-football-api.com/teams/1160.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 229491,
+        "date": "2026-07-30 02:00",
+        "timestamp": 1785376800,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135141,
+          "name": "Xelajú",
+          "logo": "https://live-football-api.com/teams/135141.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 226596,
+        "date": "2026-08-05 02:00",
+        "timestamp": 1785895200,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9149,
+          "name": "Diriangén",
+          "logo": "https://live-football-api.com/teams/9149.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 217758,
+        "date": "2026-08-21 03:00",
+        "timestamp": 1787281200,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1637,
+          "name": "Firpo",
+          "logo": "https://live-football-api.com/teams/1637.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 213333,
+        "date": "2026-08-27 02:30",
+        "timestamp": 1787797800,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 20733,
+          "name": "Plaza Amador",
+          "logo": "https://live-football-api.com/teams/20733.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 202449,
+        "date": "2026-09-11 01:06",
+        "timestamp": 1789088760,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1611,
+          "name": "Marathón",
+          "logo": "https://live-football-api.com/teams/1611.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 196726,
+        "date": "2026-09-18 00:30",
+        "timestamp": 1789691400,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1611,
+          "name": "Marathón",
+          "logo": "https://live-football-api.com/teams/1611.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 158602,
+        "date": "2026-10-23 01:00",
+        "timestamp": 1792717200,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1610,
+          "name": "Motagua",
+          "logo": "https://live-football-api.com/teams/1610.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 123237,
+        "date": "2026-10-30 02:00",
+        "timestamp": 1793325600,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1610,
+          "name": "Motagua",
+          "logo": "https://live-football-api.com/teams/1610.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1313693,
+        "date": "2026-12-03 01:00",
+        "timestamp": 1796259600,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1313694,
+        "date": "2026-12-07 00:00",
+        "timestamp": 1796601600,
+        "league": {
+          "id": 8326,
+          "name": "Concacaf Central American Cup",
+          "country": "N/C America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "1"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:36"
+}

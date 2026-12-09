@@ -1,0 +1,1168 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41589,
+  "data": {
+    "team_id": 1329,
+    "team_logo": "https://live-football-api.com/teams/1329.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "1998"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 336880,
+        "date": "2026-01-18 01:30",
+        "timestamp": 1768699800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 333743,
+        "date": "2026-01-24 21:10",
+        "timestamp": 1769289000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 333041,
+        "date": "2026-01-27 21:00",
+        "timestamp": 1769547600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 329387,
+        "date": "2026-02-01 19:00",
+        "timestamp": 1769972400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 327171,
+        "date": "2026-02-06 23:20",
+        "timestamp": 1770420000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 324965,
+        "date": "2026-02-11 01:30",
+        "timestamp": 1770773400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 318539,
+        "date": "2026-02-21 21:10",
+        "timestamp": 1771708200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 314215,
+        "date": "2026-03-01 01:30",
+        "timestamp": 1772328600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 312558,
+        "date": "2026-03-06 00:30",
+        "timestamp": 1772757000,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 307511,
+        "date": "2026-03-10 23:20",
+        "timestamp": 1773184800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 305574,
+        "date": "2026-03-14 19:00",
+        "timestamp": 1773514800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 302238,
+        "date": "2026-03-19 00:30",
+        "timestamp": 1773880200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 299138,
+        "date": "2026-03-24 23:00",
+        "timestamp": 1774393200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 297271,
+        "date": "2026-03-28 01:10",
+        "timestamp": 1774660200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 294342,
+        "date": "2026-04-02 21:10",
+        "timestamp": 1775164200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 289770,
+        "date": "2026-04-07 21:00",
+        "timestamp": 1775595600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 284786,
+        "date": "2026-04-12 23:20",
+        "timestamp": 1776036000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 278874,
+        "date": "2026-04-21 01:30",
+        "timestamp": 1776735000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 276215,
+        "date": "2026-04-25 19:00",
+        "timestamp": 1777143600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 267460,
+        "date": "2026-05-03 20:30",
+        "timestamp": 1777840200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 265968,
+        "date": "2026-05-08 01:00",
+        "timestamp": 1778202000,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 152090,
+          "name": "Real Santander",
+          "logo": "https://live-football-api.com/teams/152090.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 262004,
+        "date": "2026-05-11 23:00",
+        "timestamp": 1778540400,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 256584,
+        "date": "2026-05-21 00:00",
+        "timestamp": 1779321600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1576,
+          "name": "Boca",
+          "logo": "https://live-football-api.com/teams/1576.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 254555,
+        "date": "2026-05-24 20:30",
+        "timestamp": 1779654600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 230492,
+        "date": "2026-07-25 23:10",
+        "timestamp": 1785021000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 229161,
+        "date": "2026-07-31 01:00",
+        "timestamp": 1785459600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227035,
+        "date": "2026-08-04 01:00",
+        "timestamp": 1785805200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 223081,
+        "date": "2026-08-09 21:05",
+        "timestamp": 1786309500,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 214982,
+        "date": "2026-08-22 21:05",
+        "timestamp": 1787432700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 209658,
+        "date": "2026-08-31 01:20",
+        "timestamp": 1788139200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 199170,
+        "date": "2026-09-13 19:00",
+        "timestamp": 1789326000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 196786,
+        "date": "2026-09-18 00:00",
+        "timestamp": 1789689600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 192784,
+        "date": "2026-09-20 21:05",
+        "timestamp": 1789938300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 190127,
+        "date": "2026-09-26 01:15",
+        "timestamp": 1790385300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 182693,
+        "date": "2026-10-04 23:10",
+        "timestamp": 1791155400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 173665,
+        "date": "2026-10-13 23:30",
+        "timestamp": 1791934200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 163547,
+        "date": "2026-10-18 21:00",
+        "timestamp": 1792357200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 151659,
+        "date": "2026-10-23 23:00",
+        "timestamp": 1792796400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 8766,
+        "date": "2026-10-27 01:05",
+        "timestamp": 1793063100,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 69697,
+        "date": "2026-10-31 01:05",
+        "timestamp": 1793408700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1328,
+        "date": "2026-11-03 01:15",
+        "timestamp": 1793668500,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 903622,
+        "date": "2026-11-08 21:05",
+        "timestamp": 1794171900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 903632,
+        "date": "2026-11-14 20:30",
+        "timestamp": 1794688200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10154274,
+        "date": "2026-11-20 23:35",
+        "timestamp": 1795217700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10155667,
+        "date": "2026-11-24 23:20",
+        "timestamp": 1795562400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10164483,
+        "date": "2026-11-27 23:35",
+        "timestamp": 1795822500,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10164486,
+        "date": "2026-12-01 23:20",
+        "timestamp": 1796167200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10187333,
+        "date": "2026-12-06 00:00",
+        "timestamp": 1796515200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10190711,
+        "date": "2026-12-09 01:15",
+        "timestamp": 1796778900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:31"
+}

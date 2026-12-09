@@ -1,0 +1,1170 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41562,
+  "data": {
+    "team_id": 69743,
+    "team_logo": "https://live-football-api.com/teams/69743.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2016/2017",
+      "2016",
+      "2015",
+      "2015/2016",
+      "2014/2015",
+      "2013/2014",
+      "2013",
+      "2012/2013",
+      "2012",
+      "2011/2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005/2006",
+      "2004",
+      "2002"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 3713080,
+        "date": "2026-02-01 21:15",
+        "timestamp": 1769980500,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3713078,
+        "date": "2026-02-08 21:15",
+        "timestamp": 1770585300,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3075996,
+        "date": "2026-02-20 00:15",
+        "timestamp": 1771546500,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 2949765,
+        "date": "2026-03-06 22:00",
+        "timestamp": 1772834400,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 2949763,
+        "date": "2026-03-09 22:00",
+        "timestamp": 1773093600,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 290946,
+        "date": "2026-04-04 21:15",
+        "timestamp": 1775337300,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 284556,
+        "date": "2026-04-14 00:00",
+        "timestamp": 1776124800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1387,
+          "name": "Real Tomayapo",
+          "logo": "https://live-football-api.com/teams/1387.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 278359,
+        "date": "2026-04-22 22:00",
+        "timestamp": 1776895200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1381,
+          "name": "Guabirá",
+          "logo": "https://live-football-api.com/teams/1381.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 273523,
+        "date": "2026-04-26 23:30",
+        "timestamp": 1777246200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 270606,
+        "date": "2026-05-01 21:15",
+        "timestamp": 1777670100,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69747,
+          "name": "Real Oruro",
+          "logo": "https://live-football-api.com/teams/69747.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 262233,
+        "date": "2026-05-10 21:15",
+        "timestamp": 1778447700,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 236673,
+        "date": "2026-07-09 00:00",
+        "timestamp": 1783555200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 235307,
+        "date": "2026-07-12 19:00",
+        "timestamp": 1783882800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 234529,
+        "date": "2026-07-15 22:00",
+        "timestamp": 1784152800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 232871,
+        "date": "2026-07-21 23:00",
+        "timestamp": 1784674800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 230156,
+        "date": "2026-07-26 21:15",
+        "timestamp": 1785100500,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227648,
+        "date": "2026-08-02 19:00",
+        "timestamp": 1785697200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 226467,
+        "date": "2026-08-06 19:00",
+        "timestamp": 1786042800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1384,
+          "name": "Uni de Vinto",
+          "logo": "https://live-football-api.com/teams/1384.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 223092,
+        "date": "2026-08-09 21:15",
+        "timestamp": 1786310100,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 219981,
+        "date": "2026-08-16 19:00",
+        "timestamp": 1786906800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 218784,
+        "date": "2026-08-19 19:00",
+        "timestamp": 1787166000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 215006,
+        "date": "2026-08-22 21:15",
+        "timestamp": 1787433300,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 213363,
+        "date": "2026-08-26 22:30",
+        "timestamp": 1787783400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1387,
+          "name": "Real Tomayapo",
+          "logo": "https://live-football-api.com/teams/1387.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 206175,
+        "date": "2026-09-05 19:00",
+        "timestamp": 1788634800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1381,
+          "name": "Guabirá",
+          "logo": "https://live-football-api.com/teams/1381.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 203344,
+        "date": "2026-09-08 22:00",
+        "timestamp": 1788904800,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 200943,
+        "date": "2026-09-12 00:00",
+        "timestamp": 1789171200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 198446,
+        "date": "2026-09-15 19:00",
+        "timestamp": 1789498800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69747,
+          "name": "Real Oruro",
+          "logo": "https://live-football-api.com/teams/69747.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 193684,
+        "date": "2026-09-20 00:00",
+        "timestamp": 1789862400,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 192066,
+        "date": "2026-09-22 23:00",
+        "timestamp": 1790118000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 191475,
+        "date": "2026-09-25 19:00",
+        "timestamp": 1790362800,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 187545,
+        "date": "2026-09-29 22:00",
+        "timestamp": 1790719200,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 185008,
+        "date": "2026-10-03 00:00",
+        "timestamp": 1790985600,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 180819,
+        "date": "2026-10-06 22:00",
+        "timestamp": 1791324000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 175933,
+        "date": "2026-10-11 19:00",
+        "timestamp": 1791745200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 172319,
+        "date": "2026-10-16 19:00",
+        "timestamp": 1792177200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 160595,
+        "date": "2026-10-21 22:30",
+        "timestamp": 1792621800,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 144566,
+        "date": "2026-10-24 21:15",
+        "timestamp": 1792876500,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 69742,
+        "date": "2026-10-30 22:00",
+        "timestamp": 1793397600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1030241,
+        "date": "2026-11-05 23:00",
+        "timestamp": 1793919600,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 906020,
+        "date": "2026-11-08 19:00",
+        "timestamp": 1794164400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 8434745,
+        "date": "2026-11-12 23:00",
+        "timestamp": 1794524400,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 8434747,
+        "date": "2026-11-15 21:30",
+        "timestamp": 1794778200,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10153673,
+        "date": "2026-11-18 23:30",
+        "timestamp": 1795044600,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 906027,
+        "date": "2026-11-22 19:00",
+        "timestamp": 1795374000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10153674,
+        "date": "2026-11-25 23:00",
+        "timestamp": 1795647600,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 906034,
+        "date": "2026-11-28 19:00",
+        "timestamp": 1795892400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 906042,
+        "date": "2026-12-02 00:30",
+        "timestamp": 1796171400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1384,
+          "name": "Uni de Vinto",
+          "logo": "https://live-football-api.com/teams/1384.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10177220,
+        "date": "2026-12-07 23:00",
+        "timestamp": 1796684400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10192852,
+        "date": "2026-12-13 20:00",
+        "timestamp": 1797192000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": null
+        },
+        "away": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:17"
+}

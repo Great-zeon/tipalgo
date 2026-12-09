@@ -1,0 +1,225 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41565,
+  "data": {
+    "team_id": 69106,
+    "team_logo": "https://live-football-api.com/teams/69106.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 198367,
+        "date": "2026-09-15 10:00",
+        "timestamp": 1789466400,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "7"
+        },
+        "away": {
+          "id": 69088,
+          "name": "Newcastle",
+          "logo": "https://live-football-api.com/teams/69088.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 174102,
+        "date": "2026-10-13 12:15",
+        "timestamp": 1791893700,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70255,
+          "name": "CAND",
+          "logo": "https://live-football-api.com/teams/70255.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 137988,
+        "date": "2026-10-28 10:00",
+        "timestamp": 1793181600,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17821,
+          "name": "Pohang",
+          "logo": "https://live-football-api.com/teams/17821.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709574,
+        "date": "2026-11-04 12:15",
+        "timestamp": 1793794500,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 137987,
+          "name": "Buriram Utd",
+          "logo": "https://live-football-api.com/teams/137987.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709589,
+        "date": "2026-11-25 10:00",
+        "timestamp": 1795600800,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69115,
+          "name": "Jeonbuk Motors",
+          "logo": "https://live-football-api.com/teams/69115.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709598,
+        "date": "2026-12-02 12:15",
+        "timestamp": 1796213700,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 141361,
+          "name": "Port",
+          "logo": "https://live-football-api.com/teams/141361.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 709615,
+        "date": "2027-02-09 10:00",
+        "timestamp": 1802167200,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69116,
+          "name": "Daejeon",
+          "logo": "https://live-football-api.com/teams/69116.png",
+          "score": null
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": null
+        }
+      },
+      {
+        "id": 709631,
+        "date": "2027-02-16 10:00",
+        "timestamp": 1802772000,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": null
+        },
+        "away": {
+          "id": 123450,
+          "name": "Ratchaburi",
+          "logo": "https://live-football-api.com/teams/123450.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:12"
+}

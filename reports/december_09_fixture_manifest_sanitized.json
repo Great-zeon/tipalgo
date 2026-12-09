@@ -1,0 +1,727 @@
+[
+  {
+    "fixture_id": 10177220,
+    "country": "Bolivia",
+    "competition": "Primera División",
+    "competition_id": 1379,
+    "week": "29",
+    "provider_kickoff": "23:00",
+    "root_response_date": "2026-12-08",
+    "home_team_id": "1388",
+    "home_team": "Blooming",
+    "home_score": "0",
+    "away_team_id": "69743",
+    "away_team": "Real Potosí",
+    "away_score": "2",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10177221,
+    "country": "Bolivia",
+    "competition": "Primera División",
+    "competition_id": 1379,
+    "week": "29",
+    "provider_kickoff": "23:00",
+    "root_response_date": "2026-12-08",
+    "home_team_id": "69744",
+    "home_team": "Independiente",
+    "home_score": "3",
+    "away_team_id": "9168",
+    "away_team": "The Strongest",
+    "away_score": "5",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 1
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10177222,
+    "country": "Bolivia",
+    "competition": "Primera División",
+    "competition_id": 1379,
+    "week": "29",
+    "provider_kickoff": "23:00",
+    "root_response_date": "2026-12-08",
+    "home_team_id": "9114",
+    "home_team": "Nacional",
+    "home_score": "3",
+    "away_team_id": "18600",
+    "away_team": "San Antonio BB",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10192648,
+    "country": "Nicaragua",
+    "competition": "Liga Primera Juvenil",
+    "competition_id": 8303,
+    "week": "Apertura - Semi-finals",
+    "provider_kickoff": "23:00",
+    "root_response_date": "2026-12-08",
+    "home_team_id": "165493",
+    "home_team": "Managua U19",
+    "home_score": "0",
+    "away_team_id": "135276",
+    "away_team": "San Marcos U19",
+    "away_score": "5",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10193304,
+    "country": "Peru",
+    "competition": "Primera Division",
+    "competition_id": 1358,
+    "week": "Championship - Finals",
+    "provider_kickoff": "23:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "18574",
+    "home_team": "Universitario",
+    "home_score": "0",
+    "away_team_id": "135076",
+    "away_team": "Alianza Lima",
+    "away_score": "1",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10190748,
+    "country": "Colombia",
+    "competition": "Primera A",
+    "competition_id": 1318,
+    "week": "6",
+    "provider_kickoff": "00:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "1330",
+    "home_team": "Atl. Nacional",
+    "home_score": null,
+    "away_team_id": "1334",
+    "away_team": "Once Caldas",
+    "away_score": null,
+    "status": {
+      "status": "scheduled",
+      "display": "00:30",
+      "is_live": false,
+      "state": "preGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10190749,
+    "country": "Colombia",
+    "competition": "Primera A",
+    "competition_id": 1318,
+    "week": "6",
+    "provider_kickoff": "00:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "1333",
+    "home_team": "Santa Fe",
+    "home_score": null,
+    "away_team_id": "1323",
+    "away_team": "Medellín",
+    "away_score": null,
+    "status": {
+      "status": "scheduled",
+      "display": "00:30",
+      "is_live": false,
+      "state": "preGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10190711,
+    "country": "Colombia",
+    "competition": "Primera A",
+    "competition_id": 1318,
+    "week": "6",
+    "provider_kickoff": "01:15",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "144537",
+    "home_team": "América",
+    "home_score": "1",
+    "away_team_id": "1329",
+    "away_team": "Bucaramanga",
+    "away_score": "2",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 1
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10190712,
+    "country": "Colombia",
+    "competition": "Primera A",
+    "competition_id": 1318,
+    "week": "6",
+    "provider_kickoff": "01:15",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "161145",
+    "home_team": "Millonarios",
+    "home_score": "2",
+    "away_team_id": "1320",
+    "away_team": "Cali",
+    "away_score": "2",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 2
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10197756,
+    "country": "Honduras",
+    "competition": "Liga Nacional",
+    "competition_id": 1608,
+    "week": "Apertura - Semi-finals",
+    "provider_kickoff": "01:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "19664",
+    "home_team": "Real España",
+    "home_score": null,
+    "away_team_id": "9160",
+    "away_team": "Olimpia",
+    "away_score": null,
+    "status": {
+      "status": "scheduled",
+      "display": "01:30",
+      "is_live": false,
+      "state": "preGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10187988,
+    "country": "Costa Rica",
+    "competition": "Primera División",
+    "competition_id": 1584,
+    "week": "Apertura - Semi-finals",
+    "provider_kickoff": "02:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "1587",
+    "home_team": "Alajuelense",
+    "home_score": null,
+    "away_team_id": "1586",
+    "away_team": "Saprissa",
+    "away_score": null,
+    "status": {
+      "status": "scheduled",
+      "display": "02:00",
+      "is_live": false,
+      "state": "preGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 10175966,
+    "country": "Mexico",
+    "competition": "Liga MX Femenil",
+    "competition_id": 1796,
+    "week": "Apertura - Semi-finals",
+    "provider_kickoff": "02:07",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "9108",
+    "home_team": "Guadalajara",
+    "home_score": null,
+    "away_team_id": "8743",
+    "away_team": "Monterrey",
+    "away_score": null,
+    "status": {
+      "status": "scheduled",
+      "display": "02:07",
+      "is_live": false,
+      "state": "preGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 9735500,
+    "country": "Japan",
+    "competition": "WE League Women",
+    "competition_id": 8182,
+    "week": "8",
+    "provider_kickoff": "03:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "18195",
+    "home_team": "Leonessa",
+    "home_score": "1",
+    "away_team_id": "19957",
+    "away_team": "Albirex",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1205511,
+    "country": "Indonesia",
+    "competition": "League 1",
+    "competition_id": 8119,
+    "week": "13",
+    "provider_kickoff": "08:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "70259",
+    "home_team": "Arema",
+    "home_score": "0",
+    "away_team_id": "123497",
+    "away_team": "Java Utd",
+    "away_score": "3",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1205514,
+    "country": "Indonesia",
+    "competition": "League 1",
+    "competition_id": 8119,
+    "week": "13",
+    "provider_kickoff": "08:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "19232",
+    "home_team": "PSIM",
+    "home_score": "2",
+    "away_team_id": "19236",
+    "away_team": "PSS Sleman",
+    "away_score": "1",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 9402583,
+    "country": "Thailand",
+    "competition": "Youth League",
+    "competition_id": 1982,
+    "week": "3",
+    "provider_kickoff": "08:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "174499",
+    "home_team": "Chonburi U21",
+    "home_score": "0",
+    "away_team_id": "135303",
+    "away_team": "Pattaya Utd",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 8762327,
+    "country": "Indonesia",
+    "competition": "Liga Nusantara",
+    "competition_id": 8122,
+    "week": "Regular Season",
+    "provider_kickoff": "08:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "336301",
+    "home_team": "Persekabpas",
+    "home_score": "1",
+    "away_team_id": "274704",
+    "away_team": "Persipal",
+    "away_score": "1",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 9317842,
+    "country": "Turkey",
+    "competition": "Super League Women",
+    "competition_id": 1198,
+    "week": "12",
+    "provider_kickoff": "09:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "17973",
+    "home_team": "Fenerbahçe",
+    "home_score": null,
+    "away_team_id": "138092",
+    "away_team": "Hakkarigücü",
+    "away_score": null,
+    "status": {
+      "status": "postponed",
+      "display": "Postponed",
+      "is_live": false,
+      "state": "postponed"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 9317841,
+    "country": "Turkey",
+    "competition": "Super League Women",
+    "competition_id": 1198,
+    "week": "12",
+    "provider_kickoff": "10:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "17976",
+    "home_team": "Haymana",
+    "home_score": "1",
+    "away_team_id": "8731",
+    "away_team": "Galatasaray",
+    "away_score": "2",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": null,
+      "away": null
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1224627,
+    "country": "Japan",
+    "competition": "Emperor Cup",
+    "competition_id": 8165,
+    "week": "4th Round",
+    "provider_kickoff": "09:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "17819",
+    "home_team": "Gamba",
+    "home_score": "2",
+    "away_team_id": "69113",
+    "away_team": "Urawa",
+    "away_score": "1",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 1
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1224628,
+    "country": "Japan",
+    "competition": "Emperor Cup",
+    "competition_id": 8165,
+    "week": "4th Round",
+    "provider_kickoff": "09:30",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "17818",
+    "home_team": "Machida",
+    "home_score": "3",
+    "away_team_id": "17816",
+    "away_team": "Tokyo Verdy",
+    "away_score": "2",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 1
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1224630,
+    "country": "Japan",
+    "competition": "Emperor Cup",
+    "competition_id": 8165,
+    "week": "4th Round",
+    "provider_kickoff": "10:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "69106",
+    "home_team": "Kashima",
+    "home_score": "2",
+    "away_team_id": "69107",
+    "away_team": "Cerezo",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 8434879,
+    "country": "Europe",
+    "competition": "UEFA Youth League",
+    "competition_id": 7976,
+    "week": "3rd Round",
+    "provider_kickoff": "09:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "138058",
+    "home_team": "Kairat U19",
+    "home_score": "1",
+    "away_team_id": "71483",
+    "away_team": "H. Kralove U19",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 0,
+      "away": 0
+    },
+    "penalty": {
+      "home": 3,
+      "away": 4
+    }
+  },
+  {
+    "fixture_id": 1238372,
+    "country": "Japan",
+    "competition": "J3 League",
+    "competition_id": 8171,
+    "week": "21",
+    "provider_kickoff": "09:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "70572",
+    "home_team": "Renofa",
+    "home_score": "3",
+    "away_team_id": "70582",
+    "away_team": "Kumamoto",
+    "away_score": "1",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  },
+  {
+    "fixture_id": 1201122,
+    "country": "India",
+    "competition": "I-League",
+    "competition_id": 8115,
+    "week": "7",
+    "provider_kickoff": "10:00",
+    "root_response_date": "2026-12-09",
+    "home_team_id": "19371",
+    "home_team": "Bengaluru Utd",
+    "home_score": "1",
+    "away_team_id": "70498",
+    "away_team": "Shillong",
+    "away_score": "0",
+    "status": {
+      "status": "finished",
+      "display": "FT",
+      "is_live": false,
+      "state": "postGame"
+    },
+    "halftime": {
+      "home": 1,
+      "away": 0
+    },
+    "penalty": {
+      "home": null,
+      "away": null
+    }
+  }
+]

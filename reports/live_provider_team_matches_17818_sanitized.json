@@ -1,0 +1,174 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41577,
+  "data": {
+    "team_id": 17818,
+    "team_logo": "https://live-football-api.com/teams/17818.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025/2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 197300,
+        "date": "2026-09-17 10:00",
+        "timestamp": 1789639200,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 134941,
+          "name": "Svay Rieng",
+          "logo": "https://live-football-api.com/teams/134941.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 173342,
+        "date": "2026-10-15 12:15",
+        "timestamp": 1792066500,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19227,
+          "name": "Tampines",
+          "logo": "https://live-football-api.com/teams/19227.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 134942,
+        "date": "2026-10-29 12:15",
+        "timestamp": 1793276100,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 134943,
+          "name": "Shenhua",
+          "logo": "https://live-football-api.com/teams/134943.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 709650,
+        "date": "2026-11-05 10:00",
+        "timestamp": 1793872800,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 134943,
+          "name": "Shenhua",
+          "logo": "https://live-football-api.com/teams/134943.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 709670,
+        "date": "2026-11-26 12:15",
+        "timestamp": 1795695300,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 134941,
+          "name": "Svay Rieng",
+          "logo": "https://live-football-api.com/teams/134941.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709675,
+        "date": "2026-12-03 10:00",
+        "timestamp": 1796292000,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19227,
+          "name": "Tampines",
+          "logo": "https://live-football-api.com/teams/19227.png",
+          "score": "1"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:50"
+}

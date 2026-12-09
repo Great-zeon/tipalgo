@@ -1,0 +1,466 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41556,
+  "data": {
+    "team_id": 71483,
+    "team_logo": "https://live-football-api.com/teams/71483.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2022/2023",
+      "2021/2022",
+      "2020/2021",
+      "2019/2020",
+      "2018/2019",
+      "2017/2018",
+      "2016/2017",
+      "2015/2016",
+      "2014/2015",
+      "2013/2014",
+      "2012/2013"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 221522,
+        "date": "2026-08-15 09:00",
+        "timestamp": 1786784400,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123829,
+          "name": "Sigma U19",
+          "logo": "https://live-football-api.com/teams/123829.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 216928,
+        "date": "2026-08-22 08:00",
+        "timestamp": 1787385600,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 123826,
+          "name": "Sparta Prag U19",
+          "logo": "https://live-football-api.com/teams/123826.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 213910,
+        "date": "2026-08-26 08:00",
+        "timestamp": 1787731200,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 71486,
+          "name": "Slavia U19",
+          "logo": "https://live-football-api.com/teams/71486.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 211928,
+        "date": "2026-08-29 08:00",
+        "timestamp": 1787990400,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123832,
+          "name": "Pardubice U19",
+          "logo": "https://live-football-api.com/teams/123832.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 206687,
+        "date": "2026-09-05 09:00",
+        "timestamp": 1788598800,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71480,
+          "name": "V. Plzen U19",
+          "logo": "https://live-football-api.com/teams/71480.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 201540,
+        "date": "2026-09-12 09:00",
+        "timestamp": 1789203600,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 71489,
+          "name": "Budejovice U19",
+          "logo": "https://live-football-api.com/teams/71489.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 198070,
+        "date": "2026-09-16 09:00",
+        "timestamp": 1789549200,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71485,
+          "name": "Z. Brno U19",
+          "logo": "https://live-football-api.com/teams/71485.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 195724,
+        "date": "2026-09-19 10:30",
+        "timestamp": 1789813800,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123823,
+          "name": "Karviná U19",
+          "logo": "https://live-football-api.com/teams/123823.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 190545,
+        "date": "2026-09-26 08:00",
+        "timestamp": 1790409600,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 123825,
+          "name": "Dukla Prague U19",
+          "logo": "https://live-football-api.com/teams/123825.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1091845,
+        "date": "2026-10-03 10:00",
+        "timestamp": 1791021600,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123822,
+          "name": "B. Ostrava U19",
+          "logo": "https://live-football-api.com/teams/123822.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 180048,
+        "date": "2026-10-09 10:00",
+        "timestamp": 1791540000,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 71488,
+          "name": "Zlín U19",
+          "logo": "https://live-football-api.com/teams/71488.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 168770,
+        "date": "2026-10-17 09:00",
+        "timestamp": 1792227600,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71479,
+          "name": "Teplice U19",
+          "logo": "https://live-football-api.com/teams/71479.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 1091847,
+        "date": "2026-10-24 10:00",
+        "timestamp": 1792836000,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 123831,
+          "name": "Slovácko U19",
+          "logo": "https://live-football-api.com/teams/123831.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 138033,
+        "date": "2026-10-28 13:00",
+        "timestamp": 1793192400,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138034,
+          "name": "Partizani U19",
+          "logo": "https://live-football-api.com/teams/138034.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "6"
+        }
+      },
+      {
+        "id": 71481,
+        "date": "2026-10-31 10:00",
+        "timestamp": 1793440800,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71482,
+          "name": "M. Boleslav U19",
+          "logo": "https://live-football-api.com/teams/71482.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1154277,
+        "date": "2026-11-04 16:30",
+        "timestamp": 1793809800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 138034,
+          "name": "Partizani U19",
+          "logo": "https://live-football-api.com/teams/138034.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1091856,
+        "date": "2026-11-08 13:00",
+        "timestamp": 1794142800,
+        "league": {
+          "id": 7864,
+          "name": "1. Liga U19",
+          "country": "Czech Republic"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 123828,
+          "name": "Opava U19",
+          "logo": "https://live-football-api.com/teams/123828.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 6147800,
+        "date": "2026-11-25 16:00",
+        "timestamp": 1795622400,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 8434879,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "0"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:24"
+}

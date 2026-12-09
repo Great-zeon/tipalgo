@@ -1,0 +1,524 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41552,
+  "data": {
+    "team_id": 135303,
+    "team_logo": "https://live-football-api.com/teams/135303.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 197494,
+        "date": "2026-09-17 08:30",
+        "timestamp": 1789633800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1984,
+          "name": "Chainat U21",
+          "logo": "https://live-football-api.com/teams/1984.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 191837,
+        "date": "2026-09-24 09:00",
+        "timestamp": 1790240400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 141724,
+          "name": "Rayong U21",
+          "logo": "https://live-football-api.com/teams/141724.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 180548,
+        "date": "2026-10-08 09:30",
+        "timestamp": 1791451800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135306,
+          "name": "Buriram Utd U21",
+          "logo": "https://live-football-api.com/teams/135306.png",
+          "score": "10"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 2904104,
+        "date": "2026-10-13 09:00",
+        "timestamp": 1791882000,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 192489,
+          "name": "Bangkok Utd",
+          "logo": "https://live-football-api.com/teams/192489.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 135302,
+        "date": "2026-10-29 09:00",
+        "timestamp": 1793264400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135304,
+          "name": "Kasetsart",
+          "logo": "https://live-football-api.com/teams/135304.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9402591,
+        "date": "2026-11-12 08:30",
+        "timestamp": 1794472200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138528,
+          "name": "Khonkaen U21",
+          "logo": "https://live-football-api.com/teams/138528.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9402595,
+        "date": "2026-11-18 08:30",
+        "timestamp": 1794990600,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138529,
+          "name": "Rasi Salai U21",
+          "logo": "https://live-football-api.com/teams/138529.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 9402608,
+        "date": "2026-11-26 08:30",
+        "timestamp": 1795681800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1985,
+          "name": "Port",
+          "logo": "https://live-football-api.com/teams/1985.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9402613,
+        "date": "2026-12-02 09:00",
+        "timestamp": 1796202000,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 180547,
+          "name": "Kasem Bundit U21",
+          "logo": "https://live-football-api.com/teams/180547.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 9402583,
+        "date": "2026-12-09 08:30",
+        "timestamp": 1796805000,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9402622,
+        "date": "2026-12-23 09:00",
+        "timestamp": 1798016400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 138531,
+          "name": "Nong Bua U21",
+          "logo": "https://live-football-api.com/teams/138531.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402627,
+        "date": "2027-01-12 09:00",
+        "timestamp": 1799744400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 141724,
+          "name": "Rayong U21",
+          "logo": "https://live-football-api.com/teams/141724.png",
+          "score": null
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402635,
+        "date": "2027-01-19 09:00",
+        "timestamp": 1800349200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 192150,
+          "name": "Suphanburi U21",
+          "logo": "https://live-football-api.com/teams/192150.png",
+          "score": null
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402646,
+        "date": "2027-01-27 09:00",
+        "timestamp": 1801040400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402654,
+        "date": "2027-02-03 09:00",
+        "timestamp": 1801645200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 141725,
+          "name": "Prachuap",
+          "logo": "https://live-football-api.com/teams/141725.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402662,
+        "date": "2027-02-10 09:30",
+        "timestamp": 1802251800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 192489,
+          "name": "Bangkok Utd",
+          "logo": "https://live-football-api.com/teams/192489.png",
+          "score": null
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402667,
+        "date": "2027-02-16 09:30",
+        "timestamp": 1802770200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 717559,
+          "name": "BGPU U21",
+          "logo": "https://live-football-api.com/teams/717559.png",
+          "score": null
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402675,
+        "date": "2027-02-23 09:00",
+        "timestamp": 1803373200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 138528,
+          "name": "Khonkaen U21",
+          "logo": "https://live-football-api.com/teams/138528.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402689,
+        "date": "2027-03-05 09:00",
+        "timestamp": 1804237200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 138532,
+          "name": "Kanchanaburi",
+          "logo": "https://live-football-api.com/teams/138532.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402695,
+        "date": "2027-03-11 09:00",
+        "timestamp": 1804755600,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 1985,
+          "name": "Port",
+          "logo": "https://live-football-api.com/teams/1985.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402704,
+        "date": "2027-03-18 10:00",
+        "timestamp": 1805364000,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138531,
+          "name": "Nong Bua U21",
+          "logo": "https://live-football-api.com/teams/138531.png",
+          "score": null
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9402707,
+        "date": "2027-04-13 09:00",
+        "timestamp": 1807606800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": null
+        },
+        "away": {
+          "id": 1984,
+          "name": "Chainat U21",
+          "logo": "https://live-football-api.com/teams/1984.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:31"
+}

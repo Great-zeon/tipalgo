@@ -1,0 +1,643 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41535,
+  "data": {
+    "team_id": 274704,
+    "team_logo": "https://live-football-api.com/teams/274704.png",
+    "season": "2025/2026",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2023/2024",
+      "2022",
+      "2018"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 4910257,
+        "date": "2025-09-13 08:30",
+        "timestamp": 1757752200,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 158895,
+          "name": "Persipura",
+          "logo": "https://live-football-api.com/teams/158895.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 5412496,
+        "date": "2025-09-21 12:00",
+        "timestamp": 1758456000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135210,
+          "name": "Persiba",
+          "logo": "https://live-football-api.com/teams/135210.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 6060032,
+        "date": "2025-09-27 12:00",
+        "timestamp": 1758974400,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 158897,
+          "name": "Barito",
+          "logo": "https://live-football-api.com/teams/158897.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 5130246,
+        "date": "2025-10-05 07:30",
+        "timestamp": 1759649400,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 5172345,
+        "date": "2025-10-11 07:30",
+        "timestamp": 1760167800,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 20166,
+          "name": "PSIS",
+          "logo": "https://live-football-api.com/teams/20166.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 377078,
+        "date": "2025-10-17 08:30",
+        "timestamp": 1760689800,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152463,
+          "name": "Persiku",
+          "logo": "https://live-football-api.com/teams/152463.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 5469916,
+        "date": "2025-10-25 07:30",
+        "timestamp": 1761377400,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 152468,
+          "name": "Tornado",
+          "logo": "https://live-football-api.com/teams/152468.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 5052256,
+        "date": "2025-11-01 07:30",
+        "timestamp": 1761982200,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 152469,
+          "name": "Deltras",
+          "logo": "https://live-football-api.com/teams/152469.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 365432,
+        "date": "2025-11-07 08:30",
+        "timestamp": 1762504200,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 168811,
+          "name": "Persela",
+          "logo": "https://live-football-api.com/teams/168811.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 4910255,
+        "date": "2025-11-12 10:00",
+        "timestamp": 1762941600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 158895,
+          "name": "Persipura",
+          "logo": "https://live-football-api.com/teams/158895.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 359745,
+        "date": "2025-11-17 07:30",
+        "timestamp": 1763364600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135210,
+          "name": "Persiba",
+          "logo": "https://live-football-api.com/teams/135210.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 5610723,
+        "date": "2025-11-22 07:30",
+        "timestamp": 1763796600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 158897,
+          "name": "Barito",
+          "logo": "https://live-football-api.com/teams/158897.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 343961,
+        "date": "2025-12-28 12:00",
+        "timestamp": 1766923200,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 342561,
+        "date": "2026-01-03 12:00",
+        "timestamp": 1767441600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 20166,
+          "name": "PSIS",
+          "logo": "https://live-football-api.com/teams/20166.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 5404321,
+        "date": "2026-01-12 07:30",
+        "timestamp": 1768203000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 152463,
+          "name": "Persiku",
+          "logo": "https://live-football-api.com/teams/152463.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 336663,
+        "date": "2026-01-19 12:00",
+        "timestamp": 1768824000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152468,
+          "name": "Tornado",
+          "logo": "https://live-football-api.com/teams/152468.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 334264,
+        "date": "2026-01-25 08:30",
+        "timestamp": 1769329800,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152469,
+          "name": "Deltras",
+          "logo": "https://live-football-api.com/teams/152469.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 5130243,
+        "date": "2026-01-31 07:30",
+        "timestamp": 1769844600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 168811,
+          "name": "Persela",
+          "logo": "https://live-football-api.com/teams/168811.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 323084,
+        "date": "2026-02-15 12:00",
+        "timestamp": 1771156800,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152468,
+          "name": "Tornado",
+          "logo": "https://live-football-api.com/teams/152468.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 318072,
+        "date": "2026-02-23 13:30",
+        "timestamp": 1771853400,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135210,
+          "name": "Persiba",
+          "logo": "https://live-football-api.com/teams/135210.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 317231,
+        "date": "2026-02-27 13:30",
+        "timestamp": 1772199000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 152463,
+          "name": "Persiku",
+          "logo": "https://live-football-api.com/teams/152463.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 296676,
+        "date": "2026-03-29 12:00",
+        "timestamp": 1774785600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 20166,
+          "name": "PSIS",
+          "logo": "https://live-football-api.com/teams/20166.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 293688,
+        "date": "2026-04-04 08:30",
+        "timestamp": 1775291400,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": "7"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 285991,
+        "date": "2026-04-12 08:30",
+        "timestamp": 1775982600,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 152469,
+          "name": "Deltras",
+          "logo": "https://live-football-api.com/teams/152469.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 3770378,
+        "date": "2026-04-18 08:30",
+        "timestamp": 1776501000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 168811,
+          "name": "Persela",
+          "logo": "https://live-football-api.com/teams/168811.png",
+          "score": "7"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 274703,
+        "date": "2026-04-26 08:30",
+        "timestamp": 1777192200,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 158895,
+          "name": "Persipura",
+          "logo": "https://live-football-api.com/teams/158895.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 3731256,
+        "date": "2026-05-03 08:30",
+        "timestamp": 1777797000,
+        "league": {
+          "id": 8120,
+          "name": "Liga 2",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 158897,
+          "name": "Barito",
+          "logo": "https://live-football-api.com/teams/158897.png",
+          "score": "8"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "3"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:52"
+}

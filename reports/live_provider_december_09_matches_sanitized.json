@@ -1,0 +1,6784 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41596,
+  "data": {
+    "date": "2026-12-09",
+    "language": "en",
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 10190748,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "week": "6",
+        "kickoff": "00:30",
+        "status": {
+          "status": "scheduled",
+          "display": "00:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": null
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10190749,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "week": "6",
+        "kickoff": "00:30",
+        "status": {
+          "status": "scheduled",
+          "display": "00:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": null
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10190711,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "week": "6",
+        "kickoff": "01:15",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10190712,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "week": "6",
+        "kickoff": "01:15",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10197756,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "week": "Apertura - Semi-finals",
+        "kickoff": "01:30",
+        "status": {
+          "status": "scheduled",
+          "display": "01:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": null
+        },
+        "away": {
+          "id": 9160,
+          "name": "Olimpia",
+          "logo": "https://live-football-api.com/teams/9160.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10187988,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "week": "Apertura - Semi-finals",
+        "kickoff": "02:00",
+        "status": {
+          "status": "scheduled",
+          "display": "02:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10175966,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "week": "Apertura - Semi-finals",
+        "kickoff": "02:07",
+        "status": {
+          "status": "scheduled",
+          "display": "02:07",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": null
+        },
+        "away": {
+          "id": 8743,
+          "name": "Monterrey",
+          "logo": "https://live-football-api.com/teams/8743.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9735500,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "week": "8",
+        "kickoff": "03:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1205511,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "week": "13",
+        "kickoff": "08:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 123497,
+          "name": "Java Utd",
+          "logo": "https://live-football-api.com/teams/123497.png",
+          "score": "3"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1205514,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "week": "13",
+        "kickoff": "08:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19232,
+          "name": "PSIM",
+          "logo": "https://live-football-api.com/teams/19232.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8762327,
+        "league": {
+          "id": 8122,
+          "name": "Liga Nusantara",
+          "country": "Indonesia"
+        },
+        "week": "Regular Season",
+        "kickoff": "08:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 336301,
+          "name": "Persekabpas",
+          "logo": "https://live-football-api.com/teams/336301.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 274704,
+          "name": "Persipal",
+          "logo": "https://live-football-api.com/teams/274704.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9402583,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "week": "3",
+        "kickoff": "08:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434879,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "09:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": 3,
+          "away": 4
+        }
+      },
+      {
+        "id": 1224627,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "09:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317842,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "09:00",
+        "status": {
+          "status": "postponed",
+          "display": "Postponed",
+          "is_live": false,
+          "state": "postponed"
+        },
+        "home": {
+          "id": 17973,
+          "name": "Fenerbahçe",
+          "logo": "https://live-football-api.com/teams/17973.png",
+          "score": null
+        },
+        "away": {
+          "id": 138092,
+          "name": "Hakkarigücü",
+          "logo": "https://live-football-api.com/teams/138092.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1238372,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "week": "21",
+        "kickoff": "09:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224628,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "09:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17816,
+          "name": "Tokyo Verdy",
+          "logo": "https://live-football-api.com/teams/17816.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434884,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 138064,
+          "name": "Super Nova U19",
+          "logo": "https://live-football-api.com/teams/138064.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 72186,
+          "name": "Legia U19",
+          "logo": "https://live-football-api.com/teams/72186.png",
+          "score": "6"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 4
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224630,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69107,
+          "name": "Cerezo",
+          "logo": "https://live-football-api.com/teams/69107.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224633,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69112,
+          "name": "Kashiwa",
+          "logo": "https://live-football-api.com/teams/69112.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69097,
+          "name": "Fagiano",
+          "logo": "https://live-football-api.com/teams/69097.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224632,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17809,
+          "name": "Yokohama M.",
+          "logo": "https://live-football-api.com/teams/17809.png",
+          "score": "4"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224634,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69100,
+          "name": "Kyoto",
+          "logo": "https://live-football-api.com/teams/69100.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69104,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/69104.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1224629,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69109,
+          "name": "Vissel Kobe",
+          "logo": "https://live-football-api.com/teams/69109.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69101,
+          "name": "Shimizu",
+          "logo": "https://live-football-api.com/teams/69101.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": 2,
+          "away": 3
+        }
+      },
+      {
+        "id": 1224631,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "week": "4th Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69783,
+          "name": "Yokohama",
+          "logo": "https://live-football-api.com/teams/69783.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69098,
+          "name": "Tokyo",
+          "logo": "https://live-football-api.com/teams/69098.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": 4,
+          "away": 3
+        }
+      },
+      {
+        "id": 10193557,
+        "league": {
+          "id": 8529,
+          "name": "K-League 1 - Relegation Round",
+          "country": "Korea Republic"
+        },
+        "week": "Finals",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 69801,
+          "name": "Seoul E-Land",
+          "logo": "https://live-football-api.com/teams/69801.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69118,
+          "name": "Gwangju",
+          "logo": "https://live-football-api.com/teams/69118.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317845,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 138088,
+          "name": "Çekmeköy",
+          "logo": "https://live-football-api.com/teams/138088.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17979,
+          "name": "Amed",
+          "logo": "https://live-football-api.com/teams/17979.png",
+          "score": "3"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317841,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17976,
+          "name": "Haymana",
+          "logo": "https://live-football-api.com/teams/17976.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8731,
+          "name": "Galatasaray",
+          "logo": "https://live-football-api.com/teams/8731.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317844,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17975,
+          "name": "Kayseri G.B",
+          "logo": "https://live-football-api.com/teams/17975.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17969,
+          "name": "Fomget",
+          "logo": "https://live-football-api.com/teams/17969.png",
+          "score": "3"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317843,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17972,
+          "name": "Sanayispor",
+          "logo": "https://live-football-api.com/teams/17972.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138095,
+          "name": "BKFSK",
+          "logo": "https://live-football-api.com/teams/138095.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9317838,
+        "league": {
+          "id": 1198,
+          "name": "Super League Women",
+          "country": "Turkey"
+        },
+        "week": "12",
+        "kickoff": "10:00",
+        "status": {
+          "status": "postponed",
+          "display": "Postponed",
+          "is_live": false,
+          "state": "postponed"
+        },
+        "home": {
+          "id": 138090,
+          "name": "Yüksekova Bld",
+          "logo": "https://live-football-api.com/teams/138090.png",
+          "score": null
+        },
+        "away": {
+          "id": 17978,
+          "name": "Sultanbeyli Gücü",
+          "logo": "https://live-football-api.com/teams/17978.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10197385,
+        "league": {
+          "id": 8643,
+          "name": "Super League",
+          "country": "Uzbekistan"
+        },
+        "week": "Relegation Play-offs - 2nd Round",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 71024,
+          "name": "Surkhon Termez",
+          "logo": "https://live-football-api.com/teams/71024.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 160633,
+          "name": "Bunyodkor",
+          "logo": "https://live-football-api.com/teams/160633.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1201122,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "week": "7",
+        "kickoff": "10:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1181575,
+        "league": {
+          "id": 8080,
+          "name": "HKPL U22 League",
+          "country": "Hong Kong"
+        },
+        "week": "8",
+        "kickoff": "10:45",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 182761,
+          "name": "North District",
+          "logo": "https://live-football-api.com/teams/182761.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161277,
+          "name": "Kitchee U22",
+          "logo": "https://live-football-api.com/teams/161277.png",
+          "score": "6"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 3
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1333755,
+        "league": {
+          "id": 8378,
+          "name": "Cup",
+          "country": "Poland"
+        },
+        "week": "8th Finals",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 138101,
+          "name": "Siarka",
+          "logo": "https://live-football-api.com/teams/138101.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1284,
+          "name": "Stal Rzeszów",
+          "logo": "https://live-football-api.com/teams/1284.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 876593,
+        "league": {
+          "id": 1135,
+          "name": "Premier League",
+          "country": "Ukraine"
+        },
+        "week": "12",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17774,
+          "name": "FC Kharkiv",
+          "logo": "https://live-football-api.com/teams/17774.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1143,
+          "name": "Karpaty Lviv",
+          "logo": "https://live-football-api.com/teams/1143.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 17766,
+        "league": {
+          "id": 1135,
+          "name": "Premier League",
+          "country": "Ukraine"
+        },
+        "week": "11",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 17767,
+          "name": "Kolos",
+          "logo": "https://live-football-api.com/teams/17767.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17768,
+          "name": "Polessya",
+          "logo": "https://live-football-api.com/teams/17768.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 177636,
+        "league": {
+          "id": 1135,
+          "name": "Premier League",
+          "country": "Ukraine"
+        },
+        "week": "8",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 123222,
+          "name": "Obolon' Kyiv",
+          "logo": "https://live-football-api.com/teams/123222.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1137,
+          "name": "Kryvbas ",
+          "logo": "https://live-football-api.com/teams/1137.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679150,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 20853,
+          "name": "Bangkok",
+          "logo": "https://live-football-api.com/teams/20853.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 137987,
+          "name": "Buriram Utd",
+          "logo": "https://live-football-api.com/teams/137987.png",
+          "score": "4"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679154,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 123679,
+          "name": "Mahasarakham",
+          "logo": "https://live-football-api.com/teams/123679.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 151851,
+          "name": "Chiangrai Utd",
+          "logo": "https://live-football-api.com/teams/151851.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679153,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 71014,
+          "name": "Songkhla",
+          "logo": "https://live-football-api.com/teams/71014.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70220,
+          "name": "Pattani",
+          "logo": "https://live-football-api.com/teams/70220.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": 5,
+          "away": 4
+        }
+      },
+      {
+        "id": 10178850,
+        "league": {
+          "id": 8312,
+          "name": "Mladinska Super liga",
+          "country": "North Macedonia"
+        },
+        "week": "5",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 176669,
+          "name": "Makedonija U19",
+          "logo": "https://live-football-api.com/teams/176669.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 72068,
+          "name": "Pandev U19",
+          "logo": "https://live-football-api.com/teams/72068.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 909098,
+        "league": {
+          "id": 1450,
+          "name": "Liga Revelação U23",
+          "country": "Portugal"
+        },
+        "week": "14",
+        "kickoff": "11:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 141505,
+          "name": "Estoril U23",
+          "logo": "https://live-football-api.com/teams/141505.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 141526,
+          "name": "Estrela U23",
+          "logo": "https://live-football-api.com/teams/141526.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1204730,
+        "league": {
+          "id": 8118,
+          "name": "Indian Super League",
+          "country": "India"
+        },
+        "week": "Regular Season",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 151854,
+          "name": "Odisha",
+          "logo": "https://live-football-api.com/teams/151854.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19204,
+          "name": "Goa",
+          "logo": "https://live-football-api.com/teams/19204.png",
+          "score": "5"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 3
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679152,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19825,
+          "name": "Nong Bua",
+          "logo": "https://live-football-api.com/teams/19825.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70224,
+          "name": "Uthai Thani",
+          "logo": "https://live-football-api.com/teams/70224.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679151,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19828,
+          "name": "Pathom",
+          "logo": "https://live-football-api.com/teams/19828.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19183,
+          "name": "Ayutthaya Utd",
+          "logo": "https://live-football-api.com/teams/19183.png",
+          "score": "4"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9423608,
+        "league": {
+          "id": 7506,
+          "name": "ASEAN Club Championship",
+          "country": "Asia"
+        },
+        "week": "3",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 134945,
+          "name": "Kuching FA",
+          "logo": "https://live-football-api.com/teams/134945.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 19233,
+          "name": "Borneo",
+          "logo": "https://live-football-api.com/teams/19233.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 2,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9423606,
+        "league": {
+          "id": 7506,
+          "name": "ASEAN Club Championship",
+          "country": "Asia"
+        },
+        "week": "3",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19227,
+          "name": "Tampines",
+          "logo": "https://live-football-api.com/teams/19227.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19221,
+          "name": "Ho Chi Minh",
+          "logo": "https://live-football-api.com/teams/19221.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9882380,
+        "league": {
+          "id": 8492,
+          "name": "Reserve Prime League",
+          "country": "Singapore"
+        },
+        "week": "Regular Season",
+        "kickoff": "11:30",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 162799,
+          "name": "Hougang",
+          "logo": "https://live-football-api.com/teams/162799.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 208637,
+          "name": "Young Lions Res.",
+          "logo": "https://live-football-api.com/teams/208637.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154257,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 135283,
+          "name": "Bratislava U19",
+          "logo": "https://live-football-api.com/teams/135283.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 161105,
+          "name": "Shakhtar U19",
+          "logo": "https://live-football-api.com/teams/161105.png",
+          "score": "4"
+        },
+        "halftime": {
+          "home": 3,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154256,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 20359,
+          "name": "Real Betis U19",
+          "logo": "https://live-football-api.com/teams/20359.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 161088,
+          "name": "Como U19",
+          "logo": "https://live-football-api.com/teams/161088.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 2,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434880,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 20816,
+          "name": "C. Zvezda U19",
+          "logo": "https://live-football-api.com/teams/20816.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138040,
+          "name": "Salzburg U19",
+          "logo": "https://live-football-api.com/teams/138040.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1205513,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "week": "13",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 8801,
+          "name": "Bhayangkara",
+          "logo": "https://live-football-api.com/teams/8801.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19235,
+          "name": "Garudayaksa",
+          "logo": "https://live-football-api.com/teams/19235.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 2,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1205512,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "week": "13",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 8804,
+          "name": "Persebaya",
+          "logo": "https://live-football-api.com/teams/8804.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70265,
+          "name": "Dewa United",
+          "logo": "https://live-football-api.com/teams/70265.png",
+          "score": "3"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679149,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 71011,
+          "name": "Khonkaen",
+          "logo": "https://live-football-api.com/teams/71011.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 123449,
+          "name": "Sisaket Utd",
+          "logo": "https://live-football-api.com/teams/123449.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 6679160,
+        "league": {
+          "id": 8591,
+          "name": "League Cup",
+          "country": "Thailand"
+        },
+        "week": "1st Round",
+        "kickoff": "12:00",
+        "status": {
+          "status": "live",
+          "display": "90'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 8810,
+          "name": "Muang Thong",
+          "logo": "https://live-football-api.com/teams/8810.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19186,
+          "name": "Lamphun",
+          "logo": "https://live-football-api.com/teams/19186.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 933969,
+        "league": {
+          "id": 1703,
+          "name": "First League",
+          "country": "Montenegro"
+        },
+        "week": "19",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 19739,
+          "name": "Petrovac",
+          "logo": "https://live-football-api.com/teams/19739.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1708,
+          "name": "Bokelj",
+          "logo": "https://live-football-api.com/teams/1708.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9423607,
+        "league": {
+          "id": 7506,
+          "name": "ASEAN Club Championship",
+          "country": "Asia"
+        },
+        "week": "3",
+        "kickoff": "12:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 123450,
+          "name": "Ratchaburi",
+          "logo": "https://live-football-api.com/teams/123450.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 151989,
+          "name": "Manila Digger",
+          "logo": "https://live-football-api.com/teams/151989.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10197322,
+        "league": {
+          "id": 8198,
+          "name": "Super League",
+          "country": "Kenya"
+        },
+        "week": "Regular Season",
+        "kickoff": "12:00",
+        "status": {
+          "status": "live",
+          "display": "90 +3'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 145048,
+          "name": "Kariobangi",
+          "logo": "https://live-football-api.com/teams/145048.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 145045,
+          "name": "BB Bread",
+          "logo": "https://live-football-api.com/teams/145045.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10197323,
+        "league": {
+          "id": 8198,
+          "name": "Super League",
+          "country": "Kenya"
+        },
+        "week": "Regular Season",
+        "kickoff": "12:00",
+        "status": {
+          "status": "live",
+          "display": "90 +5'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 145061,
+          "name": "Kiminini",
+          "logo": "https://live-football-api.com/teams/145061.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 145057,
+          "name": "MOFA",
+          "logo": "https://live-football-api.com/teams/145057.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1254344,
+        "league": {
+          "id": 8216,
+          "name": "Premier League",
+          "country": "Lebanon"
+        },
+        "week": "10",
+        "kickoff": "12:15",
+        "status": {
+          "status": "live",
+          "display": "85'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 123644,
+          "name": "Tadamon Sour",
+          "logo": "https://live-football-api.com/teams/123644.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70837,
+          "name": "Al Hikma",
+          "logo": "https://live-football-api.com/teams/70837.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1254345,
+        "league": {
+          "id": 8216,
+          "name": "Premier League",
+          "country": "Lebanon"
+        },
+        "week": "10",
+        "kickoff": "12:15",
+        "status": {
+          "status": "live",
+          "display": "81'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 70838,
+          "name": "Tripoli",
+          "logo": "https://live-football-api.com/teams/70838.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19730,
+          "name": "Jwaya",
+          "logo": "https://live-football-api.com/teams/19730.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154261,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "12:30",
+        "status": {
+          "status": "live",
+          "display": "70'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 161100,
+          "name": "LASK U19",
+          "logo": "https://live-football-api.com/teams/161100.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 8799,
+          "name": "Fenerbahçe U19",
+          "logo": "https://live-football-api.com/teams/8799.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 3,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1181576,
+        "league": {
+          "id": 8080,
+          "name": "HKPL U22 League",
+          "country": "Hong Kong"
+        },
+        "week": "8",
+        "kickoff": "12:30",
+        "status": {
+          "status": "live",
+          "display": "74'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 161274,
+          "name": "Eastern U22",
+          "logo": "https://live-football-api.com/teams/161274.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161271,
+          "name": "Tai Po U22",
+          "logo": "https://live-football-api.com/teams/161271.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1181577,
+        "league": {
+          "id": 8080,
+          "name": "HKPL U22 League",
+          "country": "Hong Kong"
+        },
+        "week": "8",
+        "kickoff": "12:45",
+        "status": {
+          "status": "live",
+          "display": "45 +9'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 161276,
+          "name": "Eastern District U22",
+          "logo": "https://live-football-api.com/teams/161276.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161270,
+          "name": "Rangers U22",
+          "logo": "https://live-football-api.com/teams/161270.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154258,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 161102,
+          "name": "Arsenal U19",
+          "logo": "https://live-football-api.com/teams/161102.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 152560,
+          "name": "Real Madrid U19",
+          "logo": "https://live-football-api.com/teams/152560.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": true,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154263,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 145111,
+          "name": "Dortmund U19",
+          "logo": "https://live-football-api.com/teams/145111.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161104,
+          "name": "Inter U19",
+          "logo": "https://live-football-api.com/teams/161104.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154260,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 161097,
+          "name": "Lens U19",
+          "logo": "https://live-football-api.com/teams/161097.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 162718,
+          "name": "Bodo/Glimt U19",
+          "logo": "https://live-football-api.com/teams/162718.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 2,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1418164,
+        "league": {
+          "id": 8596,
+          "name": "Ligue 1",
+          "country": "Tunisia"
+        },
+        "week": "Regular Season",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 58132,
+          "name": "ES Sahel",
+          "logo": "https://live-football-api.com/teams/58132.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135061,
+          "name": "Club Africain",
+          "logo": "https://live-football-api.com/teams/135061.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1418162,
+        "league": {
+          "id": 8596,
+          "name": "Ligue 1",
+          "country": "Tunisia"
+        },
+        "week": "Regular Season",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 58129,
+          "name": "Tunis",
+          "logo": "https://live-football-api.com/teams/58129.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 158646,
+          "name": "ESHS",
+          "logo": "https://live-football-api.com/teams/158646.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1201123,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "week": "7",
+        "kickoff": "13:00",
+        "status": {
+          "status": "cancelled",
+          "display": "Cancelled",
+          "is_live": false,
+          "state": "cancelled"
+        },
+        "home": {
+          "id": 70497,
+          "name": "Mohammedan",
+          "logo": "https://live-football-api.com/teams/70497.png",
+          "score": null
+        },
+        "away": {
+          "id": 70501,
+          "name": "Samaleswari",
+          "logo": "https://live-football-api.com/teams/70501.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9848691,
+        "league": {
+          "id": 8446,
+          "name": "Premier League",
+          "country": "Rwanda"
+        },
+        "week": "Regular Season",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 70981,
+          "name": "Gorilla",
+          "logo": "https://live-football-api.com/teams/70981.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 123677,
+          "name": "Kigali",
+          "logo": "https://live-football-api.com/teams/123677.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9848687,
+        "league": {
+          "id": 8446,
+          "name": "Premier League",
+          "country": "Rwanda"
+        },
+        "week": "Regular Season",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 19789,
+          "name": "Marines",
+          "logo": "https://live-football-api.com/teams/19789.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70986,
+          "name": "Merreikh",
+          "logo": "https://live-football-api.com/teams/70986.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1443520,
+        "league": {
+          "id": 8630,
+          "name": "Premier League",
+          "country": "Uganda"
+        },
+        "week": "14",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 138318,
+          "name": "Mbarara",
+          "logo": "https://live-football-api.com/teams/138318.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19769,
+          "name": "Express",
+          "logo": "https://live-football-api.com/teams/19769.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1443518,
+        "league": {
+          "id": 8630,
+          "name": "Premier League",
+          "country": "Uganda"
+        },
+        "week": "14",
+        "kickoff": "13:00",
+        "status": {
+          "status": "live",
+          "display": "HT",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 123674,
+          "name": "Police",
+          "logo": "https://live-football-api.com/teams/123674.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70965,
+          "name": "Maroons",
+          "logo": "https://live-football-api.com/teams/70965.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10190178,
+        "league": {
+          "id": 8153,
+          "name": "Italian Cup Serie D",
+          "country": "Italy"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "13:30",
+        "status": {
+          "status": "scheduled",
+          "display": "13:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138474,
+          "name": "Aversa",
+          "logo": "https://live-football-api.com/teams/138474.png",
+          "score": null
+        },
+        "away": {
+          "id": 20625,
+          "name": "Ternana",
+          "logo": "https://live-football-api.com/teams/20625.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10168443,
+        "league": {
+          "id": 8153,
+          "name": "Italian Cup Serie D",
+          "country": "Italy"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "13:30",
+        "status": {
+          "status": "scheduled",
+          "display": "13:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138461,
+          "name": "Cjarlins Muz.",
+          "logo": "https://live-football-api.com/teams/138461.png",
+          "score": null
+        },
+        "away": {
+          "id": 20583,
+          "name": "Piacenza",
+          "logo": "https://live-football-api.com/teams/20583.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10168444,
+        "league": {
+          "id": 8153,
+          "name": "Italian Cup Serie D",
+          "country": "Italy"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "13:30",
+        "status": {
+          "status": "live",
+          "display": "24'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 138478,
+          "name": "Turris",
+          "logo": "https://live-football-api.com/teams/138478.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138469,
+          "name": "Modica",
+          "logo": "https://live-football-api.com/teams/138469.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10177223,
+        "league": {
+          "id": 8153,
+          "name": "Italian Cup Serie D",
+          "country": "Italy"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "13:30",
+        "status": {
+          "status": "live",
+          "display": "27'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 138481,
+          "name": "Valenzana",
+          "logo": "https://live-football-api.com/teams/138481.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138467,
+          "name": "Pro Patria",
+          "logo": "https://live-football-api.com/teams/138467.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1227005,
+        "league": {
+          "id": 8152,
+          "name": "Serie D",
+          "country": "Italy"
+        },
+        "week": "12",
+        "kickoff": "13:30",
+        "status": {
+          "status": "live",
+          "display": "13'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 138466,
+          "name": "Leon",
+          "logo": "https://live-football-api.com/teams/138466.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 165392,
+          "name": "Milan II",
+          "logo": "https://live-football-api.com/teams/165392.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1228104,
+        "league": {
+          "id": 8152,
+          "name": "Serie D",
+          "country": "Italy"
+        },
+        "week": "12",
+        "kickoff": "13:30",
+        "status": {
+          "status": "live",
+          "display": "26'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 20604,
+          "name": "Pistoiese",
+          "logo": "https://live-football-api.com/teams/20604.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 20602,
+          "name": "Coriano",
+          "logo": "https://live-football-api.com/teams/20602.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709682,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "13:45",
+        "status": {
+          "status": "live",
+          "display": "13'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 137993,
+          "name": "Arkadag",
+          "logo": "https://live-football-api.com/teams/137993.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18112,
+          "name": "Al Jazira",
+          "logo": "https://live-football-api.com/teams/18112.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709681,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "13:45",
+        "status": {
+          "status": "live",
+          "display": "13'",
+          "is_live": true,
+          "state": "inPlay"
+        },
+        "home": {
+          "id": 69269,
+          "name": "Gol Gohar",
+          "logo": "https://live-football-api.com/teams/69269.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18635,
+          "name": "Muharraq",
+          "logo": "https://live-football-api.com/teams/18635.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154262,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123723,
+          "name": "Stuttgart U19",
+          "logo": "https://live-football-api.com/teams/123723.png",
+          "score": null
+        },
+        "away": {
+          "id": 161091,
+          "name": "Lille U19",
+          "logo": "https://live-football-api.com/teams/161091.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434881,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138036,
+          "name": "Fiorentina U19",
+          "logo": "https://live-football-api.com/teams/138036.png",
+          "score": null
+        },
+        "away": {
+          "id": 138042,
+          "name": "D. Tbilisi U19",
+          "logo": "https://live-football-api.com/teams/138042.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1333760,
+        "league": {
+          "id": 8378,
+          "name": "Cup",
+          "country": "Poland"
+        },
+        "week": "8th Finals",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123215,
+          "name": "Górnik",
+          "logo": "https://live-football-api.com/teams/123215.png",
+          "score": null
+        },
+        "away": {
+          "id": 1399,
+          "name": "Avia Świdnik",
+          "logo": "https://live-football-api.com/teams/1399.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1204731,
+        "league": {
+          "id": 8118,
+          "name": "Indian Super League",
+          "country": "India"
+        },
+        "week": "Regular Season",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 8880,
+          "name": "ATK Mohun",
+          "logo": "https://live-football-api.com/teams/8880.png",
+          "score": null
+        },
+        "away": {
+          "id": 123453,
+          "name": "Bengaluru",
+          "logo": "https://live-football-api.com/teams/123453.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 975650,
+        "league": {
+          "id": 7480,
+          "name": "Girabola",
+          "country": "Angola"
+        },
+        "week": null,
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 180841,
+          "name": "Sagrada",
+          "logo": "https://live-football-api.com/teams/180841.png",
+          "score": null
+        },
+        "away": {
+          "id": 158631,
+          "name": "Petro Luanda",
+          "logo": "https://live-football-api.com/teams/158631.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1033018,
+        "league": {
+          "id": 7681,
+          "name": "Premier League",
+          "country": "Botswana"
+        },
+        "week": "14",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71419,
+          "name": "TAFIC",
+          "logo": "https://live-football-api.com/teams/71419.png",
+          "score": null
+        },
+        "away": {
+          "id": 202703,
+          "name": "BDF",
+          "logo": "https://live-football-api.com/teams/202703.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215206,
+        "league": {
+          "id": 8142,
+          "name": "U19 Elite Division",
+          "country": "Israel"
+        },
+        "week": "15",
+        "kickoff": "14:00",
+        "status": {
+          "status": "scheduled",
+          "display": "14:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71942,
+          "name": "Hasharon U19",
+          "logo": "https://live-football-api.com/teams/71942.png",
+          "score": null
+        },
+        "away": {
+          "id": 71944,
+          "name": "Hapoel PT U19",
+          "logo": "https://live-football-api.com/teams/71944.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9424722,
+        "league": {
+          "id": 7517,
+          "name": "GCC Champions League",
+          "country": "Asia"
+        },
+        "week": "5",
+        "kickoff": "14:15",
+        "status": {
+          "status": "scheduled",
+          "display": "14:15",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123431,
+          "name": "Riffa",
+          "logo": "https://live-football-api.com/teams/123431.png",
+          "score": null
+        },
+        "away": {
+          "id": 18116,
+          "name": "Al Nasr",
+          "logo": "https://live-football-api.com/teams/18116.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154264,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "15:00",
+        "status": {
+          "status": "scheduled",
+          "display": "15:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 162724,
+          "name": "Liverpool U19",
+          "logo": "https://live-football-api.com/teams/162724.png",
+          "score": null
+        },
+        "away": {
+          "id": 72193,
+          "name": "Porto U19",
+          "logo": "https://live-football-api.com/teams/72193.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1154259,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "15:00",
+        "status": {
+          "status": "scheduled",
+          "display": "15:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 162714,
+          "name": "PSV U19",
+          "logo": "https://live-football-api.com/teams/162714.png",
+          "score": null
+        },
+        "away": {
+          "id": 71789,
+          "name": "Atl Madrid U19",
+          "logo": "https://live-football-api.com/teams/71789.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": true,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1311617,
+        "league": {
+          "id": 8307,
+          "name": "NPFL",
+          "country": "Nigeria"
+        },
+        "week": "10",
+        "kickoff": "15:00",
+        "status": {
+          "status": "scheduled",
+          "display": "15:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 164896,
+          "name": "Sport Lagos",
+          "logo": "https://live-football-api.com/teams/164896.png",
+          "score": null
+        },
+        "away": {
+          "id": 19751,
+          "name": "Enugu",
+          "logo": "https://live-football-api.com/teams/19751.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 975695,
+        "league": {
+          "id": 7480,
+          "name": "Girabola",
+          "country": "Angola"
+        },
+        "week": null,
+        "kickoff": "15:00",
+        "status": {
+          "status": "scheduled",
+          "display": "15:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 176314,
+          "name": "Bravos",
+          "logo": "https://live-football-api.com/teams/176314.png",
+          "score": null
+        },
+        "away": {
+          "id": 158633,
+          "name": "Wiliete",
+          "logo": "https://live-football-api.com/teams/158633.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 909093,
+        "league": {
+          "id": 1450,
+          "name": "Liga Revelação U23",
+          "country": "Portugal"
+        },
+        "week": "14",
+        "kickoff": "15:00",
+        "status": {
+          "status": "scheduled",
+          "display": "15:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1453,
+          "name": "Rio Ave U23",
+          "logo": "https://live-football-api.com/teams/1453.png",
+          "score": null
+        },
+        "away": {
+          "id": 141512,
+          "name": "Maritimo U23",
+          "logo": "https://live-football-api.com/teams/141512.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434883,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "15:30",
+        "status": {
+          "status": "scheduled",
+          "display": "15:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 72306,
+          "name": "PAOK U19",
+          "logo": "https://live-football-api.com/teams/72306.png",
+          "score": null
+        },
+        "away": {
+          "id": 138032,
+          "name": "Hoffenheim U19",
+          "logo": "https://live-football-api.com/teams/138032.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434882,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138047,
+          "name": "Benfica U19",
+          "logo": "https://live-football-api.com/teams/138047.png",
+          "score": null
+        },
+        "away": {
+          "id": 71649,
+          "name": "D. Zagreb U19",
+          "logo": "https://live-football-api.com/teams/71649.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434885,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138067,
+          "name": "M. Tel Aviv U19",
+          "logo": "https://live-football-api.com/teams/138067.png",
+          "score": null
+        },
+        "away": {
+          "id": 138030,
+          "name": "Sheriff U19",
+          "logo": "https://live-football-api.com/teams/138030.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709684,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 18109,
+          "name": "Al Wahda",
+          "logo": "https://live-football-api.com/teams/18109.png",
+          "score": null
+        },
+        "away": {
+          "id": 71025,
+          "name": "Nasaf",
+          "logo": "https://live-football-api.com/teams/71025.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709683,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69957,
+          "name": "Khalidiya",
+          "logo": "https://live-football-api.com/teams/69957.png",
+          "score": null
+        },
+        "away": {
+          "id": 137990,
+          "name": "Kuwait",
+          "logo": "https://live-football-api.com/teams/137990.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709686,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69287,
+          "name": "Al Rayyan",
+          "logo": "https://live-football-api.com/teams/69287.png",
+          "score": null
+        },
+        "away": {
+          "id": 68892,
+          "name": "Al Taawon",
+          "logo": "https://live-football-api.com/teams/68892.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 709685,
+        "league": {
+          "id": 7493,
+          "name": "AFC Champions League Two",
+          "country": "Asia"
+        },
+        "week": "6",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 137996,
+          "name": "Nahda",
+          "logo": "https://live-football-api.com/teams/137996.png",
+          "score": null
+        },
+        "away": {
+          "id": 70239,
+          "name": "Faisaly",
+          "logo": "https://live-football-api.com/teams/70239.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9354908,
+        "league": {
+          "id": 1725,
+          "name": "Ligi Kuu Bara",
+          "country": "Tanzania"
+        },
+        "week": "9",
+        "kickoff": "16:00",
+        "status": {
+          "status": "scheduled",
+          "display": "16:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71030,
+          "name": "Azam",
+          "logo": "https://live-football-api.com/teams/71030.png",
+          "score": null
+        },
+        "away": {
+          "id": 1730,
+          "name": "Mashujaa",
+          "logo": "https://live-football-api.com/teams/1730.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9397543,
+        "league": {
+          "id": 1923,
+          "name": "Liga Alef",
+          "country": "Israel"
+        },
+        "week": "13",
+        "kickoff": "16:30",
+        "status": {
+          "status": "scheduled",
+          "display": "16:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1934,
+          "name": "H Azor",
+          "logo": "https://live-football-api.com/teams/1934.png",
+          "score": null
+        },
+        "away": {
+          "id": 135244,
+          "name": "H Marmorek",
+          "logo": "https://live-football-api.com/teams/135244.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9848690,
+        "league": {
+          "id": 8446,
+          "name": "Premier League",
+          "country": "Rwanda"
+        },
+        "week": "Regular Season",
+        "kickoff": "16:30",
+        "status": {
+          "status": "scheduled",
+          "display": "16:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70983,
+          "name": "Gasogi",
+          "logo": "https://live-football-api.com/teams/70983.png",
+          "score": null
+        },
+        "away": {
+          "id": 19790,
+          "name": "Rayon",
+          "logo": "https://live-football-api.com/teams/19790.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10187989,
+        "league": {
+          "id": 8675,
+          "name": "FIFA Intercontinental Cup",
+          "country": "World"
+        },
+        "week": "2nd Round",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17989,
+          "name": "Palmeiras",
+          "logo": "https://live-football-api.com/teams/17989.png",
+          "score": null
+        },
+        "away": {
+          "id": 17967,
+          "name": "Toluca",
+          "logo": "https://live-football-api.com/teams/17967.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434886,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138060,
+          "name": "Stabaek U19",
+          "logo": "https://live-football-api.com/teams/138060.png",
+          "score": null
+        },
+        "away": {
+          "id": 138055,
+          "name": "HJK U19",
+          "logo": "https://live-football-api.com/teams/138055.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10198506,
+        "league": {
+          "id": 1595,
+          "name": "Liga Nacional",
+          "country": "Guatemala"
+        },
+        "week": "Apertura - Semi-finals",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1604,
+          "name": "Mixco",
+          "logo": "https://live-football-api.com/teams/1604.png",
+          "score": null
+        },
+        "away": {
+          "id": 1598,
+          "name": "Municipal",
+          "logo": "https://live-football-api.com/teams/1598.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10155653,
+        "league": {
+          "id": 7852,
+          "name": "Cup",
+          "country": "Cyprus"
+        },
+        "week": "2nd Round",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70495,
+          "name": "AEL",
+          "logo": "https://live-football-api.com/teams/70495.png",
+          "score": null
+        },
+        "away": {
+          "id": 152490,
+          "name": "Enosis",
+          "logo": "https://live-football-api.com/teams/152490.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 933970,
+        "league": {
+          "id": 1703,
+          "name": "First League",
+          "country": "Montenegro"
+        },
+        "week": "19",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1706,
+          "name": "Sutjeska",
+          "logo": "https://live-football-api.com/teams/1706.png",
+          "score": null
+        },
+        "away": {
+          "id": 1709,
+          "name": "Budućnost",
+          "logo": "https://live-football-api.com/teams/1709.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9318333,
+        "league": {
+          "id": 1260,
+          "name": "First Division Women",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69493,
+          "name": "Deportivo",
+          "logo": "https://live-football-api.com/teams/69493.png",
+          "score": null
+        },
+        "away": {
+          "id": 18163,
+          "name": "Sociedad",
+          "logo": "https://live-football-api.com/teams/18163.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1033014,
+        "league": {
+          "id": 7681,
+          "name": "Premier League",
+          "country": "Botswana"
+        },
+        "week": "14",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 135197,
+          "name": "Tonota",
+          "logo": "https://live-football-api.com/teams/135197.png",
+          "score": null
+        },
+        "away": {
+          "id": 141648,
+          "name": "Gaborone",
+          "logo": "https://live-football-api.com/teams/141648.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1443519,
+        "league": {
+          "id": 8630,
+          "name": "Premier League",
+          "country": "Uganda"
+        },
+        "week": "14",
+        "kickoff": "17:00",
+        "status": {
+          "status": "scheduled",
+          "display": "17:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70971,
+          "name": "URA",
+          "logo": "https://live-football-api.com/teams/70971.png",
+          "score": null
+        },
+        "away": {
+          "id": 70959,
+          "name": "BUL",
+          "logo": "https://live-football-api.com/teams/70959.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1386462,
+        "league": {
+          "id": 8512,
+          "name": "PSL",
+          "country": "South Africa"
+        },
+        "week": "Regular Season",
+        "kickoff": "17:30",
+        "status": {
+          "status": "scheduled",
+          "display": "17:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69755,
+          "name": "AmaZulu",
+          "logo": "https://live-football-api.com/teams/69755.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69749,
+          "name": "Milford",
+          "logo": "https://live-football-api.com/teams/69749.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 2
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9424724,
+        "league": {
+          "id": 7517,
+          "name": "GCC Champions League",
+          "country": "Asia"
+        },
+        "week": "5",
+        "kickoff": "17:30",
+        "status": {
+          "status": "scheduled",
+          "display": "17:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138164,
+          "name": "Zawra'a",
+          "logo": "https://live-football-api.com/teams/138164.png",
+          "score": null
+        },
+        "away": {
+          "id": 123284,
+          "name": "Qatar",
+          "logo": "https://live-football-api.com/teams/123284.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711752,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "17:45",
+        "status": {
+          "status": "scheduled",
+          "display": "17:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68835,
+          "name": "Betis",
+          "logo": "https://live-football-api.com/teams/68835.png",
+          "score": null
+        },
+        "away": {
+          "id": 17566,
+          "name": "Como",
+          "logo": "https://live-football-api.com/teams/17566.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711753,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "17:45",
+        "status": {
+          "status": "scheduled",
+          "display": "17:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69086,
+          "name": "S. Bratislava",
+          "logo": "https://live-football-api.com/teams/69086.png",
+          "score": null
+        },
+        "away": {
+          "id": 123221,
+          "name": "Shakhtar",
+          "logo": "https://live-football-api.com/teams/123221.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215486,
+        "league": {
+          "id": 8149,
+          "name": "Serie B",
+          "country": "Italy"
+        },
+        "week": "16",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17642,
+          "name": "Verona",
+          "logo": "https://live-football-api.com/teams/17642.png",
+          "score": null
+        },
+        "away": {
+          "id": 17636,
+          "name": "Avellino",
+          "logo": "https://live-football-api.com/teams/17636.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1113242,
+        "league": {
+          "id": 7888,
+          "name": "Premier League",
+          "country": "Egypt"
+        },
+        "week": "10",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 135040,
+          "name": "Future",
+          "logo": "https://live-football-api.com/teams/135040.png",
+          "score": null
+        },
+        "away": {
+          "id": 123275,
+          "name": "El Qanah",
+          "logo": "https://live-football-api.com/teams/123275.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1113243,
+        "league": {
+          "id": 7888,
+          "name": "Premier League",
+          "country": "Egypt"
+        },
+        "week": "10",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1252,
+          "name": "Zamalek",
+          "logo": "https://live-football-api.com/teams/1252.png",
+          "score": null
+        },
+        "away": {
+          "id": 138144,
+          "name": "Masry",
+          "logo": "https://live-football-api.com/teams/138144.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9318334,
+        "league": {
+          "id": 1260,
+          "name": "First Division Women",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69487,
+          "name": "Eibar",
+          "logo": "https://live-football-api.com/teams/69487.png",
+          "score": null
+        },
+        "away": {
+          "id": 69490,
+          "name": "Logroño",
+          "logo": "https://live-football-api.com/teams/69490.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9454263,
+        "league": {
+          "id": 7664,
+          "name": "Cup Women",
+          "country": "Belgium"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 152361,
+          "name": "Brugge",
+          "logo": "https://live-football-api.com/teams/152361.png",
+          "score": null
+        },
+        "away": {
+          "id": 71404,
+          "name": "OHL",
+          "logo": "https://live-football-api.com/teams/71404.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9534808,
+        "league": {
+          "id": 7878,
+          "name": "Kvindeliga",
+          "country": "Denmark"
+        },
+        "week": "17",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 20155,
+          "name": "Køge",
+          "logo": "https://live-football-api.com/teams/20155.png",
+          "score": null
+        },
+        "away": {
+          "id": 168809,
+          "name": "København",
+          "logo": "https://live-football-api.com/teams/168809.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9534809,
+        "league": {
+          "id": 7878,
+          "name": "Kvindeliga",
+          "country": "Denmark"
+        },
+        "week": "17",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 141661,
+          "name": "Nordsjælland",
+          "logo": "https://live-football-api.com/teams/141661.png",
+          "score": null
+        },
+        "away": {
+          "id": 20158,
+          "name": "Brøndby",
+          "logo": "https://live-football-api.com/teams/20158.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215212,
+        "league": {
+          "id": 8142,
+          "name": "U19 Elite Division",
+          "country": "Israel"
+        },
+        "week": "15",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71939,
+          "name": "Bnei Yehuda U19",
+          "logo": "https://live-football-api.com/teams/71939.png",
+          "score": null
+        },
+        "away": {
+          "id": 71950,
+          "name": "H. Tel Aviv U19",
+          "logo": "https://live-football-api.com/teams/71950.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9962241,
+        "league": {
+          "id": 8546,
+          "name": "Tercera División RFEF",
+          "country": "Spain"
+        },
+        "week": "11",
+        "kickoff": "18:00",
+        "status": {
+          "status": "scheduled",
+          "display": "18:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 20454,
+          "name": "Bembibre",
+          "logo": "https://live-football-api.com/teams/20454.png",
+          "score": null
+        },
+        "away": {
+          "id": 20449,
+          "name": "CyD II",
+          "logo": "https://live-football-api.com/teams/20449.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 713216,
+        "league": {
+          "id": 1012,
+          "name": "LaLiga",
+          "country": "Spain"
+        },
+        "week": "8",
+        "kickoff": "19:00",
+        "status": {
+          "status": "suspended",
+          "display": "Suspended",
+          "is_live": false,
+          "state": "suspended"
+        },
+        "home": {
+          "id": 68832,
+          "name": "Rayo Vallecano",
+          "logo": "https://live-football-api.com/teams/68832.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17563,
+          "name": "Ath. Bilbao",
+          "logo": "https://live-football-api.com/teams/17563.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215487,
+        "league": {
+          "id": 8149,
+          "name": "Serie B",
+          "country": "Italy"
+        },
+        "week": "16",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17633,
+          "name": "Arezzo",
+          "logo": "https://live-football-api.com/teams/17633.png",
+          "score": null
+        },
+        "away": {
+          "id": 68958,
+          "name": "Cesena",
+          "logo": "https://live-football-api.com/teams/68958.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215488,
+        "league": {
+          "id": 8149,
+          "name": "Serie B",
+          "country": "Italy"
+        },
+        "week": "16",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68960,
+          "name": "Catanzaro",
+          "logo": "https://live-football-api.com/teams/68960.png",
+          "score": null
+        },
+        "away": {
+          "id": 68964,
+          "name": "Virtus",
+          "logo": "https://live-football-api.com/teams/68964.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215489,
+        "league": {
+          "id": 8149,
+          "name": "Serie B",
+          "country": "Italy"
+        },
+        "week": "16",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17639,
+          "name": "Empoli",
+          "logo": "https://live-football-api.com/teams/17639.png",
+          "score": null
+        },
+        "away": {
+          "id": 68957,
+          "name": "Südtirol",
+          "logo": "https://live-football-api.com/teams/68957.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1215490,
+        "league": {
+          "id": 8149,
+          "name": "Serie B",
+          "country": "Italy"
+        },
+        "week": "16",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17645,
+          "name": "Palermo",
+          "logo": "https://live-football-api.com/teams/17645.png",
+          "score": null
+        },
+        "away": {
+          "id": 68951,
+          "name": "Cremonese",
+          "logo": "https://live-football-api.com/teams/68951.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10173647,
+        "league": {
+          "id": 7899,
+          "name": "EFL Trophy",
+          "country": "England"
+        },
+        "week": "2nd Round",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69192,
+          "name": "Plymouth",
+          "logo": "https://live-football-api.com/teams/69192.png",
+          "score": null
+        },
+        "away": {
+          "id": 69207,
+          "name": "Peterborough",
+          "logo": "https://live-football-api.com/teams/69207.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9323323,
+        "league": {
+          "id": 1476,
+          "name": "Premier League Cup U21",
+          "country": "England"
+        },
+        "week": "6",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 198487,
+          "name": "Gillingham U21",
+          "logo": "https://live-football-api.com/teams/198487.png",
+          "score": null
+        },
+        "away": {
+          "id": 123569,
+          "name": "Swansea U21",
+          "logo": "https://live-football-api.com/teams/123569.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9323320,
+        "league": {
+          "id": 1476,
+          "name": "Premier League Cup U21",
+          "country": "England"
+        },
+        "week": "6",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 141544,
+          "name": "Huddersfield U21",
+          "logo": "https://live-football-api.com/teams/141544.png",
+          "score": null
+        },
+        "away": {
+          "id": 123568,
+          "name": "Birmingham U21",
+          "logo": "https://live-football-api.com/teams/123568.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9557710,
+        "league": {
+          "id": 7962,
+          "name": "Premier League International Cup U21",
+          "country": "Europe"
+        },
+        "week": "Group Stage",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123576,
+          "name": "West Ham U21",
+          "logo": "https://live-football-api.com/teams/123576.png",
+          "score": null
+        },
+        "away": {
+          "id": 192053,
+          "name": "Genk",
+          "logo": "https://live-football-api.com/teams/192053.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1269157,
+        "league": {
+          "id": 8228,
+          "name": "BGL Ligue",
+          "country": "Luxembourg"
+        },
+        "week": "14",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70861,
+          "name": "Atert",
+          "logo": "https://live-football-api.com/teams/70861.png",
+          "score": null
+        },
+        "away": {
+          "id": 144938,
+          "name": "Differdange",
+          "logo": "https://live-football-api.com/teams/144938.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9318335,
+        "league": {
+          "id": 1260,
+          "name": "First Division Women",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 18168,
+          "name": "Sevilla",
+          "logo": "https://live-football-api.com/teams/18168.png",
+          "score": null
+        },
+        "away": {
+          "id": 69483,
+          "name": "Granada",
+          "logo": "https://live-football-api.com/teams/69483.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9454264,
+        "league": {
+          "id": 7664,
+          "name": "Cup Women",
+          "country": "Belgium"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71395,
+          "name": "Anderlecht",
+          "logo": "https://live-football-api.com/teams/71395.png",
+          "score": null
+        },
+        "away": {
+          "id": 7148366,
+          "name": "Herent",
+          "logo": "https://live-football-api.com/teams/7148366.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9454265,
+        "league": {
+          "id": 7664,
+          "name": "Cup Women",
+          "country": "Belgium"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 9454224,
+          "name": "Hasselt",
+          "logo": "https://live-football-api.com/teams/9454224.png",
+          "score": null
+        },
+        "away": {
+          "id": 71398,
+          "name": "Gent",
+          "logo": "https://live-football-api.com/teams/71398.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9750084,
+        "league": {
+          "id": 8230,
+          "name": "Ligue 1 Women",
+          "country": "Luxembourg"
+        },
+        "week": "12",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 169081,
+          "name": "Ell",
+          "logo": "https://live-football-api.com/teams/169081.png",
+          "score": null
+        },
+        "away": {
+          "id": 152704,
+          "name": "Young Boys",
+          "logo": "https://live-football-api.com/teams/152704.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9750083,
+        "league": {
+          "id": 8230,
+          "name": "Ligue 1 Women",
+          "country": "Luxembourg"
+        },
+        "week": "12",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 169085,
+          "name": "ERBRSL",
+          "logo": "https://live-football-api.com/teams/169085.png",
+          "score": null
+        },
+        "away": {
+          "id": 152703,
+          "name": "Osten",
+          "logo": "https://live-football-api.com/teams/152703.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9750085,
+        "league": {
+          "id": 8230,
+          "name": "Ligue 1 Women",
+          "country": "Luxembourg"
+        },
+        "week": "12",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 169080,
+          "name": "Hesperingen",
+          "logo": "https://live-football-api.com/teams/169080.png",
+          "score": null
+        },
+        "away": {
+          "id": 169077,
+          "name": "Bettembourg",
+          "logo": "https://live-football-api.com/teams/169077.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9750081,
+        "league": {
+          "id": 8230,
+          "name": "Ligue 1 Women",
+          "country": "Luxembourg"
+        },
+        "week": "12",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 169078,
+          "name": "Kehlen",
+          "logo": "https://live-football-api.com/teams/169078.png",
+          "score": null
+        },
+        "away": {
+          "id": 185460,
+          "name": "Differdange",
+          "logo": "https://live-football-api.com/teams/185460.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9750082,
+        "league": {
+          "id": 8230,
+          "name": "Ligue 1 Women",
+          "country": "Luxembourg"
+        },
+        "week": "12",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 185463,
+          "name": "Mamer",
+          "logo": "https://live-football-api.com/teams/185463.png",
+          "score": null
+        },
+        "away": {
+          "id": 169083,
+          "name": "Racing",
+          "logo": "https://live-football-api.com/teams/169083.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 909094,
+        "league": {
+          "id": 1450,
+          "name": "Liga Revelação U23",
+          "country": "Portugal"
+        },
+        "week": "14",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 163569,
+          "name": "Felgueiras U23",
+          "logo": "https://live-football-api.com/teams/163569.png",
+          "score": null
+        },
+        "away": {
+          "id": 141520,
+          "name": "Penafiel U23",
+          "logo": "https://live-football-api.com/teams/141520.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10178905,
+        "league": {
+          "id": 8537,
+          "name": "Catalonia Cup",
+          "country": "Spain"
+        },
+        "week": "7th Round",
+        "kickoff": "19:00",
+        "status": {
+          "status": "scheduled",
+          "display": "19:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 145390,
+          "name": "Mollerussa",
+          "logo": "https://live-football-api.com/teams/145390.png",
+          "score": null
+        },
+        "away": {
+          "id": 19481,
+          "name": "Reddis",
+          "logo": "https://live-football-api.com/teams/19481.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 8434887,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "week": "3rd Round",
+        "kickoff": "19:30",
+        "status": {
+          "status": "scheduled",
+          "display": "19:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 138069,
+          "name": "St Patrick's U19",
+          "logo": "https://live-football-api.com/teams/138069.png",
+          "score": null
+        },
+        "away": {
+          "id": 138052,
+          "name": "Flora U19",
+          "logo": "https://live-football-api.com/teams/138052.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1121836,
+        "league": {
+          "id": 7894,
+          "name": "Championship",
+          "country": "England"
+        },
+        "week": "20",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68932,
+          "name": "Derby County",
+          "logo": "https://live-football-api.com/teams/68932.png",
+          "score": null
+        },
+        "away": {
+          "id": 68923,
+          "name": "Bristol City",
+          "logo": "https://live-football-api.com/teams/68923.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1121837,
+        "league": {
+          "id": 7894,
+          "name": "Championship",
+          "country": "England"
+        },
+        "week": "20",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68913,
+          "name": "Lincoln",
+          "logo": "https://live-football-api.com/teams/68913.png",
+          "score": null
+        },
+        "away": {
+          "id": 68919,
+          "name": "Stoke",
+          "logo": "https://live-football-api.com/teams/68919.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1121838,
+        "league": {
+          "id": 7894,
+          "name": "Championship",
+          "country": "England"
+        },
+        "week": "20",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68920,
+          "name": "Preston",
+          "logo": "https://live-football-api.com/teams/68920.png",
+          "score": null
+        },
+        "away": {
+          "id": 68926,
+          "name": "Portsmouth",
+          "logo": "https://live-football-api.com/teams/68926.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1136110,
+        "league": {
+          "id": 7914,
+          "name": "National League",
+          "country": "England"
+        },
+        "week": "22",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70306,
+          "name": "Barrow",
+          "logo": "https://live-football-api.com/teams/70306.png",
+          "score": null
+        },
+        "away": {
+          "id": 70315,
+          "name": "Tamworth",
+          "logo": "https://live-football-api.com/teams/70315.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1136111,
+        "league": {
+          "id": 7914,
+          "name": "National League",
+          "country": "England"
+        },
+        "week": "22",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70301,
+          "name": "Gateshead",
+          "logo": "https://live-football-api.com/teams/70301.png",
+          "score": null
+        },
+        "away": {
+          "id": 70297,
+          "name": "Halifax",
+          "logo": "https://live-football-api.com/teams/70297.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1136107,
+        "league": {
+          "id": 7914,
+          "name": "National League",
+          "country": "England"
+        },
+        "week": "22",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70325,
+          "name": "Scunthorpe",
+          "logo": "https://live-football-api.com/teams/70325.png",
+          "score": null
+        },
+        "away": {
+          "id": 123510,
+          "name": "Fylde",
+          "logo": "https://live-football-api.com/teams/123510.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1136112,
+        "league": {
+          "id": 7914,
+          "name": "National League",
+          "country": "England"
+        },
+        "week": "22",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 70298,
+          "name": "Yeovil",
+          "logo": "https://live-football-api.com/teams/70298.png",
+          "score": null
+        },
+        "away": {
+          "id": 70318,
+          "name": "Wealdstone",
+          "logo": "https://live-football-api.com/teams/70318.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1468612,
+        "league": {
+          "id": 8663,
+          "name": "Premier League",
+          "country": "Wales"
+        },
+        "week": "18",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123255,
+          "name": "Holywell",
+          "logo": "https://live-football-api.com/teams/123255.png",
+          "score": null
+        },
+        "away": {
+          "id": 123246,
+          "name": "Llandudno",
+          "logo": "https://live-football-api.com/teams/123246.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9546086,
+        "league": {
+          "id": 7917,
+          "name": "Non League Div One",
+          "country": "England"
+        },
+        "week": "6",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 187613,
+          "name": "Exmouth",
+          "logo": "https://live-football-api.com/teams/187613.png",
+          "score": null
+        },
+        "away": {
+          "id": 71720,
+          "name": "Willand",
+          "logo": "https://live-football-api.com/teams/71720.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10173709,
+        "league": {
+          "id": 8418,
+          "name": "Leinster Senior League",
+          "country": "Republic of Ireland"
+        },
+        "week": "Regular Season",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 197472,
+          "name": "St Mochtas",
+          "logo": "https://live-football-api.com/teams/197472.png",
+          "score": null
+        },
+        "away": {
+          "id": 202727,
+          "name": "Montpelier",
+          "logo": "https://live-football-api.com/teams/202727.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10173710,
+        "league": {
+          "id": 8418,
+          "name": "Leinster Senior League",
+          "country": "Republic of Ireland"
+        },
+        "week": "Regular Season",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123888,
+          "name": "Tolka",
+          "logo": "https://live-football-api.com/teams/123888.png",
+          "score": null
+        },
+        "away": {
+          "id": 172516,
+          "name": "Glebe North",
+          "logo": "https://live-football-api.com/teams/172516.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9862313,
+        "league": {
+          "id": 8452,
+          "name": "Titano Cup",
+          "country": "San Marino"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 19866,
+          "name": "Cosmos",
+          "logo": "https://live-football-api.com/teams/19866.png",
+          "score": null
+        },
+        "away": {
+          "id": 179982,
+          "name": "La Fiorita",
+          "logo": "https://live-football-api.com/teams/179982.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9862315,
+        "league": {
+          "id": 8452,
+          "name": "Titano Cup",
+          "country": "San Marino"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 141596,
+          "name": "Pennarossa",
+          "logo": "https://live-football-api.com/teams/141596.png",
+          "score": null
+        },
+        "away": {
+          "id": 19870,
+          "name": "Tre Penne",
+          "logo": "https://live-football-api.com/teams/19870.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 9862316,
+        "league": {
+          "id": 8452,
+          "name": "Titano Cup",
+          "country": "San Marino"
+        },
+        "week": "Quarter-finals",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71036,
+          "name": "Virtus",
+          "logo": "https://live-football-api.com/teams/71036.png",
+          "score": null
+        },
+        "away": {
+          "id": 19869,
+          "name": "Folgore",
+          "logo": "https://live-football-api.com/teams/19869.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1363893,
+        "league": {
+          "id": 8463,
+          "name": "Football League",
+          "country": "Scotland"
+        },
+        "week": "19",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 178489,
+          "name": "Cumnock",
+          "logo": "https://live-football-api.com/teams/178489.png",
+          "score": null
+        },
+        "away": {
+          "id": 168939,
+          "name": "Dalbeattie",
+          "logo": "https://live-football-api.com/teams/168939.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1363894,
+        "league": {
+          "id": 8463,
+          "name": "Football League",
+          "country": "Scotland"
+        },
+        "week": "19",
+        "kickoff": "19:45",
+        "status": {
+          "status": "scheduled",
+          "display": "19:45",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 71751,
+          "name": "Johnstone",
+          "logo": "https://live-football-api.com/teams/71751.png",
+          "score": null
+        },
+        "away": {
+          "id": 71729,
+          "name": "Cumbernauld C.",
+          "logo": "https://live-football-api.com/teams/71729.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711758,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17553,
+          "name": "Arsenal",
+          "logo": "https://live-football-api.com/teams/17553.png",
+          "score": null
+        },
+        "away": {
+          "id": 17558,
+          "name": "Real Madrid",
+          "logo": "https://live-football-api.com/teams/17558.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711757,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68869,
+          "name": "Dortmund",
+          "logo": "https://live-football-api.com/teams/68869.png",
+          "score": null
+        },
+        "away": {
+          "id": 68848,
+          "name": "Inter",
+          "logo": "https://live-football-api.com/teams/68848.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711754,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 69007,
+          "name": "LASK",
+          "logo": "https://live-football-api.com/teams/69007.png",
+          "score": null
+        },
+        "away": {
+          "id": 9022,
+          "name": "Fenerbahce",
+          "logo": "https://live-football-api.com/teams/9022.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711755,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 123135,
+          "name": "Lens",
+          "logo": "https://live-football-api.com/teams/123135.png",
+          "score": null
+        },
+        "away": {
+          "id": 123209,
+          "name": "Bodo/Glimt",
+          "logo": "https://live-football-api.com/teams/123209.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711756,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17552,
+          "name": "Liverpool",
+          "logo": "https://live-football-api.com/teams/17552.png",
+          "score": null
+        },
+        "away": {
+          "id": 68889,
+          "name": "Porto",
+          "logo": "https://live-football-api.com/teams/68889.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711759,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68877,
+          "name": "PSV",
+          "logo": "https://live-football-api.com/teams/68877.png",
+          "score": null
+        },
+        "away": {
+          "id": 68830,
+          "name": "Atl. Madrid",
+          "logo": "https://live-football-api.com/teams/68830.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 711760,
+        "league": {
+          "id": 7950,
+          "name": "UEFA Champions League",
+          "country": "Europe"
+        },
+        "week": "6",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68857,
+          "name": "Stuttgart",
+          "logo": "https://live-football-api.com/teams/68857.png",
+          "score": null
+        },
+        "away": {
+          "id": 123134,
+          "name": "Lille",
+          "logo": "https://live-football-api.com/teams/123134.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 1121839,
+        "league": {
+          "id": 7894,
+          "name": "Championship",
+          "country": "England"
+        },
+        "week": "20",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 68934,
+          "name": "Southampton",
+          "logo": "https://live-football-api.com/teams/68934.png",
+          "score": null
+        },
+        "away": {
+          "id": 68925,
+          "name": "Burnley",
+          "logo": "https://live-football-api.com/teams/68925.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 877627,
+        "league": {
+          "id": 1060,
+          "name": "Segunda Division",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17654,
+          "name": "Castellón",
+          "logo": "https://live-football-api.com/teams/17654.png",
+          "score": null
+        },
+        "away": {
+          "id": 68969,
+          "name": "Eibar",
+          "logo": "https://live-football-api.com/teams/68969.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 877633,
+        "league": {
+          "id": 1060,
+          "name": "Segunda Division",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 1063,
+          "name": "FC Andorra",
+          "logo": "https://live-football-api.com/teams/1063.png",
+          "score": null
+        },
+        "away": {
+          "id": 1071,
+          "name": "Mallorca",
+          "logo": "https://live-football-api.com/teams/1071.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 877632,
+        "league": {
+          "id": 1060,
+          "name": "Segunda Division",
+          "country": "Spain"
+        },
+        "week": "13",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 17649,
+          "name": "Granada",
+          "logo": "https://live-football-api.com/teams/17649.png",
+          "score": null
+        },
+        "away": {
+          "id": 1062,
+          "name": "Tenerife",
+          "logo": "https://live-football-api.com/teams/1062.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 186431,
+        "league": {
+          "id": 8270,
+          "name": "Botola Pro",
+          "country": "Morocco"
+        },
+        "week": "2",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 18106,
+          "name": "Berkane",
+          "logo": "https://live-football-api.com/teams/18106.png",
+          "score": null
+        },
+        "away": {
+          "id": 18101,
+          "name": "FAR Rabat",
+          "logo": "https://live-football-api.com/teams/18101.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10173712,
+        "league": {
+          "id": 8418,
+          "name": "Leinster Senior League",
+          "country": "Republic of Ireland"
+        },
+        "week": "Regular Season",
+        "kickoff": "20:00",
+        "status": {
+          "status": "scheduled",
+          "display": "20:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 199684,
+          "name": "St. Francis II",
+          "logo": "https://live-football-api.com/teams/199684.png",
+          "score": null
+        },
+        "away": {
+          "id": 172517,
+          "name": "Killester",
+          "logo": "https://live-football-api.com/teams/172517.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10192816,
+        "league": {
+          "id": 7720,
+          "name": "Catarinense Women",
+          "country": "Brazil"
+        },
+        "week": "Final",
+        "kickoff": "22:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 8850,
+          "name": "Criciúma",
+          "logo": "https://live-football-api.com/teams/8850.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 201512,
+          "name": "Ajap",
+          "logo": "https://live-football-api.com/teams/201512.png",
+          "score": "2"
+        },
+        "halftime": {
+          "home": 3,
+          "away": 1
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10178941,
+        "league": {
+          "id": 1573,
+          "name": "Primera B",
+          "country": "Colombia"
+        },
+        "week": "Promotion Play-offs - Final",
+        "kickoff": "22:45",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 123632,
+          "name": "Cartagena",
+          "logo": "https://live-football-api.com/teams/123632.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1579,
+          "name": "Envigado",
+          "logo": "https://live-football-api.com/teams/1579.png",
+          "score": "0"
+        },
+        "halftime": {
+          "home": 1,
+          "away": 0
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10167820,
+        "league": {
+          "id": 8682,
+          "name": "International Friendlies Countries",
+          "country": "World"
+        },
+        "week": "Friendlies 1",
+        "kickoff": "23:00",
+        "status": {
+          "status": "scheduled",
+          "display": "23:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 180715,
+          "name": "Peru",
+          "logo": "https://live-football-api.com/teams/180715.png",
+          "score": null
+        },
+        "away": {
+          "id": 182628,
+          "name": "Panama",
+          "logo": "https://live-football-api.com/teams/182628.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10199151,
+        "league": {
+          "id": 7826,
+          "name": "Primera B",
+          "country": "Chile"
+        },
+        "week": "Promotion Play-offs - Final",
+        "kickoff": "23:00",
+        "status": {
+          "status": "scheduled",
+          "display": "23:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 144864,
+          "name": "Antofagasta",
+          "logo": "https://live-football-api.com/teams/144864.png",
+          "score": null
+        },
+        "away": {
+          "id": 152113,
+          "name": "San Luis",
+          "logo": "https://live-football-api.com/teams/152113.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10193304,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "week": "Championship - Finals",
+        "kickoff": "23:00",
+        "status": {
+          "status": "finished",
+          "display": "FT",
+          "is_live": false,
+          "state": "postGame"
+        },
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "halftime": {
+          "home": 0,
+          "away": 0
+        },
+        "tv_broadcast": true,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10193271,
+        "league": {
+          "id": 7740,
+          "name": "Gaúcho Women",
+          "country": "Brazil"
+        },
+        "week": "Final",
+        "kickoff": "23:00",
+        "status": {
+          "status": "scheduled",
+          "display": "23:00",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 161251,
+          "name": "Internacional",
+          "logo": "https://live-football-api.com/teams/161251.png",
+          "score": null
+        },
+        "away": {
+          "id": 71456,
+          "name": "Grêmio",
+          "logo": "https://live-football-api.com/teams/71456.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      },
+      {
+        "id": 10193272,
+        "league": {
+          "id": 7777,
+          "name": "Paulista Women",
+          "country": "Brazil"
+        },
+        "week": "Semi-finals",
+        "kickoff": "23:30",
+        "status": {
+          "status": "scheduled",
+          "display": "23:30",
+          "is_live": false,
+          "state": "preGame"
+        },
+        "home": {
+          "id": 161247,
+          "name": "RB Bragantino",
+          "logo": "https://live-football-api.com/teams/161247.png",
+          "score": null
+        },
+        "away": {
+          "id": 161248,
+          "name": "Ferroviária",
+          "logo": "https://live-football-api.com/teams/161248.png",
+          "score": null
+        },
+        "halftime": {
+          "home": null,
+          "away": null
+        },
+        "tv_broadcast": false,
+        "penalty": {
+          "home": null,
+          "away": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 13:59:26"
+}

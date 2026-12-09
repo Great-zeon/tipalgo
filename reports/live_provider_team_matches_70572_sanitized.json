@@ -1,0 +1,1457 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41558,
+  "data": {
+    "team_id": 70572,
+    "team_logo": "https://live-football-api.com/teams/70572.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2010"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 325955,
+        "date": "2026-02-08 04:00",
+        "timestamp": 1770523200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 322522,
+        "date": "2026-02-15 05:00",
+        "timestamp": 1771131600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 318563,
+        "date": "2026-02-22 05:00",
+        "timestamp": 1771736400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 314240,
+        "date": "2026-03-01 04:00",
+        "timestamp": 1772337600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 310680,
+        "date": "2026-03-07 05:00",
+        "timestamp": 1772859600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69774,
+          "name": "Sagan",
+          "logo": "https://live-football-api.com/teams/69774.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 305602,
+        "date": "2026-03-14 05:00",
+        "timestamp": 1773464400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 299912,
+        "date": "2026-03-22 05:00",
+        "timestamp": 1774155600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 296134,
+        "date": "2026-03-29 05:00",
+        "timestamp": 1774760400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 290957,
+        "date": "2026-04-05 05:00",
+        "timestamp": 1775365200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69785,
+          "name": "Tegevajaro",
+          "logo": "https://live-football-api.com/teams/69785.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 287557,
+        "date": "2026-04-11 10:00",
+        "timestamp": 1775901600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 4817447,
+        "date": "2026-04-12 02:00",
+        "timestamp": 1775959200,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 281528,
+        "date": "2026-04-18 04:40",
+        "timestamp": 1776487200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 276245,
+        "date": "2026-04-25 05:00",
+        "timestamp": 1777093200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 273014,
+        "date": "2026-04-29 05:00",
+        "timestamp": 1777438800,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 270617,
+        "date": "2026-05-02 06:00",
+        "timestamp": 1777701600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 266557,
+        "date": "2026-05-06 05:00",
+        "timestamp": 1778043600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 264828,
+        "date": "2026-05-09 05:00",
+        "timestamp": 1778302800,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69785,
+          "name": "Tegevajaro",
+          "logo": "https://live-football-api.com/teams/69785.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 259324,
+        "date": "2026-05-16 05:00",
+        "timestamp": 1778907600,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69774,
+          "name": "Sagan",
+          "logo": "https://live-football-api.com/teams/69774.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 255454,
+        "date": "2026-05-23 05:00",
+        "timestamp": 1779512400,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 252841,
+        "date": "2026-05-30 05:00",
+        "timestamp": 1780117200,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70563,
+          "name": "Kochi Utd",
+          "logo": "https://live-football-api.com/teams/70563.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 248392,
+        "date": "2026-06-06 05:00",
+        "timestamp": 1780722000,
+        "league": {
+          "id": 8170,
+          "name": "J2/J3 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69783,
+          "name": "Yokohama",
+          "logo": "https://live-football-api.com/teams/69783.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 224863,
+        "date": "2026-08-08 09:00",
+        "timestamp": 1786179600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70575,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/70575.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 221179,
+        "date": "2026-08-15 10:00",
+        "timestamp": 1786788000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 218678,
+        "date": "2026-08-19 10:00",
+        "timestamp": 1787133600,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 216564,
+        "date": "2026-08-22 09:00",
+        "timestamp": 1787389200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70561,
+          "name": "Nara",
+          "logo": "https://live-football-api.com/teams/70561.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210378,
+        "date": "2026-08-30 10:00",
+        "timestamp": 1788084000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70558,
+          "name": "Osaka",
+          "logo": "https://live-football-api.com/teams/70558.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 208555,
+        "date": "2026-09-02 10:00",
+        "timestamp": 1788343200,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 151681,
+          "name": "Fujieda",
+          "logo": "https://live-football-api.com/teams/151681.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 206366,
+        "date": "2026-09-05 10:00",
+        "timestamp": 1788602400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 201124,
+        "date": "2026-09-12 10:00",
+        "timestamp": 1789207200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70570,
+          "name": "ThespaKusatsu",
+          "logo": "https://live-football-api.com/teams/70570.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 193599,
+        "date": "2026-09-20 04:00",
+        "timestamp": 1789876800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70569,
+          "name": "Zweigen",
+          "logo": "https://live-football-api.com/teams/70569.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 190251,
+        "date": "2026-09-26 05:00",
+        "timestamp": 1790398800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70564,
+          "name": "Sagamihara",
+          "logo": "https://live-football-api.com/teams/70564.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 3025409,
+        "date": "2026-09-27 02:30",
+        "timestamp": 1790476200,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 69786,
+          "name": "Oita",
+          "logo": "https://live-football-api.com/teams/69786.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 184928,
+        "date": "2026-10-03 05:00",
+        "timestamp": 1791003600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70557,
+          "name": "Gifu",
+          "logo": "https://live-football-api.com/teams/70557.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 176061,
+        "date": "2026-10-11 05:00",
+        "timestamp": 1791694800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70566,
+          "name": "Tochigi",
+          "logo": "https://live-football-api.com/teams/70566.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 164664,
+        "date": "2026-10-18 05:00",
+        "timestamp": 1792299600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70563,
+          "name": "Kochi Utd",
+          "logo": "https://live-football-api.com/teams/70563.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 161174,
+        "date": "2026-10-21 10:00",
+        "timestamp": 1792576800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70567,
+          "name": "Ehime",
+          "logo": "https://live-football-api.com/teams/70567.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 144778,
+        "date": "2026-10-25 05:00",
+        "timestamp": 1792904400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70555,
+          "name": "Matsumoto",
+          "logo": "https://live-football-api.com/teams/70555.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 70571,
+        "date": "2026-10-31 06:05",
+        "timestamp": 1793426700,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 717553,
+        "date": "2026-11-03 05:00",
+        "timestamp": 1793682000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238321,
+        "date": "2026-11-08 04:00",
+        "timestamp": 1794110400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1238332,
+        "date": "2026-11-15 05:00",
+        "timestamp": 1794718800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70560,
+          "name": "Kamatamare",
+          "logo": "https://live-football-api.com/teams/70560.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238343,
+        "date": "2026-11-22 05:00",
+        "timestamp": 1795323600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1238353,
+        "date": "2026-11-25 10:00",
+        "timestamp": 1795600800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70554,
+          "name": "Fukushima",
+          "logo": "https://live-football-api.com/teams/70554.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1238364,
+        "date": "2026-11-29 06:00",
+        "timestamp": 1795932000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70578,
+          "name": "Ryūkyū",
+          "logo": "https://live-football-api.com/teams/70578.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1238372,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70582,
+          "name": "Kumamoto",
+          "logo": "https://live-football-api.com/teams/70582.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1238383,
+        "date": "2026-12-13 05:00",
+        "timestamp": 1797138000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70563,
+          "name": "Kochi Utd",
+          "logo": "https://live-football-api.com/teams/70563.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238391,
+        "date": "2027-02-20 00:00",
+        "timestamp": 1803081600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70557,
+          "name": "Gifu",
+          "logo": "https://live-football-api.com/teams/70557.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238399,
+        "date": "2027-02-27 00:00",
+        "timestamp": 1803686400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70555,
+          "name": "Matsumoto",
+          "logo": "https://live-football-api.com/teams/70555.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238409,
+        "date": "2027-03-06 00:00",
+        "timestamp": 1804291200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70558,
+          "name": "Osaka",
+          "logo": "https://live-football-api.com/teams/70558.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238420,
+        "date": "2027-03-13 00:00",
+        "timestamp": 1804896000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70569,
+          "name": "Zweigen",
+          "logo": "https://live-football-api.com/teams/70569.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238427,
+        "date": "2027-03-17 00:00",
+        "timestamp": 1805241600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70570,
+          "name": "ThespaKusatsu",
+          "logo": "https://live-football-api.com/teams/70570.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238442,
+        "date": "2027-03-20 00:00",
+        "timestamp": 1805500800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70579,
+          "name": "Gainare",
+          "logo": "https://live-football-api.com/teams/70579.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238453,
+        "date": "2027-03-27 00:00",
+        "timestamp": 1806105600,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70573,
+          "name": "Giravanz",
+          "logo": "https://live-football-api.com/teams/70573.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238461,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70566,
+          "name": "Tochigi",
+          "logo": "https://live-football-api.com/teams/70566.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238470,
+        "date": "2027-04-10 00:00",
+        "timestamp": 1807315200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70576,
+          "name": "Biwako Shiga",
+          "logo": "https://live-football-api.com/teams/70576.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238480,
+        "date": "2027-04-17 00:00",
+        "timestamp": 1807920000,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70560,
+          "name": "Kamatamare",
+          "logo": "https://live-football-api.com/teams/70560.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238485,
+        "date": "2027-04-24 00:00",
+        "timestamp": 1808524800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70554,
+          "name": "Fukushima",
+          "logo": "https://live-football-api.com/teams/70554.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238500,
+        "date": "2027-04-29 00:00",
+        "timestamp": 1808956800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70561,
+          "name": "Nara",
+          "logo": "https://live-football-api.com/teams/70561.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238507,
+        "date": "2027-05-03 00:00",
+        "timestamp": 1809302400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70564,
+          "name": "Sagamihara",
+          "logo": "https://live-football-api.com/teams/70564.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238520,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70575,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/70575.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238533,
+        "date": "2027-05-15 00:00",
+        "timestamp": 1810339200,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70581,
+          "name": "Kagoshima Utd",
+          "logo": "https://live-football-api.com/teams/70581.png",
+          "score": null
+        },
+        "away": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1238541,
+        "date": "2027-05-23 00:00",
+        "timestamp": 1811030400,
+        "league": {
+          "id": 8171,
+          "name": "J3 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70572,
+          "name": "Renofa",
+          "logo": "https://live-football-api.com/teams/70572.png",
+          "score": null
+        },
+        "away": {
+          "id": 70567,
+          "name": "Ehime",
+          "logo": "https://live-football-api.com/teams/70567.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:23"
+}

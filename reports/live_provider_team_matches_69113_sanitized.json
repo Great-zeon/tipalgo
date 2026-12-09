@@ -1,0 +1,1676 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41563,
+  "data": {
+    "team_id": 69113,
+    "team_logo": "https://live-football-api.com/teams/69113.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2024/2025",
+      "2025",
+      "2024",
+      "2023/2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007 Japan",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 5337822,
+        "date": "2026-01-16 05:00",
+        "timestamp": 1768539600,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69770,
+          "name": "Consadole",
+          "logo": "https://live-football-api.com/teams/69770.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 327022,
+        "date": "2026-02-07 04:00",
+        "timestamp": 1770436800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17812,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/17812.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 323466,
+        "date": "2026-02-14 06:00",
+        "timestamp": 1771048800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69098,
+          "name": "Tokyo",
+          "logo": "https://live-football-api.com/teams/69098.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 319931,
+        "date": "2026-02-21 05:00",
+        "timestamp": 1771650000,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17809,
+          "name": "Yokohama M.",
+          "logo": "https://live-football-api.com/teams/17809.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 315561,
+        "date": "2026-02-28 05:00",
+        "timestamp": 1772254800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 310434,
+        "date": "2026-03-07 06:00",
+        "timestamp": 1772863200,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69103,
+          "name": "Mito",
+          "logo": "https://live-football-api.com/teams/69103.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 305379,
+        "date": "2026-03-14 07:00",
+        "timestamp": 1773471600,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17816,
+          "name": "Tokyo Verdy",
+          "logo": "https://live-football-api.com/teams/17816.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 302433,
+        "date": "2026-03-18 10:30",
+        "timestamp": 1773829800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69112,
+          "name": "Kashiwa",
+          "logo": "https://live-football-api.com/teams/69112.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 299743,
+        "date": "2026-03-22 07:00",
+        "timestamp": 1774162800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 290726,
+        "date": "2026-04-05 07:00",
+        "timestamp": 1775372400,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 285047,
+        "date": "2026-04-12 05:00",
+        "timestamp": 1775970000,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17816,
+          "name": "Tokyo Verdy",
+          "logo": "https://live-football-api.com/teams/17816.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 281289,
+        "date": "2026-04-18 05:00",
+        "timestamp": 1776488400,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 276021,
+        "date": "2026-04-25 05:00",
+        "timestamp": 1777093200,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 17809,
+          "name": "Yokohama M.",
+          "logo": "https://live-football-api.com/teams/17809.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 272942,
+        "date": "2026-04-29 06:00",
+        "timestamp": 1777442400,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 270442,
+        "date": "2026-05-02 07:00",
+        "timestamp": 1777705200,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 17812,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/17812.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 266470,
+        "date": "2026-05-06 10:00",
+        "timestamp": 1778061600,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69112,
+          "name": "Kashiwa",
+          "logo": "https://live-football-api.com/teams/69112.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 264662,
+        "date": "2026-05-09 05:00",
+        "timestamp": 1778302800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69103,
+          "name": "Mito",
+          "logo": "https://live-football-api.com/teams/69103.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 259151,
+        "date": "2026-05-16 07:00",
+        "timestamp": 1778914800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69098,
+          "name": "Tokyo",
+          "logo": "https://live-football-api.com/teams/69098.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 256238,
+        "date": "2026-05-22 10:30",
+        "timestamp": 1779445800,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 252012,
+        "date": "2026-05-31 05:00",
+        "timestamp": 1780203600,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69097,
+          "name": "Fagiano",
+          "logo": "https://live-football-api.com/teams/69097.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 248354,
+        "date": "2026-06-06 07:00",
+        "timestamp": 1780729200,
+        "league": {
+          "id": 8167,
+          "name": "J1 100 Year Vision League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69097,
+          "name": "Fagiano",
+          "logo": "https://live-football-api.com/teams/69097.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 4091808,
+        "date": "2026-07-21 07:30",
+        "timestamp": 1784619000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 151681,
+          "name": "Fujieda",
+          "logo": "https://live-football-api.com/teams/151681.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3502131,
+        "date": "2026-08-01 09:00",
+        "timestamp": 1785574800,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69780,
+          "name": "Omiya",
+          "logo": "https://live-football-api.com/teams/69780.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 225948,
+        "date": "2026-08-07 10:30",
+        "timestamp": 1786098600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 220759,
+        "date": "2026-08-15 10:00",
+        "timestamp": 1786788000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69104,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/69104.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 214828,
+        "date": "2026-08-23 10:30",
+        "timestamp": 1787481000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 213735,
+        "date": "2026-08-26 10:00",
+        "timestamp": 1787738400,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 213736,
+          "name": "YGU",
+          "logo": "https://live-football-api.com/teams/213736.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 211208,
+        "date": "2026-08-29 10:00",
+        "timestamp": 1787997600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17809,
+          "name": "Yokohama M.",
+          "logo": "https://live-football-api.com/teams/17809.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 208536,
+        "date": "2026-09-02 10:00",
+        "timestamp": 1788343200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17813,
+          "name": "Avispa",
+          "logo": "https://live-football-api.com/teams/17813.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 204505,
+        "date": "2026-09-06 09:00",
+        "timestamp": 1788685200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 198987,
+        "date": "2026-09-13 09:30",
+        "timestamp": 1789291800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69097,
+          "name": "Fagiano",
+          "logo": "https://live-football-api.com/teams/69097.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 194993,
+        "date": "2026-09-19 09:30",
+        "timestamp": 1789810200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17816,
+          "name": "Tokyo Verdy",
+          "logo": "https://live-football-api.com/teams/17816.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 187964,
+        "date": "2026-09-29 10:00",
+        "timestamp": 1790676000,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69777,
+          "name": "Toyama",
+          "logo": "https://live-football-api.com/teams/69777.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 180732,
+        "date": "2026-10-07 09:00",
+        "timestamp": 1791363600,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69780,
+          "name": "Omiya",
+          "logo": "https://live-football-api.com/teams/69780.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 177653,
+        "date": "2026-10-10 06:00",
+        "timestamp": 1791612000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69098,
+          "name": "Tokyo",
+          "logo": "https://live-football-api.com/teams/69098.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 173616,
+        "date": "2026-10-14 09:30",
+        "timestamp": 1791970200,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69783,
+          "name": "Yokohama",
+          "logo": "https://live-football-api.com/teams/69783.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 167849,
+        "date": "2026-10-17 07:00",
+        "timestamp": 1792220400,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69103,
+          "name": "Mito",
+          "logo": "https://live-football-api.com/teams/69103.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 161118,
+        "date": "2026-10-21 10:30",
+        "timestamp": 1792578600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17812,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/17812.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 144387,
+        "date": "2026-10-25 06:00",
+        "timestamp": 1792908000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17815,
+          "name": "V-Varen",
+          "logo": "https://live-football-api.com/teams/17815.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 138082,
+        "date": "2026-10-28 10:00",
+        "timestamp": 1793181600,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69110,
+          "name": "Nagoya",
+          "logo": "https://live-football-api.com/teams/69110.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 69111,
+        "date": "2026-10-31 07:00",
+        "timestamp": 1793430000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69112,
+          "name": "Kashiwa",
+          "logo": "https://live-football-api.com/teams/69112.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 710349,
+        "date": "2026-11-08 05:00",
+        "timestamp": 1794114000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69109,
+          "name": "Vissel Kobe",
+          "logo": "https://live-football-api.com/teams/69109.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1236687,
+        "date": "2026-11-11 10:30",
+        "timestamp": 1794393000,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69107,
+          "name": "Cerezo",
+          "logo": "https://live-football-api.com/teams/69107.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1236690,
+        "date": "2026-11-15 06:00",
+        "timestamp": 1794722400,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69107,
+          "name": "Cerezo",
+          "logo": "https://live-football-api.com/teams/69107.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 710358,
+        "date": "2026-11-21 05:00",
+        "timestamp": 1795237200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69100,
+          "name": "Kyoto",
+          "logo": "https://live-football-api.com/teams/69100.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 710369,
+        "date": "2026-11-25 10:30",
+        "timestamp": 1795602600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69107,
+          "name": "Cerezo",
+          "logo": "https://live-football-api.com/teams/69107.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 710373,
+        "date": "2026-11-28 05:00",
+        "timestamp": 1795842000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69101,
+          "name": "Shimizu",
+          "logo": "https://live-football-api.com/teams/69101.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 710385,
+        "date": "2026-12-05 05:00",
+        "timestamp": 1796446800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69110,
+          "name": "Nagoya",
+          "logo": "https://live-football-api.com/teams/69110.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1224627,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 8165,
+          "name": "Emperor Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 710400,
+        "date": "2026-12-13 06:00",
+        "timestamp": 1797141600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710408,
+        "date": "2026-12-19 05:30",
+        "timestamp": 1797658200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17815,
+          "name": "V-Varen",
+          "logo": "https://live-football-api.com/teams/17815.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710422,
+        "date": "2027-02-14 05:00",
+        "timestamp": 1802581200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17816,
+          "name": "Tokyo Verdy",
+          "logo": "https://live-football-api.com/teams/17816.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710425,
+        "date": "2027-02-20 00:00",
+        "timestamp": 1803081600,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69106,
+          "name": "Kashima",
+          "logo": "https://live-football-api.com/teams/69106.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710438,
+        "date": "2027-02-27 00:00",
+        "timestamp": 1803686400,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69110,
+          "name": "Nagoya",
+          "logo": "https://live-football-api.com/teams/69110.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710446,
+        "date": "2027-03-06 00:00",
+        "timestamp": 1804291200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17810,
+          "name": "Kawasaki",
+          "logo": "https://live-football-api.com/teams/17810.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710454,
+        "date": "2027-03-10 00:00",
+        "timestamp": 1804636800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69098,
+          "name": "Tokyo",
+          "logo": "https://live-football-api.com/teams/69098.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710472,
+        "date": "2027-03-14 05:00",
+        "timestamp": 1805000400,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17812,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/17812.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710476,
+        "date": "2027-03-20 00:00",
+        "timestamp": 1805500800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17809,
+          "name": "Yokohama M.",
+          "logo": "https://live-football-api.com/teams/17809.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10163503,
+        "date": "2027-03-24 10:30",
+        "timestamp": 1805884200,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10163504,
+        "date": "2027-03-28 04:00",
+        "timestamp": 1806206400,
+        "league": {
+          "id": 8175,
+          "name": "J-League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710485,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69101,
+          "name": "Shimizu",
+          "logo": "https://live-football-api.com/teams/69101.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710494,
+        "date": "2027-04-10 00:00",
+        "timestamp": 1807315200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69112,
+          "name": "Kashiwa",
+          "logo": "https://live-football-api.com/teams/69112.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710510,
+        "date": "2027-04-17 00:00",
+        "timestamp": 1807920000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69097,
+          "name": "Fagiano",
+          "logo": "https://live-football-api.com/teams/69097.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710513,
+        "date": "2027-04-24 00:00",
+        "timestamp": 1808524800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69103,
+          "name": "Mito",
+          "logo": "https://live-football-api.com/teams/69103.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710523,
+        "date": "2027-04-29 00:00",
+        "timestamp": 1808956800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 17818,
+          "name": "Machida",
+          "logo": "https://live-football-api.com/teams/17818.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710538,
+        "date": "2027-05-03 00:00",
+        "timestamp": 1809302400,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69104,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/69104.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710545,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69109,
+          "name": "Vissel Kobe",
+          "logo": "https://live-football-api.com/teams/69109.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710553,
+        "date": "2027-05-15 00:00",
+        "timestamp": 1810339200,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 17813,
+          "name": "Avispa",
+          "logo": "https://live-football-api.com/teams/17813.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710564,
+        "date": "2027-05-22 00:00",
+        "timestamp": 1810944000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 69100,
+          "name": "Kyoto",
+          "logo": "https://live-football-api.com/teams/69100.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710579,
+        "date": "2027-05-29 00:00",
+        "timestamp": 1811548800,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69107,
+          "name": "Cerezo",
+          "logo": "https://live-football-api.com/teams/69107.png",
+          "score": null
+        },
+        "away": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        }
+      },
+      {
+        "id": 710585,
+        "date": "2027-06-06 00:00",
+        "timestamp": 1812240000,
+        "league": {
+          "id": 8168,
+          "name": "J1 League",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 69113,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/69113.png",
+          "score": null
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:15"
+}

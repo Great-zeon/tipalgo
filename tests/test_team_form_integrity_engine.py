@@ -1139,3 +1139,60 @@ async def test_batch_db_load_over_25_teams_never_truncates_and_prediction_determ
     assert p1["home_prob"] == p2["home_prob"]
     assert p1["draw_prob"] == p2["draw_prob"]
     assert p1["away_prob"] == p2["away_prob"]
+
+
+@pytest.mark.asyncio
+async def test_history_fallback_fetches_only_requested_venue_and_keeps_strict_gate():
+    def rows(prefix, first_day, count, *, home_side):
+        output = []
+        for i in range(count):
+            day = first_day + i
+            raw = _lfa_match(
+                f"{prefix}-{i}", f"2026-11-{day:02d} 12:00", "Target FC", f"Opponent {prefix}-{i}",
+                2, 1, home_id="10", away_id=f"{prefix}-opp-{i}",
+            ) if home_side else _lfa_match(
+                f"{prefix}-{i}", f"2026-11-{day:02d} 12:00", f"Opponent {prefix}-{i}", "Target FC",
+                1, 2, home_id=f"{prefix}-opp-{i}", away_id="10",
+            )
+            # Match the actual LFA /team_matches shape: no neutral-ground claim.
+            raw.pop("is_neutral", None)
+            output.append(validate_provider_historical_fixture(raw))
+        return output
+
+    class SeasonStubClient(LiveFootballHistoryClient):
+        def __init__(self):
+            super().__init__(api_key="a" * 48)
+            self.season_calls = []
+
+        async def fetch_team_matches_season(self, team_id, *, season=None):
+            self.season_calls.append(season)
+            if season is None:
+                matches = rows("current-home", 1, 5, home_side=True) + rows("current-away", 10, 2, home_side=False)
+                return {
+                    "success": True, "matches": matches, "season": "2026",
+                    "available_seasons": ["2026", "2025"], "pages_fetched": 1,
+                    "raw_matches_count": len(matches), "error_code": None,
+                }
+            matches = rows("older-home", 20, 3, home_side=True) + rows("older-away", 25, 3, home_side=False)
+            return {
+                "success": True, "matches": matches, "season": str(season),
+                "available_seasons": ["2026", "2025"], "pages_fetched": 1,
+                "raw_matches_count": len(matches), "error_code": None,
+            }
+
+    cutoff = datetime(2026, 12, 1, tzinfo=timezone.utc)
+    home_client = SeasonStubClient()
+    home_result = await home_client.fetch_team_history_with_fallback(
+        "10", team_name="Target FC", target_kickoff_utc=cutoff, required_venues={"home"}
+    )
+    assert home_client.season_calls == [None]
+    assert home_result["display_coverage_complete"] is True
+    assert home_result["strict_venue_coverage_complete"] is False
+
+    away_client = SeasonStubClient()
+    away_result = await away_client.fetch_team_history_with_fallback(
+        "10", team_name="Target FC", target_kickoff_utc=cutoff, required_venues={"away"}
+    )
+    assert away_client.season_calls == [None, "2025"]
+    assert away_result["display_coverage_complete"] is True
+    assert away_result["strict_venue_coverage_complete"] is False

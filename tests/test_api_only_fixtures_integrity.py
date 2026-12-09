@@ -174,11 +174,11 @@ async def test_startup_purge_permanently_cleans_synthetic_rows():
 
 
 @pytest.mark.asyncio
-async def test_authentic_provider_fixtures_rendered_cleanly():
+async def test_authentic_provider_fixtures_render_but_block_unverified_predictions():
     """
     End-to-End Positive Provenance:
     When the provider successfully returns authentic fixtures with genuine IDs,
-    the slate renders verified prediction cards with Poisson models and 33 prediction markets.
+    the slate renders them, but one fixture without verified form cannot produce a pick.
     """
     calendar_slate_cache.clear()
     
@@ -227,9 +227,9 @@ async def test_authentic_provider_fixtures_rendered_cleanly():
             assert card["away_team"] == "Chelsea"
             assert card["is_synthetic"] is False
             assert "top_tip" in card
-            assert card["top_prob"] > 0
-            assert len(card["tips"]) > 0
-            assert len(card["qualified_endpoints"]) > 0
+            assert card["prediction_eligible"] is False
+            assert card["prediction_status"] == "BLOCKED"
+            assert card["top_prob"] is None
 
 
 @pytest.mark.asyncio

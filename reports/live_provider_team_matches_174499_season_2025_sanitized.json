@@ -1,0 +1,271 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41536,
+  "data": {
+    "team_id": 174499,
+    "team_logo": "https://live-football-api.com/teams/174499.png",
+    "season": "2025",
+    "available_seasons": [
+      "2026",
+      "2025"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 5992840,
+        "date": "2025-09-23 11:00",
+        "timestamp": 1758625200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138532,
+          "name": "Kanchanaburi",
+          "logo": "https://live-football-api.com/teams/138532.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 5986288,
+        "date": "2025-09-30 08:00",
+        "timestamp": 1759219200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 362514,
+          "name": "Ratchaburi U21",
+          "logo": "https://live-football-api.com/teams/362514.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 5992838,
+        "date": "2025-10-08 11:00",
+        "timestamp": 1759921200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135306,
+          "name": "Buriram Utd U21",
+          "logo": "https://live-football-api.com/teams/135306.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 5926067,
+        "date": "2025-10-12 10:00",
+        "timestamp": 1760263200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135303,
+          "name": "Pattaya Utd",
+          "logo": "https://live-football-api.com/teams/135303.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 373436,
+        "date": "2025-10-23 08:30",
+        "timestamp": 1761208200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 192150,
+          "name": "Suphanburi U21",
+          "logo": "https://live-football-api.com/teams/192150.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 370196,
+        "date": "2025-10-28 08:30",
+        "timestamp": 1761640200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 362383,
+          "name": "Ratchasima",
+          "logo": "https://live-football-api.com/teams/362383.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 5894207,
+        "date": "2025-11-01 11:00",
+        "timestamp": 1761994800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 370198,
+          "name": "Uthai Thani",
+          "logo": "https://live-football-api.com/teams/370198.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3311864,
+        "date": "2025-11-05 11:00",
+        "timestamp": 1762340400,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138531,
+          "name": "Nong Bua U21",
+          "logo": "https://live-football-api.com/teams/138531.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 362380,
+        "date": "2025-11-12 08:30",
+        "timestamp": 1762936200,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 192489,
+          "name": "Bangkok Utd",
+          "logo": "https://live-football-api.com/teams/192489.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3311857,
+        "date": "2025-11-16 11:00",
+        "timestamp": 1763290800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1985,
+          "name": "Port",
+          "logo": "https://live-football-api.com/teams/1985.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 359112,
+        "date": "2025-11-20 10:00",
+        "timestamp": 1763632800,
+        "league": {
+          "id": 1982,
+          "name": "Youth League",
+          "country": "Thailand"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135304,
+          "name": "Kasetsart",
+          "logo": "https://live-football-api.com/teams/135304.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 174499,
+          "name": "Chonburi U21",
+          "logo": "https://live-football-api.com/teams/174499.png",
+          "score": "0"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:51"
+}

@@ -1,0 +1,483 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41568,
+  "data": {
+    "team_id": 19371,
+    "team_logo": "https://live-football-api.com/teams/19371.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2024",
+      "2022",
+      "2021",
+      "2020"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 19369,
+        "date": "2026-11-01 13:00",
+        "timestamp": 1793538000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19370,
+          "name": "Dempo",
+          "logo": "https://live-football-api.com/teams/19370.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1201095,
+        "date": "2026-11-06 10:30",
+        "timestamp": 1793961000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 70497,
+          "name": "Mohammedan",
+          "logo": "https://live-football-api.com/teams/70497.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1201100,
+        "date": "2026-11-14 10:30",
+        "timestamp": 1794652200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123587,
+          "name": "Real Kashmir",
+          "logo": "https://live-football-api.com/teams/123587.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1201104,
+        "date": "2026-11-18 13:00",
+        "timestamp": 1795006800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19368,
+          "name": "Sreenidi",
+          "logo": "https://live-football-api.com/teams/19368.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1201110,
+        "date": "2026-11-24 10:30",
+        "timestamp": 1795516200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70501,
+          "name": "Samaleswari",
+          "logo": "https://live-football-api.com/teams/70501.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1201122,
+        "date": "2026-12-09 10:00",
+        "timestamp": 1796810400,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1201125,
+        "date": "2026-12-14 09:30",
+        "timestamp": 1797240600,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19367,
+          "name": "Rajasthan Utd",
+          "logo": "https://live-football-api.com/teams/19367.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1201129,
+        "date": "2026-12-21 13:00",
+        "timestamp": 1797858000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 257081,
+          "name": "Chanmari",
+          "logo": "https://live-football-api.com/teams/257081.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1201136,
+        "date": "2027-01-03 13:00",
+        "timestamp": 1798981200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 70500,
+          "name": "Gokulam Kerala",
+          "logo": "https://live-football-api.com/teams/70500.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1201141,
+        "date": "2027-01-09 13:00",
+        "timestamp": 1799499600,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 123588,
+          "name": "Nagaland",
+          "logo": "https://live-football-api.com/teams/123588.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179764,
+        "date": "2027-01-17 13:00",
+        "timestamp": 1800190800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 70501,
+          "name": "Samaleswari",
+          "logo": "https://live-football-api.com/teams/70501.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179768,
+        "date": "2027-01-21 10:30",
+        "timestamp": 1800527400,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70500,
+          "name": "Gokulam Kerala",
+          "logo": "https://live-football-api.com/teams/70500.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179776,
+        "date": "2027-02-01 10:30",
+        "timestamp": 1801477800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 123587,
+          "name": "Real Kashmir",
+          "logo": "https://live-football-api.com/teams/123587.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179754,
+        "date": "2027-02-05 13:00",
+        "timestamp": 1801832400,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179784,
+        "date": "2027-02-14 10:30",
+        "timestamp": 1802601000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 19367,
+          "name": "Rajasthan Utd",
+          "logo": "https://live-football-api.com/teams/19367.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179789,
+        "date": "2027-02-21 10:30",
+        "timestamp": 1803205800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 257081,
+          "name": "Chanmari",
+          "logo": "https://live-football-api.com/teams/257081.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179792,
+        "date": "2027-02-28 10:30",
+        "timestamp": 1803810600,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 70497,
+          "name": "Mohammedan",
+          "logo": "https://live-football-api.com/teams/70497.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179795,
+        "date": "2027-03-06 10:30",
+        "timestamp": 1804329000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 123588,
+          "name": "Nagaland",
+          "logo": "https://live-football-api.com/teams/123588.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179799,
+        "date": "2027-03-13 10:30",
+        "timestamp": 1804933800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19368,
+          "name": "Sreenidi",
+          "logo": "https://live-football-api.com/teams/19368.png",
+          "score": null
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10179805,
+        "date": "2027-03-20 13:00",
+        "timestamp": 1805547600,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": null
+        },
+        "away": {
+          "id": 19370,
+          "name": "Dempo",
+          "logo": "https://live-football-api.com/teams/19370.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:04"
+}

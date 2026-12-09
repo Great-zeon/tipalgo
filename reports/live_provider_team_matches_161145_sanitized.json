@@ -1,0 +1,1457 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41548,
+  "data": {
+    "team_id": 161145,
+    "team_logo": "https://live-football-api.com/teams/161145.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "1997",
+      "1995",
+      "1989",
+      "1988",
+      "1985",
+      "1979",
+      "1976",
+      "1974",
+      "1973",
+      "1968",
+      "1964",
+      "1963",
+      "1962",
+      "1960"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 339382,
+        "date": "2026-01-12 00:00",
+        "timestamp": 1768176000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9122,
+          "name": "River Plate",
+          "logo": "https://live-football-api.com/teams/9122.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 338790,
+        "date": "2026-01-14 22:00",
+        "timestamp": 1768428000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17958,
+          "name": "Boca Juniors",
+          "logo": "https://live-football-api.com/teams/17958.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 336880,
+        "date": "2026-01-18 01:30",
+        "timestamp": 1768699800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 333394,
+        "date": "2026-01-25 23:10",
+        "timestamp": 1769382600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 332865,
+        "date": "2026-01-29 01:30",
+        "timestamp": 1769650200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 328903,
+        "date": "2026-02-02 20:00",
+        "timestamp": 1770062400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 325524,
+        "date": "2026-02-08 23:20",
+        "timestamp": 1770592800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 324653,
+        "date": "2026-02-11 23:30",
+        "timestamp": 1770852600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 322497,
+        "date": "2026-02-14 21:30",
+        "timestamp": 1771104600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 318541,
+        "date": "2026-02-22 01:30",
+        "timestamp": 1771723800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 317047,
+        "date": "2026-02-27 00:30",
+        "timestamp": 1772152200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 312900,
+        "date": "2026-03-05 00:30",
+        "timestamp": 1772670600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 307737,
+        "date": "2026-03-09 23:20",
+        "timestamp": 1773098400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 303725,
+        "date": "2026-03-14 23:20",
+        "timestamp": 1773530400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 302518,
+        "date": "2026-03-18 01:30",
+        "timestamp": 1773797400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 299875,
+        "date": "2026-03-21 23:20",
+        "timestamp": 1774135200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 295504,
+        "date": "2026-03-31 01:20",
+        "timestamp": 1774920000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 294343,
+        "date": "2026-04-02 23:20",
+        "timestamp": 1775172000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 289710,
+        "date": "2026-04-08 00:00",
+        "timestamp": 1775606400,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18533,
+          "name": "O'Higgins",
+          "logo": "https://live-football-api.com/teams/18533.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 285266,
+        "date": "2026-04-12 19:00",
+        "timestamp": 1776020400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 283938,
+        "date": "2026-04-16 02:00",
+        "timestamp": 1776304800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18552,
+          "name": "Boston River",
+          "logo": "https://live-football-api.com/teams/18552.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 279117,
+        "date": "2026-04-20 01:30",
+        "timestamp": 1776648600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 278027,
+        "date": "2026-04-24 01:00",
+        "timestamp": 1776992400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 272929,
+        "date": "2026-04-29 00:30",
+        "timestamp": 1777422600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135014,
+          "name": "Sao Paulo",
+          "logo": "https://live-football-api.com/teams/135014.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 267458,
+        "date": "2026-05-03 20:30",
+        "timestamp": 1777840200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 265860,
+        "date": "2026-05-07 22:00",
+        "timestamp": 1778191200,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18552,
+          "name": "Boston River",
+          "logo": "https://live-football-api.com/teams/18552.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 262006,
+        "date": "2026-05-12 01:00",
+        "timestamp": 1778547600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 259290,
+        "date": "2026-05-15 23:00",
+        "timestamp": 1778886000,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152092,
+          "name": "Patriotas",
+          "logo": "https://live-football-api.com/teams/152092.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 256785,
+        "date": "2026-05-20 00:30",
+        "timestamp": 1779237000,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135014,
+          "name": "Sao Paulo",
+          "logo": "https://live-football-api.com/teams/135014.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 255424,
+        "date": "2026-05-23 20:00",
+        "timestamp": 1779566400,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 253936,
+        "date": "2026-05-26 22:00",
+        "timestamp": 1779832800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18533,
+          "name": "O'Higgins",
+          "logo": "https://live-football-api.com/teams/18533.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 252815,
+        "date": "2026-05-30 01:10",
+        "timestamp": 1780103400,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152099,
+          "name": "Atlético",
+          "logo": "https://live-football-api.com/teams/152099.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "8"
+        }
+      },
+      {
+        "id": 235327,
+        "date": "2026-07-12 01:00",
+        "timestamp": 1783818000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 233368,
+        "date": "2026-07-18 23:00",
+        "timestamp": 1784415600,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69691,
+          "name": "Colo Colo",
+          "logo": "https://live-football-api.com/teams/69691.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 230492,
+        "date": "2026-07-25 23:10",
+        "timestamp": 1785021000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227623,
+        "date": "2026-08-02 01:15",
+        "timestamp": 1785633300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 226671,
+        "date": "2026-08-05 01:20",
+        "timestamp": 1785892800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 220952,
+        "date": "2026-08-15 01:10",
+        "timestamp": 1786756200,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": null
+        },
+        "away": {
+          "id": 152085,
+          "name": "Barranquilla",
+          "logo": "https://live-football-api.com/teams/152085.png",
+          "score": null
+        }
+      },
+      {
+        "id": 216342,
+        "date": "2026-08-22 20:30",
+        "timestamp": 1787430600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 212974,
+        "date": "2026-08-27 23:10",
+        "timestamp": 1787872200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 209657,
+        "date": "2026-08-30 23:15",
+        "timestamp": 1788131700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 208258,
+        "date": "2026-09-03 01:25",
+        "timestamp": 1788398700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 204263,
+        "date": "2026-09-06 23:10",
+        "timestamp": 1788736200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 202525,
+        "date": "2026-09-11 01:00",
+        "timestamp": 1789088400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 198725,
+        "date": "2026-09-14 01:15",
+        "timestamp": 1789348500,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 195209,
+        "date": "2026-09-19 19:00",
+        "timestamp": 1789844400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 191419,
+        "date": "2026-09-25 00:30",
+        "timestamp": 1790296200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 187523,
+        "date": "2026-09-30 01:05",
+        "timestamp": 1790730300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 183282,
+        "date": "2026-10-03 23:10",
+        "timestamp": 1791069000,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152085,
+          "name": "Barranquilla",
+          "logo": "https://live-football-api.com/teams/152085.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 179835,
+        "date": "2026-10-09 01:10",
+        "timestamp": 1791508200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 164480,
+        "date": "2026-10-17 23:00",
+        "timestamp": 1792278000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 161144,
+        "date": "2026-10-21 01:30",
+        "timestamp": 1792546200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 903615,
+        "date": "2026-11-05 01:30",
+        "timestamp": 1793842200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 903623,
+        "date": "2026-11-08 23:10",
+        "timestamp": 1794179400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 903629,
+        "date": "2026-11-14 20:30",
+        "timestamp": 1794688200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10154272,
+        "date": "2026-11-21 01:40",
+        "timestamp": 1795225200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10155667,
+        "date": "2026-11-24 23:20",
+        "timestamp": 1795562400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10164484,
+        "date": "2026-11-28 01:40",
+        "timestamp": 1795830000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10164487,
+        "date": "2026-12-02 01:30",
+        "timestamp": 1796175000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10187333,
+        "date": "2026-12-06 00:00",
+        "timestamp": 1796515200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10190712,
+        "date": "2026-12-09 01:15",
+        "timestamp": 1796778900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "2"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:38"
+}

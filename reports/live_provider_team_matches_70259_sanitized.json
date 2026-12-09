@@ -1,0 +1,817 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41560,
+  "data": {
+    "team_id": 70259,
+    "team_logo": "https://live-football-api.com/teams/70259.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025/2026",
+      "2025",
+      "2024/2025",
+      "2023",
+      "2023/2024",
+      "2022/2023",
+      "2021",
+      "2021/2022",
+      "2020/2021",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2011/2012"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 216496,
+        "date": "2026-08-22 08:30",
+        "timestamp": 1787387400,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152466,
+          "name": "Cilegon",
+          "logo": "https://live-football-api.com/teams/152466.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 207703,
+        "date": "2026-09-04 08:30",
+        "timestamp": 1788510600,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 19230,
+          "name": "Isenmulang",
+          "logo": "https://live-football-api.com/teams/19230.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 199252,
+        "date": "2026-09-13 08:30",
+        "timestamp": 1789288200,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8802,
+          "name": "PSM",
+          "logo": "https://live-football-api.com/teams/8802.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 196830,
+        "date": "2026-09-18 08:30",
+        "timestamp": 1789720200,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8808,
+          "name": "Persik",
+          "logo": "https://live-football-api.com/teams/8808.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 177926,
+        "date": "2026-10-10 08:30",
+        "timestamp": 1791621000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8801,
+          "name": "Bhayangkara",
+          "logo": "https://live-football-api.com/teams/8801.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 168238,
+        "date": "2026-10-17 08:30",
+        "timestamp": 1792225800,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19235,
+          "name": "Garudayaksa",
+          "logo": "https://live-football-api.com/teams/19235.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 161164,
+        "date": "2026-10-21 12:00",
+        "timestamp": 1792584000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8807,
+          "name": "Persija",
+          "logo": "https://live-football-api.com/teams/8807.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 144714,
+        "date": "2026-10-25 08:30",
+        "timestamp": 1792917000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 70265,
+          "name": "Dewa United",
+          "logo": "https://live-football-api.com/teams/70265.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 70258,
+        "date": "2026-10-31 08:30",
+        "timestamp": 1793435400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70260,
+          "name": "Bali United",
+          "logo": "https://live-football-api.com/teams/70260.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1205473,
+        "date": "2026-11-06 12:00",
+        "timestamp": 1793966400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8805,
+          "name": "Madura Utd",
+          "logo": "https://live-football-api.com/teams/8805.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1205482,
+        "date": "2026-11-20 08:30",
+        "timestamp": 1795163400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1205496,
+        "date": "2026-11-29 08:30",
+        "timestamp": 1795941000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8804,
+          "name": "Persebaya",
+          "logo": "https://live-football-api.com/teams/8804.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1205503,
+        "date": "2026-12-05 08:30",
+        "timestamp": 1796459400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123499,
+          "name": "Persijap",
+          "logo": "https://live-football-api.com/teams/123499.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 1205511,
+        "date": "2026-12-09 08:30",
+        "timestamp": 1796805000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 123497,
+          "name": "Java Utd",
+          "logo": "https://live-football-api.com/teams/123497.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1205523,
+        "date": "2026-12-14 08:30",
+        "timestamp": 1797237000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19232,
+          "name": "PSIM",
+          "logo": "https://live-football-api.com/teams/19232.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205534,
+        "date": "2026-12-20 12:00",
+        "timestamp": 1797768000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 19229,
+          "name": "Persib",
+          "logo": "https://live-football-api.com/teams/19229.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205541,
+        "date": "2026-12-24 08:30",
+        "timestamp": 1798101000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19233,
+          "name": "Borneo",
+          "logo": "https://live-football-api.com/teams/19233.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205549,
+        "date": "2026-12-28 08:30",
+        "timestamp": 1798446600,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 70262,
+          "name": "Persita",
+          "logo": "https://live-football-api.com/teams/70262.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205559,
+        "date": "2027-01-17 08:30",
+        "timestamp": 1800174600,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8804,
+          "name": "Persebaya",
+          "logo": "https://live-football-api.com/teams/8804.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205570,
+        "date": "2027-01-24 08:30",
+        "timestamp": 1800779400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8808,
+          "name": "Persik",
+          "logo": "https://live-football-api.com/teams/8808.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205578,
+        "date": "2027-02-02 08:30",
+        "timestamp": 1801557000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 8802,
+          "name": "PSM",
+          "logo": "https://live-football-api.com/teams/8802.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205585,
+        "date": "2027-02-15 13:30",
+        "timestamp": 1802698200,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70265,
+          "name": "Dewa United",
+          "logo": "https://live-football-api.com/teams/70265.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205595,
+        "date": "2027-02-20 13:30",
+        "timestamp": 1803130200,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 19235,
+          "name": "Garudayaksa",
+          "logo": "https://live-football-api.com/teams/19235.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205602,
+        "date": "2027-02-24 13:30",
+        "timestamp": 1803475800,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70262,
+          "name": "Persita",
+          "logo": "https://live-football-api.com/teams/70262.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205612,
+        "date": "2027-03-04 13:30",
+        "timestamp": 1804167000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 19236,
+          "name": "PSS Sleman",
+          "logo": "https://live-football-api.com/teams/19236.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205619,
+        "date": "2027-03-21 12:00",
+        "timestamp": 1805630400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19229,
+          "name": "Persib",
+          "logo": "https://live-football-api.com/teams/19229.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205628,
+        "date": "2027-04-04 08:30",
+        "timestamp": 1806827400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 123499,
+          "name": "Persijap",
+          "logo": "https://live-football-api.com/teams/123499.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205639,
+        "date": "2027-04-11 12:00",
+        "timestamp": 1807444800,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8801,
+          "name": "Bhayangkara",
+          "logo": "https://live-football-api.com/teams/8801.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205650,
+        "date": "2027-04-18 08:30",
+        "timestamp": 1808037000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70260,
+          "name": "Bali United",
+          "logo": "https://live-football-api.com/teams/70260.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205657,
+        "date": "2027-04-24 08:30",
+        "timestamp": 1808555400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 8807,
+          "name": "Persija",
+          "logo": "https://live-football-api.com/teams/8807.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205663,
+        "date": "2027-05-04 12:00",
+        "timestamp": 1809432000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 123497,
+          "name": "Java Utd",
+          "logo": "https://live-football-api.com/teams/123497.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205675,
+        "date": "2027-05-10 08:30",
+        "timestamp": 1809937800,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 19232,
+          "name": "PSIM",
+          "logo": "https://live-football-api.com/teams/19232.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205685,
+        "date": "2027-05-15 12:00",
+        "timestamp": 1810382400,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        },
+        "away": {
+          "id": 19233,
+          "name": "Borneo",
+          "logo": "https://live-football-api.com/teams/19233.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1205695,
+        "date": "2027-05-23 08:30",
+        "timestamp": 1811061000,
+        "league": {
+          "id": 8119,
+          "name": "League 1",
+          "country": "Indonesia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19230,
+          "name": "Isenmulang",
+          "logo": "https://live-football-api.com/teams/19230.png",
+          "score": null
+        },
+        "away": {
+          "id": 70259,
+          "name": "Arema",
+          "logo": "https://live-football-api.com/teams/70259.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:18"
+}

@@ -1,0 +1,364 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41533,
+  "data": {
+    "team_id": 70498,
+    "team_logo": "https://live-football-api.com/teams/70498.png",
+    "season": "2025/2026",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025/2026",
+      "2024/2025",
+      "2023/2024",
+      "2023",
+      "2022/2023",
+      "2022",
+      "2018/2019",
+      "2018",
+      "2017/2018",
+      "2017",
+      "2016",
+      "2015/2016",
+      "2014/2015",
+      "2015",
+      "2014",
+      "2013/2014",
+      "2012/2013",
+      "2012",
+      "2011/2012",
+      "2011",
+      "2010",
+      "2009/2010",
+      "2009",
+      "2007"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 314612,
+        "date": "2026-03-01 13:00",
+        "timestamp": 1772370000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19367,
+          "name": "Rajasthan Utd",
+          "logo": "https://live-football-api.com/teams/19367.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 308814,
+        "date": "2026-03-08 13:00",
+        "timestamp": 1772974800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123587,
+          "name": "Real Kashmir",
+          "logo": "https://live-football-api.com/teams/123587.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 305898,
+        "date": "2026-03-14 13:00",
+        "timestamp": 1773493200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 255632,
+          "name": "DHFC",
+          "logo": "https://live-football-api.com/teams/255632.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 302252,
+        "date": "2026-03-19 10:30",
+        "timestamp": 1773916200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 257081,
+          "name": "Chanmari",
+          "logo": "https://live-football-api.com/teams/257081.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 298983,
+        "date": "2026-03-26 10:30",
+        "timestamp": 1774521000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70500,
+          "name": "Gokulam Kerala",
+          "logo": "https://live-football-api.com/teams/70500.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 295239,
+        "date": "2026-04-01 13:00",
+        "timestamp": 1775048400,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19368,
+          "name": "Sreenidi",
+          "logo": "https://live-football-api.com/teams/19368.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 290126,
+        "date": "2026-04-07 13:00",
+        "timestamp": 1775566800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19370,
+          "name": "Dempo",
+          "logo": "https://live-football-api.com/teams/19370.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 289357,
+        "date": "2026-04-10 10:30",
+        "timestamp": 1775817000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 262026,
+          "name": "Namdhari",
+          "logo": "https://live-football-api.com/teams/262026.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 281847,
+        "date": "2026-04-18 13:00",
+        "timestamp": 1776517200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 262253,
+          "name": "Aizawl",
+          "logo": "https://live-football-api.com/teams/262253.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 274311,
+        "date": "2026-04-26 13:00",
+        "timestamp": 1777208400,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19370,
+          "name": "Dempo",
+          "logo": "https://live-football-api.com/teams/19370.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 270861,
+        "date": "2026-05-02 13:00",
+        "timestamp": 1777726800,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 257081,
+          "name": "Chanmari",
+          "logo": "https://live-football-api.com/teams/257081.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 262903,
+        "date": "2026-05-10 13:00",
+        "timestamp": 1778418000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19368,
+          "name": "Sreenidi",
+          "logo": "https://live-football-api.com/teams/19368.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 261158,
+        "date": "2026-05-15 13:00",
+        "timestamp": 1778850000,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 19367,
+          "name": "Rajasthan Utd",
+          "logo": "https://live-football-api.com/teams/19367.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 255631,
+        "date": "2026-05-23 13:00",
+        "timestamp": 1779541200,
+        "league": {
+          "id": 8115,
+          "name": "I-League",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 255632,
+          "name": "DHFC",
+          "logo": "https://live-football-api.com/teams/255632.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "3"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:13:57"
+}

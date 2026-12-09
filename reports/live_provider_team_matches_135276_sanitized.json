@@ -1,0 +1,500 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41554,
+  "data": {
+    "team_id": 135276,
+    "team_logo": "https://live-football-api.com/teams/135276.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 1311897,
+        "date": "2026-07-25 18:00",
+        "timestamp": 1785002400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 145655,
+          "name": "Sport Sébaco",
+          "logo": "https://live-football-api.com/teams/145655.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1311903,
+        "date": "2026-08-01 18:00",
+        "timestamp": 1785607200,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 165493,
+          "name": "Managua U19",
+          "logo": "https://live-football-api.com/teams/165493.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1311906,
+        "date": "2026-08-09 20:00",
+        "timestamp": 1786305600,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1311892,
+          "name": "Nicaragua",
+          "logo": "https://live-football-api.com/teams/1311892.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1311896,
+        "date": "2026-08-12 22:00",
+        "timestamp": 1786572000,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135273,
+          "name": "Diriangen U19",
+          "logo": "https://live-football-api.com/teams/135273.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1311908,
+        "date": "2026-08-15 22:00",
+        "timestamp": 1786831200,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152754,
+          "name": "Matagalpa",
+          "logo": "https://live-football-api.com/teams/152754.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1311914,
+        "date": "2026-08-23 19:00",
+        "timestamp": 1787511600,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135277,
+          "name": "Rancho Sant. U19",
+          "logo": "https://live-football-api.com/teams/135277.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 210779,
+        "date": "2026-08-30 20:00",
+        "timestamp": 1788120000,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 145653,
+          "name": "Ferretti U19",
+          "logo": "https://live-football-api.com/teams/145653.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 1311921,
+        "date": "2026-09-02 22:00",
+        "timestamp": 1788386400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135274,
+          "name": "Estelí",
+          "logo": "https://live-football-api.com/teams/135274.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 194172,
+        "date": "2026-09-19 23:00",
+        "timestamp": 1789858800,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 183872,
+          "name": "Jalapa U19",
+          "logo": "https://live-football-api.com/teams/183872.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1311926,
+        "date": "2026-10-06 21:00",
+        "timestamp": 1791320400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 135273,
+          "name": "Diriangen U19",
+          "logo": "https://live-football-api.com/teams/135273.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1311931,
+        "date": "2026-10-11 20:00",
+        "timestamp": 1791748800,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 145655,
+          "name": "Sport Sébaco",
+          "logo": "https://live-football-api.com/teams/145655.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1311933,
+        "date": "2026-10-14 21:00",
+        "timestamp": 1792011600,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 165493,
+          "name": "Managua U19",
+          "logo": "https://live-football-api.com/teams/165493.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1311938,
+        "date": "2026-10-21 20:00",
+        "timestamp": 1792612800,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1311892,
+          "name": "Nicaragua",
+          "logo": "https://live-football-api.com/teams/1311892.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 152753,
+        "date": "2026-10-24 20:00",
+        "timestamp": 1792872000,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 152754,
+          "name": "Matagalpa",
+          "logo": "https://live-football-api.com/teams/152754.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 135275,
+        "date": "2026-10-29 19:00",
+        "timestamp": 1793300400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 135277,
+          "name": "Rancho Sant. U19",
+          "logo": "https://live-football-api.com/teams/135277.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1311947,
+        "date": "2026-11-01 19:00",
+        "timestamp": 1793559600,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 145653,
+          "name": "Ferretti U19",
+          "logo": "https://live-football-api.com/teams/145653.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10158770,
+        "date": "2026-11-21 22:00",
+        "timestamp": 1795298400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135274,
+          "name": "Estelí",
+          "logo": "https://live-football-api.com/teams/135274.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 10168859,
+        "date": "2026-11-26 19:00",
+        "timestamp": 1795719600,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 183872,
+          "name": "Jalapa U19",
+          "logo": "https://live-football-api.com/teams/183872.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10202300,
+        "date": "2026-11-30 01:00",
+        "timestamp": 1796000400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1311892,
+          "name": "Nicaragua",
+          "logo": "https://live-football-api.com/teams/1311892.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 10187761,
+        "date": "2026-12-02 16:00",
+        "timestamp": 1796227200,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 165493,
+          "name": "Managua U19",
+          "logo": "https://live-football-api.com/teams/165493.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 10192648,
+        "date": "2026-12-07 23:00",
+        "timestamp": 1796684400,
+        "league": {
+          "id": 8303,
+          "name": "Liga Primera Juvenil",
+          "country": "Nicaragua"
+        },
+        "status": "FT",
+        "home": {
+          "id": 165493,
+          "name": "Managua U19",
+          "logo": "https://live-football-api.com/teams/165493.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135276,
+          "name": "San Marcos U19",
+          "logo": "https://live-football-api.com/teams/135276.png",
+          "score": "5"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:30"
+}

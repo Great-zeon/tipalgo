@@ -1,0 +1,1586 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41588,
+  "data": {
+    "team_id": 1333,
+    "team_logo": "https://live-football-api.com/teams/1333.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "1980",
+      "1976",
+      "1972",
+      "1967",
+      "1961"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 338544,
+        "date": "2026-01-16 00:30",
+        "timestamp": 1768523400,
+        "league": {
+          "id": 7836,
+          "name": "Superliga",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 336593,
+        "date": "2026-01-19 01:30",
+        "timestamp": 1768786200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 335859,
+        "date": "2026-01-22 00:30",
+        "timestamp": 1769041800,
+        "league": {
+          "id": 7836,
+          "name": "Superliga",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 333395,
+        "date": "2026-01-26 01:20",
+        "timestamp": 1769390400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 332864,
+        "date": "2026-01-28 23:30",
+        "timestamp": 1769643000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 329386,
+        "date": "2026-01-31 23:10",
+        "timestamp": 1769901000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 325934,
+        "date": "2026-02-07 23:20",
+        "timestamp": 1770506400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 323632,
+        "date": "2026-02-14 01:00",
+        "timestamp": 1771030800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 321687,
+        "date": "2026-02-17 23:00",
+        "timestamp": 1771369200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 317979,
+        "date": "2026-02-22 21:00",
+        "timestamp": 1771794000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 317353,
+        "date": "2026-02-26 00:00",
+        "timestamp": 1772064000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 303726,
+        "date": "2026-03-15 01:30",
+        "timestamp": 1773538200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 302239,
+        "date": "2026-03-19 01:30",
+        "timestamp": 1773883800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 299377,
+        "date": "2026-03-23 21:10",
+        "timestamp": 1774300200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 297271,
+        "date": "2026-03-28 01:10",
+        "timestamp": 1774660200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 294763,
+        "date": "2026-04-01 23:30",
+        "timestamp": 1775086200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 290923,
+        "date": "2026-04-05 00:30",
+        "timestamp": 1775349000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 289169,
+        "date": "2026-04-10 02:00",
+        "timestamp": 1775786400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69713,
+          "name": "Peñarol",
+          "logo": "https://live-football-api.com/teams/69713.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 285266,
+        "date": "2026-04-12 19:00",
+        "timestamp": 1776020400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 283934,
+        "date": "2026-04-16 00:30",
+        "timestamp": 1776299400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69157,
+          "name": "Corinthians",
+          "logo": "https://live-football-api.com/teams/69157.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 279612,
+        "date": "2026-04-19 19:00",
+        "timestamp": 1776625200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 278026,
+        "date": "2026-04-23 23:00",
+        "timestamp": 1776985200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 272531,
+        "date": "2026-04-29 22:00",
+        "timestamp": 1777500000,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1183,
+          "name": "Platense",
+          "logo": "https://live-football-api.com/teams/1183.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 267462,
+        "date": "2026-05-03 20:30",
+        "timestamp": 1777840200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 266228,
+        "date": "2026-05-07 00:30",
+        "timestamp": 1778113800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69157,
+          "name": "Corinthians",
+          "logo": "https://live-football-api.com/teams/69157.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 262634,
+        "date": "2026-05-10 01:20",
+        "timestamp": 1778376000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 261702,
+        "date": "2026-05-13 01:30",
+        "timestamp": 1778635800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 257668,
+        "date": "2026-05-17 01:30",
+        "timestamp": 1778981400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 256780,
+        "date": "2026-05-20 00:00",
+        "timestamp": 1779235200,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1183,
+          "name": "Platense",
+          "logo": "https://live-football-api.com/teams/1183.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 254554,
+        "date": "2026-05-24 01:30",
+        "timestamp": 1779586200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 253807,
+        "date": "2026-05-28 00:30",
+        "timestamp": 1779928200,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69713,
+          "name": "Peñarol",
+          "logo": "https://live-football-api.com/teams/69713.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 232245,
+        "date": "2026-07-24 00:30",
+        "timestamp": 1784853000,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19657,
+          "name": "Caracas",
+          "logo": "https://live-football-api.com/teams/19657.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 230145,
+        "date": "2026-07-26 21:05",
+        "timestamp": 1785099900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 229087,
+        "date": "2026-07-31 00:30",
+        "timestamp": 1785457800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19657,
+          "name": "Caracas",
+          "logo": "https://live-football-api.com/teams/19657.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 227274,
+        "date": "2026-08-03 01:00",
+        "timestamp": 1785718800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 226461,
+        "date": "2026-08-06 00:00",
+        "timestamp": 1785974400,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1578,
+          "name": "Magdalena",
+          "logo": "https://live-football-api.com/teams/1578.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 224601,
+        "date": "2026-08-08 19:00",
+        "timestamp": 1786215600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 218286,
+        "date": "2026-08-20 00:30",
+        "timestamp": 1787185800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9122,
+          "name": "River Plate",
+          "logo": "https://live-football-api.com/teams/9122.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 218345,
+        "date": "2026-08-20 01:00",
+        "timestamp": 1787187600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": null
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": null
+        }
+      },
+      {
+        "id": 214983,
+        "date": "2026-08-22 23:10",
+        "timestamp": 1787440200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 213327,
+        "date": "2026-08-27 00:30",
+        "timestamp": 1787790600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9122,
+          "name": "River Plate",
+          "logo": "https://live-football-api.com/teams/9122.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210239,
+        "date": "2026-08-29 23:30",
+        "timestamp": 1788046200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 208258,
+        "date": "2026-09-03 01:25",
+        "timestamp": 1788398700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 204717,
+        "date": "2026-09-05 23:25",
+        "timestamp": 1788650700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 203181,
+        "date": "2026-09-08 22:00",
+        "timestamp": 1788904800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17990,
+          "name": "Vasco Da Gama",
+          "logo": "https://live-football-api.com/teams/17990.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 200929,
+        "date": "2026-09-12 01:30",
+        "timestamp": 1789176600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 197836,
+        "date": "2026-09-15 22:00",
+        "timestamp": 1789509600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17990,
+          "name": "Vasco Da Gama",
+          "logo": "https://live-football-api.com/teams/17990.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 193470,
+        "date": "2026-09-19 21:05",
+        "timestamp": 1789851900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 192035,
+        "date": "2026-09-23 01:00",
+        "timestamp": 1790125200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 190128,
+        "date": "2026-09-25 23:00",
+        "timestamp": 1790377200,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1578,
+          "name": "Magdalena",
+          "logo": "https://live-football-api.com/teams/1578.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 188051,
+        "date": "2026-09-29 20:30",
+        "timestamp": 1790713800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 181988,
+        "date": "2026-10-06 00:00",
+        "timestamp": 1791244800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 175911,
+        "date": "2026-10-11 19:00",
+        "timestamp": 1791745200,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 163548,
+        "date": "2026-10-18 23:05",
+        "timestamp": 1792364700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 160549,
+        "date": "2026-10-22 01:20",
+        "timestamp": 1792632000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 8766,
+        "date": "2026-10-27 01:05",
+        "timestamp": 1793063100,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 123400,
+        "date": "2026-10-30 01:30",
+        "timestamp": 1793323800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 1332,
+        "date": "2026-11-02 01:15",
+        "timestamp": 1793582100,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 903614,
+        "date": "2026-11-05 00:30",
+        "timestamp": 1793838600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 903621,
+        "date": "2026-11-08 19:00",
+        "timestamp": 1794164400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 903627,
+        "date": "2026-11-14 01:30",
+        "timestamp": 1794619800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10154273,
+        "date": "2026-11-20 21:30",
+        "timestamp": 1795210200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10164480,
+        "date": "2026-11-25 23:20",
+        "timestamp": 1795648800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10164485,
+        "date": "2026-11-29 00:30",
+        "timestamp": 1795912200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10164488,
+        "date": "2026-12-03 01:30",
+        "timestamp": 1796261400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10187332,
+        "date": "2026-12-07 00:00",
+        "timestamp": 1796601600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10190749,
+        "date": "2026-12-10 00:30",
+        "timestamp": 1796862600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": null
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:32"
+}

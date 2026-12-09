@@ -1,0 +1,111 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41538,
+  "data": {
+    "team_id": 70498,
+    "team_logo": "https://live-football-api.com/teams/70498.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025/2026",
+      "2024/2025",
+      "2023/2024",
+      "2023",
+      "2022/2023",
+      "2022",
+      "2018/2019",
+      "2018",
+      "2017/2018",
+      "2017",
+      "2016",
+      "2015/2016",
+      "2014/2015",
+      "2015",
+      "2014",
+      "2013/2014",
+      "2012/2013",
+      "2012",
+      "2011/2012",
+      "2011",
+      "2010",
+      "2009/2010",
+      "2009",
+      "2007"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 2949048,
+        "date": "2026-10-12 08:30",
+        "timestamp": 1791793800,
+        "league": {
+          "id": 1818142,
+          "name": "Sikkim Governors Gold Cup",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 685365,
+          "name": "Sikkim Police",
+          "logo": "https://live-football-api.com/teams/685365.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 2949045,
+        "date": "2026-10-14 11:30",
+        "timestamp": 1791977400,
+        "league": {
+          "id": 1818142,
+          "name": "Sikkim Governors Gold Cup",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 2949046,
+          "name": "Singling",
+          "logo": "https://live-football-api.com/teams/2949046.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 2949043,
+        "date": "2026-10-16 11:30",
+        "timestamp": 1792150200,
+        "league": {
+          "id": 1818142,
+          "name": "Sikkim Governors Gold Cup",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 686210,
+          "name": "Aakraman",
+          "logo": "https://live-football-api.com/teams/686210.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70498,
+          "name": "Shillong",
+          "logo": "https://live-football-api.com/teams/70498.png",
+          "score": "5"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:49"
+}

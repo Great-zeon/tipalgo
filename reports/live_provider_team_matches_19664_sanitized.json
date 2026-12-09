@@ -1,0 +1,508 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41567,
+  "data": {
+    "team_id": 19664,
+    "team_logo": "https://live-football-api.com/teams/19664.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025",
+      "2025/2026",
+      "2024/2025",
+      "2023",
+      "2023/2024",
+      "2022/2023",
+      "2022",
+      "2021/2022",
+      "2020/2021",
+      "2019/2020",
+      "2018",
+      "2018/2019",
+      "2017/2018",
+      "2017",
+      "2016/2017",
+      "2016",
+      "2015/2016",
+      "2014/2015",
+      "2013/2014",
+      "2012/2013",
+      "2011/2012",
+      "2010/2011",
+      "2009/2010",
+      "2008/2009",
+      "2007/2008",
+      "2007",
+      "2006/2007",
+      "2000",
+      "1992/1993",
+      "1991"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 228643,
+        "date": "2026-08-01 01:00",
+        "timestamp": 1785546000,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1614,
+          "name": "Platense",
+          "logo": "https://live-football-api.com/teams/1614.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 223634,
+        "date": "2026-08-09 01:30",
+        "timestamp": 1786239000,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19662,
+          "name": "Genesis PN",
+          "logo": "https://live-football-api.com/teams/19662.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 220148,
+        "date": "2026-08-16 01:30",
+        "timestamp": 1786843800,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 70724,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/70724.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 214650,
+        "date": "2026-08-23 21:00",
+        "timestamp": 1787518800,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1611,
+          "name": "Marathón",
+          "logo": "https://live-football-api.com/teams/1611.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 209749,
+        "date": "2026-08-30 23:15",
+        "timestamp": 1788131700,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19666,
+          "name": "Choloma",
+          "logo": "https://live-football-api.com/teams/19666.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 204322,
+        "date": "2026-09-06 23:15",
+        "timestamp": 1788736500,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9159,
+          "name": "UPNFM",
+          "logo": "https://live-football-api.com/teams/9159.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 199416,
+        "date": "2026-09-12 23:15",
+        "timestamp": 1789254900,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1613,
+          "name": "Olancho",
+          "logo": "https://live-football-api.com/teams/1613.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 193692,
+        "date": "2026-09-20 01:30",
+        "timestamp": 1789867800,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1610,
+          "name": "Motagua",
+          "logo": "https://live-football-api.com/teams/1610.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 175212,
+        "date": "2026-10-11 21:00",
+        "timestamp": 1791752400,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70723,
+          "name": "Estrella Roja",
+          "logo": "https://live-football-api.com/teams/70723.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 172401,
+        "date": "2026-10-16 01:30",
+        "timestamp": 1792114200,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9160,
+          "name": "Olimpia",
+          "logo": "https://live-football-api.com/teams/9160.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 144887,
+        "date": "2026-10-24 23:15",
+        "timestamp": 1792883700,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1614,
+          "name": "Platense",
+          "logo": "https://live-football-api.com/teams/1614.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 19663,
+        "date": "2026-10-31 23:15",
+        "timestamp": 1793488500,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9086,
+          "name": "Juticalpa",
+          "logo": "https://live-football-api.com/teams/9086.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 924786,
+        "date": "2026-11-05 21:00",
+        "timestamp": 1793912400,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19662,
+          "name": "Genesis PN",
+          "logo": "https://live-football-api.com/teams/19662.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 924793,
+        "date": "2026-11-08 23:15",
+        "timestamp": 1794179700,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70724,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/70724.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 924797,
+        "date": "2026-11-22 01:30",
+        "timestamp": 1795311000,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1611,
+          "name": "Marathón",
+          "logo": "https://live-football-api.com/teams/1611.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 924803,
+        "date": "2026-11-29 01:00",
+        "timestamp": 1795914000,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19666,
+          "name": "Choloma",
+          "logo": "https://live-football-api.com/teams/19666.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10180380,
+        "date": "2026-12-04 01:00",
+        "timestamp": 1796346000,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70723,
+          "name": "Estrella Roja",
+          "logo": "https://live-football-api.com/teams/70723.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10180430,
+        "date": "2026-12-06 23:15",
+        "timestamp": 1796598900,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70723,
+          "name": "Estrella Roja",
+          "logo": "https://live-football-api.com/teams/70723.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10197756,
+        "date": "2026-12-10 01:30",
+        "timestamp": 1796866200,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": null
+        },
+        "away": {
+          "id": 9160,
+          "name": "Olimpia",
+          "logo": "https://live-football-api.com/teams/9160.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10197765,
+        "date": "2026-12-13 01:00",
+        "timestamp": 1797123600,
+        "league": {
+          "id": 1608,
+          "name": "Liga Nacional",
+          "country": "Honduras"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 9160,
+          "name": "Olimpia",
+          "logo": "https://live-football-api.com/teams/9160.png",
+          "score": null
+        },
+        "away": {
+          "id": 19664,
+          "name": "Real España",
+          "logo": "https://live-football-api.com/teams/19664.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:13"
+}

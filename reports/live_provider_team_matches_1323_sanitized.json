@@ -1,0 +1,1491 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41590,
+  "data": {
+    "team_id": 1323,
+    "team_logo": "https://live-football-api.com/teams/1323.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "1994",
+      "1967"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 336881,
+        "date": "2026-01-18 19:00",
+        "timestamp": 1768762800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 333744,
+        "date": "2026-01-24 23:20",
+        "timestamp": 1769296800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 333043,
+        "date": "2026-01-28 01:30",
+        "timestamp": 1769563800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 328903,
+        "date": "2026-02-02 20:00",
+        "timestamp": 1770062400,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 327172,
+        "date": "2026-02-07 01:30",
+        "timestamp": 1770427800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 324963,
+        "date": "2026-02-10 21:00",
+        "timestamp": 1770757200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 322498,
+        "date": "2026-02-14 23:30",
+        "timestamp": 1771111800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 321651,
+        "date": "2026-02-18 00:30",
+        "timestamp": 1771374600,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1353,
+          "name": "Liverpool M.",
+          "logo": "https://live-football-api.com/teams/1353.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 320170,
+        "date": "2026-02-20 23:20",
+        "timestamp": 1771629600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 317512,
+        "date": "2026-02-25 00:30",
+        "timestamp": 1771979400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1353,
+          "name": "Liverpool M.",
+          "logo": "https://live-football-api.com/teams/1353.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 314215,
+        "date": "2026-03-01 01:30",
+        "timestamp": 1772328600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 312555,
+        "date": "2026-03-06 00:30",
+        "timestamp": 1772757000,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1354,
+          "name": "Juventud",
+          "logo": "https://live-football-api.com/teams/1354.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 306915,
+        "date": "2026-03-13 00:30",
+        "timestamp": 1773361800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1354,
+          "name": "Juventud",
+          "logo": "https://live-football-api.com/teams/1354.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 303139,
+        "date": "2026-03-15 23:20",
+        "timestamp": 1773616800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 301963,
+        "date": "2026-03-20 01:30",
+        "timestamp": 1773970200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 299377,
+        "date": "2026-03-23 21:10",
+        "timestamp": 1774300200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 295503,
+        "date": "2026-03-30 23:10",
+        "timestamp": 1774912200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 294344,
+        "date": "2026-04-03 01:30",
+        "timestamp": 1775179800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 289542,
+        "date": "2026-04-09 00:00",
+        "timestamp": 1775692800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9110,
+          "name": "Estudiantes",
+          "logo": "https://live-football-api.com/teams/9110.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 285265,
+        "date": "2026-04-12 01:20",
+        "timestamp": 1775956800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 283564,
+        "date": "2026-04-17 00:30",
+        "timestamp": 1776385800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9134,
+          "name": "Flamengo",
+          "logo": "https://live-football-api.com/teams/9134.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 279115,
+        "date": "2026-04-19 21:10",
+        "timestamp": 1776633000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 278349,
+        "date": "2026-04-22 23:20",
+        "timestamp": 1776900000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 273981,
+        "date": "2026-04-26 01:30",
+        "timestamp": 1777167000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 271978,
+        "date": "2026-05-01 02:00",
+        "timestamp": 1777600800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 267461,
+        "date": "2026-05-03 20:30",
+        "timestamp": 1777840200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 265855,
+        "date": "2026-05-08 00:30",
+        "timestamp": 1778200200,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9134,
+          "name": "Flamengo",
+          "logo": "https://live-football-api.com/teams/9134.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 262007,
+        "date": "2026-05-11 21:00",
+        "timestamp": 1778533200,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 259292,
+        "date": "2026-05-16 01:00",
+        "timestamp": 1778893200,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152097,
+          "name": "Orsomarso",
+          "logo": "https://live-football-api.com/teams/152097.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 256555,
+        "date": "2026-05-21 02:00",
+        "timestamp": 1779328800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 253930,
+        "date": "2026-05-27 00:30",
+        "timestamp": 1779841800,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9110,
+          "name": "Estudiantes",
+          "logo": "https://live-football-api.com/teams/9110.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 252817,
+        "date": "2026-05-29 23:00",
+        "timestamp": 1780095600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 152096,
+          "name": "Leones",
+          "logo": "https://live-football-api.com/teams/152096.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 251471,
+        "date": "2026-06-02 21:00",
+        "timestamp": 1780434000,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 232679,
+        "date": "2026-07-22 22:00",
+        "timestamp": 1784757600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 17990,
+          "name": "Vasco Da Gama",
+          "logo": "https://live-football-api.com/teams/17990.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 230491,
+        "date": "2026-07-25 21:05",
+        "timestamp": 1785013500,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 229477,
+        "date": "2026-07-29 22:00",
+        "timestamp": 1785362400,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17990,
+          "name": "Vasco Da Gama",
+          "logo": "https://live-football-api.com/teams/17990.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 227622,
+        "date": "2026-08-01 23:10",
+        "timestamp": 1785625800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1320,
+          "name": "Cali",
+          "logo": "https://live-football-api.com/teams/1320.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 226670,
+        "date": "2026-08-04 23:15",
+        "timestamp": 1785885300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8770,
+          "name": "Dep. Tolima",
+          "logo": "https://live-football-api.com/teams/8770.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 902527,
+        "date": "2026-08-21 01:00",
+        "timestamp": 1787274000,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "Cancelled",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": null
+        },
+        "away": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": null
+        }
+      },
+      {
+        "id": 214984,
+        "date": "2026-08-23 01:15",
+        "timestamp": 1787447700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138217,
+          "name": "Cúcuta",
+          "logo": "https://live-football-api.com/teams/138217.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 209656,
+        "date": "2026-08-30 21:10",
+        "timestamp": 1788124200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9142,
+          "name": "Llaneros",
+          "logo": "https://live-football-api.com/teams/9142.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 207668,
+        "date": "2026-09-04 01:00",
+        "timestamp": 1788483600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69696,
+          "name": "Pereira",
+          "logo": "https://live-football-api.com/teams/69696.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 202987,
+        "date": "2026-09-10 01:10",
+        "timestamp": 1789002600,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8771,
+          "name": "Pasto",
+          "logo": "https://live-football-api.com/teams/8771.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 199168,
+        "date": "2026-09-12 23:10",
+        "timestamp": 1789254600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1321,
+          "name": "Boyacá Chicó",
+          "logo": "https://live-football-api.com/teams/1321.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 196786,
+        "date": "2026-09-18 00:00",
+        "timestamp": 1789689600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1329,
+          "name": "Bucaramanga",
+          "logo": "https://live-football-api.com/teams/1329.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 192034,
+        "date": "2026-09-22 23:00",
+        "timestamp": 1790118000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9141,
+          "name": "Jaguares",
+          "logo": "https://live-football-api.com/teams/9141.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 188566,
+        "date": "2026-09-27 01:20",
+        "timestamp": 1790472000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18543,
+          "name": "Junior",
+          "logo": "https://live-football-api.com/teams/18543.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 187523,
+        "date": "2026-09-30 01:05",
+        "timestamp": 1790730300,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 161145,
+          "name": "Millonarios",
+          "logo": "https://live-football-api.com/teams/161145.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 181988,
+        "date": "2026-10-06 00:00",
+        "timestamp": 1791244800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 175120,
+        "date": "2026-10-12 01:15",
+        "timestamp": 1791767700,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 144537,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/144537.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 173371,
+        "date": "2026-10-15 01:30",
+        "timestamp": 1792027800,
+        "league": {
+          "id": 1331,
+          "name": "Cup",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 164481,
+        "date": "2026-10-18 01:10",
+        "timestamp": 1792285800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 9157,
+        "date": "2026-10-25 23:10",
+        "timestamp": 1792969800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 135071,
+        "date": "2026-10-29 01:05",
+        "timestamp": 1793235900,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9093,
+          "name": "Bogota",
+          "logo": "https://live-football-api.com/teams/9093.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1322,
+        "date": "2026-11-01 23:10",
+        "timestamp": 1793574600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1324,
+          "name": "Alianza Valledupar",
+          "logo": "https://live-football-api.com/teams/1324.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 903617,
+        "date": "2026-11-07 01:00",
+        "timestamp": 1794013200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1327,
+          "name": "Fortaleza",
+          "logo": "https://live-football-api.com/teams/1327.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 903628,
+        "date": "2026-11-14 20:30",
+        "timestamp": 1794688200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1326,
+          "name": "Águilas D",
+          "logo": "https://live-football-api.com/teams/1326.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10154273,
+        "date": "2026-11-20 21:30",
+        "timestamp": 1795210200,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10164479,
+        "date": "2026-11-26 01:30",
+        "timestamp": 1795656600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10164481,
+        "date": "2026-11-29 23:30",
+        "timestamp": 1795995000,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10164482,
+        "date": "2026-12-02 23:20",
+        "timestamp": 1796253600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1334,
+          "name": "Once Caldas",
+          "logo": "https://live-football-api.com/teams/1334.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10187331,
+        "date": "2026-12-06 23:30",
+        "timestamp": 1796599800,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1330,
+          "name": "Atl. Nacional",
+          "logo": "https://live-football-api.com/teams/1330.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10190749,
+        "date": "2026-12-10 00:30",
+        "timestamp": 1796862600,
+        "league": {
+          "id": 1318,
+          "name": "Primera A",
+          "country": "Colombia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1333,
+          "name": "Santa Fe",
+          "logo": "https://live-football-api.com/teams/1333.png",
+          "score": null
+        },
+        "away": {
+          "id": 1323,
+          "name": "Medellín",
+          "logo": "https://live-football-api.com/teams/1323.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:30"
+}

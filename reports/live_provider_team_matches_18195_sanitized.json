@@ -1,0 +1,869 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41572,
+  "data": {
+    "team_id": 18195,
+    "team_logo": "https://live-football-api.com/teams/18195.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2024",
+      "2023/2024",
+      "2023",
+      "2022/2023",
+      "2022",
+      "2021/2022",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 216736,
+        "date": "2026-08-22 09:00",
+        "timestamp": 1787389200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210531,
+        "date": "2026-08-30 09:00",
+        "timestamp": 1788080400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19961,
+          "name": "Elfen",
+          "logo": "https://live-football-api.com/teams/19961.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 208691,
+        "date": "2026-09-02 10:00",
+        "timestamp": 1788343200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138350,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/138350.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 205061,
+        "date": "2026-09-06 08:00",
+        "timestamp": 1788681600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71100,
+          "name": "Nojima Stella",
+          "logo": "https://live-football-api.com/teams/71100.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 201719,
+        "date": "2026-09-12 09:00",
+        "timestamp": 1789203600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 195917,
+        "date": "2026-09-19 09:00",
+        "timestamp": 1789808400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71100,
+          "name": "Nojima Stella",
+          "logo": "https://live-football-api.com/teams/71100.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 192131,
+        "date": "2026-09-23 07:00",
+        "timestamp": 1790146800,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 189187,
+        "date": "2026-09-27 08:00",
+        "timestamp": 1790496000,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 185449,
+        "date": "2026-10-03 05:00",
+        "timestamp": 1791003600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 176663,
+        "date": "2026-10-11 05:00",
+        "timestamp": 1791694800,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138350,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/138350.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 164990,
+        "date": "2026-10-18 05:00",
+        "timestamp": 1792299600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 161213,
+        "date": "2026-10-21 03:00",
+        "timestamp": 1792551600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 152279,
+        "date": "2026-10-24 05:00",
+        "timestamp": 1792818000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 18194,
+        "date": "2026-11-01 08:30",
+        "timestamp": 1793521800,
+        "league": {
+          "id": 7494,
+          "name": "AFC Women's Club Championship",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 18196,
+          "name": "Bam Khatoon",
+          "logo": "https://live-football-api.com/teams/18196.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 6120734,
+        "date": "2026-11-04 12:30",
+        "timestamp": 1793795400,
+        "league": {
+          "id": 7494,
+          "name": "AFC Women's Club Championship",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18199,
+          "name": "Ayeyawady",
+          "logo": "https://live-football-api.com/teams/18199.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 6292194,
+        "date": "2026-11-07 08:30",
+        "timestamp": 1794040200,
+        "league": {
+          "id": 7494,
+          "name": "AFC Women's Club Championship",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18198,
+          "name": "Naegohyang",
+          "logo": "https://live-football-api.com/teams/18198.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9735506,
+        "date": "2026-11-15 08:00",
+        "timestamp": 1794729600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 9735512,
+        "date": "2026-11-19 09:00",
+        "timestamp": 1795078800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 6147859,
+        "date": "2026-11-23 06:00",
+        "timestamp": 1795413600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10159444,
+        "date": "2026-11-28 05:30",
+        "timestamp": 1795843800,
+        "league": {
+          "id": 8166,
+          "name": "Empress's Cup Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 145608,
+          "name": "Kibi",
+          "logo": "https://live-football-api.com/teams/145608.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10191568,
+        "date": "2026-12-06 04:00",
+        "timestamp": 1796529600,
+        "league": {
+          "id": 8166,
+          "name": "Empress's Cup Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 9735500,
+        "date": "2026-12-09 03:00",
+        "timestamp": 1796785200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9735519,
+        "date": "2027-02-06 00:00",
+        "timestamp": 1801872000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 71103,
+          "name": "Omiya Ardija",
+          "logo": "https://live-football-api.com/teams/71103.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735525,
+        "date": "2027-02-13 00:00",
+        "timestamp": 1802476800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 19964,
+          "name": "Sendai",
+          "logo": "https://live-football-api.com/teams/19964.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735532,
+        "date": "2027-02-20 00:00",
+        "timestamp": 1803081600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1237697,
+        "date": "2027-02-27 00:00",
+        "timestamp": 1803686400,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": null
+        }
+      },
+      {
+        "id": 1237703,
+        "date": "2027-03-07 00:00",
+        "timestamp": 1804377600,
+        "league": {
+          "id": 8181,
+          "name": "WE League Cup",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 19960,
+          "name": "Cerezo Osaka",
+          "logo": "https://live-football-api.com/teams/19960.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735536,
+        "date": "2027-03-13 00:00",
+        "timestamp": 1804896000,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 138350,
+          "name": "Parceiro",
+          "logo": "https://live-football-api.com/teams/138350.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735544,
+        "date": "2027-03-20 00:00",
+        "timestamp": 1805500800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 71102,
+          "name": "Beleza",
+          "logo": "https://live-football-api.com/teams/71102.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735550,
+        "date": "2027-03-27 00:00",
+        "timestamp": 1806105600,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 19961,
+          "name": "Elfen",
+          "logo": "https://live-football-api.com/teams/19961.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10202303,
+        "date": "2027-03-28 12:00",
+        "timestamp": 1806235200,
+        "league": {
+          "id": 7494,
+          "name": "AFC Women's Club Championship",
+          "country": "Asia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18211,
+          "name": "Nasaf",
+          "logo": "https://live-football-api.com/teams/18211.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735556,
+        "date": "2027-04-03 00:00",
+        "timestamp": 1806710400,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19963,
+          "name": "Sanfrecce",
+          "logo": "https://live-football-api.com/teams/19963.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735562,
+        "date": "2027-04-10 00:00",
+        "timestamp": 1807315200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 71100,
+          "name": "Nojima Stella",
+          "logo": "https://live-football-api.com/teams/71100.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735567,
+        "date": "2027-04-29 00:00",
+        "timestamp": 1808956800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19957,
+          "name": "Albirex",
+          "logo": "https://live-football-api.com/teams/19957.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735574,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        },
+        "away": {
+          "id": 19958,
+          "name": "Urawa",
+          "logo": "https://live-football-api.com/teams/19958.png",
+          "score": null
+        }
+      },
+      {
+        "id": 9735576,
+        "date": "2027-05-15 00:00",
+        "timestamp": 1810339200,
+        "league": {
+          "id": 8182,
+          "name": "WE League Women",
+          "country": "Japan"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 71099,
+          "name": "JEF Utd",
+          "logo": "https://live-football-api.com/teams/71099.png",
+          "score": null
+        },
+        "away": {
+          "id": 18195,
+          "name": "Leonessa",
+          "logo": "https://live-football-api.com/teams/18195.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:57"
+}

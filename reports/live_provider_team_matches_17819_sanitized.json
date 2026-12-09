@@ -1,0 +1,250 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41576,
+  "data": {
+    "team_id": 17819,
+    "team_logo": "https://live-football-api.com/teams/17819.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2026",
+      "2025/2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008 Japan",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 222788,
+        "date": "2026-08-11 10:30",
+        "timestamp": 1786444200,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17825,
+          "name": "Gangwon",
+          "logo": "https://live-football-api.com/teams/17825.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 198366,
+        "date": "2026-09-15 10:00",
+        "timestamp": 1789466400,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 70255,
+          "name": "CAND",
+          "logo": "https://live-football-api.com/teams/70255.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 174097,
+        "date": "2026-10-13 07:45",
+        "timestamp": 1791877500,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69088,
+          "name": "Newcastle",
+          "logo": "https://live-football-api.com/teams/69088.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 137986,
+        "date": "2026-10-28 10:00",
+        "timestamp": 1793181600,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 137987,
+          "name": "Buriram Utd",
+          "logo": "https://live-football-api.com/teams/137987.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 709573,
+        "date": "2026-11-04 10:00",
+        "timestamp": 1793786400,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17821,
+          "name": "Pohang",
+          "logo": "https://live-football-api.com/teams/17821.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 709590,
+        "date": "2026-11-25 10:00",
+        "timestamp": 1795600800,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 141361,
+          "name": "Port",
+          "logo": "https://live-football-api.com/teams/141361.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709597,
+        "date": "2026-12-02 10:00",
+        "timestamp": 1796205600,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69115,
+          "name": "Jeonbuk Motors",
+          "logo": "https://live-football-api.com/teams/69115.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 709617,
+        "date": "2027-02-09 12:15",
+        "timestamp": 1802175300,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 123450,
+          "name": "Ratchaburi",
+          "logo": "https://live-football-api.com/teams/123450.png",
+          "score": null
+        },
+        "away": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": null
+        }
+      },
+      {
+        "id": 709637,
+        "date": "2027-02-16 10:00",
+        "timestamp": 1802772000,
+        "league": {
+          "id": 1034,
+          "name": "AFC Champions League",
+          "country": "Asia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 17819,
+          "name": "Gamba",
+          "logo": "https://live-football-api.com/teams/17819.png",
+          "score": null
+        },
+        "away": {
+          "id": 69116,
+          "name": "Daejeon",
+          "logo": "https://live-football-api.com/teams/69116.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:51"
+}

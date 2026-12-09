@@ -1,0 +1,441 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41582,
+  "data": {
+    "team_id": 9108,
+    "team_logo": "https://live-football-api.com/teams/9108.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024",
+      "2024/2025",
+      "2023/2024",
+      "2022/2023",
+      "2021/2022",
+      "2020/2021",
+      "2019/2020",
+      "2018/2019",
+      "2017/2018"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 227343,
+        "date": "2026-08-02 23:06",
+        "timestamp": 1785711960,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19947,
+          "name": "Querétaro",
+          "logo": "https://live-football-api.com/teams/19947.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 223704,
+        "date": "2026-08-09 18:00",
+        "timestamp": 1786298400,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9153,
+          "name": "Puebla",
+          "logo": "https://live-football-api.com/teams/9153.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 219667,
+        "date": "2026-08-16 23:00",
+        "timestamp": 1786921200,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1802,
+          "name": "Atlético San L",
+          "logo": "https://live-football-api.com/teams/1802.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 214672,
+        "date": "2026-08-23 22:00",
+        "timestamp": 1787522400,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19948,
+          "name": "Pachuca",
+          "logo": "https://live-football-api.com/teams/19948.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 209796,
+        "date": "2026-08-30 23:06",
+        "timestamp": 1788131160,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 71097,
+          "name": "Pumas",
+          "logo": "https://live-football-api.com/teams/71097.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 206565,
+        "date": "2026-09-05 02:06",
+        "timestamp": 1788573960,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9152,
+          "name": "Atlas",
+          "logo": "https://live-football-api.com/teams/9152.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 199526,
+        "date": "2026-09-12 23:07",
+        "timestamp": 1789254420,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 8743,
+          "name": "Monterrey",
+          "logo": "https://live-football-api.com/teams/8743.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 193779,
+        "date": "2026-09-19 23:06",
+        "timestamp": 1789859160,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19950,
+          "name": "Tijuana",
+          "logo": "https://live-football-api.com/teams/19950.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 190441,
+        "date": "2026-09-26 01:00",
+        "timestamp": 1790384400,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19951,
+          "name": "Cruz Azul",
+          "logo": "https://live-football-api.com/teams/19951.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 182730,
+        "date": "2026-10-04 23:00",
+        "timestamp": 1791154800,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19955,
+          "name": "Juárez",
+          "logo": "https://live-football-api.com/teams/19955.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 161212,
+        "date": "2026-10-21 03:07",
+        "timestamp": 1792552020,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "7"
+        },
+        "away": {
+          "id": 19953,
+          "name": "Necaxa",
+          "logo": "https://live-football-api.com/teams/19953.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9107,
+        "date": "2026-10-26 21:45",
+        "timestamp": 1793051100,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1799,
+          "name": "Atlante",
+          "logo": "https://live-football-api.com/teams/1799.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 71093,
+        "date": "2026-10-31 00:00",
+        "timestamp": 1793404800,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71094,
+          "name": "Toluca",
+          "logo": "https://live-football-api.com/teams/71094.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 945350,
+        "date": "2026-11-07 01:06",
+        "timestamp": 1794013560,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1798,
+          "name": "América",
+          "logo": "https://live-football-api.com/teams/1798.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 8362619,
+        "date": "2026-11-11 03:00",
+        "timestamp": 1794366000,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19955,
+          "name": "Juárez",
+          "logo": "https://live-football-api.com/teams/19955.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 8434728,
+        "date": "2026-11-15 03:06",
+        "timestamp": 1794711960,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19955,
+          "name": "Juárez",
+          "logo": "https://live-football-api.com/teams/19955.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10175966,
+        "date": "2026-12-10 02:07",
+        "timestamp": 1796868420,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": null
+        },
+        "away": {
+          "id": 8743,
+          "name": "Monterrey",
+          "logo": "https://live-football-api.com/teams/8743.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10188153,
+        "date": "2026-12-13 01:00",
+        "timestamp": 1797123600,
+        "league": {
+          "id": 1796,
+          "name": "Liga MX Femenil",
+          "country": "Mexico"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8743,
+          "name": "Monterrey",
+          "logo": "https://live-football-api.com/teams/8743.png",
+          "score": null
+        },
+        "away": {
+          "id": 9108,
+          "name": "Guadalajara",
+          "logo": "https://live-football-api.com/teams/9108.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:44"
+}

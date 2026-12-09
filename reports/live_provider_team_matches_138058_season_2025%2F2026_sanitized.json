@@ -1,0 +1,161 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41537,
+  "data": {
+    "team_id": 138058,
+    "team_logo": "https://live-football-api.com/teams/138058.png",
+    "season": "2025/2026",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2021/2022",
+      "2020/2021",
+      "2017/2018",
+      "2016/2017"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 390294,
+        "date": "2025-09-18 12:00",
+        "timestamp": 1758196800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 72208,
+          "name": "Sporting CP U19",
+          "logo": "https://live-football-api.com/teams/72208.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 383785,
+        "date": "2025-09-30 07:00",
+        "timestamp": 1759215600,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 152560,
+          "name": "Real Madrid U19",
+          "logo": "https://live-football-api.com/teams/152560.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 373719,
+        "date": "2025-10-21 07:00",
+        "timestamp": 1761030000,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138048,
+          "name": "Pafos U19",
+          "logo": "https://live-football-api.com/teams/138048.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 365706,
+        "date": "2025-11-05 15:00",
+        "timestamp": 1762354800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 161104,
+          "name": "Inter U19",
+          "logo": "https://live-football-api.com/teams/161104.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 355993,
+        "date": "2025-11-26 12:45",
+        "timestamp": 1764161100,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138043,
+          "name": "Copenhagen U19",
+          "logo": "https://live-football-api.com/teams/138043.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 349993,
+        "date": "2025-12-09 07:00",
+        "timestamp": 1765263600,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 72313,
+          "name": "Olympiakos U19",
+          "logo": "https://live-football-api.com/teams/72313.png",
+          "score": "0"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:52"
+}

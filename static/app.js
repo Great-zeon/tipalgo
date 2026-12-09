@@ -3874,15 +3874,19 @@
             }
           }
         });
-        if (pendingBatch.length && pollAttempt < 18) {
+        if (pendingBatch.length && pollAttempt < 12) {
+          // Keep cards responsive while provider history is syncing; this caps
+          // the visible loading state near one minute instead of three.
+          const pollDelayMs = Math.min(6000, 2500 + (pollAttempt * 500));
           setTimeout(() => {
             if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
               scheduleProgressiveFormHydration(pendingBatch, requestSnapshotId, pollAttempt + 1);
             }
-          }, 10000);
+          }, pollDelayMs);
         } else if (pendingBatch.length) {
           pendingBatch.forEach(m => {
             m.__formsPending = false;
+            window.__sportymillHydratedFxIds.add(String(m.external_id || '').trim());
             refreshCardFormColumns(m);
           });
         }

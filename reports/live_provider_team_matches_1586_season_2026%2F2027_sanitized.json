@@ -1,0 +1,963 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41541,
+  "data": {
+    "team_id": 1586,
+    "team_logo": "https://live-football-api.com/teams/1586.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026",
+      "2026/2027",
+      "2025",
+      "2025/2026",
+      "2024",
+      "2024/2025",
+      "2023",
+      "2023/2024",
+      "2022/2023",
+      "2022",
+      "2021",
+      "2021/2022",
+      "2020",
+      "2020/2021",
+      "2019",
+      "2019/2020",
+      "2018/2019",
+      "2018",
+      "2017/2018",
+      "2016/2017",
+      "2015/2016",
+      "2015",
+      "2014/2015",
+      "2014",
+      "2013/2014",
+      "2013",
+      "2012/2013",
+      "2011/2012",
+      "2010/2011",
+      "2009/2010",
+      "2008/2009",
+      "2008",
+      "2007",
+      "2007/2008",
+      "2006/2007",
+      "2006",
+      "2005 Japan",
+      "2005/2006",
+      "2005",
+      "2004",
+      "2002",
+      "2001",
+      "1999",
+      "1998",
+      "1995",
+      "1993",
+      "1991/1992",
+      "1975",
+      "1969",
+      "1963"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 2873427,
+        "date": "2026-07-18 02:00",
+        "timestamp": 1784340000,
+        "league": {
+          "id": 7840,
+          "name": "Recopa",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19650,
+          "name": "Herediano",
+          "logo": "https://live-football-api.com/teams/19650.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 231543,
+        "date": "2026-07-25 02:00",
+        "timestamp": 1784944800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 8739,
+          "name": "Pérez Zeledón",
+          "logo": "https://live-football-api.com/teams/8739.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227318,
+        "date": "2026-08-02 22:00",
+        "timestamp": 1785708000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9112,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/9112.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 223614,
+        "date": "2026-08-09 02:00",
+        "timestamp": 1786240800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70721,
+          "name": "Puntarenas",
+          "logo": "https://live-football-api.com/teams/70721.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 220129,
+        "date": "2026-08-16 02:00",
+        "timestamp": 1786845600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 214643,
+        "date": "2026-08-23 21:00",
+        "timestamp": 1787518800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70718,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/70718.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 209737,
+        "date": "2026-08-31 00:00",
+        "timestamp": 1788134400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70719,
+          "name": "Escorpiones",
+          "logo": "https://live-football-api.com/teams/70719.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 204929,
+        "date": "2026-09-06 02:00",
+        "timestamp": 1788660000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 198789,
+        "date": "2026-09-13 22:00",
+        "timestamp": 1789336800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19649,
+          "name": "SP. San José",
+          "logo": "https://live-football-api.com/teams/19649.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 193673,
+        "date": "2026-09-20 02:00",
+        "timestamp": 1789869600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 19650,
+          "name": "Herediano",
+          "logo": "https://live-football-api.com/teams/19650.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 175206,
+        "date": "2026-10-11 23:00",
+        "timestamp": 1791759600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 70719,
+          "name": "Escorpiones",
+          "logo": "https://live-football-api.com/teams/70719.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 172396,
+        "date": "2026-10-16 02:00",
+        "timestamp": 1792116000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 19649,
+          "name": "SP. San José",
+          "logo": "https://live-football-api.com/teams/19649.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 164748,
+        "date": "2026-10-18 17:00",
+        "timestamp": 1792342800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9111,
+        "date": "2026-10-25 22:00",
+        "timestamp": 1792965600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9112,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/9112.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1585,
+        "date": "2026-11-01 22:00",
+        "timestamp": 1793570400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 923269,
+        "date": "2026-11-06 02:00",
+        "timestamp": 1793930400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19650,
+          "name": "Herediano",
+          "logo": "https://live-football-api.com/teams/19650.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 923273,
+        "date": "2026-11-08 22:00",
+        "timestamp": 1794175200,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 70721,
+          "name": "Puntarenas",
+          "logo": "https://live-football-api.com/teams/70721.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 923278,
+        "date": "2026-11-22 02:00",
+        "timestamp": 1795312800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 8739,
+          "name": "Pérez Zeledón",
+          "logo": "https://live-football-api.com/teams/8739.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 923283,
+        "date": "2026-11-29 01:00",
+        "timestamp": 1795914000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 70718,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/70718.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10187988,
+        "date": "2026-12-10 02:00",
+        "timestamp": 1796868000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10188154,
+        "date": "2026-12-13 02:00",
+        "timestamp": 1797127200,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10197891,
+        "date": "2027-01-17 00:00",
+        "timestamp": 1800144000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 8739,
+          "name": "Pérez Zeledón",
+          "logo": "https://live-football-api.com/teams/8739.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200303,
+        "date": "2027-01-24 00:00",
+        "timestamp": 1800748800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70719,
+          "name": "Escorpiones",
+          "logo": "https://live-football-api.com/teams/70719.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200304,
+        "date": "2027-01-31 00:00",
+        "timestamp": 1801353600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 19650,
+          "name": "Herediano",
+          "logo": "https://live-football-api.com/teams/19650.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200305,
+        "date": "2027-02-07 00:00",
+        "timestamp": 1801958400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200306,
+        "date": "2027-02-14 00:00",
+        "timestamp": 1802563200,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 70718,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/70718.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200307,
+        "date": "2027-02-21 00:00",
+        "timestamp": 1803168000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19649,
+          "name": "SP. San José",
+          "logo": "https://live-football-api.com/teams/19649.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200308,
+        "date": "2027-02-28 00:00",
+        "timestamp": 1803772800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200309,
+        "date": "2027-03-03 00:00",
+        "timestamp": 1804032000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70721,
+          "name": "Puntarenas",
+          "logo": "https://live-football-api.com/teams/70721.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200310,
+        "date": "2027-03-07 00:00",
+        "timestamp": 1804377600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 9112,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/9112.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200311,
+        "date": "2027-03-14 00:00",
+        "timestamp": 1804982400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 19652,
+          "name": "Cartaginés",
+          "logo": "https://live-football-api.com/teams/19652.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200312,
+        "date": "2027-03-21 00:00",
+        "timestamp": 1805587200,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 19650,
+          "name": "Herediano",
+          "logo": "https://live-football-api.com/teams/19650.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200313,
+        "date": "2027-04-04 00:00",
+        "timestamp": 1806796800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 70719,
+          "name": "Escorpiones",
+          "logo": "https://live-football-api.com/teams/70719.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200314,
+        "date": "2027-04-11 00:00",
+        "timestamp": 1807401600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 70718,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/70718.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200315,
+        "date": "2027-04-18 00:00",
+        "timestamp": 1808006400,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1587,
+          "name": "Alajuelense",
+          "logo": "https://live-football-api.com/teams/1587.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200316,
+        "date": "2027-04-21 00:00",
+        "timestamp": 1808265600,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 19649,
+          "name": "SP. San José",
+          "logo": "https://live-football-api.com/teams/19649.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200317,
+        "date": "2027-04-25 00:00",
+        "timestamp": 1808611200,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 9112,
+          "name": "San Carlos",
+          "logo": "https://live-football-api.com/teams/9112.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200318,
+        "date": "2027-05-02 00:00",
+        "timestamp": 1809216000,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 8739,
+          "name": "Pérez Zeledón",
+          "logo": "https://live-football-api.com/teams/8739.png",
+          "score": null
+        },
+        "away": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        }
+      },
+      {
+        "id": 10200319,
+        "date": "2027-05-09 00:00",
+        "timestamp": 1809820800,
+        "league": {
+          "id": 1584,
+          "name": "Primera División",
+          "country": "Costa Rica"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 1586,
+          "name": "Saprissa",
+          "logo": "https://live-football-api.com/teams/1586.png",
+          "score": null
+        },
+        "away": {
+          "id": 70721,
+          "name": "Puntarenas",
+          "logo": "https://live-football-api.com/teams/70721.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:46"
+}

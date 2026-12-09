@@ -1,0 +1,161 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41551,
+  "data": {
+    "team_id": 138058,
+    "team_logo": "https://live-football-api.com/teams/138058.png",
+    "season": "2026/2027",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2021/2022",
+      "2020/2021",
+      "2017/2018",
+      "2016/2017"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 198379,
+        "date": "2026-09-15 14:00",
+        "timestamp": 1789480800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 173600,
+          "name": "Mladost DG U19",
+          "logo": "https://live-football-api.com/teams/173600.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 173599,
+        "date": "2026-10-14 10:00",
+        "timestamp": 1791972000,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "8"
+        },
+        "away": {
+          "id": 173600,
+          "name": "Mladost DG U19",
+          "logo": "https://live-football-api.com/teams/173600.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 138057,
+        "date": "2026-10-28 17:00",
+        "timestamp": 1793206800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123942,
+          "name": "MTK U19",
+          "logo": "https://live-football-api.com/teams/123942.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 1154266,
+        "date": "2026-11-04 09:00",
+        "timestamp": 1793782800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123942,
+          "name": "MTK U19",
+          "logo": "https://live-football-api.com/teams/123942.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 6147800,
+        "date": "2026-11-25 16:00",
+        "timestamp": 1795622400,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 8434879,
+        "date": "2026-12-09 09:00",
+        "timestamp": 1796806800,
+        "league": {
+          "id": 7976,
+          "name": "UEFA Youth League",
+          "country": "Europe"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138058,
+          "name": "Kairat U19",
+          "logo": "https://live-football-api.com/teams/138058.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 71483,
+          "name": "H. Kralove U19",
+          "logo": "https://live-football-api.com/teams/71483.png",
+          "score": "0"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:36"
+}

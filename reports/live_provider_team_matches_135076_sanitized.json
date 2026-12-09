@@ -1,0 +1,1045 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41553,
+  "data": {
+    "team_id": 135076,
+    "team_logo": "https://live-football-api.com/teams/135076.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2017",
+      "2016",
+      "2015",
+      "2014",
+      "2013",
+      "2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005",
+      "2004",
+      "2003",
+      "2002",
+      "2000",
+      "1998",
+      "1997",
+      "1995",
+      "1994",
+      "1988",
+      "1987",
+      "1983",
+      "1979",
+      "1978",
+      "1976",
+      "1972",
+      "1966",
+      "1964",
+      "1963"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 339842,
+        "date": "2026-01-11 00:00",
+        "timestamp": 1768089600,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1181,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/1181.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 338789,
+        "date": "2026-01-14 21:15",
+        "timestamp": 1768425300,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1175,
+          "name": "Unión",
+          "logo": "https://live-football-api.com/teams/1175.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 336613,
+        "date": "2026-01-19 00:00",
+        "timestamp": 1768780800,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69691,
+          "name": "Colo Colo",
+          "logo": "https://live-football-api.com/teams/69691.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 334038,
+        "date": "2026-01-24 22:00",
+        "timestamp": 1769292000,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1158,
+          "name": "Inter Miami",
+          "logo": "https://live-football-api.com/teams/1158.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 332632,
+        "date": "2026-01-30 17:00",
+        "timestamp": 1769792400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 328281,
+        "date": "2026-02-05 00:30",
+        "timestamp": 1770251400,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69735,
+          "name": "2 de Mayo",
+          "logo": "https://live-football-api.com/teams/69735.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 325527,
+        "date": "2026-02-08 23:00",
+        "timestamp": 1770591600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 123405,
+          "name": "Comerciantes",
+          "logo": "https://live-football-api.com/teams/123405.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 324625,
+        "date": "2026-02-12 00:30",
+        "timestamp": 1770856200,
+        "league": {
+          "id": 8520,
+          "name": "CONMEBOL Libertadores",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69735,
+          "name": "2 de Mayo",
+          "logo": "https://live-football-api.com/teams/69735.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 322506,
+        "date": "2026-02-15 01:00",
+        "timestamp": 1771117200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69722,
+          "name": "Alianza Atl.",
+          "logo": "https://live-football-api.com/teams/69722.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 320179,
+        "date": "2026-02-21 01:00",
+        "timestamp": 1771635600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18571,
+          "name": "Boys",
+          "logo": "https://live-football-api.com/teams/18571.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 315768,
+        "date": "2026-02-28 18:15",
+        "timestamp": 1772302500,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1363,
+          "name": "UTC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1363.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 307742,
+        "date": "2026-03-10 01:30",
+        "timestamp": 1773106200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1361,
+          "name": "Melgar",
+          "logo": "https://live-football-api.com/teams/1361.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 303734,
+        "date": "2026-03-14 23:00",
+        "timestamp": 1773529200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1364,
+          "name": "Deportivo G.",
+          "logo": "https://live-football-api.com/teams/1364.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 299889,
+        "date": "2026-03-21 23:30",
+        "timestamp": 1774135800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 69723,
+          "name": "Juan Pablo",
+          "logo": "https://live-football-api.com/teams/69723.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 290934,
+        "date": "2026-04-05 01:00",
+        "timestamp": 1775350800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 284553,
+        "date": "2026-04-14 20:15",
+        "timestamp": 1776197700,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 138221,
+          "name": "ADT",
+          "logo": "https://live-football-api.com/teams/138221.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 279627,
+        "date": "2026-04-19 01:00",
+        "timestamp": 1776560400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "8"
+        },
+        "away": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 273993,
+        "date": "2026-04-26 20:30",
+        "timestamp": 1777235400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18573,
+          "name": "Grau",
+          "logo": "https://live-football-api.com/teams/18573.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 267472,
+        "date": "2026-05-03 01:00",
+        "timestamp": 1777770000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18568,
+          "name": "Moquegua",
+          "logo": "https://live-football-api.com/teams/18568.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 262647,
+        "date": "2026-05-10 01:00",
+        "timestamp": 1778374800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1366,
+          "name": "Sp. Cristal",
+          "logo": "https://live-football-api.com/teams/1366.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 257677,
+        "date": "2026-05-16 22:45",
+        "timestamp": 1778971500,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135073,
+          "name": "Cienciano",
+          "logo": "https://live-football-api.com/teams/135073.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 254566,
+        "date": "2026-05-24 01:30",
+        "timestamp": 1779586200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9147,
+          "name": "Los Chankas",
+          "logo": "https://live-football-api.com/teams/9147.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 252082,
+        "date": "2026-05-31 18:15",
+        "timestamp": 1780251300,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1367,
+          "name": "FC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1367.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 233199,
+        "date": "2026-07-20 00:00",
+        "timestamp": 1784505600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1360,
+          "name": "Sport Huancayo",
+          "logo": "https://live-football-api.com/teams/1360.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 230509,
+        "date": "2026-07-26 20:30",
+        "timestamp": 1785097800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 123405,
+          "name": "Comerciantes",
+          "logo": "https://live-football-api.com/teams/123405.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 227635,
+        "date": "2026-08-02 01:30",
+        "timestamp": 1785634200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 69722,
+          "name": "Alianza Atl.",
+          "logo": "https://live-football-api.com/teams/69722.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 223468,
+        "date": "2026-08-09 01:00",
+        "timestamp": 1786237200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18571,
+          "name": "Boys",
+          "logo": "https://live-football-api.com/teams/18571.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 219967,
+        "date": "2026-08-16 00:30",
+        "timestamp": 1786840200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1363,
+          "name": "UTC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1363.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 214998,
+        "date": "2026-08-23 20:30",
+        "timestamp": 1787517000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1361,
+          "name": "Melgar",
+          "logo": "https://live-football-api.com/teams/1361.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 210249,
+        "date": "2026-08-30 00:30",
+        "timestamp": 1788049800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1364,
+          "name": "Deportivo G.",
+          "logo": "https://live-football-api.com/teams/1364.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 204734,
+        "date": "2026-09-06 20:00",
+        "timestamp": 1788724800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69723,
+          "name": "Juan Pablo",
+          "logo": "https://live-football-api.com/teams/69723.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 199181,
+        "date": "2026-09-13 01:00",
+        "timestamp": 1789261200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 195219,
+        "date": "2026-09-19 01:00",
+        "timestamp": 1789779600,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 138221,
+          "name": "ADT",
+          "logo": "https://live-football-api.com/teams/138221.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 187320,
+        "date": "2026-09-30 22:00",
+        "timestamp": 1790805600,
+        "league": {
+          "id": 8671,
+          "name": "Club Friendly",
+          "country": "World"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1317,
+          "name": "Palestino",
+          "logo": "https://live-football-api.com/teams/1317.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 175125,
+        "date": "2026-10-11 23:30",
+        "timestamp": 1791761400,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18570,
+          "name": "Cusco",
+          "logo": "https://live-football-api.com/teams/18570.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 164495,
+        "date": "2026-10-18 01:30",
+        "timestamp": 1792287000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18573,
+          "name": "Grau",
+          "logo": "https://live-football-api.com/teams/18573.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 144554,
+        "date": "2026-10-25 18:15",
+        "timestamp": 1792952100,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18568,
+          "name": "Moquegua",
+          "logo": "https://live-football-api.com/teams/18568.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 135075,
+        "date": "2026-10-29 20:30",
+        "timestamp": 1793305800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1366,
+          "name": "Sp. Cristal",
+          "logo": "https://live-football-api.com/teams/1366.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 717536,
+        "date": "2026-11-04 01:00",
+        "timestamp": 1793754000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135073,
+          "name": "Cienciano",
+          "logo": "https://live-football-api.com/teams/135073.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 904964,
+        "date": "2026-11-08 18:00",
+        "timestamp": 1794160800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9147,
+          "name": "Los Chankas",
+          "logo": "https://live-football-api.com/teams/9147.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 904974,
+        "date": "2026-11-21 20:30",
+        "timestamp": 1795293000,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1367,
+          "name": "FC Cajamarca",
+          "logo": "https://live-football-api.com/teams/1367.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10193304,
+        "date": "2026-12-08 23:00",
+        "timestamp": 1796770800,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 10193754,
+        "date": "2026-12-13 22:00",
+        "timestamp": 1797199200,
+        "league": {
+          "id": 1358,
+          "name": "Primera Division",
+          "country": "Peru"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 135076,
+          "name": "Alianza Lima",
+          "logo": "https://live-football-api.com/teams/135076.png",
+          "score": null
+        },
+        "away": {
+          "id": 18574,
+          "name": "Universitario",
+          "logo": "https://live-football-api.com/teams/18574.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:06:30"
+}

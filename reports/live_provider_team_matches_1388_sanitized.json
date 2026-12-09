@@ -1,0 +1,1358 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41587,
+  "data": {
+    "team_id": 1388,
+    "team_logo": "https://live-football-api.com/teams/1388.png",
+    "season": "2026",
+    "available_seasons": [
+      "2026",
+      "2025",
+      "2024",
+      "2023",
+      "2022",
+      "2021",
+      "2020",
+      "2019",
+      "2018",
+      "2016/2017",
+      "2016",
+      "2015/2016",
+      "2014/2015",
+      "2013/2014",
+      "2013",
+      "2012/2013",
+      "2012",
+      "2011/2012",
+      "2011",
+      "2010",
+      "2009",
+      "2008",
+      "2007",
+      "2006",
+      "2005/2006",
+      "2004",
+      "2000",
+      "1999",
+      "1985",
+      "1984",
+      "1983"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 3723268,
+        "date": "2026-02-01 19:00",
+        "timestamp": 1769972400,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 3723266,
+        "date": "2026-02-08 19:00",
+        "timestamp": 1770577200,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 324516,
+        "date": "2026-02-12 23:30",
+        "timestamp": 1770939000,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 319139,
+        "date": "2026-02-21 21:30",
+        "timestamp": 1771709400,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "5"
+        }
+      },
+      {
+        "id": 317423,
+        "date": "2026-02-26 00:15",
+        "timestamp": 1772064900,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 316331,
+        "date": "2026-02-28 19:00",
+        "timestamp": 1772305200,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 312898,
+        "date": "2026-03-04 22:00",
+        "timestamp": 1772661600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3096943,
+        "date": "2026-03-13 00:00",
+        "timestamp": 1773360000,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "4"
+        }
+      },
+      {
+        "id": 3096941,
+        "date": "2026-03-16 23:00",
+        "timestamp": 1773702000,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3049897,
+        "date": "2026-03-21 00:00",
+        "timestamp": 1774051200,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3049895,
+        "date": "2026-03-24 22:30",
+        "timestamp": 1774391400,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 4444428,
+        "date": "2026-03-28 22:00",
+        "timestamp": 1774735200,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 4444426,
+        "date": "2026-04-01 23:00",
+        "timestamp": 1775084400,
+        "league": {
+          "id": 7674,
+          "name": "Torneo Amistoso de Verano",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 293086,
+        "date": "2026-04-03 23:30",
+        "timestamp": 1775259000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1381,
+          "name": "Guabirá",
+          "logo": "https://live-football-api.com/teams/1381.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 289554,
+        "date": "2026-04-09 00:30",
+        "timestamp": 1775694600,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9122,
+          "name": "River Plate",
+          "logo": "https://live-football-api.com/teams/9122.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 285291,
+        "date": "2026-04-12 19:00",
+        "timestamp": 1776020400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69747,
+          "name": "Real Oruro",
+          "logo": "https://live-football-api.com/teams/69747.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 283572,
+        "date": "2026-04-17 00:30",
+        "timestamp": 1776385800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1167,
+          "name": "RB Bragantino",
+          "logo": "https://live-football-api.com/teams/1167.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 278360,
+        "date": "2026-04-23 00:00",
+        "timestamp": 1776902400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 274001,
+        "date": "2026-04-25 21:15",
+        "timestamp": 1777151700,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 271985,
+        "date": "2026-04-30 22:00",
+        "timestamp": 1777586400,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1590,
+          "name": "Carabobo",
+          "logo": "https://live-football-api.com/teams/1590.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 266838,
+        "date": "2026-05-05 00:00",
+        "timestamp": 1777939200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1384,
+          "name": "Uni de Vinto",
+          "logo": "https://live-football-api.com/teams/1384.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 265862,
+        "date": "2026-05-08 00:30",
+        "timestamp": 1778200200,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1167,
+          "name": "RB Bragantino",
+          "logo": "https://live-football-api.com/teams/1167.png",
+          "score": "6"
+        }
+      },
+      {
+        "id": 262234,
+        "date": "2026-05-10 23:30",
+        "timestamp": 1778455800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 261378,
+        "date": "2026-05-13 22:00",
+        "timestamp": 1778709600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 256224,
+        "date": "2026-05-22 00:30",
+        "timestamp": 1779409800,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1590,
+          "name": "Carabobo",
+          "logo": "https://live-football-api.com/teams/1590.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 253818,
+        "date": "2026-05-28 00:30",
+        "timestamp": 1779928200,
+        "league": {
+          "id": 8523,
+          "name": "CONMEBOL Sudamericana",
+          "country": "South America"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9122,
+          "name": "River Plate",
+          "logo": "https://live-football-api.com/teams/9122.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 252091,
+        "date": "2026-05-31 20:00",
+        "timestamp": 1780257600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 234674,
+        "date": "2026-07-15 00:00",
+        "timestamp": 1784073600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 233203,
+        "date": "2026-07-20 00:30",
+        "timestamp": 1784507400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1387,
+          "name": "Real Tomayapo",
+          "logo": "https://live-football-api.com/teams/1387.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 230519,
+        "date": "2026-07-26 19:00",
+        "timestamp": 1785092400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 227647,
+        "date": "2026-08-01 21:15",
+        "timestamp": 1785618900,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 226059,
+        "date": "2026-08-06 23:30",
+        "timestamp": 1786059000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 223092,
+        "date": "2026-08-09 21:15",
+        "timestamp": 1786310100,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 219980,
+        "date": "2026-08-15 23:30",
+        "timestamp": 1786836600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 218387,
+        "date": "2026-08-19 22:00",
+        "timestamp": 1787176800,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 214608,
+        "date": "2026-08-23 21:15",
+        "timestamp": 1787519700,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1381,
+          "name": "Guabirá",
+          "logo": "https://live-football-api.com/teams/1381.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 213364,
+        "date": "2026-08-27 00:30",
+        "timestamp": 1787790600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 69747,
+          "name": "Real Oruro",
+          "logo": "https://live-football-api.com/teams/69747.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 209740,
+        "date": "2026-08-30 23:30",
+        "timestamp": 1788132600,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "3"
+        }
+      },
+      {
+        "id": 204275,
+        "date": "2026-09-07 00:00",
+        "timestamp": 1788739200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9114,
+          "name": "Nacional",
+          "logo": "https://live-football-api.com/teams/9114.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 203031,
+        "date": "2026-09-10 00:30",
+        "timestamp": 1789000200,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "5"
+        },
+        "away": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 199194,
+        "date": "2026-09-13 00:00",
+        "timestamp": 1789257600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 18599,
+          "name": "ABB",
+          "logo": "https://live-football-api.com/teams/18599.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 197360,
+        "date": "2026-09-17 00:30",
+        "timestamp": 1789605000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1384,
+          "name": "Uni de Vinto",
+          "logo": "https://live-football-api.com/teams/1384.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 192851,
+        "date": "2026-09-20 23:30",
+        "timestamp": 1789947000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 188352,
+        "date": "2026-09-27 21:15",
+        "timestamp": 1790543700,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 186543,
+        "date": "2026-10-02 00:30",
+        "timestamp": 1790901000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 183403,
+        "date": "2026-10-04 19:00",
+        "timestamp": 1791140400,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 179939,
+        "date": "2026-10-09 00:00",
+        "timestamp": 1791504000,
+        "league": {
+          "id": 7673,
+          "name": "Professional Division Cup",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 175131,
+        "date": "2026-10-11 23:30",
+        "timestamp": 1791761400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1382,
+          "name": "Bolívar",
+          "logo": "https://live-football-api.com/teams/1382.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 164508,
+        "date": "2026-10-17 23:30",
+        "timestamp": 1792279800,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69744,
+          "name": "Independiente",
+          "logo": "https://live-football-api.com/teams/69744.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 151679,
+        "date": "2026-10-24 20:45",
+        "timestamp": 1792874700,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 18602,
+          "name": "GVSJ",
+          "logo": "https://live-football-api.com/teams/18602.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 1386,
+        "date": "2026-11-02 21:15",
+        "timestamp": 1793654100,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1387,
+          "name": "Real Tomayapo",
+          "logo": "https://live-football-api.com/teams/1387.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 906022,
+        "date": "2026-11-08 23:30",
+        "timestamp": 1794180600,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 9167,
+          "name": "O. Petrolero",
+          "logo": "https://live-football-api.com/teams/9167.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 906028,
+        "date": "2026-11-22 21:15",
+        "timestamp": 1795382100,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 9168,
+          "name": "The Strongest",
+          "logo": "https://live-football-api.com/teams/9168.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 906039,
+        "date": "2026-11-29 23:30",
+        "timestamp": 1795995000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 18600,
+          "name": "San Antonio BB",
+          "logo": "https://live-football-api.com/teams/18600.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 906043,
+        "date": "2026-12-02 19:00",
+        "timestamp": 1796238000,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1385,
+          "name": "Always Ready",
+          "logo": "https://live-football-api.com/teams/1385.png",
+          "score": "6"
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 10177220,
+        "date": "2026-12-07 23:00",
+        "timestamp": 1796684400,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "FT",
+        "home": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 69743,
+          "name": "Real Potosí",
+          "logo": "https://live-football-api.com/teams/69743.png",
+          "score": "2"
+        }
+      },
+      {
+        "id": 10192708,
+        "date": "2026-12-11 22:30",
+        "timestamp": 1797028200,
+        "league": {
+          "id": 1379,
+          "name": "Primera División",
+          "country": "Bolivia"
+        },
+        "status": "Scheduled",
+        "home": {
+          "id": 9096,
+          "name": "Aurora",
+          "logo": "https://live-football-api.com/teams/9096.png",
+          "score": null
+        },
+        "away": {
+          "id": 1388,
+          "name": "Blooming",
+          "logo": "https://live-football-api.com/teams/1388.png",
+          "score": null
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:05:34"
+}

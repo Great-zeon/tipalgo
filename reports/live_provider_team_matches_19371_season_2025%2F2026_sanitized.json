@@ -1,0 +1,207 @@
+{
+  "success": true,
+  "message": "Success",
+  "credits_remaining": 41540,
+  "data": {
+    "team_id": 19371,
+    "team_logo": "https://live-football-api.com/teams/19371.png",
+    "season": "2025/2026",
+    "available_seasons": [
+      "2026/2027",
+      "2025/2026",
+      "2024/2025",
+      "2024",
+      "2022",
+      "2021",
+      "2020"
+    ],
+    "timezone": "UTC",
+    "matches": [
+      {
+        "id": 9681863,
+        "date": "2026-04-02 10:30",
+        "timestamp": 1775125800,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 453932,
+          "name": "SC Bengaluru",
+          "logo": "https://live-football-api.com/teams/453932.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 9681868,
+        "date": "2026-04-08 10:30",
+        "timestamp": 1775644200,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 594706,
+          "name": "Prayag United SC",
+          "logo": "https://live-football-api.com/teams/594706.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 9681873,
+        "date": "2026-04-15 10:30",
+        "timestamp": 1776249000,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "2"
+        },
+        "away": {
+          "id": 588552,
+          "name": "NEROCA",
+          "logo": "https://live-football-api.com/teams/588552.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3275985,
+        "date": "2026-04-21 12:30",
+        "timestamp": 1776774600,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 3275986,
+          "name": "Morning Star",
+          "logo": "https://live-football-api.com/teams/3275986.png",
+          "score": "0"
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3275983,
+        "date": "2026-04-27 10:30",
+        "timestamp": 1777285800,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 158739,
+          "name": "Sudeva",
+          "logo": "https://live-football-api.com/teams/158739.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "0"
+        }
+      },
+      {
+        "id": 3275981,
+        "date": "2026-05-03 11:00",
+        "timestamp": 1777806000,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "3"
+        },
+        "away": {
+          "id": 453930,
+          "name": "Delhi FC",
+          "logo": "https://live-football-api.com/teams/453930.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3275979,
+        "date": "2026-05-08 10:30",
+        "timestamp": 1778236200,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "4"
+        },
+        "away": {
+          "id": 612552,
+          "name": "Goa",
+          "logo": "https://live-football-api.com/teams/612552.png",
+          "score": "1"
+        }
+      },
+      {
+        "id": 3275976,
+        "date": "2026-05-15 10:00",
+        "timestamp": 1778839200,
+        "league": {
+          "id": 8116,
+          "name": "I-League 2nd Division",
+          "country": "India"
+        },
+        "status": "FT",
+        "home": {
+          "id": 3275977,
+          "name": "GMSC",
+          "logo": "https://live-football-api.com/teams/3275977.png",
+          "score": "1"
+        },
+        "away": {
+          "id": 19371,
+          "name": "Bengaluru Utd",
+          "logo": "https://live-football-api.com/teams/19371.png",
+          "score": "1"
+        }
+      }
+    ]
+  },
+  "timestamp": "2026-12-09 14:12:46"
+}
