@@ -9226,6 +9226,30 @@ async def format_fixture_cards_helper(
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 
 
+def _calendar_fixture_from_provider(raw_fixture: Dict[str, Any], provider: str, query_date: str):
+    """Normalize a time-only LFA fixture against the date requested from its API.
+
+    LFA's `/matches?date=...` response omits the calendar date while returning
+    kickoff as a UTC clock time. When the kickoff is 23:xx UTC, its UTC date is
+    the day before the requested Lagos calendar date. Team history responses
+    include the full timestamp and confirm this boundary behavior.
+    """
+    from football_ingestion import LiveFixtureItem
+
+    fallback_date = query_date
+    if provider == "live-football-api" and not raw_fixture.get("date"):
+        kickoff = str(raw_fixture.get("kickoff") or "")[:5]
+        try:
+            hour, minute = (int(part) for part in kickoff.split(":", 1))
+            if hour == 23 and 0 <= minute <= 59:
+                fallback_date = (
+                    datetime.strptime(query_date[:10], "%Y-%m-%d") - timedelta(days=1)
+                ).strftime("%Y-%m-%d")
+        except (TypeError, ValueError):
+            pass
+    return LiveFixtureItem(raw_fixture, provider=provider, fallback_date=fallback_date)
+
+
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
     raw_cache_key = f"raw_prov:{target_date}"
     if not refresh:
@@ -9260,7 +9284,9 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     """
     Fetch authentic provider fixtures belonging to the exact Nigerian (Africa/Lagos, UTC+1) calendar day:
     [(lagos_date - 1d) 23:00:00 UTC .. (lagos_date) 22:59:59.999999 UTC].
-    Pulls lagos_date_str primarily plus (lagos_date - 1d) to capture post-midnight WAT kickoffs (23:00-23:59 UTC).
+    The provider may list boundary fixtures on adjacent query dates. Each
+    time-only fixture is normalized using the query date and UTC kickoff clock,
+    then filtered by its resulting Africa/Lagos date.
     """
     from football_ingestion import LiveFixtureItem
     prev_date_str = (datetime.strptime(lagos_date_str[:10], "%Y-%m-%d") - timedelta(days=1)).strftime("%Y-%m-%d")
@@ -9282,7 +9308,7 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     fallback_items: List[Any] = []
     for batch_date, raw_list in date_batches:
         for raw_m in raw_list:
-            item = LiveFixtureItem(raw_m, provider=service.provider, fallback_date=batch_date)
+            item = _calendar_fixture_from_provider(raw_m, service.provider, batch_date)
             dt_u = parse_to_utc(item.match_date)
             if dt_u is None or not (utc_start <= dt_u <= utc_end):
                 continue
@@ -9455,7 +9481,7 @@ async def get_calendar_daily_slate(
                 dt_label = (lagos_now + timedelta(days=idx)).strftime("%Y-%m-%d")
                 dates_with_matches.append(dt_label)
                 for m in r.matches:
-                    it = LiveFixtureItem(m, provider=service.provider, fallback_date=dt_label)
+                    it = _calendar_fixture_from_provider(m, service.provider, dt_label)
                     mid = str(it.external_id or "").strip()
                     if mid:
                         raw_fixtures_by_id[mid] = it
@@ -9976,7 +10002,7 @@ async def search_team_all_dates(
                         seen_fixture_ids.add(m_id)
                     raw_candidates.append((dt_label, m))
                     
-    fixture_items = [LiveFixtureItem(m, provider=service.provider, fallback_date=dt_label) for dt_label, m in raw_candidates]
+    fixture_items = [_calendar_fixture_from_provider(m, service.provider, dt_label) for dt_label, m in raw_candidates]
     match_cards, endpoint_counts = await format_fixture_cards_helper(
         fixture_items, db, predictor, endpoint or "all", allow_live_form_fetch=False
     )

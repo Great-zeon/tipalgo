@@ -42,7 +42,11 @@ Regression testing also found that a team-history HTTP 403 was opening a process
 
 Verification after the correction: with a disposable SQLite database initialized from repository migrations, the focused set for team history, audit artifacts, provider configuration, and authentic fixture rendering reported **35 passed, 1 failed**. The sole focused failure is a dashboard-stat test whose migration-created test schema lacks `bet_slips.slip_code`; the changed history-engine tests all pass. The former prediction test expected a pick from a single fixture with no verified history; it now asserts the fixture renders while its prediction stays blocked. A full `pytest -q` run reported **368 passed, 54 failed, 1 skipped**. Those failures span stale fixture/database assumptions and unrelated endpoints; the full suite is not green. Python compilation, JS syntax, and `git diff --check` passed locally.
 
-The hosted `/health` probe could not be performed from this execution environment because outbound DNS for `sporty-cn2q.onrender.com` is unavailable. No production verification, commit, push, or deployment was performed. The live provider credentials and account did work in the direct read-only requests above; that alone does not establish the key configured in the hosted service or prove that the hosted calendar endpoint is now returning fixtures.
+## Deployment smoke result and follow-up
+
+Commit `74b725e` was pushed to `main`; Render health subsequently reported that exact revision with `provider=live-football-api` and a connected production database. A read-only request to `/api/calendar/daily-slate?date=2026-12-09&endpoint=all&page=1&limit=25` returned HTTP 200, `provider_status=ok`, and 183 authentic fixtures (25 on page one), proving the hosted key/provider path is functioning.
+
+That smoke request also exposed a date-boundary defect: the time-only fixture `10177220` appeared at Dec 9 00:00 Lagos even though both provider team histories report Dec 7 23:00 UTC = Dec 8 00:00 Lagos. The `/matches?date=...` endpoint omits the date, duplicates some boundary fixtures on adjacent query dates, and supplies the UTC kickoff clock. A follow-up local change now adjusts 23:xx kickoffs to the prior UTC date before Lagos-day filtering, with a regression that proves this fixture is shown on Dec 8 and excluded from Dec 9. This follow-up has not yet been pushed or deployed.
 
 ## Isolation
 

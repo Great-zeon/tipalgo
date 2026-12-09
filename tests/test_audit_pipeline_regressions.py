@@ -257,6 +257,38 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
 
 
 @pytest.mark.asyncio
+async def test_lfa_time_only_2300_fixture_uses_query_lagos_date_not_next_day(monkeypatch):
+    """LFA date lists omit the date; 23:00 UTC belongs to 00:00 WAT next day."""
+    raw_fixture = {
+        "id": "10177220",
+        "home": {"id": "1388", "name": "Blooming", "score": "0"},
+        "away": {"id": "69743", "name": "Real Potosí", "score": "2"},
+        "kickoff": "23:00",
+        "league": {"id": 1379, "name": "Primera División", "country": "Bolivia"},
+        "status": {"status": "finished", "display": "FT", "state": "postGame"},
+    }
+    calls = []
+
+    async def fake_fetch(_service, query_date, refresh=False):
+        calls.append(query_date)
+        # The provider lists this same boundary fixture on both adjacent dates.
+        matches = [raw_fixture] if query_date in {"2026-12-07", "2026-12-08"} else []
+        return ProviderResult(success=True, status_code=200, matches=matches)
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
+    service = type("Service", (), {"provider": "live-football-api"})()
+
+    result, dec8_items = await main._fetch_fixtures_for_lagos_date(service, "2026-12-08")
+    assert result.success is True
+    assert [item.external_id for item in dec8_items] == ["10177220"]
+    assert dec8_items[0].match_date == datetime(2026, 12, 7, 23, 0, tzinfo=timezone.utc)
+
+    _, dec9_items = await main._fetch_fixtures_for_lagos_date(service, "2026-12-09")
+    assert dec9_items == []
+    assert calls == ["2026-12-08", "2026-12-07", "2026-12-09", "2026-12-08"]
+
+
+@pytest.mark.asyncio
 async def test_independent_general_home_away_form_never_duplicated(isolated_db):
     db, _, _ = isolated_db
     item = LiveFixtureItem(
