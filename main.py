@@ -8200,7 +8200,7 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
             try:
                 from football_ingestion import FootballDataService, LiveFixtureItem
                 svc = FootballDataService()
-                if svc.is_configured():
+                if svc.is_configured:
                     today_utc = datetime.now(timezone.utc).replace(hour=0, minute=0, second=0, microsecond=0)
                     for offset_d in range(1, min(days, 7) + 1):
                         day_start = (today_utc - timedelta(days=offset_d)).replace(tzinfo=None)
@@ -8238,6 +8238,7 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                                         "away_score": int(nf.away_score),
                                         "league_id": str(nf.league_id or "INT")[:30],
                                         "match_date": nf.match_date,
+                                        "status": "finished",
                                         "provider": "live-football-api",
                                         "source_classification": "provider_verified",
                                         "provider_status": nf.provider_display_status or "FT",
@@ -9241,27 +9242,35 @@ _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 
 
 def _calendar_fixture_from_provider(raw_fixture: Dict[str, Any], provider: str, query_date: str):
-    """Normalize a time-only LFA fixture against the date requested from its API.
+    """Normalize a time-only LFA fixture against the UTC date queried.
 
-    LFA's `/matches?date=...` response omits the calendar date while returning
-    kickoff as a UTC clock time. When the kickoff is 23:xx UTC, its UTC date is
-    the day before the requested Lagos calendar date. Team history responses
-    include the full timestamp and confirm this boundary behavior.
+    The `/matches?date=...` response can omit each fixture's date while giving
+    a UTC kickoff clock. A 23:xx kickoff is still on the queried UTC date; it
+    must not be shifted back unconditionally. Some boundary fixtures are
+    duplicated across adjacent query dates, which the calendar resolver
+    disambiguates by provider fixture ID below.
     """
     from football_ingestion import LiveFixtureItem
+    return LiveFixtureItem(raw_fixture, provider=provider, fallback_date=query_date)
 
-    fallback_date = query_date
-    if provider == "live-football-api" and not raw_fixture.get("date"):
-        kickoff = str(raw_fixture.get("kickoff") or "")[:5]
-        try:
-            hour, minute = (int(part) for part in kickoff.split(":", 1))
-            if hour == 23 and 0 <= minute <= 59:
-                fallback_date = (
-                    datetime.strptime(query_date[:10], "%Y-%m-%d") - timedelta(days=1)
-                ).strftime("%Y-%m-%d")
-        except (TypeError, ValueError):
-            pass
-    return LiveFixtureItem(raw_fixture, provider=provider, fallback_date=fallback_date)
+
+def _is_time_only_23_utc_fixture(fixture: Any, provider: str) -> bool:
+    raw = getattr(fixture, "raw_payload", None)
+    return bool(
+        provider == "live-football-api"
+        and isinstance(raw, dict)
+        and not raw.get("date")
+        and str(raw.get("kickoff") or "")[:2] == "23"
+    )
+
+
+def _prefer_earlier_duplicate_boundary_fixture(current: Any, candidate: Any, provider: str) -> bool:
+    """Keep the earlier query-date interpretation for duplicate time-only 23:xx IDs."""
+    if not (_is_time_only_23_utc_fixture(current, provider) and _is_time_only_23_utc_fixture(candidate, provider)):
+        return True
+    current_dt = parse_to_utc(getattr(current, "match_date", None))
+    candidate_dt = parse_to_utc(getattr(candidate, "match_date", None))
+    return bool(candidate_dt and (current_dt is None or candidate_dt < current_dt))
 
 
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
@@ -9318,21 +9327,55 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     if primary_res.matches:
         date_batches.append((lagos_date_str, primary_res.matches))
 
+    # The provider can duplicate some date-less 23:xx fixtures into the next
+    # date response. If a previous-date boundary ID is absent from the primary
+    # response, check one older date (only for this ambiguous case). If it is
+    # present there too, the older query date is the confirmed timestamp; if
+    # not, keep the previous-date query date. Normal slates do not pay this
+    # extra lookup, and 23:xx kickoffs are never shifted unconditionally.
+    if prev_res.success and prev_res.matches:
+        primary_ids = {
+            str(m.get("id") or "").strip()
+            for m in (primary_res.matches or [])
+            if isinstance(m, dict)
+        }
+        ambiguous_prev_boundary_ids = {
+            str(m.get("id") or "").strip()
+            for m in prev_res.matches
+            if isinstance(m, dict)
+            and str(m.get("id") or "").strip()
+            and str(m.get("id") or "").strip() not in primary_ids
+            and str(m.get("kickoff") or "")[:2] == "23"
+            and not m.get("date")
+        }
+        if ambiguous_prev_boundary_ids:
+            older_date_str = (
+                datetime.strptime(prev_date_str, "%Y-%m-%d") - timedelta(days=1)
+            ).strftime("%Y-%m-%d")
+            older_res = await _fetch_date_with_raw_cache(service, older_date_str, refresh=refresh)
+            if older_res.success and older_res.matches:
+                date_batches.insert(0, (older_date_str, older_res.matches))
+
     by_ext_id: Dict[str, Any] = {}
     fallback_items: List[Any] = []
     for batch_date, raw_list in date_batches:
         for raw_m in raw_list:
             item = _calendar_fixture_from_provider(raw_m, service.provider, batch_date)
             dt_u = parse_to_utc(item.match_date)
-            if dt_u is None or not (utc_start <= dt_u <= utc_end):
+            if dt_u is None:
                 continue
             ext_id = str(item.external_id or "").strip()
             if ext_id:
-                by_ext_id[ext_id] = item
-            else:
+                current = by_ext_id.get(ext_id)
+                if current is None or _prefer_earlier_duplicate_boundary_fixture(current, item, service.provider):
+                    by_ext_id[ext_id] = item
+            elif utc_start <= dt_u <= utc_end:
                 fallback_items.append(item)
 
-    merged = list(by_ext_id.values()) + fallback_items
+    merged = [
+        item for item in by_ext_id.values()
+        if (parsed := parse_to_utc(item.match_date)) is not None and utc_start <= parsed <= utc_end
+    ] + fallback_items
     merged.sort(key=lambda it: parse_to_utc(it.match_date) or datetime.max.replace(tzinfo=timezone.utc))
     return primary_res, merged
 

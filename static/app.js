@@ -3775,13 +3775,14 @@
   }
 
   window.__sportymillHydratedFxIds = window.__sportymillHydratedFxIds || new Set();
+  window.__sportymillFormHydrationInFlight = window.__sportymillFormHydrationInFlight || new Set();
   async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId, pollAttempt = 0) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
-    renderedMatches.forEach(m => { if (m) m.__hydratingForms = false; });
     const needsSync = renderedMatches.filter(m => {
       const eid = String(m && m.external_id || '').trim();
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
+      if (m.__hydratingForms || window.__sportymillFormHydrationInFlight.has(eid)) return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
       const hvLen = Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : (Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0);
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
@@ -3789,6 +3790,15 @@
       return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5;
     });
     if (!needsSync.length) return;
+
+    // Claim the visible fixture IDs before any await. Calendar rerenders can
+    // happen while a page is hydrating; without this claim they enqueue the
+    // same provider-history work again and multiply both latency and API calls.
+    needsSync.forEach(m => {
+      const eid = String(m.external_id).trim();
+      window.__sportymillFormHydrationInFlight.add(eid);
+      m.__hydratingForms = true;
+    });
 
     const isBanter = state.personalityMode === 'BANTER';
     const refreshCardFormColumns = (m) => {
@@ -3808,7 +3818,13 @@
     const chunkSize = 16;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
-      if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) return;
+      if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) {
+        needsSync.slice(i).forEach(m => {
+          m.__hydratingForms = false;
+          window.__sportymillFormHydrationInFlight.delete(String(m.external_id || '').trim());
+        });
+        return;
+      }
       if (i > 0) await new Promise(r => setTimeout(r, 1000 + extraCooldownMs));
       extraCooldownMs = 0;
       const batch = needsSync.slice(i, i + chunkSize);
@@ -3835,7 +3851,10 @@
           })
         });
         if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) {
-          batch.forEach(m => { m.__hydratingForms = false; });
+          needsSync.slice(i).forEach(m => {
+            m.__hydratingForms = false;
+            window.__sportymillFormHydrationInFlight.delete(String(m.external_id || '').trim());
+          });
           return;
         }
         const formsMap = (res && res.forms) ? res.forms : {};
@@ -3845,6 +3864,7 @@
         batch.forEach(m => {
           m.__hydratingForms = false;
           const eid = String(m.external_id).trim();
+          window.__sportymillFormHydrationInFlight.delete(eid);
           m.__formsPending = pendingIds.has(eid);
           if (m.__formsPending) pendingBatch.push(m);
           const upd = formsMap[eid];
@@ -3900,6 +3920,7 @@
       } catch (err) {
         batch.forEach(m => {
           m.__hydratingForms = false;
+          window.__sportymillFormHydrationInFlight.delete(String(m.external_id || '').trim());
           refreshCardFormColumns(m);
         });
         console.warn('Background card form hydration notice:', err.message);
@@ -7910,7 +7931,6 @@
 
     const isBanter = state.personalityMode === 'BANTER';
     let matches = (state.calendar.data && state.calendar.data.matches) ? state.calendar.data.matches : [];
-    matches.forEach(m => { if (m && m.__hydratingForms) m.__hydratingForms = false; });
     const activeEp = state.calendar.selectedEndpoint;
 
     // Synchronize view mode toggle buttons in toolbar

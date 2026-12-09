@@ -207,6 +207,8 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
         {"id": 1001, "home": {"id": 10001, "name": "Arsenal"}, "away": {"id": 10002, "name": "Bournemouth"}, "kickoff": "19:45", "league": {"id": 47, "name": "Premier League", "country": "England"}, "status": {"status": "NS", "state": "notstarted"}},
         {"id": 1002, "home": {"id": 10003, "name": "Remo Stars"}, "away": {"id": 10004, "name": "Shooting Stars"}, "kickoff": "15:00", "league": {"id": 399, "name": "NPFL", "country": "Nigeria"}, "status": {"status": "NS", "state": "notstarted"}},
         {"id": 1003, "home": {"id": 10005, "name": "Flamengo"}, "away": {"id": 10006, "name": "Palmeiras"}, "kickoff": "22:30", "league": {"id": 268, "name": "Serie A", "country": "Brazil"}, "status": {"status": "NS", "state": "notstarted"}},
+        # LFA duplicates this time-only boundary fixture into the adjacent date response.
+        {"id": 1004, "home": {"id": 10007, "name": "Boca Juniors"}, "away": {"id": 10008, "name": "River Plate"}, "kickoff": "23:30", "league": {"id": 112, "name": "Liga Profesional", "country": "Argentina"}, "status": {"status": "NS", "state": "notstarted"}},
     ]
     nov26_matches = [
         # The LFA date endpoint puts this boundary kickoff in the next query-day
@@ -264,7 +266,7 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
 
 @pytest.mark.asyncio
 async def test_lfa_time_only_2300_fixture_uses_query_lagos_date_not_next_day(monkeypatch):
-    """LFA date lists omit the date; 23:00 UTC belongs to 00:00 WAT next day."""
+    """Duplicated 23:00 boundary fixtures use the earliest confirmed query date."""
     raw_fixture = {
         "id": "10177220",
         "home": {"id": "1388", "name": "Blooming", "score": "0"},
@@ -291,7 +293,71 @@ async def test_lfa_time_only_2300_fixture_uses_query_lagos_date_not_next_day(mon
 
     _, dec9_items = await main._fetch_fixtures_for_lagos_date(service, "2026-12-09")
     assert dec9_items == []
-    assert calls == ["2026-12-08", "2026-12-07", "2026-12-09", "2026-12-08"]
+    assert sorted(calls) == sorted(["2026-12-07", "2026-12-08", "2026-12-08", "2026-12-09", "2026-12-07"])
+
+
+@pytest.mark.asyncio
+async def test_lfa_genuine_2300_fixture_is_not_shifted_to_previous_day(monkeypatch):
+    """A one-day-shifted 23:00 scheduled match was the cause of the false VERIFY."""
+    raw_fixture = {
+        "id": "10199151",
+        "home": {"id": "144864", "name": "Antofagasta", "score": None},
+        "away": {"id": "152113", "name": "San Luis", "score": None},
+        "kickoff": "23:00",
+        "league": {"id": 7826, "name": "Primera B", "country": "Chile"},
+        "status": {"status": "scheduled", "display": "23:00", "is_live": False, "state": "preGame"},
+    }
+    calls = []
+
+    async def fake_fetch(_service, query_date, refresh=False):
+        calls.append(query_date)
+        matches = [raw_fixture] if query_date == "2026-12-09" else []
+        return ProviderResult(success=True, status_code=200, matches=matches)
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
+    service = type("Service", (), {"provider": "live-football-api"})()
+
+    _, dec9_items = await main._fetch_fixtures_for_lagos_date(service, "2026-12-09")
+    assert dec9_items == []
+
+    _, dec10_items = await main._fetch_fixtures_for_lagos_date(service, "2026-12-10")
+    assert len(dec10_items) == 1
+    item = dec10_items[0]
+    assert item.external_id == "10199151"
+    assert item.match_date == datetime(2026, 12, 9, 23, 0, tzinfo=timezone.utc)
+    assert item.status == "scheduled"
+    assert item.provider_status == "scheduled"
+    assert sorted(calls) == sorted(["2026-12-08", "2026-12-09", "2026-12-09", "2026-12-10", "2026-12-08"])
+
+
+@pytest.mark.asyncio
+async def test_recent_history_backfill_reads_provider_configuration_property(monkeypatch, isolated_db, tmp_path):
+    db, _, _ = isolated_db
+    calls = []
+
+    class FakeFootballDataService:
+        is_configured = True
+
+        async def fetch_live_fixtures_with_provenance(self, target_date):
+            calls.append(target_date)
+            return ProviderResult(success=True, status_code=200, matches=[{
+                "id": f"finished-{target_date}",
+                "home": {"id": "home-1", "name": "Home FC", "score": 1},
+                "away": {"id": "away-1", "name": "Away FC", "score": 0},
+                "kickoff": "12:00",
+                "league": {"id": 123, "name": "Test League", "country": "Testland"},
+                "status": {"status": "finished", "display": "FT", "state": "postGame"},
+            }])
+
+    import football_ingestion
+    monkeypatch.setattr(football_ingestion, "FootballDataService", FakeFootballDataService)
+    monkeypatch.setattr(main, "BASE_DIR", tmp_path)
+    monkeypatch.setattr(main, "_history_backfill_done", False)
+
+    result = await main.ensure_recent_history_populated(db, days=3)
+    assert result["backfilled_days"] == 3
+    assert result["backfilled_matches"] == 3
+    assert len(calls) == 3
 
 
 @pytest.mark.asyncio
