@@ -3868,6 +3868,9 @@
               league_id: m.league_id || '',
               country: m.country || '',
               provider: m.provider || 'live-football-api',
+              fixture_status: m.fixture_status || m.status || null,
+              status: m.status || m.fixture_status || null,
+              provider_status: m.provider_status || null,
               match_date_utc: m.match_date_utc || m.match_date || null,
               refresh_history: !hasFreshVerifiedFormDetails(m)
             }))

@@ -9065,15 +9065,34 @@ async def format_fixture_cards_helper(
         )
         card_readiness_reason = None
         if is_card_blocked:
-            card_readiness_reason = (
-                "FIXTURE_STATUS_UNCONFIRMED"
-                if not is_confirmed_pre_match
-                else (
+            if not is_confirmed_pre_match:
+                lifecycle_reason = {
+                    "finished": "FIXTURE_ALREADY_FINISHED",
+                    "ft": "FIXTURE_ALREADY_FINISHED",
+                    "aet": "FIXTURE_ALREADY_FINISHED",
+                    "pen": "FIXTURE_ALREADY_FINISHED",
+                    "live": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "in_play": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "in-play": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "1h": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "2h": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "ht": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "halftime": "FIXTURE_ALREADY_IN_PROGRESS",
+                    "stale": "FIXTURE_STATUS_STALE",
+                    "postponed": "FIXTURE_POSTPONED",
+                    "cancelled": "FIXTURE_CANCELLED",
+                    "canceled": "FIXTURE_CANCELLED",
+                    "abandoned": "FIXTURE_ABANDONED",
+                    "suspended": "FIXTURE_SUSPENDED",
+                    "delayed": "FIXTURE_DELAYED",
+                }
+                card_readiness_reason = lifecycle_reason.get(str(m_status or "").strip().lower(), "FIXTURE_STATUS_UNCONFIRMED")
+            else:
+                card_readiness_reason = (
                     "MISSING_STANDINGS_OR_MODEL_INPUTS"
                     if is_fallback
                     else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
                 )
-            )
             prediction_status = "BLOCKED"
         else:
             prediction_status = "READY"
@@ -9919,6 +9938,8 @@ async def hydrate_calendar_fixture_forms(
             "league_id": str(item.get("league_id") or "").strip(),
             "country": str(item.get("country") or "").strip(),
             "provider": str(item.get("provider") or "live-football-api").strip(),
+            "fixture_status": str(item.get("fixture_status") or item.get("status") or "").strip(),
+            "provider_status": str(item.get("provider_status") or "").strip(),
             "match_date": ko,
             "refresh_history": bool(item.get("refresh_history")),
         })
@@ -10011,14 +10032,14 @@ async def hydrate_calendar_fixture_forms(
                     self.away_team_id = d["away_team_id"]
                     self.league_id = d["league_id"] or "INT"
                     self.match_date = d["match_date"]
-                    self.status = raw_d.get("status") or "scheduled"
+                    self.status = d.get("fixture_status") or raw_d.get("fixture_status") or raw_d.get("status") or "scheduled"
                     self.home_score = raw_d.get("home_score")
                     self.away_score = raw_d.get("away_score")
                     self.home_odds = raw_d.get("home_odds")
                     self.draw_odds = raw_d.get("draw_odds")
                     self.away_odds = raw_d.get("away_odds")
                     self.provider = d.get("provider") or "live-football-api"
-                    self.provider_status = raw_d.get("provider_status") or self.status
+                    self.provider_status = d.get("provider_status") or raw_d.get("provider_status") or self.status
 
             raw_by_eid = {str(r.get("external_id") or "").strip(): r for r in batch_items if isinstance(r, dict)}
             proxies = [_HydratedFixtureProxy(d, raw_by_eid.get(d["external_id"], {})) for d in prediction_fixtures]

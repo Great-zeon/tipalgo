@@ -549,6 +549,45 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
 
 
 @pytest.mark.asyncio
+async def test_postponed_fixture_stays_blocked_after_form_hydration(isolated_db):
+    db, _, _ = isolated_db
+    import team_form_integrity_service as tfi
+    ready_bundle = {
+        "home_form": ["W", "W", "D", "W", "W"],
+        "home_venue_form": ["W", "W", "W", "D", "W"],
+        "away_form": ["L", "L", "D", "L", "W"],
+        "away_venue_form": ["L", "L", "L", "D", "L"],
+        "form_completeness": {},
+        "form_provider": "live-football-api",
+    }
+
+    class _ReadyIntegrity:
+        async def hydrate_fixtures_batch(self, *args, **kwargs):
+            return {"888203": ready_bundle}
+
+    orig_get_engine = tfi.get_team_form_integrity_engine
+    tfi.get_team_form_integrity_engine = lambda: _ReadyIntegrity()
+    try:
+        postponed = LiveFixtureItem({
+            "id": 888203,
+            "home": {"id": 42, "name": "Arsenal"},
+            "away": {"id": 43, "name": "Bournemouth"},
+            "kickoff": "15:00",
+            "league": {"id": 47, "name": "Premier League", "country": "England"},
+            "status": {"status": "PST", "display": "Postponed", "state": "postponed"},
+        }, provider="live-football-api", fallback_date=_future_lagos_date())
+        cards, _ = await format_fixture_cards_helper(
+            [postponed], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False
+        )
+        assert cards[0]["fixture_status"] == "postponed"
+        assert cards[0]["prediction_status"] == "BLOCKED"
+        assert cards[0]["prediction_eligible"] is False
+        assert cards[0]["readiness_reason"] == "FIXTURE_POSTPONED"
+    finally:
+        tfi.get_team_form_integrity_engine = orig_get_engine
+
+
+@pytest.mark.asyncio
 async def test_all_33_predict_endpoints_independently_and_contact_form(isolated_db):
     db, session_maker, user = isolated_db
     token = create_access_token({"sub": str(user.id)})
