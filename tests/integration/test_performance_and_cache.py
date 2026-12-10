@@ -7,9 +7,12 @@ from main import app, calendar_slate_cache, bivariate_poisson_probs
 
 def test_cache_and_performance_benchmarks():
     client = TestClient(app)
-    
-    # 1. Warm-up request using a date with genuine cached fixtures
-    client.get("/api/calendar/daily-slate?date=2026-10-13")
+    # A warm-cache benchmark must not depend on a live provider or spend API
+    # credits. Seed the same cache entry the route reads with a minimal valid
+    # cached slate, then measure the route's cache path only.
+    calendar_slate_cache.clear()
+    payload = {"status": "ok", "selected_date": "2026-10-13", "active_endpoint": "all", "matches": [{"fixture_id": "cached-test-fixture"}]}
+    calendar_slate_cache.set("slate:2026-10-13:all:p1:l25", payload)
     
     # 2. Warm cache benchmark (50 iterations)
     warm_latencies = []
@@ -45,6 +48,15 @@ def test_concurrent_requests_no_cross_contamination():
     client = TestClient(app)
     dates = ["2026-10-13", "2026-10-14", "2026-10-15", "next-5-days"]
     endpoints = ["all", "home-win", "over-2-5", "btts-yes"]
+
+    calendar_slate_cache.clear()
+    for d in dates:
+        for ep in endpoints:
+            key_date = d if d == "next-5-days" else d
+            calendar_slate_cache.set(f"slate:{key_date}:{ep}:p1:l25", {
+                "status": "ok", "selected_date": d, "active_endpoint": ep,
+                "matches": [{"fixture_id": f"{d}-{ep}"}],
+            })
     
     import concurrent.futures
     

@@ -15,6 +15,7 @@ import math
 import hashlib
 import logging
 import asyncio
+import re
 import unicodedata
 from datetime import datetime, timezone, timedelta
 from typing import Dict, List, Optional, Any
@@ -379,9 +380,17 @@ class LiveFixtureItem:
                 self.provider_display_status = disp_val
                 self.provider_status = st_val or disp_val.lower() or state_val or "scheduled"
 
-                if st_val in ("finished", "ft", "aet", "pen", "ended") or disp_val.upper() in ("FT", "AET", "PEN") or state_val == "postgame":
+                st_norm = re.sub(r"[\s-]+", "_", st_val)
+                disp_norm = re.sub(r"[\s-]+", "_", disp_val.strip().lower())
+                state_norm = re.sub(r"[\s-]+", "_", state_val)
+                final_states = {
+                    "finished", "ft", "aet", "pen", "ended", "full_time",
+                    "completed", "postgame", "after_extra_time", "after_penalties",
+                    "status_full_time",
+                }
+                if st_norm in final_states or disp_norm in final_states or disp_val.upper() in ("FT", "AET", "PEN") or state_norm in final_states:
                     self.status = "finished"
-                elif is_live_flag or st_val in ("live", "1h", "2h", "ht", "in_play", "in-play") or state_val == "inplay" or disp_val.upper() == "HT" or ("'" in disp_val):
+                elif is_live_flag or st_norm in ("live", "1h", "2h", "ht", "in_play", "inplay", "1st_half", "first_half", "2nd_half", "second_half", "extra_time", "penalties", "penalty_shootout") or state_norm in ("inplay", "in_play", "in_progress") or disp_val.upper() == "HT" or ("'" in disp_val):
                     self.status = "ht" if disp_val.upper() == "HT" else "live"
                 elif st_val in ("postponed", "pst") or disp_val.lower() == "postponed":
                     self.status = "postponed"
@@ -398,9 +407,10 @@ class LiveFixtureItem:
                 self.provider_status = st_str
                 self.provider_display_status = st_str
                 st_up = st_str.upper()
-                if st_up in ("FT", "AET", "PEN", "FINISHED", "ENDED"):
+                st_norm = re.sub(r"[\s-]+", "_", st_str.strip().lower())
+                if st_norm in ("ft", "aet", "pen", "finished", "ended", "full_time", "completed", "postgame", "after_extra_time", "after_penalties", "status_full_time"):
                     self.status = "finished"
-                elif st_up in ("LIVE", "1H", "2H", "HT", "ET", "P", "IN_PLAY") or ("'" in st_str):
+                elif st_norm in ("live", "1h", "2h", "ht", "et", "p", "in_play", "inplay", "1st_half", "first_half", "2nd_half", "second_half", "extra_time", "penalties", "penalty_shootout") or ("'" in st_str):
                     self.status = "ht" if st_up == "HT" else "live"
                 elif st_up in ("PST", "POSTP", "POSTPONED"):
                     self.status = "postponed"

@@ -390,6 +390,21 @@ async def test_ineligible_youth_card_keeps_provider_team_ids_for_history(isolate
     assert card["odds_status"] == "exhibition_no_tips"
 
 
+@pytest.mark.parametrize("raw_status", [
+    "full_time", "full-time", "full time", "STATUS_FULL_TIME", "completed", "postgame",
+])
+def test_live_fixture_item_normalizes_provider_final_status_aliases(raw_status):
+    item = LiveFixtureItem({
+        "id": "lifecycle-alias-1",
+        "home": {"id": "h1", "name": "Home FC", "score": 2},
+        "away": {"id": "a1", "name": "Away FC", "score": 0},
+        "kickoff": "15:00",
+        "league": {"id": "test", "name": "Test League", "country": "Testland"},
+        "status": {"status": raw_status, "display": raw_status, "state": raw_status},
+    }, provider="live-football-api", fallback_date="2026-12-10")
+    assert item.status == "finished"
+
+
 @pytest.mark.asyncio
 async def test_independent_general_home_away_form_never_duplicated(isolated_db):
     db, _, _ = isolated_db

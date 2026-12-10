@@ -4011,7 +4011,11 @@
   }
 
   function getNoPredictionUiMeta(m, topTip) {
-    const status = String((m && m.status) || '').toLowerCase();
+    const status = String((m && (m.fixture_status || m.status)) || '').toLowerCase();
+    const finishedStatuses = ['finished', 'ft', 'aet', 'pen', 'full_time', 'full-time', 'full time', 'completed', 'postgame', 'after_extra_time', 'after_penalties', 'status_full_time'];
+    const liveStatuses = ['live', 'in_play', 'in-play', '1h', '2h', 'ht', 'halftime', 'half_time', 'et', 'p', 'inplay', '1st_half', 'first_half', '2nd_half', 'second_half', 'extra_time', 'penalties', 'penalty_shootout'];
+    const isFinishedStatus = finishedStatuses.includes(status);
+    const isLiveStatus = liveStatuses.includes(status);
     const reason = String((m && (m.readiness_reason || (m.form_readiness && m.form_readiness.readiness_reason))) || (topTip && topTip.readiness_reason) || '').toUpperCase();
     const predictionBlocked = Boolean(m && m.prediction_status === 'BLOCKED') || Boolean(topTip && topTip.endpoint_id === 'gated');
     if (m && !m.prediction_locked && ['stale', 'unknown', 'delayed'].includes(status)) {
@@ -4024,13 +4028,13 @@
         title: 'The provider has not confirmed whether this fixture started or finished. Predictions are disabled until its status is verified.'
       };
     }
-    if (m && !m.prediction_locked && ['live', 'in_play', 'in-play', '1h', '2h', 'ht', 'halftime', 'finished', 'ft', 'aet', 'pen'].includes(status)) {
+    if (m && !m.prediction_locked && (isLiveStatus || isFinishedStatus)) {
       return {
         isFormGated: false,
-        mainLabel: status === 'finished' || ['ft', 'aet', 'pen'].includes(status) ? 'Match Already Started' : 'Match In Play',
-        subLabel: 'Pre-match prediction locked',
+        mainLabel: isFinishedStatus ? 'Match Finished' : 'Match In Play',
+        subLabel: isFinishedStatus ? 'Final result recorded' : 'Pre-match prediction locked',
         settledBadge: 'PREDICTION LOCKED',
-        settledOddsBadge: 'In Play',
+        settledOddsBadge: isFinishedStatus ? 'Finished' : 'In Play',
         title: 'The main.py prediction gate does not issue new pre-match picks after kickoff.'
       };
     }
@@ -4208,10 +4212,11 @@
 
     const inSlipTop = state.betslip.items.some(i => i.match === `${m.home_team} vs ${m.away_team}` && i.market === topTip.market);
     const isBanker = (topTip.prob_pct >= 80) || m.is_banker_80;
-    const isFinished = m.status === 'finished';
-    const isLive = m.status === 'live';
-    const isPostponed = m.status === 'postponed';
-    const isStale = ['stale', 'unknown', 'delayed'].includes(String(m.status || '').toLowerCase());
+    const lifecycleRawStatus = String(m.fixture_status || m.status || '').toLowerCase();
+    const isFinished = ['finished', 'ft', 'aet', 'pen', 'full_time', 'full-time', 'full time', 'completed', 'postgame', 'after_extra_time', 'after_penalties', 'status_full_time'].includes(lifecycleRawStatus);
+    const isLive = ['live', 'in_play', 'in-play', '1h', '2h', 'ht', 'halftime', 'half_time', 'et', 'p', 'inplay', '1st_half', 'first_half', '2nd_half', 'second_half', 'extra_time', 'penalties', 'penalty_shootout'].includes(lifecycleRawStatus);
+    const isPostponed = ['postponed', 'pst', 'postp'].includes(lifecycleRawStatus);
+    const isStale = ['stale', 'unknown', 'delayed'].includes(lifecycleRawStatus);
     let timeColText = m.time_wat || m.time || '--:--';
     if (m.match_date && !isLive && !isPostponed && !m.time_wat) {
       try {

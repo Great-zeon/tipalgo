@@ -28,8 +28,8 @@ class TestVersionedMigrationsAndPostgresCompatibility:
     def test_fresh_sqlite_upgrade_and_reversible_downgrade(self, tmp_path: Path):
         db_path = tmp_path / "fresh.db"
         applied = migrator.upgrade_sqlite_all(db_path)
-        assert applied == ["001", "002", "003"]
-        assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002", "003"]
+        assert applied == ["001", "002", "003", "004"]
+        assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002", "003", "004"]
 
         conn = sqlite3.connect(db_path)
         try:
@@ -45,7 +45,7 @@ class TestVersionedMigrationsAndPostgresCompatibility:
             conn.close()
 
         reverted = migrator.downgrade_sqlite_to(db_path, target_version="002")
-        assert reverted == ["003"]
+        assert reverted == ["004", "003"]
         assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002"]
 
         conn = sqlite3.connect(db_path)
@@ -88,6 +88,21 @@ class TestVersionedMigrationsAndPostgresCompatibility:
         assert after_count == before_count
         assert after_sample == before_sample
 
+        mod_004 = __import__("migrations.004_legacy_table_shape_reconciliation", fromlist=["*"])
+        mod_004.upgrade_sqlite(copy_db)
+        conn_reconciled = sqlite3.connect(copy_db)
+        try:
+            assert conn_reconciled.execute("SELECT COUNT(*) FROM prediction_logs").fetchone()[0] == before_count
+            for table, required in {
+                "bet_slips": {"slip_code", "items"},
+                "authorized_devices": {"device_id", "last_login", "username", "user_agent"},
+                "calibration_state": {"platt_coefficients", "brier_weight", "last_calibration", "total_samples"},
+            }.items():
+                actual = {r[1] for r in conn_reconciled.execute(f'PRAGMA table_info("{table}")')}
+                assert required <= actual
+        finally:
+            conn_reconciled.close()
+
         # Downgrade 003 must also preserve all historical rows untouched
         mod_003.downgrade_sqlite(copy_db)
         conn_down = sqlite3.connect(copy_db)
@@ -116,6 +131,86 @@ class TestVersionedMigrationsAndPostgresCompatibility:
         for table in m.Base.metadata.sorted_tables:
             ddl = str(CreateTable(table).compile(dialect=pg_dialect))
             assert table.name in ddl
+
+    def test_legacy_bet_slips_migration_preserves_rows_and_allows_current_inserts(self, tmp_path: Path):
+        db_path = tmp_path / "legacy-slips.db"
+        mod_001 = __import__("migrations.001_initial_schema", fromlist=["*"])
+        mod_002 = __import__("migrations.002_live_prediction_idempotency", fromlist=["*"])
+        mod_003 = __import__("migrations.003_prediction_provenance_and_versioning", fromlist=["*"])
+        mod_004 = __import__("migrations.004_legacy_table_shape_reconciliation", fromlist=["*"])
+        mod_001.upgrade_sqlite(db_path)
+        mod_002.upgrade_sqlite(db_path)
+        mod_003.upgrade_sqlite(db_path)
+
+        conn = sqlite3.connect(db_path)
+        try:
+            conn.execute(
+                """INSERT INTO users (id, email, username, password_hash)
+                   VALUES (1, 'legacy@example.test', 'legacy', 'test-hash')"""
+            )
+            conn.execute(
+                """INSERT INTO bet_slips
+                   (id, slip_id, user_id, selections_json, total_odds, stake, potential_payout, status)
+                   VALUES (7, 'LEGACY-7', 1, '[{"market":"Home Win"}]', 1.8, 10, 18, 'active')"""
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        mod_004.upgrade_sqlite(db_path)
+        conn = sqlite3.connect(db_path)
+        try:
+            old_row = conn.execute(
+                "SELECT slip_code, items, slip_id, selections_json FROM bet_slips WHERE id = 7"
+            ).fetchone()
+            assert old_row == ("LEGACY-7", '[{"market":"Home Win"}]', "LEGACY-7", '[{"market":"Home Win"}]')
+            conn.execute(
+                """INSERT INTO bet_slips
+                   (user_id, slip_code, total_odds, stake, potential_payout, items)
+                   VALUES (1, 'CURRENT-8', 2.0, 10, 20, '[]')"""
+            )
+            conn.commit()
+            assert conn.execute("SELECT COUNT(*) FROM bet_slips").fetchone()[0] == 2
+        finally:
+            conn.close()
+
+    def test_legacy_device_migration_allows_current_device_id_inserts(self, tmp_path: Path):
+        db_path = tmp_path / "legacy-devices.db"
+        mod_001 = __import__("migrations.001_initial_schema", fromlist=["*"])
+        mod_002 = __import__("migrations.002_live_prediction_idempotency", fromlist=["*"])
+        mod_003 = __import__("migrations.003_prediction_provenance_and_versioning", fromlist=["*"])
+        mod_004 = __import__("migrations.004_legacy_table_shape_reconciliation", fromlist=["*"])
+        mod_001.upgrade_sqlite(db_path)
+        mod_002.upgrade_sqlite(db_path)
+        mod_003.upgrade_sqlite(db_path)
+
+        conn = sqlite3.connect(db_path)
+        try:
+            conn.execute(
+                "INSERT INTO users (id, email, username, password_hash) VALUES (1, 'device@example.test', 'device', 'hash')"
+            )
+            conn.execute(
+                "INSERT INTO authorized_devices (id, user_id, device_fingerprint, device_name) VALUES (3, 1, 'old-fingerprint', 'Old laptop')"
+            )
+            conn.commit()
+        finally:
+            conn.close()
+
+        mod_004.upgrade_sqlite(db_path)
+        conn = sqlite3.connect(db_path)
+        try:
+            legacy = conn.execute(
+                "SELECT device_id, device_fingerprint, device_name FROM authorized_devices WHERE id = 3"
+            ).fetchone()
+            assert legacy == ("old-fingerprint:3", "old-fingerprint", "Old laptop")
+            conn.execute(
+                "INSERT INTO authorized_devices (user_id, username, device_id, device_name, user_agent, is_active) "
+                "VALUES (1, 'device', 'new-device-id', 'New laptop', '', 1)"
+            )
+            conn.commit()
+            assert conn.execute("SELECT COUNT(*) FROM authorized_devices").fetchone()[0] == 2
+        finally:
+            conn.close()
 
 
 class TestAppendOnlyPredictionVersioningAndConcurrency:

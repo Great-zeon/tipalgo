@@ -232,7 +232,9 @@ def test_production_database_protection():
     cursor = conn.cursor()
     
     # Query for any test devices matching 'isolated_dev_%' or 'partner_isolated_%'
-    cursor.execute("SELECT count(*) FROM authorized_devices WHERE device_id LIKE 'isolated_%' OR device_id LIKE 'partner_isolated_%';")
+    columns = {row[1] for row in cursor.execute("PRAGMA table_info(authorized_devices)").fetchall()}
+    identity_column = "device_id" if "device_id" in columns else "device_fingerprint"
+    cursor.execute(f"SELECT count(*) FROM authorized_devices WHERE {identity_column} LIKE 'isolated_%' OR {identity_column} LIKE 'partner_isolated_%';")
     polluted_count = cursor.fetchone()[0]
     conn.close()
 

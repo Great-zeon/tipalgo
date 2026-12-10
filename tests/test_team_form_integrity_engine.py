@@ -817,10 +817,17 @@ async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(asyn
     assert card["form_readiness"]["readiness"] == "READY"
     assert card["prediction_status"] == "READY"
     assert card["top_tip"]["odds_type"] == "estimated_reference"
-    assert card["odds_status"] == "estimated_reference"
+    assert card["odds_status"] == "unavailable"
+    assert card["model_price_status"] == "estimated_reference"
     assert card["odds_provider"] is None
     assert card["bookmaker_odds"]["home"] is None
+    assert card["bookmaker_odds"]["odds_status"] == "unavailable"
     assert card["top_tip"]["odds"] > 1
+    assert card["top_tip"]["odds_is_bookmaker"] is False
+    assert "not a bookmaker quote" in card["top_tip"]["odds_label"]
+    assert card["model_fair_odds"] == round(100 / card["top_tip"]["prob_pct"], 2)
+    assert card["fixture_status"] == "scheduled"
+    assert not ({"value-screener", "sure-bet", "away-underdog", "underdog-trap"} & set(card["qualified_endpoints"]))
 
 
 @pytest.mark.asyncio

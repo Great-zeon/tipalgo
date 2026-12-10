@@ -18,7 +18,7 @@ All existing endpoints remain unchanged and fully functional.
 Run: uvicorn tipalgo_v21:app --reload
 """
 
-import os, sys, json, hashlib, asyncio, logging, math, secrets, pickle, time, argparse, uuid, random, copy
+import os, sys, json, hashlib, asyncio, logging, math, secrets, pickle, time, argparse, uuid, random, copy, re
 from pathlib import Path
 from dotenv import load_dotenv
 load_dotenv()
@@ -7151,7 +7151,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                         if existing.outcome in (None, "PENDING", "pending"):
                             ex_odds = odds_val
                             ex_sel = sel_text
-                            ex_odds_type = "estimated_reference"
+                            ex_odds_type = "model_fair"
                             try:
                                 if existing.market_probs_json:
                                     ex_market = json.loads(existing.market_probs_json)
@@ -7167,7 +7167,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                             )
                             if ex_odds_type != "provider_verified":
                                 u_ret = None
-                                note += " Estimated reference odds are not bookmaker prices; no profit return was calculated."
+                                note += " Model/reference prices are not verified bookmaker prices; no profit return was calculated."
                             existing.actual_home_score = int(hs)
                             existing.actual_away_score = int(as_)
                             existing.outcome = out_val
@@ -7190,9 +7190,9 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 outcome_val, unit_ret, notes = _evaluate_prediction_outcome(
                     ep_id, sel_text, odds_val, int(hs), int(as_), h_team, a_team, prob_val
                 )
-                if str(top_tip.get("odds_type") or "estimated_reference") != "provider_verified":
+                if str(top_tip.get("odds_type") or "model_fair") != "provider_verified":
                     unit_ret = None
-                    notes += " Estimated reference odds are not bookmaker prices; no profit return was calculated."
+                    notes += " Model/reference prices are not verified bookmaker prices; no profit return was calculated."
                 a_hs = int(hs)
                 a_as = int(as_)
                 settled_dt = _naive_utc_now()
@@ -7217,7 +7217,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                 }),
                 market_probs_json=json.dumps({
                     "odds": odds_val,
-                    "odds_type": str(top_tip.get("odds_type") or "estimated_reference"),
+                    "odds_type": str(top_tip.get("odds_type") or "model_fair"),
                     "bookmaker_odds": c.get("bookmaker_odds"),
                 }),
                 confidence_percent=prob_val,
@@ -7719,6 +7719,8 @@ def resolve_fixture_lifecycle_state(
 
     raw_p_status = (str(provider_status or "")).strip().lower()
     raw_status = (str(status or "")).strip().lower()
+    normalized_p_status = re.sub(r"[\s-]+", "_", raw_p_status)
+    normalized_status = re.sub(r"[\s-]+", "_", raw_status)
 
     # 1. Authoritative cancellation / postponement / suspension
     if raw_p_status in ("pst", "postponed") or raw_status == "postponed":
@@ -7733,7 +7735,11 @@ def resolve_fixture_lifecycle_state(
         return "delayed"
 
     # 2. Authoritative final states
-    if raw_p_status in ("finished", "ft", "aet", "pen", "ended", "full_time") or raw_status in ("finished", "ft", "aet", "pen"):
+    final_statuses = {
+        "finished", "ft", "aet", "pen", "ended", "full_time", "completed",
+        "postgame", "after_extra_time", "after_penalties", "status_full_time",
+    }
+    if normalized_p_status in final_statuses or normalized_status in final_statuses:
         return "finished"
 
     # 3. Parse match_date
@@ -7746,7 +7752,11 @@ def resolve_fixture_lifecycle_state(
 
     # A score plus elapsed time can resolve a stale scheduled record, but it
     # must not override an explicit in-play status.
-    is_live_provider = raw_p_status in ("live", "1h", "2h", "ht", "et", "p", "in_play") or raw_status in ("live", "in_play", "1h", "2h", "ht")
+    live_statuses = {
+        "live", "1h", "2h", "ht", "halftime", "half_time", "et", "p", "in_play", "inplay",
+        "1st_half", "first_half", "2nd_half", "second_half", "extra_time", "penalties", "penalty_shootout",
+    }
+    is_live_provider = normalized_p_status in live_statuses or normalized_status in live_statuses
     if not is_live_provider and home_score is not None and away_score is not None and elapsed_seconds > 5400:
         return "finished"
 
@@ -8419,6 +8429,7 @@ async def format_fixture_cards_helper(
                 "form_error_code": _fb_bundle.get("form_error_code"),
                 "form_error_message": _fb_bundle.get("form_error_message"),
                 "status": norm_rec["status"],
+                "fixture_status": norm_rec["status"],
                 "home_score": norm_rec["home_score"],
                 "away_score": norm_rec["away_score"],
                 "league_id": m.league_id,
@@ -8524,9 +8535,12 @@ async def format_fixture_cards_helper(
         dc_win_p = max(dc_home_p, dc_away_p)
         win_nil_p = round(home_prob * btts_n, 2)
         
-        home_edge = round(home_prob - (1.0 / max(1.01, m_home_odds)), 3)
-        away_edge = round(away_prob - (1.0 / max(1.01, m_away_odds)), 3)
-        draw_edge = round(draw_prob - (1.0 / max(1.01, m_draw_odds)), 3)
+        # Value edge requires a real provider price. When none exists, the
+        # longstanding generalized reference figures remain available to the
+        # card, clearly labeled as estimates, and never qualify value picks.
+        home_edge = round(home_prob - (1.0 / max(1.01, m_home_odds)), 3) if has_provider_odds else 0.0
+        away_edge = round(away_prob - (1.0 / max(1.01, m_away_odds)), 3) if has_provider_odds else 0.0
+        draw_edge = round(draw_prob - (1.0 / max(1.01, m_draw_odds)), 3) if has_provider_odds else 0.0
         edge = max(home_edge, away_edge)
         h_pos = probs.get("home_pos")
         a_pos = probs.get("away_pos")
@@ -8596,7 +8610,7 @@ async def format_fixture_cards_helper(
         trap_prob_val = home_prob if trap_target_home else away_prob
         trap_odds_val = round(m_home_odds if trap_target_home else m_away_odds, 2)
 
-        dc_edge = round(dc_win_p - (1.0 / dc_odds), 3)
+        dc_edge = round(dc_win_p - (1.0 / dc_odds), 3) if has_provider_odds else 0.0
         o15_edge = round(o15_p - (1.0 / o15_market_odds), 3)
         o25_edge = round(o25_p - (1.0 / o25_market_odds), 3)
         u25_edge = round(u25_p - (1.0 / u25_market_odds), 3)
@@ -8605,15 +8619,15 @@ async def format_fixture_cards_helper(
 
         # Precise algorithmic threshold qualification
         q_eps = set()
-        if home_prob >= 0.50 and home_prob > away_prob and home_edge >= 0.02: q_eps.add("home-win")
-        if draw_prob >= 0.28 and draw_edge >= 0.01: q_eps.add("draw")
-        if away_prob >= 0.36 and away_prob > home_prob and away_edge >= 0.02: q_eps.add("away-win")
-        if dc_win_p >= 0.68 and dc_edge >= 0.01: q_eps.add("double-chance")
-        if o15_p >= 0.78 and o15_edge >= 0.02: q_eps.add("over-1-5")
-        if o25_p >= 0.54 and o25_edge >= 0.02: q_eps.add("over-2-5")
-        if o35_p >= 0.32 and (o35_p - 1.0/o35_market_odds) >= 0.01: q_eps.add("over-3-5")
-        if btts_y >= 0.52 and btts_y_edge >= 0.02: q_eps.add("btts-yes")
-        if btts_n >= 0.50 and btts_n_edge >= 0.01: q_eps.add("btts-no")
+        if home_prob >= 0.50 and home_prob > away_prob and (not has_provider_odds or home_edge >= 0.02): q_eps.add("home-win")
+        if draw_prob >= 0.28 and (not has_provider_odds or draw_edge >= 0.01): q_eps.add("draw")
+        if away_prob >= 0.36 and away_prob > home_prob and (not has_provider_odds or away_edge >= 0.02): q_eps.add("away-win")
+        if dc_win_p >= 0.68 and (not has_provider_odds or dc_edge >= 0.01): q_eps.add("double-chance")
+        if o15_p >= 0.78: q_eps.add("over-1-5")
+        if o25_p >= 0.54: q_eps.add("over-2-5")
+        if o35_p >= 0.32: q_eps.add("over-3-5")
+        if btts_y >= 0.52: q_eps.add("btts-yes")
+        if btts_n >= 0.50: q_eps.add("btts-no")
         if home_prob >= 0.50 or draw_prob >= 0.32: q_eps.add("ht-result")
         if win_nil_p >= 0.20 and home_prob >= 0.50: q_eps.add("win-to-nil")
         if max(home_prob, draw_prob, away_prob) >= 0.48: q_eps.add("correct-score")
@@ -8624,20 +8638,20 @@ async def format_fixture_cards_helper(
         if o15_p >= 0.76 and (home_prob >= 0.45 or away_prob >= 0.45): q_eps.add("goal-both-halves")
         if home_prob >= 0.50 or o25_p >= 0.54: q_eps.add("team-total-goals")
         if btts_y >= 0.50 and o25_p >= 0.50: q_eps.add("btts-over-2-5")
-        if (m_away_odds >= 2.50 and away_edge >= 0.02 and away_prob >= 0.30): q_eps.add("away-underdog")
-        if max(home_prob, away_prob) >= 0.52 and max(home_edge, away_edge) >= 0.02: q_eps.add("fade-underdog")
+        if has_provider_odds and (m_away_odds >= 2.50 and away_edge >= 0.02 and away_prob >= 0.30): q_eps.add("away-underdog")
+        if max(home_prob, away_prob) >= 0.52 and (not has_provider_odds or max(home_edge, away_edge) >= 0.02): q_eps.add("fade-underdog")
         if abs(h_pos - a_pos) >= 3 or abs(home_prob - away_prob) >= 0.20: q_eps.add("form-gap")
-        if (m_home_odds < 1.90 and home_prob < 0.50) or (m_away_odds < 2.0 and away_prob < 0.42): q_eps.add("underdog-trap")
+        if has_provider_odds and ((m_home_odds < 1.90 and home_prob < 0.50) or (m_away_odds < 2.0 and away_prob < 0.42)): q_eps.add("underdog-trap")
         if max(home_prob, draw_prob, away_prob) >= 0.48: q_eps.add("ml-predictor")
-        if (edge >= 0.03 and max(home_prob, away_prob) >= 0.52) or dc_win_p >= 0.76: q_eps.add("super-tips")
-        if (home_edge >= 0.04 and home_prob >= 0.55) or (away_edge >= 0.04 and away_prob >= 0.45) or dc_win_p >= 0.78: q_eps.add("sure-bet")
-        if home_prob >= 0.54 and home_edge >= 0.03: q_eps.add("straight-home-win")
+        if (has_provider_odds and edge >= 0.03 and max(home_prob, away_prob) >= 0.52) or dc_win_p >= 0.76: q_eps.add("super-tips")
+        if has_provider_odds and ((home_edge >= 0.04 and home_prob >= 0.55) or (away_edge >= 0.04 and away_prob >= 0.45) or dc_win_p >= 0.78): q_eps.add("sure-bet")
+        if home_prob >= 0.54 and (not has_provider_odds or home_edge >= 0.03): q_eps.add("straight-home-win")
         if (1.0 - float(all_p.get("home_clean_sheet", 0.35))) >= 0.68: q_eps.add("team-to-score")
         if len(q_eps) >= 3: q_eps.add("batch-scan")
         if dc_win_p >= 0.70 or o15_p >= 0.78: q_eps.add("accumulator")
-        if u25_p >= 0.52 and u25_edge >= 0.02: q_eps.add("no-three-goals")
+        if u25_p >= 0.52: q_eps.add("no-three-goals")
         if dc_home_p >= 0.74 and home_prob >= away_prob: q_eps.add("strong-home-dc")
-        if edge >= 0.03 or home_prob >= 0.52: q_eps.add("value-screener")
+        if has_provider_odds and (edge >= 0.03 or home_prob >= 0.52): q_eps.add("value-screener")
         
         tips = [
             {
@@ -8939,13 +8953,30 @@ async def format_fixture_cards_helper(
             qualified_endpoint_tips = [
                 value for key, value in endpoint_tip_map.items() if key in q_eps
             ]
-            top_tip = max(
-                qualified_endpoint_tips,
-                key=lambda item: float(item.get("prob_pct") or 0),
-                default={"label": "No verified 1X2 prediction", "odds": None,
-                         "prob_pct": None, "market": "Prediction Unavailable",
-                         "endpoint_id": "no-qualified-pick", "qualified": False},
-            )
+            if qualified_endpoint_tips:
+                top_tip = max(
+                    qualified_endpoint_tips,
+                    key=lambda item: float(item.get("prob_pct") or 0),
+                )
+            else:
+                lean_key = max(
+                    ("home", "draw", "away"),
+                    key=lambda key: {"home": home_prob, "draw": draw_prob, "away": away_prob}[key],
+                )
+                lean_pct = round({"home": home_prob, "draw": draw_prob, "away": away_prob}[lean_key] * 100)
+                lean_label = (
+                    f"Model lean: {m.home_team} Win" if lean_key == "home"
+                    else (f"Model lean: {m.away_team} Win" if lean_key == "away" else "Model lean: Draw")
+                )
+                top_tip = {
+                    "label": lean_label,
+                    "market": "Model most-likely outcome",
+                    "odds": round(100.0 / lean_pct, 2) if lean_pct > 0 else None,
+                    "prob_pct": lean_pct,
+                    "endpoint_id": "model-lean",
+                    "qualified": False,
+                    "prediction_kind": "model_only",
+                }
 
         # Dynamic, fixture-specific Nigerian pidgin commentary
         if home_prob >= 0.65:
@@ -9031,7 +9062,6 @@ async def format_fixture_cards_helper(
             or readiness_info["readiness"] != "READY"
             or not readiness_info.get("eligible_for_prediction", False)
             or not is_confirmed_pre_match
-            or not q_eps
         )
         card_readiness_reason = None
         if is_card_blocked:
@@ -9041,8 +9071,7 @@ async def format_fixture_cards_helper(
                 else (
                     "MISSING_STANDINGS_OR_MODEL_INPUTS"
                     if is_fallback
-                    else ("NO_QUALIFYING_SCRIPT_PREDICTION" if not q_eps
-                          else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM"))
+                    else (readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM")
                 )
             )
             prediction_status = "BLOCKED"
@@ -9093,39 +9122,48 @@ async def format_fixture_cards_helper(
                 key: {**value, "qualified": False, "prediction_status": "BLOCKED", "odds": None}
                 for key, value in endpoint_tip_map.items() if isinstance(value, dict)
             }
-        if isinstance(top_tip, dict) and top_tip.get("odds") is not None:
-            top_tip = {
-                **top_tip,
-                "odds_type": "estimated_reference",
-                "odds_source": "main_py_general_estimate",
+        def _attach_price_provenance(price_tip):
+            if not isinstance(price_tip, dict) or price_tip.get("odds") is None:
+                return price_tip
+            if not has_provider_odds:
+                if price_tip.get("prediction_kind") == "model_only":
+                    return {
+                        **price_tip,
+                        "odds_type": "model_fair",
+                        "odds_source": "main_py_model_probability",
+                        "odds_is_bookmaker": False,
+                        "odds_label": "Model fair odds calculated from model probability; not a bookmaker quote",
+                    }
+                return {
+                    **price_tip,
+                    "odds_type": "estimated_reference",
+                    "odds_source": "main_py_general_estimate",
+                    "odds_is_bookmaker": False,
+                    "odds_label": "Generalized estimated reference; not a bookmaker quote",
+                }
+            return {
+                **price_tip,
+                "odds_type": "provider_reference",
+                "odds_source": odds_source,
                 "odds_is_bookmaker": False,
-                "odds_label": "Estimated reference price; not a live bookmaker quote",
+                "odds_label": "Provider-supplied reference price; bookmaker verification unavailable",
             }
+
+        top_tip = _attach_price_provenance(top_tip)
         for _tip in tips:
-            if isinstance(_tip, dict) and _tip.get("odds") is not None:
-                _tip.update({
-                    "odds_type": "estimated_reference",
-                    "odds_source": "main_py_general_estimate",
-                    "odds_is_bookmaker": False,
-                    "odds_label": "Estimated reference price; not a live bookmaker quote",
-                })
+            _tip.update(_attach_price_provenance(_tip))
         for _ep_tip in endpoint_tip_map.values():
-            if isinstance(_ep_tip, dict) and _ep_tip.get("odds") is not None:
-                _ep_tip.update({
-                    "odds_type": "estimated_reference",
-                    "odds_source": "main_py_general_estimate",
-                    "odds_is_bookmaker": False,
-                    "odds_label": "Estimated reference price; not a live bookmaker quote",
-                })
+            _ep_tip.update(_attach_price_provenance(_ep_tip))
 
         match_cards.append({
             "id": m.id,
             "external_id": m.external_id,
             "is_synthetic": is_syn,
-            "odds_status": "estimated_reference" if prediction_status == "READY" else "unavailable",
+            "odds_status": "unavailable",
+            "model_price_status": ("provider_reference" if has_provider_odds else ("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference")) if prediction_status == "READY" else "unavailable",
             "odds_provider": None,
-            "odds_type": "estimated_reference" if prediction_status == "READY" else None,
-            "odds_label": "Estimated reference price; not a live bookmaker quote" if prediction_status == "READY" else "Bookmaker price unavailable",
+            "odds_type": "provider_reference" if has_provider_odds else (("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference") if prediction_status == "READY" else None),
+            "odds_label": "No bookmaker quote available" if not has_provider_odds else "Provider-supplied reference; not bookmaker-verified",
             "bookmaker": None,
             "market_id": None,
             "observed_at": None,
@@ -9160,6 +9198,7 @@ async def format_fixture_cards_helper(
             "form_error_message": _fb_bundle.get("form_error_message"),
             "provider": getattr(m, "provider", "live-football-api"),
             "status": m_status,
+            "fixture_status": m_status,
             "home_score": h_score,
             "away_score": a_score,
             "league_id": m.league_id,
@@ -9182,13 +9221,14 @@ async def format_fixture_cards_helper(
                 "draw": None,
                 "away": None,
                 "odds_status": "unavailable",
-                "odds_type": "estimated_reference" if prediction_status == "READY" else None,
-                "odds_label": "Estimated reference price; not a live bookmaker quote" if prediction_status == "READY" else "Bookmaker price unavailable",
+                "odds_type": "provider_reference" if has_provider_odds else "unavailable",
+                "odds_label": "Provider-supplied reference; not bookmaker-verified" if has_provider_odds else "No bookmaker quote available",
                 "markets": {},
             },
             "tips": tips,
             "endpoint_tips": endpoint_tip_map,
             "top_tip": top_tip,
+            "model_only_pick": top_tip.get("prediction_kind") == "model_only",
             "top_prob": top_tip.get("prob_pct") if prediction_status == "READY" else None,
             "model_probability": round(float(top_tip["prob_pct"]) / 100.0, 4) if (prediction_status == "READY" and top_tip.get("prob_pct") is not None) else None,
             "model_fair_odds": round(100.0 / float(top_tip["prob_pct"]), 2) if (prediction_status == "READY" and top_tip.get("prob_pct")) else None,
@@ -9478,7 +9518,10 @@ async def get_calendar_daily_slate(
     ]
 
     no_cache_hdrs = {"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"}
-    cache_key = f"slate:{target_date}:{ep_filter}:p{safe_page}:l{safe_limit}"
+    # Keep preset aliases in the response/cache identity. Otherwise `upcoming`
+    # and `next-5-days` can leak each other's selected_date metadata.
+    response_date = raw_date if is_multi_day_upcoming else target_date
+    cache_key = f"slate:{response_date}:{ep_filter}:p{safe_page}:l{safe_limit}"
     if not refresh:
         cached_data = calendar_slate_cache.get(cache_key)
         if cached_data and cached_data.get("matches"):
@@ -9506,7 +9549,7 @@ async def get_calendar_daily_slate(
                 "provider_status": "error",
                 "provider_error_code": first_err.error_code,
                 "provider_message": first_err.user_message,
-                "selected_date": today_str,
+                "selected_date": response_date,
                 "available_dates": all_dates,
                 "active_endpoint": ep_filter,
                 "endpoints": endpoints_response,
@@ -9558,7 +9601,7 @@ async def get_calendar_daily_slate(
                 "status": "ok",
                 "provider_status": "ok",
                 "provider_message": "No upcoming fixtures were returned by the football data provider across the upcoming window.",
-                "selected_date": "upcoming",
+                "selected_date": response_date,
                 "available_dates": all_dates,
                 "active_endpoint": ep_filter,
                 "endpoints": endpoints_response,
@@ -9610,7 +9653,7 @@ async def get_calendar_daily_slate(
 
         response_payload = {
             "status": "ok",
-            "selected_date": "upcoming",
+            "selected_date": response_date,
             "dates_covered": dates_with_matches,
             "horizon_days": len(all_results),
             "available_dates": all_dates,

@@ -40,7 +40,7 @@ The estimated reference price is produced by `main.py`; it is not a bookmaker qu
 - `tests/test_team_form_integrity_engine.py` and `tests/test_phase3_phase4_hydration_and_mobile.py`: 29 passed.
 - `python -m compileall` for `main.py` and `team_form_integrity_service.py`: passed.
 - `node --check static/app.js`: passed.
-- Full repository test suite: 387 passed, 45 failed, 1 skipped in 527 seconds. Failures remain in database/schema, fixture reconciliation, migration/backup, prediction-ledger, and related endpoint/regression groups. The full suite is not green; the history/hydration-focused modules above passed.
+- Isolated full repository test suite: 417 passed, 37 failed, 1 skipped in 527 seconds. Failures remain in database/schema assumptions, historical fixture reconciliation, missing backup/ledger snapshots, and related endpoint/regression groups. The full suite is not green; no release can be represented as fully verified.
 
 ## Production verification after push
 

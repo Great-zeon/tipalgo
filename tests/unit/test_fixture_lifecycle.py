@@ -120,6 +120,29 @@ def test_lifecycle_postponed_suspended_abandoned():
     assert resolve_fixture_lifecycle_state("live", "ABD", match_start, 1, 1, now_utc=now) == "abandoned"
     assert resolve_fixture_lifecycle_state("scheduled", "CANC", match_start, now_utc=now) == "cancelled"
 
+
+@pytest.mark.parametrize("provider_status", [
+    "FT", "full_time", "full-time", "full time", "STATUS_FULL_TIME",
+    "completed", "postgame", "after extra time", "after penalties",
+])
+def test_lifecycle_provider_final_status_aliases(provider_status):
+    now = datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc)
+    assert resolve_fixture_lifecycle_state(
+        status="live", provider_status=provider_status,
+        match_date=now - timedelta(hours=2), home_score=1, away_score=0, now_utc=now,
+    ) == "finished"
+
+
+@pytest.mark.parametrize("provider_status", [
+    "1st half", "first-half", "2H", "half_time", "extra time", "penalty shootout",
+])
+def test_lifecycle_provider_in_progress_aliases_stay_live(provider_status):
+    now = datetime(2026, 12, 10, 18, 0, tzinfo=timezone.utc)
+    assert resolve_fixture_lifecycle_state(
+        status="scheduled", provider_status=provider_status,
+        match_date=now - timedelta(minutes=30), home_score=1, away_score=0, now_utc=now,
+    ) == "live"
+
 def test_lifecycle_naive_datetime_handling():
     """Handles naive datetimes safely without TypeError."""
     now = datetime(2026, 11, 17, 18, 0, 0, tzinfo=timezone.utc)
