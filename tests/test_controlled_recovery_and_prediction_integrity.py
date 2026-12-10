@@ -38,7 +38,7 @@ def load_frozen_ledger_snapshot():
     """Load the preserved audit export; do not assume a developer DB is the ledger baseline."""
     return json.loads(LEDGER_SNAPSHOT.read_text(encoding="utf-8"))
 PROTECTED_BASELINE_HASH = "faf9fdd19e644d331c171bc1bb676a01994cdb3fd650c13d6ae34cb81702238a"
-INTEGRATED_MAIN_HASH = "8bc54d9ea202277edbda6b656092c87bb78cf50b0532c4d5fbe07964539ab084"
+INTEGRATED_MAIN_HASH = "8c2a9d4f09711814918442b4ab40f8a963f4466266085f13be985de680bd010c"
 
 class TestControlledRecoveryAndIntegrity:
 

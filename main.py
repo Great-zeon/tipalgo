@@ -2588,6 +2588,125 @@ class PredictorService:
         away_info = table.get(away_resolved, {}) if (table and away_resolved) else {}
 
         if not home_info or not away_info:
+            # Some provider competitions have reliable fixtures and form but no
+            # standings feed. In that case the verified five-match records are
+            # sufficient for a bounded form-only model; never invent table
+            # positions or use a price as a proxy for team strength.
+            venue_home_details = (
+                form_bundle.get("home_venue_form_details")
+                or form_bundle.get("home_venue_listed_form_details")
+                or []
+            )
+            venue_away_details = (
+                form_bundle.get("away_venue_form_details")
+                or form_bundle.get("away_venue_listed_form_details")
+                or []
+            )
+
+            def _verified_goal_pairs(records):
+                pairs = []
+                for record in records or []:
+                    if not isinstance(record, dict):
+                        continue
+                    try:
+                        scored = int(record.get("team_goals"))
+                        conceded = int(record.get("opp_goals"))
+                    except (TypeError, ValueError):
+                        continue
+                    if scored >= 0 and conceded >= 0 and str(record.get("status") or "").lower() in {
+                        "ft", "finished", "aet", "pen", "after_extra_time", "after_penalties"
+                    }:
+                        pairs.append((scored, conceded))
+                return pairs[:5]
+
+            home_overall_pairs = _verified_goal_pairs(form_bundle.get("home_form_details"))
+            away_overall_pairs = _verified_goal_pairs(form_bundle.get("away_form_details"))
+            home_venue_pairs = _verified_goal_pairs(venue_home_details)
+            away_venue_pairs = _verified_goal_pairs(venue_away_details)
+            if (
+                readiness_info["eligible_for_prediction"]
+                and all(len(rows) == 5 for rows in (
+                    home_overall_pairs, away_overall_pairs,
+                    home_venue_pairs, away_venue_pairs,
+                ))
+            ):
+                home_form_score = compute_form_score(verified_home_form)
+                away_form_score = compute_form_score(verified_away_form)
+                home_venue_form_score = compute_form_score(verified_home_venue_form)
+                away_venue_form_score = compute_form_score(verified_away_venue_form)
+                blended_home_fs = 0.7 * home_form_score + 0.3 * home_venue_form_score
+                blended_away_fs = 0.7 * away_form_score + 0.3 * away_venue_form_score
+                home_prob = min(0.85, max(0.15, 0.45 + (blended_home_fs - blended_away_fs) * 0.1))
+                draw_prob = estimate_draw_probability(home_form_score, away_form_score, league_id)
+                away_prob = max(0.0, 1.0 - home_prob - draw_prob)
+                total = home_prob + draw_prob + away_prob
+                home_prob, draw_prob, away_prob = (home_prob / total, draw_prob / total, away_prob / total)
+
+                # Blend each team's overall scoring/conceding record with the
+                # corresponding venue record to estimate goals without a table.
+                def _mean_goal(rows, index):
+                    return sum(row[index] for row in rows) / len(rows)
+
+                lam_home = max(0.15, min(3.5, 0.65 * _mean_goal(home_venue_pairs, 0) + 0.35 * _mean_goal(away_overall_pairs, 1)))
+                lam_away = max(0.15, min(3.5, 0.65 * _mean_goal(away_venue_pairs, 0) + 0.35 * _mean_goal(home_overall_pairs, 1)))
+                home_dist = [poisson_pmf(lam_home, i) for i in range(11)]
+                away_dist = [poisson_pmf(lam_away, i) for i in range(11)]
+                total_prob = [0.0] * 11
+                btts_prob = 0.0
+                for i in range(11):
+                    for j in range(11):
+                        if i + j <= 10:
+                            total_prob[i + j] += home_dist[i] * away_dist[j]
+                        if i > 0 and j > 0:
+                            btts_prob += home_dist[i] * away_dist[j]
+                form_points = lambda rows: sum(3 if result == "W" else 1 if result == "D" else 0 for result in rows)
+                home_info = {"position": None, "points": form_points(verified_home_form), "played": 5,
+                             "goal_difference": sum(scored - conceded for scored, conceded in home_overall_pairs),
+                             "goals_for": sum(scored for scored, _ in home_overall_pairs),
+                             "goals_against": sum(conceded for _, conceded in home_overall_pairs)}
+                away_info = {"position": None, "points": form_points(verified_away_form), "played": 5,
+                             "goal_difference": sum(scored - conceded for scored, conceded in away_overall_pairs),
+                             "goals_for": sum(scored for scored, _ in away_overall_pairs),
+                             "goals_against": sum(conceded for _, conceded in away_overall_pairs)}
+                home_pos = away_pos = 10  # neutral sentinel; no table positions are claimed
+                feature_vector = {
+                    "home_position": home_pos, "away_position": away_pos,
+                    "home_gd": home_info["goal_difference"], "away_gd": away_info["goal_difference"],
+                    "home_form_score": home_form_score, "away_form_score": away_form_score,
+                    "home_venue_form_score": home_venue_form_score, "away_venue_form_score": away_venue_form_score,
+                    "h2h_home_wins_last5": verified_h2h_wins, "home_rest_advantage": 0,
+                    "home_strength_rating": 5.0, "home_streak": compute_streak(verified_home_form),
+                    "away_streak": compute_streak(verified_away_form),
+                    "home_goals_for_per_game": _mean_goal(home_overall_pairs, 0),
+                    "away_goals_for_per_game": _mean_goal(away_overall_pairs, 0),
+                    "home_goals_against_per_game": _mean_goal(home_overall_pairs, 1),
+                    "away_goals_against_per_game": _mean_goal(away_overall_pairs, 1),
+                }
+                return {
+                    "home_prob": home_prob, "draw_prob": draw_prob, "away_prob": away_prob,
+                    "home_form_raw": verified_home_form, "away_form_raw": verified_away_form,
+                    "home_venue_form_raw": verified_home_venue_form, "away_venue_form_raw": verified_away_venue_form,
+                    "form_integrity": form_bundle["form_completeness"], "form_readiness": readiness_info,
+                    "prediction_eligible": True, "confidence_capped": True, "h2h_details": h2h_bundle,
+                    "home_pos": home_pos, "away_pos": away_pos, "h2h_wins": verified_h2h_wins,
+                    "source": "verified_form_only", "home_info": home_info, "away_info": away_info,
+                    "feature_vector": feature_vector,
+                    "expected_goals": {"home": lam_home, "away": lam_away, "total": lam_home + lam_away},
+                    "all_probs": {
+                        "home_win": home_prob, "draw": draw_prob, "away_win": away_prob,
+                        "double_chance_1x": home_prob + draw_prob, "double_chance_x2": away_prob + draw_prob,
+                        "over_1_5": 1 - total_prob[0] - total_prob[1],
+                        "over_2_5": 1 - sum(total_prob[:3]), "over_3_5": 1 - sum(total_prob[:4]),
+                        "over_4_5": 1 - sum(total_prob[:5]), "under_0_5": total_prob[0],
+                        "under_1_5": sum(total_prob[:2]), "under_2_5": sum(total_prob[:3]),
+                        "under_3_5": sum(total_prob[:4]), "under_4_5": sum(total_prob[:5]),
+                        "btts_yes": btts_prob, "btts_no": 1 - btts_prob,
+                        "home_clean_sheet": home_dist[0], "away_clean_sheet": away_dist[0],
+                        "home_over_0_5": 1 - home_dist[0], "home_over_1_5": 1 - sum(home_dist[:2]),
+                        "home_over_2_5": 1 - sum(home_dist[:3]), "away_over_0_5": 1 - away_dist[0],
+                        "away_over_1_5": 1 - sum(away_dist[:2]), "away_over_2_5": 1 - sum(away_dist[:3]),
+                    },
+                }
             missing = []
             if not home_info:
                 missing.append(home_team)

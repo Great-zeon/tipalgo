@@ -69,6 +69,52 @@ async def async_db():
     await engine.dispose()
 
 
+@pytest.mark.asyncio
+async def test_predictor_uses_only_complete_verified_form_when_standings_are_missing(monkeypatch):
+    import main
+
+    async def no_standings(_db, _league_id):
+        return {}
+
+    monkeypatch.setattr(main, "fetch_league_table", no_standings)
+    def records(prefix, scored, conceded):
+        return [
+            {"fixture_id": f"{prefix}-{i}", "team_goals": scored, "opp_goals": conceded, "status": "FT"}
+            for i in range(5)
+        ]
+
+    bundle = {
+        "home_form": ["W", "D", "W", "L", "W"],
+        "away_form": ["L", "D", "W", "D", "L"],
+        "home_venue_form": ["W", "D", "W", "L", "W"],
+        "away_venue_form": ["L", "D", "W", "D", "L"],
+        "home_form_details": records("ho", 2, 1),
+        "away_form_details": records("ao", 1, 1),
+        "home_venue_form_details": records("hv", 2, 0),
+        "away_venue_form_details": records("av", 1, 2),
+        "form_completeness": {},
+    }
+
+    result = await main.PredictorService().get_probabilities(
+        object(), "Home FC", "Away FC", "NO_TABLE", allow_live_fetch=False,
+        precomputed_form_bundle=bundle,
+    )
+
+    assert result["source"] == "verified_form_only"
+    assert result["prediction_eligible"] is True
+    assert result["confidence_capped"] is True
+    assert result["home_pos"] == result["away_pos"] == 10  # neutral placeholder, not asserted standings
+    assert result["expected_goals"]["home"] > result["expected_goals"]["away"]
+    assert abs(sum(result["all_probs"][key] for key in ("home_win", "draw", "away_win")) - 1.0) < 1e-9
+
+    bundle["away_venue_form_details"] = records("av", 1, 2)[:4]
+    with pytest.raises(main.InsufficientDataError):
+        await main.PredictorService().get_probabilities(
+            object(), "Home FC", "Away FC", "NO_TABLE", allow_live_fetch=False,
+            precomputed_form_bundle=bundle,
+        )
+
+
 # ==============================================================================
 # A. Overall Form Cases
 # ==============================================================================
