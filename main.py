@@ -9819,6 +9819,11 @@ async def _run_calendar_form_hydration_job(fixtures: List[Dict[str, Any]], fixtu
                 sync_candidate_slice=fixtures,
                 allow_live_fetch=True,
                 limit=5,
+                force_refresh_fixture_ids={
+                    str(fixture.get("external_id") or "").strip()
+                    for fixture in fixtures
+                    if fixture.get("refresh_history")
+                },
             )
         affected_dates = {
             item["match_date"].astimezone(WAT).strftime("%Y-%m-%d")
@@ -9849,14 +9854,14 @@ async def hydrate_calendar_fixture_forms(
 ):
     """
     On-demand batch hydration of strictly verified Live Football API
-    Overall / Home / Away forms for a slice of visible calendar fixtures (max 16).
+    Overall / Home / Away forms for visible calendar fixtures (max 25).
     """
     from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
     raw_list = payload.get("fixtures") if isinstance(payload, dict) else None
     if not isinstance(raw_list, list) or not raw_list:
         return {"status": "ok", "forms": {}}
 
-    batch_items = raw_list[:16]
+    batch_items = raw_list[:25]
     normalized_objs = []
     for item in batch_items:
         if not isinstance(item, dict):
@@ -9872,6 +9877,7 @@ async def hydrate_calendar_fixture_forms(
             "country": str(item.get("country") or "").strip(),
             "provider": str(item.get("provider") or "live-football-api").strip(),
             "match_date": ko,
+            "refresh_history": bool(item.get("refresh_history")),
         })
 
     if not normalized_objs:
@@ -9901,11 +9907,15 @@ async def hydrate_calendar_fixture_forms(
             or max(len(bundle.get("away_venue_form") or []), len(bundle.get("away_venue_listed_form") or [])) < 5
         )
         fixture_id = fixture["external_id"]
-        if needs_history and fixture_id:
+        force_requested = bool(fixture.get("refresh_history"))
+        if (needs_history or force_requested) and fixture_id:
             done_ts = _calendar_form_jobs_done.get(fixture_id, 0.0)
-            if now_ts - done_ts > 300:
+            job_active = fixture_id in _calendar_form_jobs_active
+            force_due = force_requested and (done_ts <= 0 or now_ts - done_ts > 1800)
+            retry_due = needs_history and now_ts - done_ts > 300
+            if job_active or force_due or retry_due:
                 pending_fixtures.append(fixture_id)
-                if fixture_id not in _calendar_form_jobs_active:
+                if not job_active:
                     _calendar_form_jobs_active.add(fixture_id)
                     refresh_candidates.append(fixture)
     if refresh_candidates:
@@ -9940,7 +9950,13 @@ async def hydrate_calendar_fixture_forms(
         }
     # Re-evaluate predictions using the freshly hydrated verified forms
     predictions_out: Dict[str, Any] = {}
-    if normalized_objs and not pending_fixtures:
+    # A single slow/partial fixture must not prevent ready cards elsewhere in
+    # the same page batch from receiving their main.py prediction update.
+    prediction_fixtures = [
+        fixture for fixture in normalized_objs
+        if fixture["external_id"] not in set(pending_fixtures)
+    ]
+    if prediction_fixtures:
         try:
             class _HydratedFixtureProxy:
                 def __init__(self, d: Dict[str, Any], raw_d: Dict[str, Any]):
@@ -9962,7 +9978,7 @@ async def hydrate_calendar_fixture_forms(
                     self.provider_status = raw_d.get("provider_status") or self.status
 
             raw_by_eid = {str(r.get("external_id") or "").strip(): r for r in batch_items if isinstance(r, dict)}
-            proxies = [_HydratedFixtureProxy(d, raw_by_eid.get(d["external_id"], {})) for d in normalized_objs]
+            proxies = [_HydratedFixtureProxy(d, raw_by_eid.get(d["external_id"], {})) for d in prediction_fixtures]
             re_cards, _ = await format_fixture_cards_helper(
                 proxies,
                 db,

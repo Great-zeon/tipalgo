@@ -3776,6 +3776,27 @@
 
   window.__sportymillHydratedFxIds = window.__sportymillHydratedFxIds || new Set();
   window.__sportymillFormHydrationInFlight = window.__sportymillFormHydrationInFlight || new Set();
+  window.__sportymillFormHydrationRetryAfter = window.__sportymillFormHydrationRetryAfter || new Map();
+  function hasFreshVerifiedFormDetails(m) {
+    const detailSets = [
+      m && m.home_form_details,
+      m && (m.home_venue_listed_form_details || m.home_venue_form_details),
+      m && m.away_form_details,
+      m && (m.away_venue_listed_form_details || m.away_venue_form_details)
+    ];
+    const now = Date.now();
+    const maxAgeMs = 30 * 60 * 1000;
+    return detailSets.every(rows => Array.isArray(rows) && rows.length >= 5 && rows.slice(0, 5).every(row => {
+      let syncedAt = row && row.history_synced_at;
+      if (typeof syncedAt === 'number' || (typeof syncedAt === 'string' && /^\d+(\.\d+)?$/.test(syncedAt))) {
+        syncedAt = Number(syncedAt);
+        if (syncedAt < 1e12) syncedAt *= 1000;
+      } else {
+        syncedAt = Date.parse(syncedAt || '');
+      }
+      return Number.isFinite(syncedAt) && syncedAt > 0 && now - syncedAt <= maxAgeMs;
+    }));
+  }
   async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId, pollAttempt = 0) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
     const needsSync = renderedMatches.filter(m => {
@@ -3783,11 +3804,12 @@
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
       if (m.__hydratingForms || window.__sportymillFormHydrationInFlight.has(eid)) return false;
+      if ((window.__sportymillFormHydrationRetryAfter.get(eid) || 0) > Date.now()) return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
       const hvLen = Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : (Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0);
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
       const avLen = Array.isArray(m.away_venue_listed_form) ? m.away_venue_listed_form.length : (Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0);
-      return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5;
+      return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5 || !hasFreshVerifiedFormDetails(m);
     });
     if (!needsSync.length) return;
 
@@ -3815,7 +3837,7 @@
     // The server returns cached history immediately and refreshes misses in
     // the background. Larger reads avoid repeating the same team-history DB
     // query for every few cards while staying within the endpoint's 16 limit.
-    const chunkSize = 16;
+    const chunkSize = 25;
     let extraCooldownMs = 0;
     for (let i = 0; i < needsSync.length; i += chunkSize) {
       if (typeof currentSlateRequestId !== 'undefined' && requestSnapshotId !== currentSlateRequestId) {
@@ -3846,7 +3868,8 @@
               league_id: m.league_id || '',
               country: m.country || '',
               provider: m.provider || 'live-football-api',
-              match_date_utc: m.match_date_utc || m.match_date || null
+              match_date_utc: m.match_date_utc || m.match_date || null,
+              refresh_history: !hasFreshVerifiedFormDetails(m)
             }))
           })
         });
@@ -3861,6 +3884,7 @@
         const predsMap = (res && res.predictions) ? res.predictions : {};
         const pendingIds = new Set((res && Array.isArray(res.pending_fixtures)) ? res.pending_fixtures.map(String) : []);
         const pendingBatch = [];
+        const partialRetryBatch = [];
         batch.forEach(m => {
           m.__hydratingForms = false;
           const eid = String(m.external_id).trim();
@@ -3870,12 +3894,32 @@
           const upd = formsMap[eid];
           if (upd) {
             Object.assign(m, upd);
+            const hasFullVerifiedForm = Boolean(
+              m.form_readiness && m.form_readiness.readiness === 'READY' &&
+              (Array.isArray(m.home_form) && m.home_form.length >= 5) &&
+              (Math.max(Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0, Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : 0) >= 5) &&
+              (Array.isArray(m.away_form) && m.away_form.length >= 5) &&
+              (Math.max(Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0, Array.isArray(m.away_venue_listed_form) ? m.away_venue_listed_form.length : 0) >= 5)
+            );
             if (m.__formsPending || upd.form_error_code === 'RATE_LIMITED') {
               window.__sportymillHydratedFxIds.delete(eid);
+              window.__sportymillFormHydrationRetryAfter.delete(eid);
               if (upd.form_error_code === 'RATE_LIMITED') extraCooldownMs = 2000;
-            } else {
+            } else if (hasFullVerifiedForm) {
               window.__sportymillHydratedFxIds.add(eid);
+              window.__sportymillFormHydrationRetryAfter.delete(eid);
+            } else {
+              // Partial provider history is real partial evidence, not a
+              // completed hydration. Let the server's five-minute refresh
+              // cooldown expire, then retry without leaving the card labelled
+              // as loading forever.
+              window.__sportymillHydratedFxIds.delete(eid);
+              window.__sportymillFormHydrationRetryAfter.set(eid, Date.now() + 300000);
+              partialRetryBatch.push(m);
             }
+          } else if (!m.__formsPending) {
+            window.__sportymillFormHydrationRetryAfter.set(eid, Date.now() + 300000);
+            partialRetryBatch.push(m);
           }
           const predUpd = predsMap[eid];
           if (predUpd) {
@@ -3916,14 +3960,29 @@
               scheduleProgressiveFormHydration(pendingBatch, requestSnapshotId, 0);
             }
           }, 12000);
+        } else if (partialRetryBatch.length) {
+          setTimeout(() => {
+            if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
+              scheduleProgressiveFormHydration(partialRetryBatch, requestSnapshotId, 0);
+            }
+          }, 305000);
         }
       } catch (err) {
         batch.forEach(m => {
           m.__hydratingForms = false;
-          window.__sportymillFormHydrationInFlight.delete(String(m.external_id || '').trim());
+          const eid = String(m.external_id || '').trim();
+          window.__sportymillFormHydrationInFlight.delete(eid);
+          window.__sportymillFormHydrationRetryAfter.set(eid, Date.now() + 30000);
           refreshCardFormColumns(m);
         });
         console.warn('Background card form hydration notice:', err.message);
+        if (pollAttempt < 3) {
+          setTimeout(() => {
+            if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
+              scheduleProgressiveFormHydration(batch, requestSnapshotId, pollAttempt + 1);
+            }
+          }, Math.min(60000, 10000 * (pollAttempt + 1)));
+        }
       }
     }
   }
@@ -3952,7 +4011,10 @@
   }
 
   function getNoPredictionUiMeta(m, topTip) {
-    if (m && ['stale', 'unknown', 'delayed'].includes(String(m.status || '').toLowerCase())) {
+    const status = String((m && m.status) || '').toLowerCase();
+    const reason = String((m && (m.readiness_reason || (m.form_readiness && m.form_readiness.readiness_reason))) || (topTip && topTip.readiness_reason) || '').toUpperCase();
+    const predictionBlocked = Boolean(m && m.prediction_status === 'BLOCKED') || Boolean(topTip && topTip.endpoint_id === 'gated');
+    if (m && !m.prediction_locked && ['stale', 'unknown', 'delayed'].includes(status)) {
       return {
         isFormGated: false,
         mainLabel: 'Fixture Status Unconfirmed',
@@ -3962,14 +4024,64 @@
         title: 'The provider has not confirmed whether this fixture started or finished. Predictions are disabled until its status is verified.'
       };
     }
-    if (m && m.odds_status === 'unavailable') {
+    if (m && !m.prediction_locked && ['live', 'in_play', 'in-play', '1h', '2h', 'ht', 'halftime', 'finished', 'ft', 'aet', 'pen'].includes(status)) {
       return {
         isFormGated: false,
-        mainLabel: 'Bookmaker Odds Unavailable',
-        subLabel: 'Live prices not supplied by provider',
-        settledBadge: 'NO PRICED PREDICTION',
+        mainLabel: status === 'finished' || ['ft', 'aet', 'pen'].includes(status) ? 'Match Already Started' : 'Match In Play',
+        subLabel: 'Pre-match prediction locked',
+        settledBadge: 'PREDICTION LOCKED',
+        settledOddsBadge: 'In Play',
+        title: 'The main.py prediction gate does not issue new pre-match picks after kickoff.'
+      };
+    }
+    if (predictionBlocked && ['MISSING_STANDINGS_OR_MODEL_INPUTS', 'MISSING_STANDINGS', 'MISSING_GOALS_STATS', 'MISSING_VERIFIED_CORNERS_EVENTS', 'MISSING_VERIFIED_CARD_EVENTS'].includes(reason)) {
+      return {
+        isFormGated: false,
+        mainLabel: 'Script Inputs Incomplete',
+        subLabel: 'Prediction blocked by main.py',
+        settledBadge: 'NO PREDICTION (MISSING INPUTS)',
+        settledOddsBadge: 'Blocked',
+        title: `The fixture is real, but the prediction script requires data that is not available for this match (${reason}).`
+      };
+    }
+    if (predictionBlocked && ['PARTIAL_VERIFIED_FORM', 'MISSING_VERIFIED_FORM', 'STALE_FORM_UNCONFIRMED', 'FORM_PROVIDER_ERROR'].includes(reason)) {
+      return {
+        isFormGated: true,
+        mainLabel: 'Verified Form Incomplete',
+        subLabel: 'Prediction blocked by main.py',
+        settledBadge: 'NO PREDICTION (FORM INCOMPLETE)',
+        settledOddsBadge: 'Blocked',
+        title: `The prediction script requires verified recent form that is incomplete or unavailable (${reason}).`
+      };
+    }
+    if (predictionBlocked && reason === 'NO_QUALIFYING_SCRIPT_PREDICTION') {
+      return {
+        isFormGated: false,
+        mainLabel: 'No Qualifying Script Pick',
+        subLabel: 'main.py eligibility rules',
+        settledBadge: 'NO QUALIFYING PICK',
+        settledOddsBadge: 'Ineligible',
+        title: 'The fixture is listed, but no prediction endpoint in main.py qualified for this competition and its available inputs.'
+      };
+    }
+    if (predictionBlocked) {
+      return {
+        isFormGated: false,
+        mainLabel: 'Prediction Blocked by Script',
+        subLabel: reason ? reason.replace(/_/g, ' ').toLowerCase() : 'Required inputs are not ready',
+        settledBadge: 'NO PREDICTION (SCRIPT GATE)',
+        settledOddsBadge: 'Blocked',
+        title: reason ? `main.py blocked this prediction: ${reason}.` : 'main.py blocked this prediction because a required eligibility or data check is incomplete.'
+      };
+    }
+    if (m && m.odds_status === 'unavailable' && m.prediction_status !== 'BLOCKED') {
+      return {
+        isFormGated: false,
+        mainLabel: 'Reference Price Unavailable',
+        subLabel: 'No general model price returned',
+        settledBadge: 'PRICE UNAVAILABLE',
         settledOddsBadge: 'Unavailable',
-        title: 'This fixture was returned by the connected feed, which does not supply bookmaker prices for this match.'
+        title: 'main.py did not return a general reference price for this selection. This is separate from bookmaker odds.'
       };
     }
     const isFormGated = Boolean(
@@ -3979,8 +4091,8 @@
     if (isFormGated) {
       return {
         isFormGated: true,
-        mainLabel: 'Form Required',
-        subLabel: 'Prediction Gated',
+        mainLabel: 'Verified Form Incomplete',
+        subLabel: 'Prediction blocked by main.py',
         settledBadge: 'NO PREDICTION (FORM UNAVAILABLE)',
         settledOddsBadge: 'Gated',
         title: 'Prediction gated: minimum verified historical form is unavailable or rate-limited.'

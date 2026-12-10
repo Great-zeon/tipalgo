@@ -929,6 +929,86 @@ async def test_batch_hydration_fetches_venue_history_when_overall_sample_is_cach
 
 
 @pytest.mark.asyncio
+async def test_hydration_prefers_exact_team_id_over_name_alias_records(async_db):
+    """A shared club name must not let ID-less history alter a known team's form."""
+    for i in range(5):
+        async_db.add(HistoricalMatch(
+            external_id=f"atlas_exact_{i}", league_id="TEST_IDENTITY", home_team="Atlas FC",
+            away_team=f"Exact Opponent {i}", home_team_id="100", away_team_id=str(300 + i),
+            home_score=2, away_score=0, match_date=datetime(2026, 11, 1 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            provider_status="FT", raw_payload=json.dumps({"is_neutral": False}),
+        ))
+        # These verified records share the display name but have no team IDs.
+        # They may be a legacy alias or another same-name club, so they cannot
+        # be mixed into the exact ID-backed sample.
+        async_db.add(HistoricalMatch(
+            external_id=f"atlas_alias_{i}", league_id="TEST_IDENTITY", home_team="Atlas FC",
+            away_team=f"Alias Opponent {i}", home_team_id=None, away_team_id=None,
+            home_score=0, away_score=2, match_date=datetime(2026, 11, 11 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            provider_status="FT", raw_payload=json.dumps({"is_neutral": False}),
+        ))
+        async_db.add(HistoricalMatch(
+            external_id=f"visitor_exact_{i}", league_id="TEST_IDENTITY", home_team=f"Visitor Opponent {i}",
+            away_team="Visitor FC", home_team_id=str(400 + i), away_team_id="200",
+            home_score=0, away_score=1, match_date=datetime(2026, 11, 21 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            provider_status="FT", raw_payload=json.dumps({"is_neutral": False}),
+        ))
+    await async_db.commit()
+
+    engine = TeamFormIntegrityEngine(client=LiveFootballHistoryClient(api_key=""))
+    result = await engine.hydrate_fixtures_batch(async_db, [{
+        "external_id": "identity_target", "home_team": "Atlas FC", "away_team": "Visitor FC",
+        "home_team_id": "100", "away_team_id": "200", "league_id": "TEST_IDENTITY",
+        "provider": "live-football-api", "match_date": "2026-12-10T15:00:00Z",
+    }], allow_live_fetch=False, limit=5)
+
+    assert result["identity_target"]["home_form"] == ["W"] * 5
+    assert result["identity_target"]["away_form"] == ["W"] * 5
+
+
+@pytest.mark.asyncio
+async def test_explicit_history_refresh_revalidates_complete_cached_forms(async_db):
+    now = datetime.now(timezone.utc).replace(tzinfo=None)
+    for i in range(5):
+        async_db.add(HistoricalMatch(
+            external_id=f"refresh_home_{i}", league_id="TEST_REFRESH", home_team="Fresh Home",
+            away_team=f"Home Opponent {i}", home_team_id="61001", away_team_id=str(62000 + i),
+            home_score=2, away_score=0, match_date=datetime(2026, 11, 1 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            provider_status="FT", synced_at=now, raw_payload=json.dumps({"is_neutral": False}),
+        ))
+        async_db.add(HistoricalMatch(
+            external_id=f"refresh_away_{i}", league_id="TEST_REFRESH", home_team=f"Away Opponent {i}",
+            away_team="Fresh Away", home_team_id=str(63000 + i), away_team_id="61002",
+            home_score=0, away_score=1, match_date=datetime(2026, 11, 11 + i, 15),
+            status="finished", provider="live-football-api", source_classification="provider_verified",
+            provider_status="FT", synced_at=now, raw_payload=json.dumps({"is_neutral": False}),
+        ))
+    await async_db.commit()
+
+    engine = TeamFormIntegrityEngine(client=LiveFootballHistoryClient(api_key="a" * 48))
+    synced_ids = []
+
+    async def _fake_sync(_db, *, team_id=None, **kwargs):
+        synced_ids.append(str(team_id))
+        return [], None
+
+    engine.sync_team_history_if_needed = _fake_sync
+    result = await engine.hydrate_fixtures_batch(async_db, [{
+        "external_id": "fresh_target", "home_team": "Fresh Home", "away_team": "Fresh Away",
+        "home_team_id": "61001", "away_team_id": "61002", "league_id": "TEST_REFRESH",
+        "provider": "live-football-api", "match_date": "2026-12-10T15:00:00Z",
+    }], allow_live_fetch=True, limit=5, force_refresh_fixture_ids={"fresh_target"})
+
+    assert result["fresh_target"]["home_form"] == ["W"] * 5
+    assert result["fresh_target"]["away_form"] == ["W"] * 5
+    assert set(synced_ids) == {"61001", "61002"}
+
+
+@pytest.mark.asyncio
 async def test_history_resolves_fixture_ids_from_other_provider_before_fetch(async_db):
     calls = []
 

@@ -1858,6 +1858,9 @@ class TeamFormIntegrityEngine:
 
             if res["success"]:
                 matches = res["matches"]
+                synced_ts = time.time()
+                for match in matches:
+                    match["_local_synced_at_ts"] = synced_ts
                 self._team_memory_records[tid] = matches
                 self._team_history_diagnostics[tid] = {
                     "provider": AUTHORITATIVE_PROVIDER,
@@ -2249,6 +2252,7 @@ class TeamFormIntegrityEngine:
         sync_candidate_slice: Optional[Sequence[Any]] = None,
         allow_live_fetch: bool = True,
         limit: int = 5,
+        force_refresh_fixture_ids: Optional[Set[str]] = None,
     ) -> Dict[str, Dict[str, Any]]:
         """
         Batch-compute independent pre-kickoff forms for a list of fixtures.
@@ -2307,8 +2311,14 @@ class TeamFormIntegrityEngine:
             tid_clean = str(t_id or "").strip()
             seen_obj: Set[int] = set()
             out_recs: List[Dict[str, Any]] = []
+            # A provider team ID is the strongest identity available. Name and
+            # short-name indexes are intentionally fallback-only: unioning them
+            # with ID records can mix another club that shares the same name
+            # (or a translated/abbreviated alias) into the form sequence.
+            exact_id_records = by_id.get(tid_clean, []) if tid_clean else []
+            if exact_id_records:
+                return list(exact_id_records)
             for bucket in (
-                by_id.get(tid_clean, []) if tid_clean else (),
                 by_full.get(fc, []) if fc else (),
                 by_short.get(sc, []) if (sc and len(sc) >= 5) else (),
             ):
@@ -2378,6 +2388,7 @@ class TeamFormIntegrityEngine:
             h_need, h_stale = self._needs_team_sync(
                 h_gen, h_hm_listed, cutoff=cutoff, team_id=info["hid"], team_name=info["ht"], limit=limit,
                 require_venue_coverage=True, required_venues={"home"},
+                force_refresh=info["key"] in (force_refresh_fixture_ids or set()),
             )
             if h_need and (info["hid"] or info["ht"]):
                 mk = info["hid"] or canon_team_keys(info["ht"])[0]
@@ -2391,11 +2402,14 @@ class TeamFormIntegrityEngine:
                         "country": info["country"],
                         "target_kickoff_utc": cutoff,
                         "required_venues": set(),
+                        "force_refresh": info["key"] in (force_refresh_fixture_ids or set()),
                     }
                 missing_teams[mk]["required_venues"].add("home")
+                missing_teams[mk]["force_refresh"] = missing_teams[mk]["force_refresh"] or info["key"] in (force_refresh_fixture_ids or set())
             a_need, a_stale = self._needs_team_sync(
                 a_gen, a_aw_listed, cutoff=cutoff, team_id=info["aid"], team_name=info["at"], limit=limit,
                 require_venue_coverage=True, required_venues={"away"},
+                force_refresh=info["key"] in (force_refresh_fixture_ids or set()),
             )
             if a_need and (info["aid"] or info["at"]):
                 mk = info["aid"] or canon_team_keys(info["at"])[0]
@@ -2409,8 +2423,10 @@ class TeamFormIntegrityEngine:
                         "country": info["country"],
                         "target_kickoff_utc": cutoff,
                         "required_venues": set(),
+                        "force_refresh": info["key"] in (force_refresh_fixture_ids or set()),
                     }
                 missing_teams[mk]["required_venues"].add("away")
+                missing_teams[mk]["force_refresh"] = missing_teams[mk]["force_refresh"] or info["key"] in (force_refresh_fixture_ids or set())
 
         team_err_by_key: Dict[str, Optional[Dict[str, Optional[str]]]] = {}
         if allow_live_fetch and missing_teams and not self.client.is_configured():
@@ -2436,7 +2452,7 @@ class TeamFormIntegrityEngine:
                         team_id_provider=spec.get("team_id_provider"),
                         country=spec.get("country"),
                         target_kickoff_utc=spec.get("target_kickoff_utc"),
-                        force_refresh=False,
+                        force_refresh=bool(spec.get("force_refresh")),
                         persist_to_db=False,
                         require_venue_coverage=True,
                         required_venues=set(spec.get("required_venues") or {"home", "away"}),
