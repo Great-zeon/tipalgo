@@ -192,8 +192,11 @@ def test_banker_slate(client):
 
 def test_match_analytics(client):
     res = client.get("/api/match-analytics?home_team=Arsenal&away_team=Chelsea&league_id=PL")
-    assert res.status_code == 503
-    assert "verified bookmaker prices" in res.json()["detail"].lower()
+    assert res.status_code == 200
+    body = res.json()
+    assert body.get("status") in {"success", "insufficient_data"}
+    assert "match_info" in body
+    assert body.get("match_info", {}).get("home_odds") is None
 
 # =====================================================================
 # 4. Betting Slips Management Routes

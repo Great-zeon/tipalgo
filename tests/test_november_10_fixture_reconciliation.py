@@ -266,8 +266,8 @@ class TestIneligiblePredictionSettlement:
         assert mald is not None
         assert mald["prediction_eligible"] is False
         assert mald["top_tip"]["market"] == "Match Information Only"
-        assert mald["top_tip"]["prob_pct"] == 0
-        assert mald["top_tip"]["odds"] == 0.0
+        assert mald["top_tip"]["prob_pct"] is None
+        assert mald["top_tip"]["odds"] is None
         assert mald["status"] == "finished"
         assert mald["home_score"] == 1
         assert mald["away_score"] == 2

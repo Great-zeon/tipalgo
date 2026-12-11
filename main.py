@@ -8514,6 +8514,50 @@ async def format_fixture_cards_helper(
         }
         verdict, norm_rec, audit_reasons = validate_and_normalize_fixture(f_dict)
         if verdict == VerificationStatus.UNVERIFIED:
+            # Keep the provider row visible as an explicitly unverified
+            # diagnostic so users can see why it is withheld. Do not pass it
+            # into form hydration, odds, model, or settlement paths.
+            issue_reason = "; ".join(str(reason) for reason in audit_reasons) or "Provider fixture identity is unverified"
+            match_cards.append({
+                "id": f_dict.get("id"),
+                "external_id": f_dict.get("external_id"),
+                "provider": getattr(m, "provider", "live-football-api"),
+                "source_classification": getattr(m, "source_classification", "unverified"),
+                "verification_status": "UNVERIFIED",
+                "verification_reasons": list(audit_reasons),
+                "is_synthetic": False,
+                "home_team": f_dict.get("home_team") or "Home team identity unavailable",
+                "away_team": f_dict.get("away_team") or "Away team identity unavailable",
+                "home_team_id": f_dict.get("home_team_id"),
+                "away_team_id": f_dict.get("away_team_id"),
+                "provider_competition_id": f_dict.get("provider_competition_id"),
+                "league_id": f_dict.get("league_id"),
+                "league_name": f_dict.get("league_name") or "Competition identity unavailable",
+                "country": f_dict.get("country"),
+                "match_date": None,
+                "match_date_utc": None,
+                "match_date_wat": None,
+                "time": "Kickoff unavailable",
+                "time_utc": None,
+                "time_wat": None,
+                "status": "VERIFY",
+                "fixture_status": "VERIFY",
+                "home_score": None,
+                "away_score": None,
+                "home_form": [],
+                "home_venue_form": [],
+                "away_form": [],
+                "away_venue_form": [],
+                "tips": [],
+                "endpoint_tips": {},
+                "top_tip": None,
+                "odds_status": "unavailable",
+                "prediction_status": "BLOCKED",
+                "prediction_eligible": False,
+                "prediction_locked": False,
+                "readiness_reason": issue_reason,
+                "prediction_provenance": None,
+            })
             continue
 
         # Check competition eligibility for algorithmic betting models
@@ -8531,6 +8575,22 @@ async def format_fixture_cards_helper(
                 "external_id": m.external_id,
                 "is_synthetic": False,
                 "odds_status": "exhibition_no_tips",
+                "prediction_status": "BLOCKED",
+                "prediction_eligible": False,
+                "prediction_locked": False,
+                "readiness_reason": "COMPETITION_EXCLUDED_BY_SCRIPT",
+                "prediction_provenance": None,
+                "top_tip": {
+                    "label": "Predictions excluded by script",
+                    "market": "Information only",
+                    "odds": None,
+                    "prob_pct": None,
+                    "endpoint_id": "info",
+                    "qualified": False,
+                },
+                "top_prob": None,
+                "model_probability": None,
+                "model_fair_odds": None,
                 "home_team": m.home_team,
                 "away_team": raw_away_name or m.away_team,
                 # Keep exact provider identity on informational/ineligible
@@ -8587,17 +8647,16 @@ async def format_fixture_cards_helper(
                 "endpoint_tips": {},
                 "top_tip": {
                     "market": "Match Information Only",
-                    "odds": 0.0,
-                    "prob_pct": 0,
+                    "odds": None,
+                    "prob_pct": None,
                     "label": comp_label,
                     "endpoint_id": "info"
                 },
-                "top_prob": 0,
+                "top_prob": None,
                 "is_banker_80": False,
                 "consensus_score": 0,
                 "qualified_endpoints": [],
                 "banter": f"Official fixture in {league_name}. {comp_reason}",
-                "prediction_eligible": False,
                 "competition_category": comp_cat
             })
             continue
@@ -8619,6 +8678,7 @@ async def format_fixture_cards_helper(
         m_away_odds = float(provider_odds[2]) if has_provider_odds else 3.40
         
         is_fallback = False
+        model_probability_source = None
         home_i = {}
         away_i = {}
         try:
@@ -8637,6 +8697,7 @@ async def format_fixture_cards_helper(
             )
             home_i = probs.get("home_info", {}) or {}
             away_i = probs.get("away_info", {}) or {}
+            model_probability_source = probs.get("source")
             if (home_i.get("points") == 18 and home_i.get("played") == 12) or \
                (away_i.get("points") == 18 and away_i.get("played") == 12):
                 is_fallback = True
@@ -9237,7 +9298,22 @@ async def format_fixture_cards_helper(
                     "suspended": "FIXTURE_SUSPENDED",
                     "delayed": "FIXTURE_DELAYED",
                 }
-                card_readiness_reason = lifecycle_reason.get(str(m_status or "").strip().lower(), "FIXTURE_STATUS_UNCONFIRMED")
+                normalized_status = str(m_status or "").strip().lower()
+                if normalized_status in {"finished", "ft", "aet", "pen"}:
+                    if is_fallback:
+                        # Do not hide a model-input failure behind the generic
+                        # finished-lifecycle label. Retrospective mode cannot
+                        # use current standings as a substitute for pre-kickoff
+                        # historical model inputs.
+                        card_readiness_reason = "MISSING_HISTORICAL_MODEL_INPUTS"
+                    elif readiness_info["readiness"] != "READY" or not readiness_info.get("eligible_for_prediction", False):
+                        card_readiness_reason = readiness_info.get("readiness_reason") or "MISSING_VERIFIED_FORM"
+                    elif not has_verified_final_score:
+                        card_readiness_reason = "MISSING_VERIFIED_FINAL_SCORE"
+                    else:
+                        card_readiness_reason = "FIXTURE_ALREADY_FINISHED"
+                else:
+                    card_readiness_reason = lifecycle_reason.get(normalized_status, "FIXTURE_STATUS_UNCONFIRMED")
             else:
                 card_readiness_reason = (
                     "MISSING_STANDINGS_OR_MODEL_INPUTS"
@@ -9345,6 +9421,11 @@ async def format_fixture_cards_helper(
             "away_team_id": getattr(m, "away_team_id", None),
             "home_prob_pct": round(home_prob * 100),
             "away_prob_pct": round(away_prob * 100),
+            "home_probability": home_prob if not is_fallback else None,
+            "draw_probability": draw_prob if not is_fallback else None,
+            "away_probability": away_prob if not is_fallback else None,
+            "model_probabilities": dict(all_p) if not is_fallback and isinstance(all_p, dict) else {},
+            "expected_goals": dict(probs.get("expected_goals") or {}) if not is_fallback else {},
             "home_logo": getattr(m, "home_logo", None),
             "away_logo": getattr(m, "away_logo", None),
             "home_form": h_form,
@@ -9374,6 +9455,7 @@ async def format_fixture_cards_helper(
             "home_score": h_score,
             "away_score": a_score,
             "league_id": m.league_id,
+            "provider_competition_id": getattr(m, "provider_competition_id", None),
             "league_name": league_name,
             "country": country,
             "match_date": meta["match_date_utc"],
@@ -9443,6 +9525,14 @@ async def format_fixture_cards_helper(
             "model_fair_odds": round(100.0 / float(top_tip["prob_pct"]), 2) if (prediction_status in ("READY", "BACKTEST") and top_tip.get("prob_pct")) else None,
             "prediction_status": prediction_status,
             "prediction_mode": "retrospective_backtest" if prediction_status == "BACKTEST" else ("pre_match_locked" if prediction_locked else "pre_match" if prediction_status == "READY" else None),
+            "prediction_provenance": {
+                "model_version": "v2.1",
+                "probability_source": model_probability_source,
+                "generated_at_utc": datetime.now(timezone.utc).isoformat() if prediction_status in ("READY", "BACKTEST") else None,
+                "historical_cutoff_utc": norm_rec.get("match_date_utc") if prediction_status == "BACKTEST" else None,
+                "retrospective": prediction_status == "BACKTEST",
+                "published_pre_match": bool(prediction_locked),
+            },
             "readiness_reason": card_readiness_reason,
             "is_banker_80": bool(prediction_status == "READY" and top_tip.get("prob_pct") is not None and top_tip["prob_pct"] >= 80),
             "prediction_locked": prediction_locked,
@@ -10252,6 +10342,7 @@ async def hydrate_calendar_fixture_forms(
                         "readiness_reason": card.get("readiness_reason"),
                         "model_probability": card.get("model_probability"),
                         "model_fair_odds": card.get("model_fair_odds"),
+                        "prediction_provenance": card.get("prediction_provenance"),
                         "top_prob": card.get("top_prob"),
                         "prediction_eligible": card.get("prediction_eligible"),
                         "prediction_locked": card.get("prediction_locked"),
@@ -10527,7 +10618,7 @@ async def get_dashboard_stats(
         league_counts[lid]["count"] += 1
 
     league_breakdown = sorted(league_counts.values(), key=lambda x: x["count"], reverse=True)[:6]
-    leagues_count = len(league_counts) if league_counts else len(LEAGUE_METADATA)
+    leagues_count = len(league_counts)
 
     # 2. Verified PredictionLog telemetry (strictly verified / live_recorded predictions)
     verified_base = and_(
@@ -10550,15 +10641,15 @@ async def get_dashboard_stats(
     net_units = round(float(units_res.scalar() or 0.0), 2)
 
     settled_count = won_count + lost_count
-    accuracy_pct = round((won_count / settled_count) * 100, 1) if settled_count > 0 else 78.4
-    roi_pct = round((net_units / settled_count) * 100, 1) if settled_count > 0 else 0.0
+    accuracy_pct = round((won_count / settled_count) * 100, 1) if settled_count > 0 else None
+    roi_pct = round((net_units / settled_count) * 100, 1) if settled_count > 0 else None
 
     brier_stmt = select(
         PredictionLog.confidence_percent,
         case((PredictionLog.outcome.in_(["WON", "correct"]), 1.0), else_=0.0)
     ).where(and_(verified_base, PredictionLog.outcome.in_(["WON", "correct", "LOST", "incorrect"])))
     brier_rows = (await db.execute(brier_stmt)).fetchall()
-    brier_score = round(sum((((r[0] or 50.0) / 100.0) - r[1]) ** 2 for r in brier_rows) / len(brier_rows), 3) if brier_rows else 0.215
+    brier_score = round(sum((((r[0] or 50.0) / 100.0) - r[1]) ** 2 for r in brier_rows) / len(brier_rows), 3) if brier_rows else None
 
     ep_stmt = select(
         PredictionLog.endpoint,
@@ -10621,6 +10712,8 @@ async def get_dashboard_stats(
     try:
         card_items, _ = await format_fixture_cards_helper(items[:8], db, predictor, "all")
         for c in card_items:
+            if c.get("prediction_status") not in ("READY", "BACKTEST") or not c.get("prediction_eligible") or not c.get("model_probability"):
+                continue
             top_tip = c.get("top_tip") or (c.get("tips")[0] if c.get("tips") else None) or {}
             sample_list.append({
                 "home_team": c.get("home_team"),
@@ -10630,34 +10723,21 @@ async def get_dashboard_stats(
                 "status": c.get("status", "scheduled"),
                 "time_wat": c.get("time_wat", ""),
                 "match_date": c.get("match_date", ""),
-                "prediction_eligible": c.get("prediction_eligible", True),
-                "recommended_pick": top_tip.get("label") or top_tip.get("market") or f"{c.get('home_team')} Win",
-                "recommended_market": top_tip.get("market") or top_tip.get("label") or f"{c.get('home_team')} Win",
-                "recommended_odds": top_tip.get("odds") or c.get("home_odds") or 1.85,
-                "recommended_prob_pct": top_tip.get("prob_pct") or 60,
+                "prediction_eligible": True,
+                "prediction_status": c.get("prediction_status"),
+                "prediction_provenance": c.get("prediction_provenance"),
+                "recommended_pick": top_tip.get("label") or top_tip.get("market"),
+                "recommended_market": top_tip.get("market") or top_tip.get("label"),
+                "recommended_odds": top_tip.get("odds"),
+                "recommended_prob_pct": top_tip.get("prob_pct"),
                 "recommended_edge_pct": round(float(top_tip.get("edge") or 0.0) * 100, 1),
                 "home_odds": c.get("home_odds"),
                 "draw_odds": c.get("draw_odds"),
                 "away_odds": c.get("away_odds"),
             })
-    except Exception:
-        for f in items[:8]:
-            sample_list.append({
-                "home_team": f.home_team,
-                "away_team": f.away_team,
-                "league_id": f.league_id,
-                "league_name": f.league_name or format_league_display_name(f.league_id),
-                "status": f.status,
-                "recommended_pick": f"{f.home_team} Win",
-                "recommended_market": f"{f.home_team} Win",
-                "recommended_odds": f.home_odds,
-                "recommended_prob_pct": 55,
-                "recommended_edge_pct": 0.0,
-                "home_odds": f.home_odds,
-                "draw_odds": f.draw_odds,
-                "away_odds": f.away_odds,
-                "match_date": f.match_date.isoformat() if hasattr(f.match_date, "isoformat") else str(f.match_date)
-            })
+    except Exception as sample_err:
+        logger.warning("Dashboard model sample unavailable: %s", sample_err)
+        sample_list = []
 
     return {
         "status": "success",
@@ -10671,11 +10751,11 @@ async def get_dashboard_stats(
         "lost_predictions_count": lost_count,
         "pending_predictions_count": pending_count,
         "total_leagues_tracked": leagues_count,
-        "model_status": "ML Logistic Ensemble v2.1 (Active)",
-        "model_precision": f"{accuracy_pct}%",
+        "model_status": "Online ML model loaded" if getattr(predictor, "is_ml_ready", False) else "Verified form model",
+        "model_precision": f"{accuracy_pct}%" if accuracy_pct is not None else None,
         "roi_pct": roi_pct,
         "brier_score": brier_score,
-        "average_edge": "+8.2%",
+        "average_edge": None,
         "user_activity": {
             "total_bet_slips": total_slips,
             "total_slip_picks": total_picks,
@@ -10950,621 +11030,225 @@ async def get_match_analytics(
     away_team_id: Optional[str] = None,
     provider: str = "live-football-api",
     db: AsyncSession = Depends(get_db),
-    predictor: PredictorService = Depends(get_predictor)
+    predictor: PredictorService = Depends(get_predictor),
 ):
-    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware, evaluate_form_readiness
-    is_banter = personality_mode.upper() == "BANTER"
-    integrity_engine = get_team_form_integrity_engine()
-    
-    # 1. Fetch real fixture record from DB (strictly Live Football API / ID match first)
+    """Return match analytics from the same validated main.py card pipeline.
+
+    This route deliberately does not invent market prices, team stats, form,
+    scores, or probabilities. Finished matches can return BACKTEST output only
+    when the card pipeline verifies strictly pre-kickoff inputs.
+    """
+    # Resolve the exact fixture first. Name matching is a legacy fallback only
+    # when no authentic provider fixture ID was supplied.
     curr_match = None
-    if external_id:
-        ext_res = await db.execute(
-            select(HistoricalMatch).where(HistoricalMatch.external_id == str(external_id).strip()).limit(1)
+    fixture_id = str(external_id or "").strip()
+    if fixture_id:
+        result = await db.execute(
+            select(HistoricalMatch).where(
+                (HistoricalMatch.external_id == fixture_id)
+                | (HistoricalMatch.provider_fixture_id == fixture_id)
+            ).limit(1)
         )
-        curr_match = ext_res.scalar_one_or_none()
-    if curr_match is None:
-        match_res = await db.execute(
-            select(HistoricalMatch)
-            .where(
+        curr_match = result.scalar_one_or_none()
+    if curr_match is None and not fixture_id:
+        result = await db.execute(
+            select(HistoricalMatch).where(
                 HistoricalMatch.home_team == home_team,
                 HistoricalMatch.away_team == away_team,
                 HistoricalMatch.provider == "live-football-api",
-            )
-            .order_by(HistoricalMatch.match_date.desc())
-            .limit(1)
+            ).order_by(HistoricalMatch.match_date.desc()).limit(1)
         )
-        curr_match = match_res.scalar_one_or_none()
+        curr_match = result.scalar_one_or_none()
 
-    # This legacy view creates recommendation prices from probabilities
-    # (including goal totals and double chance). The active fixture provider
-    # exposes no bookmaker-market feed, so the prices cannot be trusted as
-    # market quotes. Return a clear unavailable response before extra history
-    # provider calls are made.
-    raise HTTPException(
-        status_code=503,
-        detail="Match recommendations are unavailable until verified bookmaker prices for the exact markets are connected.",
+    # Never promote browser-supplied fields into a provider-verified fixture.
+    # Return the selected names for context, but do not guess at identity,
+    # kickoff, scores, history, or a prediction when the exact record is absent.
+    if curr_match is None:
+        return {
+            "status": "insufficient_data",
+            "message": "The selected fixture is not present in the verified provider fixture store. No prediction was generated.",
+            "match_info": {
+                "home_team": home_team, "away_team": away_team,
+                "home_team_id": home_team_id, "away_team_id": away_team_id,
+                "league_id": league_id, "match_date": None,
+                "prediction_status": "BLOCKED",
+                "readiness_reason": "VERIFIED_FIXTURE_RECORD_MISSING",
+            },
+            "probs": {}, "recommended_tickets": [], "audit_endpoints": [],
+            "form_and_h2h": {"home": {"matches": [], "home_matches": []}, "away": {"matches": [], "away_matches": []}, "h2h": {"matches": []}},
+            "standings": [],
+        }
+
+    # Respect the exact calendar fixture's names/IDs instead of request text
+    # or name-only fuzzy joins.
+    if fixture_id and str(getattr(curr_match, "external_id", "")) != fixture_id and str(getattr(curr_match, "provider_fixture_id", "")) != fixture_id:
+        raise HTTPException(status_code=404, detail="The requested provider fixture was not found.")
+    stored_home_id = str(getattr(curr_match, "home_team_id", "") or "").strip()
+    stored_away_id = str(getattr(curr_match, "away_team_id", "") or "").strip()
+    if home_team_id and stored_home_id and str(home_team_id).strip() != stored_home_id:
+        raise HTTPException(status_code=409, detail="Selected home-team ID does not match the provider fixture.")
+    if away_team_id and stored_away_id and str(away_team_id).strip() != stored_away_id:
+        raise HTTPException(status_code=409, detail="Selected away-team ID does not match the provider fixture.")
+
+    cards, _ = await format_fixture_cards_helper(
+        [curr_match], db, predictor, endpoint="all", allow_live_form_fetch=False
     )
-
-    resolved_ext_id = str(external_id or getattr(curr_match, "external_id", "") or "").strip() or None
-    resolved_h_id = str(home_team_id or getattr(curr_match, "home_team_id", "") or "").strip() or None
-    resolved_a_id = str(away_team_id or getattr(curr_match, "away_team_id", "") or "").strip() or None
-    target_kickoff_utc = parse_to_utc_aware(match_date or getattr(curr_match, "match_date", None))
-    
-    # Fetch strictly verified Live Football API overall + venue-specific forms & H2H strictly before kickoff
-    form_bundle = await integrity_engine.get_fixture_forms(
+    if not cards:
+        return {
+            "status": "insufficient_data",
+            "message": "Fixture failed main.py provider identity validation; no analytics or prediction was generated.",
+            "match_info": None,
+        }
+    card = cards[0]
+    is_banter = personality_mode.upper() == "BANTER"
+    is_ready = card.get("prediction_status") in ("READY", "BACKTEST") and bool(card.get("prediction_eligible"))
+    top = card.get("top_tip") if is_ready else None
+    from team_form_integrity_service import get_team_form_integrity_engine, parse_to_utc_aware
+    detail_integrity = get_team_form_integrity_engine()
+    h2h = await detail_integrity.get_head_to_head(
         db,
-        home_team=home_team,
-        away_team=away_team,
-        home_team_id=resolved_h_id,
-        away_team_id=resolved_a_id,
-        team_id_provider=provider,
-        league_id=league_id,
-        country=get_league_country(league_id),
-        target_kickoff_utc=target_kickoff_utc,
-        target_external_id=resolved_ext_id,
-        allow_live_fetch=True,
+        home_team=card.get("home_team") or home_team,
+        away_team=card.get("away_team") or away_team,
+        home_team_id=card.get("home_team_id") or home_team_id,
+        away_team_id=card.get("away_team_id") or away_team_id,
+        target_kickoff_utc=parse_to_utc_aware(card.get("match_date_utc") or match_date),
+        target_external_id=fixture_id or None,
+        allow_live_fetch=False,
         limit=5,
     )
-    h2h_bundle = await integrity_engine.get_head_to_head(
-        db,
-        home_team=home_team,
-        away_team=away_team,
-        home_team_id=resolved_h_id,
-        away_team_id=resolved_a_id,
-        target_kickoff_utc=target_kickoff_utc,
-        target_external_id=resolved_ext_id,
-        allow_live_fetch=True,
-        limit=5,
-    )
+    form_bundle = {
+        "home_form": card.get("home_form") or [],
+        "home_venue_form": card.get("home_venue_form") or [],
+        "home_venue_listed_form": card.get("home_venue_listed_form") or [],
+        "away_form": card.get("away_form") or [],
+        "away_venue_form": card.get("away_venue_form") or [],
+        "away_venue_listed_form": card.get("away_venue_listed_form") or [],
+        "home_form_details": card.get("home_form_details") or [],
+        "home_venue_form_details": card.get("home_venue_form_details") or [],
+        "away_form_details": card.get("away_form_details") or [],
+        "away_venue_form_details": card.get("away_venue_form_details") or [],
+        "home_venue_scope_verified": card.get("home_venue_scope_verified", False),
+        "away_venue_scope_verified": card.get("away_venue_scope_verified", False),
+        "form_completeness": card.get("form_completeness"),
+    }
 
-    h_recent_matches = list(form_bundle.get("home_form_details") or [])
-    a_recent_matches = list(form_bundle.get("away_form_details") or [])
-    real_h_form = "".join(form_bundle.get("home_form") or []) or "N/A"
-    real_a_form = "".join(form_bundle.get("away_form") or []) or "N/A"
+    def _verified_history(records):
+        result = []
+        for item in records:
+            if not isinstance(item, dict):
+                continue
+            # Reuse only provider-evidence records. Never fill missing scores,
+            # dates, opponents, or venues with display defaults.
+            if not (item.get("fixture_id") and item.get("kickoff_utc") and item.get("score") and item.get("opponent")):
+                continue
+            result.append({
+                "fixture_id": item.get("fixture_id"),
+                "opp": item.get("opponent"),
+                "score": item.get("score"),
+                "res": item.get("result"),
+                "date": item.get("date_display"),
+                "kickoff_utc": item.get("kickoff_utc"),
+                "kickoff_wat": item.get("kickoff_wat"),
+                "competition": item.get("competition"),
+                "venue": item.get("venue"),
+                "provider": item.get("provider"),
+            })
+        return result
 
-    # 2. Compute probabilities across all 33 endpoints using PredictorService
-    try:
-        probs_data = await predictor.get_probabilities(
-            db,
-            home_team,
-            away_team,
-            league_id,
-            target_kickoff_utc=target_kickoff_utc,
-            exclude_fixture_id=resolved_ext_id,
-            home_team_id=resolved_h_id,
-            away_team_id=resolved_a_id,
-            allow_live_fetch=False,
-        )
-        all_probs = probs_data.get("all_probs", {})
-        home_prob = probs_data.get("home_prob", 0.45)
-        draw_prob = probs_data.get("draw_prob", 0.28)
-        away_prob = probs_data.get("away_prob", 0.27)
-    except Exception:
-        h_odds = curr_match.home_odds if (curr_match and curr_match.home_odds) else 2.10
-        d_odds = curr_match.draw_odds if (curr_match and curr_match.draw_odds) else 3.25
-        a_odds = curr_match.away_odds if (curr_match and curr_match.away_odds) else 3.40
-        inv_sum = (1.0 / max(1.1, h_odds)) + (1.0 / max(1.1, d_odds)) + (1.0 / max(1.1, a_odds))
-        home_prob = round((1.0 / max(1.1, h_odds)) / inv_sum, 3)
-        draw_prob = round((1.0 / max(1.1, d_odds)) / inv_sum, 3)
-        away_prob = round(1.0 - home_prob - draw_prob, 3)
-        h_xg = round(max(0.75, home_prob * 3.1), 2)
-        a_xg = round(max(0.65, away_prob * 2.8), 2)
-        all_probs = {
-            "home_win": home_prob,
-            "draw": draw_prob,
-            "away_win": away_prob,
-            "over_1_5": 0.78,
-            "over_2_5": 0.54 if (home_prob > 0.45 and away_prob > 0.25) else 0.46,
-            "under_2_5": 0.46 if (home_prob > 0.45 and away_prob > 0.25) else 0.54,
-            "btts_yes": 0.52,
-            "btts_no": 0.48,
-            "double_chance_1x": round(home_prob + draw_prob, 2),
-            "double_chance_x2": round(away_prob + draw_prob, 2),
-            "home_clean_sheet": round(max(0.20, 1.0 - away_prob * 1.5), 2),
-            "away_clean_sheet": round(max(0.18, 1.0 - home_prob * 1.5), 2),
-            "goal_both_halves": 0.74
-        }
-        probs_data = {
-            "home_prob": home_prob,
-            "draw_prob": draw_prob,
-            "away_prob": away_prob,
-            "all_probs": all_probs,
-            "expected_goals": {"home": h_xg, "away": a_xg, "total": round(h_xg + a_xg, 2)},
-            "home_info": {"last_5_form": real_h_form, "league_position": None, "home_goals_avg": h_xg},
-            "away_info": {"last_5_form": real_a_form, "league_position": None, "away_goals_avg": a_xg},
-            "h2h_wins": {"home": 0, "away": 0, "draw": 0}
-        }
-    
-    home_odds = curr_match.home_odds if (curr_match and curr_match.home_odds) else round(max(1.20, 1.0 / (home_prob * 0.94)), 2)
-    draw_odds = curr_match.draw_odds if (curr_match and curr_match.draw_odds) else round(max(2.50, 1.0 / (draw_prob * 0.90)), 2)
-    away_odds = curr_match.away_odds if (curr_match and curr_match.away_odds) else round(max(1.50, 1.0 / (away_prob * 0.92)), 2)
-    
-    expected_goals = probs_data.get("expected_goals", {"home": 1.65, "away": 1.15, "total": 2.80})
-    home_xg = float(expected_goals.get("home", 1.65))
-    away_xg = float(expected_goals.get("away", 1.15))
-    
-    home_info = probs_data.get("home_info", {})
-    away_info = probs_data.get("away_info", {})
-    home_streak = real_h_form if real_h_form != "N/A" else (home_info.get("last_5_form") or "N/A")
-    away_streak = real_a_form if real_a_form != "N/A" else (away_info.get("last_5_form") or "N/A")
-    if home_info and real_h_form != "N/A":
-        home_info = {**home_info, "last_5_form": real_h_form}
-    if away_info and real_a_form != "N/A":
-        away_info = {**away_info, "last_5_form": real_a_form}
-    
-    home_implied = 1.0 / home_odds if home_odds > 1.0 else 0.5
-    home_edge = (home_prob - home_implied) * 100.0
-    away_implied = 1.0 / away_odds if away_odds > 1.0 else 0.5
-    away_edge = (away_prob - away_implied) * 100.0
-
-    # Form verification: NEVER claim undefeated if fewer than 5 verified games or any loss exists
-    home_has_real_form = bool(home_streak and home_streak != "N/A")
-    away_has_real_form = bool(away_streak and away_streak != "N/A")
-    h_verified_cnt = len([c for c in home_streak if c in ("W", "D", "L")]) if home_has_real_form else 0
-    a_verified_cnt = len([c for c in away_streak if c in ("W", "D", "L")]) if away_has_real_form else 0
-    home_undefeated = home_has_real_form and "L" not in home_streak and h_verified_cnt >= 4
-    away_undefeated = away_has_real_form and "L" not in away_streak and a_verified_cnt >= 4
-    home_form_desc = f"undefeated form ({home_streak})" if home_undefeated else (f"verified form ({home_streak}, {h_verified_cnt}/5)" if home_has_real_form else "recent form unavailable")
-    away_form_desc = f"undefeated form ({away_streak})" if away_undefeated else (f"verified form ({away_streak}, {a_verified_cnt}/5)" if away_has_real_form else "recent form unavailable")
-
-    # Determine mathematical advantage dynamically
-    if home_prob >= away_prob + 0.08:
-        favored_team = home_team
-        favored_prob = home_prob
-        favored_xg = home_xg
-        opponent_team = away_team
-        opponent_xg = away_xg
-        favored_form = home_form_desc
-        opponent_form = away_form_desc
-        favored_edge = home_edge
-        is_home_favored = True
-        is_balanced = False
-    elif away_prob >= home_prob + 0.08:
-        favored_team = away_team
-        favored_prob = away_prob
-        favored_xg = away_xg
-        opponent_team = home_team
-        opponent_xg = home_xg
-        favored_form = away_form_desc
-        opponent_form = home_form_desc
-        favored_edge = away_edge
-        is_home_favored = False
-        is_balanced = False
-    else:
-        is_balanced = True
-        is_home_favored = False
-        favored_team = None
-        favored_edge = max(home_edge, away_edge)
-
-    # 3. Mathematically truthful plain language verdict & 3 Pillars
-    if is_banter:
-        if is_balanced:
-            verdict_headline = f"Match Verdict: Tight Encounter Between {home_team} & {away_team}"
-            verdict_tag = "BALANCED MARKET RUN"
-            narrative = (
-                f"Oga! Dis match na tight rope walk! {home_team} ({home_streak}) and {away_team} ({away_streak}) "
-                f"dey level well well for attack ({home_xg:.2f} vs {away_xg:.2f} xG). No team get clear superiority here, "
-                f"model advise caution make bookie no chop your money!"
-            )
-            pillars = [
-                {"num": "01", "title": "Even Attacking Output", "desc": f"Goal expectancy balanced at {home_xg:.2f} vs {away_xg:.2f} xG."},
-                {"num": "02", "title": "Form Parity", "desc": f"{home_team} ({home_streak}) meets {away_team} ({away_streak}) in equal contention."},
-                {"num": "03", "title": "Capital Preservation", "desc": "No decisive edge detected. Strict fractional Kelly advises passing."}
-            ]
-        elif is_home_favored:
-            verdict_headline = f"Clear Match Verdict: Statistical Superiority of {home_team}"
-            verdict_tag = f"SURE CONVICTION (+{favored_edge:.1f}% SWEET EDGE)" if favored_edge > 0 else "BALANCED MARKET RUN"
-            narrative = (
-                f"Oga! See why numbers dey point to {home_team}: The boys dey project {home_xg:.2f} xG against "
-                f"{away_team} defense ({away_xg:.2f} conceded). Form check show {favored_form}. "
-                f"True win likelihood calculate at {favored_prob*100:.1f}%, beating bookie break-even price by +{favored_edge:.1f}% edge!"
-            )
-            pillars = [
-                {"num": "01", "title": "Poisson Attack Fire", "desc": f"{home_team} projects {home_xg:.2f} xG against {away_team} defense ({away_xg:.2f})."},
-                {"num": "02", "title": "Form & Momentum", "desc": f"{home_team} ({home_streak}) outpaces {away_team} ({away_streak})."},
-                {"num": "03", "title": "Kelly Bankroll Protection", "desc": f"Model applies +4.0% value floor and fractional Kelly sizing."}
-            ]
-        else:
-            verdict_headline = f"Clear Match Verdict: Away Statistical Superiority of {away_team}"
-            verdict_tag = f"AWAY CONVICTION (+{favored_edge:.1f}% SWEET EDGE)" if favored_edge > 0 else "BALANCED MARKET RUN"
-            narrative = (
-                f"Oga! No be by home ground o! {away_team} dey carry heavy fire ({away_xg:.2f} xG) enter {home_team} backyard! "
-                f"{home_team} defense dey shake with {opponent_form}. "
-                f"Our engine calculate away win chance at {favored_prob*100:.1f}%, beating bookie price by +{favored_edge:.1f}% edge!"
-            )
-            pillars = [
-                {"num": "01", "title": "Away Attack Dominance", "desc": f"{away_team} attack rating generates {away_xg:.2f} xG against {home_team} ({home_xg:.2f})."},
-                {"num": "02", "title": "Visiting Momentum", "desc": f"{away_team} ({away_streak}) displays superior form over {home_team} ({home_streak})."},
-                {"num": "03", "title": "Value Edge Validation", "desc": f"Away model price outclasses bookmaker break-even threshold."}
-            ]
-    else:
-        h_streak_disp = f"({home_streak})" if home_has_real_form else ""
-        a_streak_disp = f"({away_streak})" if away_has_real_form else ""
-        if is_balanced:
-            verdict_headline = f"SportyMill Model Verdict: Highly Contested Matchup ({home_team} vs {away_team})"
-            verdict_tag = "BALANCED RISK PROFILE"
-            narrative = (
-                f"Statistical indicators project a tightly contested fixture between {home_team} {h_streak_disp} "
-                f"and {away_team} {a_streak_disp}, with balanced expected goals distributions ({home_xg:.2f} vs {away_xg:.2f}). "
-                f"Neither side holds a decisive predictive advantage. Model advises risk mitigation."
-            )
-            pillars = [
-                {"num": "01", "title": "Equilibrium Modeling", "desc": f"Calibrated Poisson distributions indicate balanced output ({home_xg:.2f} vs {away_xg:.2f} xG)."},
-                {"num": "02", "title": "Form Parity", "desc": f"{home_team} {h_streak_disp} and {away_team} {a_streak_disp} display comparable baseline metrics."},
-                {"num": "03", "title": "Risk Floor Enforcement", "desc": "Mandatory +4.0% value threshold requires capital preservation."}
-            ]
-        elif is_home_favored:
-            verdict_headline = f"SportyMill Model Verdict: Statistical Superiority of {home_team}"
-            verdict_tag = f"HIGH CONVICTION (+{favored_edge:.1f}% VALUE EDGE)" if favored_edge > 0 else "BALANCED RISK PROFILE"
-            narrative = (
-                f"{home_team} presents a decisively positive statistical profile entering this fixture, driven by an expected goals (xG) output "
-                f"of {favored_xg:.2f} and {favored_form}. In contrast, {away_team} displays defensive concessions "
-                f"averaging {opponent_xg:.2f} xGA. The bivariate Poisson model establishes a {favored_prob*100:.1f}% probability of victory, "
-                f"exceeding the bookmaker implied threshold for a +{favored_edge:.1f}% mathematical edge."
-            )
-            pillars = [
-                {"num": "01", "title": "Bivariate Poisson Modeling", "desc": f"Calibrated attacking distribution generates {home_xg:.2f} home xG vs {away_xg:.2f} concession rate."},
-                {"num": "02", "title": "Form & Pitch Advantage", "desc": f"{home_team} {h_streak_disp} maintains positive trajectory against {away_team} {a_streak_disp}."},
-                {"num": "03", "title": "Optimal Kelly Capital Sizing", "desc": f"Guarantees capital safety via fractional Kelly formula and +4.0% value threshold."}
-            ]
-        else:
-            verdict_headline = f"SportyMill Model Verdict: Statistical Superiority of {away_team}"
-            verdict_tag = f"AWAY CONVICTION (+{favored_edge:.1f}% VALUE EDGE)" if favored_edge > 0 else "BALANCED RISK PROFILE"
-            narrative = (
-                f"Despite playing as the visiting side, {away_team} holds decisive statistical superiority over {home_team}, "
-                f"generating an expected goals output of {favored_xg:.2f} against {home_team}'s concession rate of {opponent_xg:.2f}. "
-                f"{home_team} displays defensive vulnerability with {opponent_form}. Bivariate Poisson establishes {away_team} with a {favored_prob*100:.1f}% win probability."
-            )
-            pillars = [
-                {"num": "01", "title": "Visiting Attack Superiority", "desc": f"{away_team} calibrated distribution generates {away_xg:.2f} xG vs {home_xg:.2f}."},
-                {"num": "02", "title": "Form Advantage", "desc": f"{away_team} {a_streak_disp} displays superior metrics over {home_team} {h_streak_disp}."},
-                {"num": "03", "title": "Value Edge Capture", "desc": f"Away price provides verified mathematical advantage over bookmaker threshold."}
-            ]
-
-    # Sub-Strategy Detection from Core Script
-    sub_strat_info = SubStrategyDetector.detect_all(home_odds, away_odds, home_streak, away_streak)
-
-    # 4. Recommended SportyMill High-Conviction Selections
-    dc_prob = all_probs.get('double_chance_1x', home_prob + draw_prob)
-    dc_odds = round(max(1.18, 1.0 / (dc_prob * 0.95)), 2)
-    o15_prob = all_probs.get('over_1_5', 0.78)
-    o15_odds = round(max(1.22, 1.0 / (o15_prob * 0.94)), 2)
-    o25_prob = all_probs.get('over_2_5', 0.52)
-    
-    # Safe Banker Pick
-    safe_sel = f"{home_team} Win" if home_prob >= 0.55 else f"{home_team} or Draw (1X)"
-    safe_odds = home_odds if home_prob >= 0.55 else dc_odds
-    safe_prob_val = home_prob if home_prob >= 0.55 else dc_prob
-    safe_edge_val = (safe_prob_val - (1.0/safe_odds)) * 100.0
-
-    # Value Edge Pick (Poisson-derived Home Win + Over 1.5 joint expectation, no synthetic multiplier)
-    val_prob_val = max(0.08, min(0.92, home_prob * (1.0 - max(0.0, 1.0 - o15_prob) * 0.45)))
-    val_odds = round(max(home_odds + 0.12, 1.0 / (val_prob_val * 0.94)), 2)
-    val_edge_val = (val_prob_val - (1.0 / val_odds)) * 100.0
-
-    # Multiplier Combo Pick (Poisson-derived Home Win + Over 2.5 joint expectation, no synthetic multiplier)
-    combo_prob_val = max(0.06, min(0.85, min(home_prob, o25_prob) * 0.85))
-    combo_odds = round(max(val_odds + 0.25, 1.0 / (combo_prob_val * 0.92)), 2)
-    combo_edge_val = (combo_prob_val - (1.0 / combo_odds)) * 100.0
-
-    user_bankroll = 50000.0
-    def calc_stake(p, o):
-        b = o - 1.0
-        kf = max(0.0, (p * b - (1.0 - p)) / b) if b > 0 else 0.0
-        if kf <= 0.0:
-            return "₦0"
-        return f"₦{max(500, min(user_bankroll * kf * config.KELLY_FRACTION, user_bankroll * 0.05)):,.0f}"
-
-    recommended_tickets = [
-        {
-            "tier": "safe",
-            "tier_badge": "SAFE BANKER SELECTION" if not is_banter else "SAFE BANKER PICK",
-            "title": safe_sel,
-            "selection": safe_sel,
-            "model_source": "SportyMill Core Engine",
-            "odds": safe_odds,
-            "probability": f"{safe_prob_val*100:.1f}%",
-            "edge": f"{safe_edge_val:+.1f}%",
-            "stake_suggestion": calc_stake(safe_prob_val, safe_odds),
-            "rationale": (
-                f"Most solid statistical selection. {home_team} form trajectory and home pitch metrics provide maximum stability."
-                if not is_banter else
-                f"The sweetest safe play wey fit give steady win. {home_team} no dey shake for home ground!"
-            )
-        },
-        {
-            "tier": "value",
-            "tier_badge": "VALUE SCREENER EDGE" if not is_banter else "SWEET VALUE EDGE",
-            "title": f"{home_team} Win & Over 1.5 Goals",
-            "selection": f"{home_team} Win & Over 1.5 Goals",
-            "model_source": "SportyMill Value Model",
-            "odds": val_odds,
-            "probability": f"{val_prob_val*100:.1f}%",
-            "edge": f"{val_edge_val:+.1f}%",
-            "stake_suggestion": calc_stake(val_prob_val, val_odds),
-            "rationale": (
-                f"Combines {home_team} win expectancy with attack volume ({home_xg:.2f} xG) to maximize odds above break-even."
-                if not is_banter else
-                f"Extra money dey here! {home_team} go win and at least 2 goals must enter because of their attack fire."
-            )
-        },
-        {
-            "tier": "combo",
-            "tier_badge": "HIGH MULTIPLIER COMBO" if not is_banter else "MEGA CASHOUT ACCUMULATOR",
-            "title": f"{home_team} Win + Over 2.5 Goals",
-            "selection": f"{home_team} Win + Over 2.5 Goals",
-            "model_source": "SportyMill Multiplier Model",
-            "odds": combo_odds,
-            "probability": f"{combo_prob_val*100:.1f}%",
-            "edge": f"{combo_edge_val:+.1f}%",
-            "stake_suggestion": calc_stake(combo_prob_val, combo_odds),
-            "rationale": (
-                f"High-return accumulator selection targeting games where home offensive dominance triggers an open contest."
-                if not is_banter else
-                f"Big odds multiplier for sharp punters wey want chop heavy money with full confidence!"
-            )
-        }
-    ]
-
-    # 5. Visual Pitch Squad Formations & Player Threat Spotlights (Verified only)
-    home_meta = get_verified_squad_meta(home_team, is_home=True)
-    away_meta = get_verified_squad_meta(away_team, is_home=False)
-    
-    key_threats = []
-    for t in home_meta.get("key_threats", []):
-        key_threats.append({
-            "name": t["name"],
-            "team": home_team,
-            "is_home": True,
-            "position": t["pos"],
-            "goal_prob": t["goal_prob"],
-            "odds_note": t["odds_note"],
-            "tactical_note": t["plain_expl_pidgin"] if is_banter else t["plain_expl_pro"]
+    match_info = {
+        "home_team": card.get("home_team"), "away_team": card.get("away_team"),
+        "home_logo": card.get("home_logo"), "away_logo": card.get("away_logo"),
+        "home_team_id": card.get("home_team_id"), "away_team_id": card.get("away_team_id"),
+        "league_id": card.get("league_id"), "provider_competition_id": card.get("provider_competition_id"),
+        "league_name": card.get("league_name"), "country": card.get("country"),
+        "home_score": card.get("home_score"), "away_score": card.get("away_score"),
+        "status": card.get("fixture_status"), "venue": card.get("venue"),
+        "home_odds": None, "draw_odds": None, "away_odds": None,
+        "match_date": card.get("match_date_utc"), "match_date_utc": card.get("match_date_utc"),
+        "match_date_wat": card.get("match_date_wat"), "time_wat": card.get("time_wat"),
+        "display_date_wat": card.get("display_date_wat"), "timezone": card.get("display_timezone"),
+        "home_lambda": (card.get("expected_goals") or {}).get("home"),
+        "away_lambda": (card.get("expected_goals") or {}).get("away"),
+        "prediction_status": card.get("prediction_status"),
+        "readiness_reason": card.get("readiness_reason"),
+        "prediction_provenance": card.get("prediction_provenance"),
+        "form_readiness": card.get("form_readiness"),
+        "prediction": top,
+    }
+    home_p = card.get("home_probability")
+    draw_p = card.get("draw_probability")
+    away_p = card.get("away_probability")
+    probs = {
+        "home_win": home_p, "draw": draw_p, "away_win": away_p,
+        **(card.get("model_probabilities") or {}),
+    }
+    tickets = []
+    if top:
+        tickets.append({
+            "tier": "model", "tier_badge": "RETROSPECTIVE MODEL OUTPUT" if card.get("prediction_status") == "BACKTEST" else "MODEL OUTPUT",
+            "title": top.get("label") or top.get("market"),
+            "selection": top.get("label") or top.get("market"),
+            "model_source": (card.get("prediction_provenance") or {}).get("probability_source"),
+            "odds": top.get("odds"), "probability": f"{top.get('prob_pct')}%" if top.get("prob_pct") is not None else None,
+            "edge": None, "stake_suggestion": None,
+            "rationale": top.get("rationale") or "Calculated by main.py using the verified fixture inputs shown below.",
         })
-    for t in away_meta.get("key_threats", []):
-        key_threats.append({
-            "name": t["name"],
-            "team": away_team,
-            "is_home": False,
-            "position": t["pos"],
-            "goal_prob": t["goal_prob"],
-            "odds_note": t["odds_note"],
-            "tactical_note": t["plain_expl_pidgin"] if is_banter else t["plain_expl_pro"]
-        })
-
-    # 6. Complete 33-Market Statistical Audit Table
-    def make_audit_row(name, cat, sel, odd, prob, plain_pro, plain_pid):
-        imp = (1.0 / odd) if odd > 0 else 0
-        ed = (prob - imp) * 100.0
-        badge = "value" if ed >= 4.0 else ("fair" if ed >= 0 else "pass")
-        return {
-            "name": name,
-            "category": cat,
-            "selection": sel,
-            "odds": odd,
-            "model_prob": f"{prob*100:.1f}%",
-            "implied_prob": f"{imp*100:.1f}%",
-            "value_edge": f"{ed:+.1f}%",
-            "badge": badge,
-            "plain_explanation": plain_pid if is_banter else plain_pro
-        }
-
-    o25_prob = all_probs.get('over_2_5', 0.54)
-    u25_prob = all_probs.get('under_2_5', 0.46)
-    btts_y_prob = all_probs.get('btts_yes', 0.52)
-    btts_n_prob = all_probs.get('btts_no', 0.48)
-    clean_home_prob = all_probs.get('home_clean_sheet', 0.38)
-    win_nil_prob = round(home_prob * btts_n_prob, 2)
-    hc = float(home_info.get("corners_avg", 5.2) if isinstance(home_info, dict) else 5.2)
-    ac = float(away_info.get("corners_avg", 4.5) if isinstance(away_info, dict) else 4.5)
-    h_cards = float(home_info.get("cards_avg", 1.8) if isinstance(home_info, dict) else 1.8)
-    a_cards = float(away_info.get("cards_avg", 2.1) if isinstance(away_info, dict) else 2.1)
-
-    audit_endpoints = [
-        make_audit_row(
-            "Home Win Advantage", "outcomes", f"{home_team} Win", home_odds, home_prob,
-            f"{home_team} holds decisive home pitch advantage and superior xG differential.",
-            f"{home_team} get strong ground advantage and ginger to collect the 3 points."
-        ),
-        make_audit_row(
-            "Draw / Stalemate", "outcomes", "Draw (X)", draw_odds, draw_prob,
-            "Tactical standoff probability based on league baseline draw rate.",
-            "Possibility say both sides go share point if defense hold tight."
-        ),
-        make_audit_row(
-            "Away Win Momentum", "outcomes", f"{away_team} Win", away_odds, away_prob,
-            f"Vulnerability check on whether {away_team} can breach home defense.",
-            f"Chance say {away_team} fit surprise {home_team} on counter-attack."
-        ),
-        make_audit_row(
-            "Double Chance (1X)", "outcomes", f"{home_team} or Draw", dc_odds, dc_prob,
-            "Ultra-safe cover eliminating loss risk on low variance accumulator tickets.",
-            "Safe cover: whether home win or draw enter, ticket dey green clean!"
-        ),
-        make_audit_row(
-            "Over 1.5 Total Goals", "goals", "Over 1.5 Goals", o15_odds, o15_prob,
-            "Bivariate Poisson calculates high probability of at least two match goals.",
-            "Attack statistics show at least 2 goals must enter this clash."
-        ),
-        make_audit_row(
-            "Over 2.5 Total Goals", "goals", "Over 2.5 Goals", round(max(1.45, 1.0/(o25_prob*0.93)), 2), o25_prob,
-            "Offensive rating differential suggests open match with 3 or more goals.",
-            "Open match with both sides shooting fit push total goals pass 2."
-        ),
-        make_audit_row(
-            "Under 2.5 Goals", "goals", "Under 2.5 Goals", round(max(1.50, 1.0/(u25_prob*0.92)), 2), u25_prob,
-            "Defensive structure and low-block resistance limit expected goal volume.",
-            "Strict tactical defense fit cause dry scoreline with few goals."
-        ),
-        make_audit_row(
-            "Both Teams to Score (BTTS)", "goals", "BTTS - Yes", round(max(1.50, 1.0/(btts_y_prob*0.93)), 2), btts_y_prob,
-            "Both squads demonstrate consistent attacking penetration and defensive leaks.",
-            "Both teams get sharp strikers, net fit shake for both sides."
-        ),
-        make_audit_row(
-            "BTTS: No (Clean Sheet Factor)", "goals", "BTTS - No", round(max(1.55, 1.0/(btts_n_prob*0.92)), 2), btts_n_prob,
-            f"{home_team} defensive concession rate suggests potential shutout.",
-            f"{home_team} defense tight reach to lock out visitor from scoring."
-        ),
-        make_audit_row(
-            "Home Clean Sheet", "goals", f"{home_team} Clean Sheet", round(max(1.90, 1.0/(clean_home_prob*0.91)), 2), clean_home_prob,
-            f"Zero concession probability for {home_team} at home pitch.",
-            f"{home_team} fit keep clean sheet with zero goals conceded."
-        ),
-        make_audit_row(
-            "Win to Nil", "outcomes", f"{home_team} Win to Nil", round(max(2.40, 1.0/(win_nil_prob*0.90)), 2), win_nil_prob,
-            f"{home_team} victory with defensive shutout against {away_team}.",
-            f"{home_team} win match without allowing visitor score at all."
-        ),
-        make_audit_row(
-            "Corners Total (Over 9.5)", "props", "Over 9.5 Corners",
-            round(max(1.50, 1.0 / (max(0.20, min(0.85, ((hc + ac) / 10.0) * 0.55)) * 0.92)), 2),
-            round(min(0.85, max(0.25, ((hc + ac) / 10.0) * 0.55)), 2),
-            "Wing-play activity and high block clearances predict heavy corner counts.",
-            "Plenty wing attacks and crosses mean corner kicks go surplus."
-        ),
-        make_audit_row(
-            "Cards Total (Over 3.5)", "props", "Over 3.5 Cards",
-            round(max(1.50, 1.0 / (max(0.20, min(0.82, ((h_cards + a_cards) / 4.0) * 0.54)) * 0.92)), 2),
-            round(min(0.82, max(0.25, ((h_cards + a_cards) / 4.0) * 0.54)), 2),
-            "Foul friction index and referee disciplinary metrics exceed standard baseline.",
-            "Tackles go fly as both teams dey fight for points, cards go show."
-        ),
-        make_audit_row(
-            "AI Value Screener (v21)", "ai", f"{home_team if home_edge >= away_edge else away_team} Mispricing",
-            home_odds if home_edge >= away_edge else away_odds,
-            home_prob if home_edge >= away_edge else away_prob,
-            "Institutional radar confirms bookmaker odds offer positive expected value.",
-            "Our AI scan catch sweet value wey bookmaker misprice for this game."
-        )
-    ]
-
-    # 7. Recent Form (General + Venue-Specific) and Head-to-Head History from TeamFormIntegrityEngine
-    h_home_matches = list(form_bundle.get("home_venue_form_details") or [])
-    a_away_matches = list(form_bundle.get("away_venue_form_details") or [])
-
-    def format_recent_match_display(m):
-        return {
-            "fixture_id": m.get("fixture_id"),
-            "opp": m.get("opponent", "Opponent"),
-            "score": m.get("score", "0 - 0"),
-            "res": m.get("result", "D"),
-            "date": m.get("date_display") or "Recent",
-            "kickoff_utc": m.get("kickoff_utc"),
-            "kickoff_wat": m.get("kickoff_wat"),
-            "competition": m.get("competition", ""),
-            "venue": m.get("venue", "home"),
-            "provider": m.get("provider", "live-football-api"),
-        }
-
-    h2h_count = int(h2h_bundle.get("total_matches") or 0)
-    h2h_home_wins = int(h2h_bundle.get("home_wins") or 0)
-    h2h_draws = int(h2h_bundle.get("draws") or 0)
-    h2h_away_wins = int(h2h_bundle.get("away_wins") or 0)
-    avg_goals_str = f"{h2h_bundle['avg_goals']} goals/game" if h2h_count > 0 and h2h_bundle.get("avg_goals") not in (None, "N/A") else "N/A"
-
-    h_overall_meta = form_bundle.get("home_overall") or {}
-    h_home_meta = form_bundle.get("home_home") or {}
-    a_overall_meta = form_bundle.get("away_overall") or {}
-    a_away_meta = form_bundle.get("away_away") or {}
 
     form_and_h2h = {
         "home": {
-            "name": home_team,
-            "form": h_overall_meta.get("string") or "N/A",
-            "home_form": h_home_meta.get("string") or "N/A",
-            "status": h_overall_meta.get("status", "unavailable"),
-            "label": h_overall_meta.get("label", "Recent form unavailable"),
-            "home_status": h_home_meta.get("status", "unavailable"),
-            "home_label": h_home_meta.get("label", "Recent form unavailable"),
-            "error_code": h_overall_meta.get("error_code"),
-            "error_message": h_overall_meta.get("error_message"),
-            "matches": [format_recent_match_display(x) for x in h_recent_matches],
-            "home_matches": [format_recent_match_display(x) for x in h_home_matches],
+            "name": card.get("home_team"), "form": "".join(form_bundle["home_form"]) or None,
+            "home_form": "".join(form_bundle["home_venue_form"]) or None,
+            "status": (card.get("form_readiness") or {}).get("readiness"),
+            "label": (card.get("form_readiness") or {}).get("readiness_reason"),
+            "matches": _verified_history(form_bundle["home_form_details"]),
+            "home_matches": _verified_history(form_bundle["home_venue_form_details"]),
         },
         "away": {
-            "name": away_team,
-            "form": a_overall_meta.get("string") or "N/A",
-            "away_form": a_away_meta.get("string") or "N/A",
-            "status": a_overall_meta.get("status", "unavailable"),
-            "label": a_overall_meta.get("label", "Recent form unavailable"),
-            "away_status": a_away_meta.get("status", "unavailable"),
-            "away_label": a_away_meta.get("label", "Recent form unavailable"),
-            "error_code": a_overall_meta.get("error_code"),
-            "error_message": a_overall_meta.get("error_message"),
-            "matches": [format_recent_match_display(x) for x in a_recent_matches],
-            "away_matches": [format_recent_match_display(x) for x in a_away_matches],
+            "name": card.get("away_team"), "form": "".join(form_bundle["away_form"]) or None,
+            "away_form": "".join(form_bundle["away_venue_form"]) or None,
+            "status": (card.get("form_readiness") or {}).get("readiness"),
+            "label": (card.get("form_readiness") or {}).get("readiness_reason"),
+            "matches": _verified_history(form_bundle["away_form_details"]),
+            "away_matches": _verified_history(form_bundle["away_venue_form_details"]),
         },
         "h2h": {
-            "total_matches": h2h_count,
-            "home_wins": h2h_home_wins,
-            "draws": h2h_draws,
-            "away_wins": h2h_away_wins,
-            "avg_goals": avg_goals_str,
-            "matches": list(h2h_bundle.get("matches") or []),
-            "provider": "live-football-api",
-            "message": f"Verified Live Football API H2H ({h2h_count} matches)" if h2h_count > 0 else "No prior verified H2H recorded before kickoff"
-        }
+            "total_matches": int(h2h.get("total_matches") or 0),
+            "home_wins": int(h2h.get("home_wins") or 0),
+            "draws": int(h2h.get("draws") or 0),
+            "away_wins": int(h2h.get("away_wins") or 0),
+            "avg_goals": h2h.get("avg_goals"),
+            "matches": list(h2h.get("matches") or []),
+            "message": f"Verified pre-kickoff head-to-head ({h2h.get('total_matches', 0)} records)" if h2h.get("total_matches") else "No verified pre-kickoff H2H records in the local history store.",
+        },
     }
 
-    # 8. Standings Table for FootyStats Widget
-    standings_list = []
+    standings = []
     try:
-        table_dict = await fetch_league_table(db, league_id)
-        if table_dict:
-            sorted_teams = sorted(table_dict.items(), key=lambda kv: kv[1].get("position", 99))
-            for t_name, t_info in sorted_teams:
-                # Exclude mock rows
-                if t_info.get("played") == 12 and t_info.get("points") == 18 and len(sorted_teams) > 1 and all(x[1].get("played") == 12 and x[1].get("points") == 18 for x in sorted_teams):
-                    continue
-                standings_list.append({
-                    "position": t_info.get("position", 1),
-                    "team": t_name,
-                    "played": t_info.get("played", 0),
-                    "wins": t_info.get("wins", 0),
-                    "draws": t_info.get("draws", 0),
-                    "losses": t_info.get("losses", 0),
-                    "goals_for": t_info.get("goals_for", 0),
-                    "goals_against": t_info.get("goals_against", 0),
-                    "goal_difference": t_info.get("goal_difference", 0),
-                    "points": t_info.get("points", 0),
-                    "last_5_form": t_info.get("last_5_form", "N/A")
-                })
-    except Exception as e:
-        logger.warning(f"Standings fetch notice: {e}")
+        table = await fetch_league_table(db, str(card.get("league_id") or league_id))
+        for team, info in sorted((table or {}).items(), key=lambda pair: pair[1].get("position", 999)):
+            if not isinstance(info, dict):
+                continue
+            if info.get("played") == 12 and info.get("points") == 18:
+                continue
+            standings.append({"position": info.get("position"), "team": team, "played": info.get("played"), "wins": info.get("wins"), "draws": info.get("draws"), "losses": info.get("losses"), "goals_for": info.get("goals_for"), "goals_against": info.get("goals_against"), "goal_difference": info.get("goal_difference"), "points": info.get("points"), "last_5_form": info.get("last_5_form")})
+    except Exception as exc:
+        logger.info("Match detail standings unavailable: %s", exc)
 
-    curr_dt_meta = format_fixture_datetime_meta(curr_match.match_date) if (curr_match and curr_match.match_date) else None
     return {
-        "match_info": {
-            "home_team": home_team,
-            "away_team": away_team,
-            "home_logo": getattr(curr_match, "home_logo", None) if curr_match else None,
-            "away_logo": getattr(curr_match, "away_logo", None) if curr_match else None,
-            "league_id": league_id,
-            "league_name": format_league_display_name(league_id),
-            "country": get_league_country(league_id),
-            "home_odds": home_odds,
-            "draw_odds": draw_odds,
-            "away_odds": away_odds,
-            "match_date": curr_dt_meta["match_date_utc"] if curr_dt_meta else None,
-            "match_date_utc": curr_dt_meta["match_date_utc"] if curr_dt_meta else None,
-            "match_date_wat": curr_dt_meta["match_date_wat"] if curr_dt_meta else None,
-            "time_wat": curr_dt_meta["time_wat"] if curr_dt_meta else None,
-            "display_date_wat": curr_dt_meta["display_date_wat"] if curr_dt_meta else None,
-            "timezone": curr_dt_meta["timezone"] if curr_dt_meta else "Africa/Lagos",
-        },
-        "verdict": {
-            "headline": verdict_headline,
-            "tag": verdict_tag,
-            "narrative": narrative,
-            "pillars": pillars
-        },
-        "recommended_tickets": recommended_tickets,
-        "sub_strategies": sub_strat_info,
-        "audit_endpoints": audit_endpoints,
-        "form_and_h2h": form_and_h2h,
-        "standings": standings_list
+        "status": "success", "match_info": match_info, "probs": probs,
+        "expected_goals": card.get("expected_goals"),
+        "verdict": {"headline": top.get("label") if top else "Prediction unavailable", "tag": card.get("prediction_status"), "narrative": card.get("readiness_reason") or "Prediction generated by the main.py model.", "pillars": []},
+        "recommended_tickets": tickets, "sub_strategies": {"sub_strategies": []},
+        "audit_endpoints": [
+            {"name": tip.get("market"), "category": tip.get("category"), "selection": tip.get("label"), "odds": tip.get("odds"), "model_prob": f"{tip.get('prob_pct')}%" if tip.get("prob_pct") is not None else None, "implied_prob": None, "value_edge": None, "badge": "model", "plain_explanation": tip.get("rationale")}
+            for tip in card.get("tips", []) if isinstance(tip, dict)
+        ],
+        "form_and_h2h": form_and_h2h, "standings": standings,
+        "prediction_status": card.get("prediction_status"),
+        "prediction_reason": card.get("readiness_reason"),
+        "prediction_provenance": card.get("prediction_provenance"),
+        "form_readiness": card.get("form_readiness"),
+        "standings_context": "Current stored standings; context only, not used in retrospective model inputs" if card.get("prediction_status") == "BACKTEST" else "Current stored standings",
     }
 
 

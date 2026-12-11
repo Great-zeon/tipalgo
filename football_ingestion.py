@@ -217,6 +217,11 @@ def map_league_to_code(country: str, name: str) -> str:
         return "MLS"
     if c == "brazil" and "serie a" in n and "women" not in n:
         return "BSA"
+    if c in ("mexico", "méxico"):
+        if any(term in n for term in ("femenil", "femenina", "women", "feminine")):
+            return "MEX_MX_FEM"
+        if "liga mx" in n or "primera division" in n:
+            return "MEX_MX"
     if c == "argentina" and ("liga profesional" in n or "primera division" in n):
         return "ARG"
     if c == "colombia" and "primera a" in n:
@@ -363,12 +368,10 @@ class LiveFixtureItem:
                         self.match_date = datetime.strptime(f"{d_str} {k_clean}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
                     except Exception:
                         self.match_date = None
-            elif d_str:
-                try:
-                    self.match_date = datetime.strptime(d_str, "%Y-%m-%d").replace(tzinfo=timezone.utc)
-                except Exception:
-                    self.match_date = None
             else:
+                # A calendar date without the provider's kickoff clock is not
+                # an instant. Keep it missing; midnight UTC would fabricate a
+                # kickoff and can move the fixture into the wrong Lagos day.
                 self.match_date = None
 
             raw_status_field = raw.get("status")

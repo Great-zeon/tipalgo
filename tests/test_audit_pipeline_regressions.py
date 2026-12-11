@@ -67,6 +67,49 @@ def test_copa_competition_name_is_excluded_by_main_py_policy():
     assert main.is_excluded_competition("ECU_LEAGUE", "LigaPro Serie A", "Ecuador", "Independiente del Valle", "Universidad") is False
 
 
+def test_missing_provider_kickoff_is_not_normalized_to_midnight():
+    item = LiveFixtureItem({
+        "id": "fixture-without-clock",
+        "home": {"id": "11", "name": "Home FC"},
+        "away": {"id": "12", "name": "Away FC"},
+        "date": "2026-12-11",
+        "league": {"id": "900", "name": "Test League", "country": "Testland"},
+        "status": {"status": "NS"},
+    })
+    assert item.match_date is None
+
+
+@pytest.mark.asyncio
+async def test_missing_kickoff_fixture_is_visible_only_as_verification_diagnostic(isolated_db):
+    db, _, _ = isolated_db
+    fixture = LiveFixtureItem({
+        "id": "fixture-without-clock-card",
+        "home": {"id": "11", "name": "Home FC"},
+        "away": {"id": "12", "name": "Away FC"},
+        "date": "2026-12-11",
+        "league": {"id": "900", "name": "Test League", "country": "Testland"},
+        "status": {"status": "NS"},
+    }, provider="live-football-api")
+
+    cards, _ = await format_fixture_cards_helper(
+        [fixture], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False
+    )
+
+    assert len(cards) == 1
+    assert cards[0]["status"] == "VERIFY"
+    assert cards[0]["prediction_status"] == "BLOCKED"
+    assert cards[0]["prediction_eligible"] is False
+    assert any("kickoff timestamp" in reason for reason in cards[0]["verification_reasons"])
+    assert cards[0]["match_date_utc"] is None
+    assert cards[0]["top_tip"] is None
+
+
+def test_mexico_womens_and_mens_competitions_have_distinct_codes():
+    from football_ingestion import map_league_to_code
+    assert map_league_to_code("Mexico", "Liga MX") == "MEX_MX"
+    assert map_league_to_code("Mexico", "Liga MX Femenil") == "MEX_MX_FEM"
+
+
 @pytest.fixture
 async def isolated_db(monkeypatch):
     import team_form_integrity_service as tfis
@@ -393,6 +436,9 @@ async def test_ineligible_youth_card_keeps_provider_team_ids_for_history(isolate
     assert card["provider_competition_id"] == "7976"
     assert card["prediction_eligible"] is False
     assert card["odds_status"] == "exhibition_no_tips"
+    assert card["prediction_status"] == "BLOCKED"
+    assert card["readiness_reason"] == "COMPETITION_EXCLUDED_BY_SCRIPT"
+    assert card["top_tip"]["prob_pct"] is None
 
 
 @pytest.mark.parametrize("raw_status", [
@@ -596,9 +642,98 @@ async def test_finished_eligible_fixture_shows_as_of_backtest_not_bettable(isola
     assert card["prediction_eligible"] is True
     assert card["top_tip"]["prediction_mode"] == "retrospective_backtest"
     assert card["top_tip"]["bettable"] is False
+    assert card["prediction_provenance"]["probability_source"] == "test_poisson"
+    assert card["prediction_provenance"]["retrospective"] is True
+    assert card["prediction_provenance"]["published_pre_match"] is False
     assert card["home_score"] == 2 and card["away_score"] == 1
     # Replay results must not be mixed into the pre-match prediction record.
     assert (await db.execute(select(PredictionLog).where(PredictionLog.provider_fixture_id == "888203"))).scalar_one_or_none() is None
+
+
+@pytest.mark.asyncio
+async def test_finished_fixture_with_incomplete_form_reports_missing_form(isolated_db, monkeypatch):
+    db, _, _ = isolated_db
+    import team_form_integrity_service as tfi
+
+    class _EmptyIntegrity:
+        async def hydrate_fixtures_batch(self, *args, **kwargs):
+            return {"888204": {"form_completeness": {}, "form_provider": "live-football-api"}}
+
+    monkeypatch.setattr(tfi, "get_team_form_integrity_engine", lambda: _EmptyIntegrity())
+    fixture = LiveFixtureItem({
+        "id": 888204,
+        "home": {"id": 142, "name": "Unseen Home FC"},
+        "away": {"id": 143, "name": "Unseen Away FC"},
+        "kickoff": "15:00",
+        "score": {"home": 1, "away": 0},
+        "league": {"id": 948, "name": "Test League", "country": "Testland"},
+        "status": {"status": "FT", "state": "finished"},
+    }, provider="live-football-api", fallback_date=datetime.now(timezone.utc) - timedelta(days=1))
+
+    cards, _ = await format_fixture_cards_helper(
+        [fixture], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False
+    )
+    assert len(cards) == 1
+    assert cards[0]["prediction_status"] == "BLOCKED"
+    assert cards[0]["readiness_reason"] == "MISSING_VERIFIED_FORM"
+    assert cards[0]["top_tip"]["prob_pct"] is None
+
+
+@pytest.mark.asyncio
+async def test_match_analytics_uses_main_card_output_without_fabricated_quote(isolated_db, monkeypatch):
+    db, _, _ = isolated_db
+    fixture = HistoricalMatch(
+        external_id="analytics-fixture-1",
+        home_team="Real Home FC",
+        away_team="Real Away FC",
+        league_id="PL",
+        match_date=datetime.now(timezone.utc) + timedelta(days=1),
+        provider="live-football-api",
+        provider_fixture_id="analytics-fixture-1",
+        source_classification="provider_verified",
+        status="scheduled",
+        home_logo="https://provider.test/home.png",
+        away_logo="https://provider.test/away.png",
+        home_team_id="home-id",
+        away_team_id="away-id",
+    )
+    db.add(fixture)
+    await db.commit()
+
+    card = {
+        "home_team": "Real Home FC", "away_team": "Real Away FC",
+        "home_team_id": "home-id", "away_team_id": "away-id",
+        "home_logo": "https://provider.test/home.png", "away_logo": "https://provider.test/away.png",
+        "league_id": "PL", "provider_competition_id": "comp-1", "league_name": "Premier League", "country": "England",
+        "fixture_status": "scheduled", "match_date_utc": fixture.match_date.isoformat(),
+        "home_probability": 0.62, "draw_probability": 0.23, "away_probability": 0.15,
+        "model_probabilities": {"over_2_5": 0.58}, "expected_goals": {"home": 1.8, "away": 0.9},
+        "prediction_status": "READY", "prediction_eligible": True,
+        "prediction_provenance": {"probability_source": "test_poisson", "retrospective": False},
+        "readiness_reason": None, "form_readiness": {"readiness": "READY", "counts": {"home_overall": 5}},
+        "top_tip": {"label": "Over 1.5 Goals", "market": "Over 1.5 Goals", "prob_pct": 81, "odds": 1.31},
+        "tips": [{"label": "Over 1.5 Goals", "market": "Over 1.5 Goals", "prob_pct": 81, "odds": 1.31}],
+        "home_form": ["W", "D", "W", "L", "W"], "away_form": ["D", "L", "W", "W", "D"],
+        "home_venue_form": ["W"] * 5, "away_venue_form": ["D"] * 5,
+        "home_form_details": [], "home_venue_form_details": [], "away_form_details": [], "away_venue_form_details": [],
+        "home_venue_scope_verified": True, "away_venue_scope_verified": True,
+    }
+
+    async def fake_cards(*args, **kwargs):
+        return [card], {}
+
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_cards)
+    data = await main.get_match_analytics(
+        home_team="Real Home FC", away_team="Real Away FC", external_id="analytics-fixture-1",
+        home_team_id="home-id", away_team_id="away-id", db=db, predictor=_DummyPredictor(),
+    )
+
+    assert data["match_info"]["home_logo"] == "https://provider.test/home.png"
+    assert data["match_info"]["prediction_status"] == "READY"
+    assert data["probs"]["over_2_5"] == 0.58
+    assert data["recommended_tickets"][0]["selection"] == "Over 1.5 Goals"
+    assert data["match_info"]["home_odds"] is None
+    assert data["match_info"]["away_odds"] is None
 
 
 @pytest.mark.asyncio

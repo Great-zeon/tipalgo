@@ -83,7 +83,7 @@
       isClubSearchActive: false,
       teamSearchResults: null,
       isLoading: true,
-      showAllFixtures: true
+      showAllFixtures: false
     },
 
     // All 33 Algo Models in main.py
@@ -2184,7 +2184,14 @@
   // Dynamic Live Model Intelligence Notifications from Real Live Matches
   function updateLiveModelNotifications(matches) {
     const container = document.getElementById('notifItemsContainer');
-    if (!container || !matches || !matches.length) return;
+    if (!container) return;
+    matches = Array.isArray(matches) ? matches.filter(m =>
+      !m.is_synthetic && m.source_classification === 'provider_verified' &&
+      ['READY', 'BACKTEST'].includes(m.prediction_status) && m.prediction_eligible === true &&
+      Boolean(m.prediction_provenance && m.prediction_provenance.probability_source) &&
+      Number((m.top_tip && m.top_tip.prob_pct) || 0) > 0 &&
+      (m.top_tip.label || m.top_tip.market)
+    ) : [];
 
     const isBanter = state.personalityMode === 'BANTER';
     const alerts = [];
@@ -2194,46 +2201,47 @@
     if (bankers.length > 0) {
       const b = bankers[0];
       const tip = (b.tips && b.tips.find(t => t.prob_pct >= 75)) || b.top_tip || {};
-      const prob = tip.prob_pct || 88;
-      const odds = tip.odds ? Number(tip.odds).toFixed(2) : '1.20';
-      const sel = tip.label || tip.market || 'Under Line';
+      const prob = Number(tip.prob_pct);
+      const odds = Number(tip.odds) > 1 ? `Model ref ${Number(tip.odds).toFixed(2)}` : 'No price';
+      const sel = tip.label || tip.market;
       alerts.push({
         type: 'banker',
-        tag: isBanter ? `🟢 SURE BANKER · ${prob}% SURE` : `🟢 SURE BANKER · ${prob}% PROB`,
+        tag: isBanter ? `🟢 MODEL SIGNAL · ${prob}%` : `🟢 MODEL PROBABILITY · ${prob}%`,
         home_team: b.home_team,
         away_team: b.away_team,
-        league_name: b.league_name || 'Serie A',
+        league_name: b.league_name || 'League unavailable',
         selection: sel,
         odds: odds,
         edge_text: isBanter ? `${prob}% Sure` : `${prob}% Win Prob`,
         summary: isBanter
-          ? `Dis selection safe die for your ticket today. Both teams rarely cross dis goal line.`
-          : `Very high probability selection with strong defensive form. Safe accumulator anchor.`,
+          ? `Model probability for this selection: ${prob}%.`
+          : `Model output for this fixture: ${prob}% probability. This is not a bookmaker quote or a guarantee.`,
         team: b.home_team,
         time: 'Today'
       });
     }
 
     // 2. High EV / Value Spike Alert
-    const valueMatches = matches.filter(m => (m.tips && m.tips.some(t => (t.edge || 0) >= 0.03)) || (m.top_tip && (m.top_tip.edge || 0) >= 0.03));
+    const valueMatches = matches.filter(m => m.odds_status === 'provider_verified' && m.bookmaker_odds &&
+      (m.tips || []).some(t => Number(t.edge) >= 0.03 && Number(t.odds) > 1));
     if (valueMatches.length > 0) {
       const v = valueMatches[0];
-      const valTip = (v.tips && v.tips.find(t => (t.edge || 0) >= 0.03)) || v.top_tip || {};
-      const edgePct = ((valTip.edge || 0.05) * 100).toFixed(1);
-      const odds = valTip.odds ? Number(valTip.odds).toFixed(2) : '1.75';
-      const sel = valTip.label || valTip.market || 'Match Winner';
+      const valTip = v.tips.find(t => Number(t.edge) >= 0.03 && Number(t.odds) > 1);
+      const edgePct = (Number(valTip.edge) * 100).toFixed(1);
+      const odds = `Bookmaker ${Number(valTip.odds).toFixed(2)}`;
+      const sel = valTip.label || valTip.market;
       alerts.push({
         type: 'value',
         tag: isBanter ? `🔵 SWEET VALUE (+${edgePct}%)` : `🔵 HIGH VALUE (+${edgePct}% EDGE)`,
         home_team: v.home_team,
         away_team: v.away_team,
-        league_name: v.league_name || 'Pro League',
+        league_name: v.league_name || 'League unavailable',
         selection: sel,
         odds: odds,
         edge_text: `+${edgePct}% Edge`,
         summary: isBanter
-          ? `Bookie give sweet odds wey pass normal. True chance sharp pass the odds.`
-          : `Bookmaker odds are priced higher than true model probability. Positive expected value.`,
+          ? `Provider quote and model edge: +${edgePct}%.`
+          : `Verified bookmaker quote with a calculated ${edgePct}% model edge.`,
         team: v.home_team,
         time: 'Live Odds'
       });
@@ -2244,45 +2252,22 @@
     if (goalMatches.length > 0) {
       const g = goalMatches[0];
       const gTip = (g.tips && g.tips.find(t => t.market && t.market.toLowerCase().includes('over 2.5'))) || g.top_tip || {};
-      const odds = gTip.odds ? Number(gTip.odds).toFixed(2) : '1.85';
+      const odds = Number(gTip.odds) > 1 ? `Model ref ${Number(gTip.odds).toFixed(2)}` : 'No price';
       alerts.push({
         type: 'goals',
         tag: isBanter ? `⚡ GOALS RADAR` : `⚡ GOALS RADAR · OVER 2.5`,
         home_team: g.home_team,
         away_team: g.away_team,
-        league_name: g.league_name || 'Cup Competition',
+        league_name: g.league_name || 'League unavailable',
         selection: 'Over 2.5 Goals',
         odds: odds,
-        edge_text: isBanter ? `High Goals Expected` : `2.9 xG Projected`,
+        edge_text: `${Number(gTip.prob_pct)}% model probability`,
         summary: isBanter
           ? `Both clubs dey attack heavy, pace and offensive form project plenty goals.`
-          : `Both teams create regular scoring chances and concede frequently. Open match expected.`,
+          : `Model probability for this goals market: ${Number(gTip.prob_pct)}%.`,
         team: g.home_team,
         time: 'Radar'
       });
-    }
-
-    // Fallback fill from authentic matches
-    for (let i = 0; alerts.length < 3 && i < matches.length; i++) {
-      const m = matches[i];
-      if (!alerts.some(a => a.team === m.home_team)) {
-        const topTip = (m.tips && m.tips[0]) || m.top_tip || {};
-        alerts.push({
-          type: 'banker',
-          tag: isBanter ? `🟢 VERIFIED MATCH` : `🟢 VERIFIED MATCH`,
-          home_team: m.home_team,
-          away_team: m.away_team,
-          league_name: m.league_name || 'League Match',
-          selection: topTip.label || topTip.market || 'Match Pick',
-          odds: topTip.odds ? Number(topTip.odds).toFixed(2) : '1.50',
-          edge_text: `${topTip.prob_pct || 65}% Win Prob`,
-          summary: isBanter
-            ? `Full match numbers and team form verified directly from live API schedule.`
-            : `Verified schedule matchup with live form records and calibrated betting odds.`,
-          team: m.home_team,
-          time: 'Active'
-        });
-      }
     }
 
     // 4. User Activity / Saved Slip Alert
@@ -2316,47 +2301,47 @@
       if (!alerts.some(a => a.home_team === m.home_team && a.away_team === m.away_team)) {
         const topTip = m.top_tip || (m.tips && m.tips[0]) || {};
         if (!topTip.label && !topTip.market) continue;
-        const probVal = Number(topTip.prob_pct || 65);
+        const probVal = Number(topTip.prob_pct);
+        if (!Number.isFinite(probVal) || probVal <= 0) continue;
         alerts.push({
           type: probVal >= 78 ? 'banker' : 'value',
-          tag: probVal >= 78 ? (isBanter ? `🟢 ${probVal}% SURE` : `🟢 ${probVal}% BANKER`) : (isBanter ? `🔵 SHARP EDGE` : `🔵 LIVE SIGNAL`),
+          tag: m.prediction_status === 'BACKTEST' ? 'RETROSPECTIVE MODEL OUTPUT' : `MODEL OUTPUT · ${probVal}%`,
           home_team: m.home_team,
           away_team: m.away_team,
-          league_name: m.league_name || 'League Match',
+          league_name: m.league_name || 'League unavailable',
           selection: topTip.label || topTip.market || 'Model Pick',
-          odds: topTip.odds ? Number(topTip.odds).toFixed(2) : '1.50',
+          odds: Number(topTip.odds) > 1 ? `Model ref ${Number(topTip.odds).toFixed(2)}` : 'No price',
           edge_text: `${probVal}% Prob`,
           summary: isBanter
-            ? `Model compute ${topTip.label || topTip.market} (${probVal}% chance) directly from live API form & stats.`
-            : `Verified live schedule matchup with calibrated ${probVal}% probability on ${topTip.label || topTip.market}.`,
+            ? `Model output: ${topTip.label || topTip.market} (${probVal}%).`
+            : `Model output: ${probVal}% probability for ${topTip.label || topTip.market}.`,
           team: m.home_team,
           time: m.time_wat || 'Today'
         });
       }
     }
 
-    if (!alerts.length) return;
     state.notificationsAlerts = alerts;
 
     const notifCountBadge = document.getElementById('notifBadgeCount');
     if (notifCountBadge) {
-      notifCountBadge.textContent = `${alerts.length} NEW`;
+      notifCountBadge.textContent = `${alerts.length}`;
     }
 
     // Minimalist uncluttered dropdown (top 4 concise items + "See All" button in footer)
     const compactAlerts = alerts.slice(0, 4);
-    container.innerHTML = compactAlerts.map((a, idx) => `
+    container.innerHTML = compactAlerts.length ? compactAlerts.map((a, idx) => `
       <div class="notif-compact-row type-${a.type}" data-notif-idx="${idx}" title="${esc(a.home_team)} vs ${esc(a.away_team)}">
         <span class="notif-dot"></span>
         <div class="notif-compact-main">
           <div class="notif-compact-top">
             <span class="notif-compact-title">${esc(a.type === 'activity' ? `${a.league_name} · ${a.selection}` : `${a.home_team} vs ${a.away_team}`)}</span>
-            <span class="notif-compact-prob">@${esc(a.odds)}</span>
+          <span class="notif-compact-prob">${esc(a.type === 'activity' ? `@${a.odds}` : a.odds)}</span>
           </div>
           <div class="notif-compact-sub">${esc(a.type === 'activity' ? `Saved Slip · ${a.time}` : `${a.selection} · ${a.edge_text}`)}</div>
         </div>
       </div>
-    `).join('');
+    `).join('') : '<div class="notif-empty-state">No verified model alerts available.</div>';
 
     container.querySelectorAll('.notif-compact-row').forEach(card => {
       card.addEventListener('click', () => {
@@ -3824,6 +3809,9 @@
   async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId, pollAttempt = 0) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
     const needsSync = renderedMatches.filter(m => {
+      // Fixtures excluded by main.py are never prediction candidates; avoid
+      // spending provider calls hydrating form for informational cards.
+      if (m && m.odds_status === 'exhibition_no_tips') return false;
       const eid = String(m && m.external_id || '').trim();
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
       if (window.__sportymillHydratedFxIds.has(eid)) return false;
@@ -3847,6 +3835,7 @@
     });
 
     const isBanter = state.personalityMode === 'BANTER';
+    let shouldRerenderEligiblePredictions = false;
     const refreshCardFormColumns = (m) => {
       if (!dom.calendarMatchesFeed) return;
       const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
@@ -3952,6 +3941,11 @@
           if (predUpd) {
             Object.assign(m, predUpd);
           }
+          if (isMainPyHomepagePrediction(m)) {
+            const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
+            const cardExists = dom.calendarMatchesFeed && dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
+            if (!cardExists) shouldRerenderEligiblePredictions = true;
+          }
           refreshCardFormColumns(m);
           if (predUpd && typeof renderEmployerMatchCard === 'function' && dom.calendarMatchesFeed) {
             const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
@@ -3965,6 +3959,10 @@
             }
           }
         });
+        if (shouldRerenderEligiblePredictions && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
+          shouldRerenderEligiblePredictions = false;
+          renderCalendarMatchesFeed();
+        }
         if (pendingBatch.length && pollAttempt < 12) {
           // Keep cards responsive while provider history is syncing; this caps
           // the visible loading state near one minute instead of three.
@@ -4045,6 +4043,16 @@
     const isLiveStatus = liveStatuses.includes(status);
     const reason = String((m && (m.readiness_reason || (m.form_readiness && m.form_readiness.readiness_reason))) || (topTip && topTip.readiness_reason) || '').toUpperCase();
     const predictionBlocked = Boolean(m && m.prediction_status === 'BLOCKED') || Boolean(topTip && topTip.endpoint_id === 'gated');
+    if (m && m.odds_status === 'exhibition_no_tips') {
+      return {
+        isFormGated: false,
+        mainLabel: 'Predictions Ineligible',
+        subLabel: 'Excluded by main.py script',
+        settledBadge: 'NO PREDICTION (SCRIPT EXCLUSION)',
+        settledOddsBadge: 'Info Only',
+        title: 'This competition is excluded by the main.py prediction rules. The fixture and score may be shown for information, but no prediction is generated.'
+      };
+    }
     if (m && m.prediction_status === 'BACKTEST') {
       return {
         isFormGated: false,
@@ -4085,6 +4093,16 @@
         title: `The fixture is real, but the prediction script requires data that is not available for this match (${reason}).`
       };
     }
+    if (predictionBlocked && reason === 'MISSING_HISTORICAL_MODEL_INPUTS') {
+      return {
+        isFormGated: false,
+        mainLabel: 'Historical model inputs unavailable',
+        subLabel: 'No post-match data was substituted',
+        settledBadge: 'NO RETROSPECTIVE PREDICTION',
+        settledOddsBadge: 'Inputs missing',
+        title: 'The fixture is finished, but main.py could not reconstruct the model inputs that existed before kickoff. Current standings or post-match data are not used as substitutes.'
+      };
+    }
     if (predictionBlocked && ['PARTIAL_VERIFIED_FORM', 'MISSING_VERIFIED_FORM', 'STALE_FORM_UNCONFIRMED', 'FORM_PROVIDER_ERROR'].includes(reason)) {
       return {
         isFormGated: true,
@@ -4103,6 +4121,18 @@
         settledBadge: 'NO QUALIFYING PICK',
         settledOddsBadge: 'Ineligible',
         title: 'The fixture is listed, but no prediction endpoint in main.py qualified for this competition and its available inputs.'
+      };
+    }
+    if (isFinishedStatus && predictionBlocked) {
+      return {
+        isFormGated: /FORM|HISTORY/.test(reason),
+        mainLabel: 'No retrospective prediction available',
+        subLabel: reason ? reason.replace(/_/g, ' ').toLowerCase() : 'Required pre-kickoff inputs were not verified',
+        settledBadge: 'NO HISTORICAL PREDICTION',
+        settledOddsBadge: 'No replay',
+        title: reason
+          ? `No retrospective pick was generated because main.py could not verify the required pre-kickoff input: ${reason}.`
+          : 'A finished match can show a retrospective prediction only when the model can reconstruct verified data from before kickoff.'
       };
     }
     if (predictionBlocked) {
@@ -4235,9 +4265,22 @@
 
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    // A real model probability is sufficient to render a pick. Odds are a
+    // separate optional price layer and must not gate model output.
+    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) &&
+      Number(topTip.prob_pct) > 0 && Boolean(m.prediction_provenance && m.prediction_provenance.probability_source);
     const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
-    if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
+    if (m.odds_status === 'exhibition_no_tips') {
+      // main.py has explicitly excluded this competition from predictions.
+      // Preserve that policy result; do not misreport it as a missing price.
+      topTip = m.top_tip || {
+        label: 'Predictions excluded by script',
+        odds: null,
+        prob_pct: null,
+        market: 'Information only',
+        endpoint_id: 'info'
+      };
+    } else if (!m.prediction_locked && !canShowModelPrediction) {
       topTip = m.prediction_status === 'BLOCKED'
         ? (m.top_tip || {
           label: `Prediction blocked: ${m.readiness_reason || 'main.py eligibility gate'}`,
@@ -4247,11 +4290,11 @@
           endpoint_id: 'gated'
         })
         : {
-          label: 'Model reference price unavailable',
+          label: ['READY', 'BACKTEST'].includes(m.prediction_status) ? 'Model output provenance unavailable' : 'Model output unavailable',
           odds: null,
           prob_pct: null,
-          market: 'Price unavailable',
-          endpoint_id: 'odds-unavailable'
+          market: 'Prediction unavailable',
+          endpoint_id: 'prediction-unavailable'
         };
     }
 
@@ -4316,7 +4359,6 @@
       topTip.market === 'Match Information Only' ||
       (topTip.label && topTip.label.toLowerCase().includes('ineligible')) ||
       Number(topTip.prob_pct || 0) === 0 ||
-      Number(topTip.odds || 0) === 0 ||
       topTip.endpoint_id === 'info'
     );
     const noPredUi = getNoPredictionUiMeta(m, topTip);
@@ -4414,7 +4456,7 @@
                       title="Match completed (${scoreText}) • ${m.prediction_status === 'BACKTEST' ? 'Retrospective replay from verified pre-kickoff form; not published pre-match.' : 'Bets cannot be placed on finished fixtures.'} Click for settlement details.">
                       <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                       <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
-                      <span class="em-settled-odds-badge">${m.prediction_status === 'BACKTEST' ? 'Replay' : '@' + Number(topTip.odds).toFixed(2)}</span>
+                      <span class="em-settled-odds-badge">${m.prediction_status === 'BACKTEST' ? 'Replay' : (Number(topTip.odds) > 1 ? '@' + Number(topTip.odds).toFixed(2) : 'Model only')}</span>
                     </div>
                   `}
                   <div class="em-settled-status-group">
@@ -4426,7 +4468,7 @@
                     ` : `
                       <button type="button" class="em-settled-icon-btn ${isPredictionWon ? 'won' : 'lost'} btn-open-settled-modal"
                         data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
-                        data-pick="${esc(topTip.label)}" data-odds="${Number(topTip.odds).toFixed(2)}"
+                        data-pick="${esc(topTip.label)}" data-odds="${Number(topTip.odds) > 1 ? Number(topTip.odds).toFixed(2) : ''}"
                         data-won="${isPredictionWon ? 'true' : 'false'}"
                         data-analysis="${esc(settledNarrative ? settledNarrative.analysis : '')}"
                         data-algo="${esc(settledNarrative ? settledNarrative.algoResponse : '')}"
@@ -4471,9 +4513,9 @@
                 <div class="em-pred-pill-wrap ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}"
                   data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-market="${esc(topTip.market)}" data-odds="${topTip.odds}"
                   title="${canAddToSlip ? (inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')) : esc(topTip.odds_label || 'Estimated model reference price; bookmaker odds unavailable')}" aria-disabled="${canAddToSlip ? 'false' : 'true'}">
-                  <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
-                  <span class="em-canva-prob-badge">${isBanter ? topTip.prob_pct + '% Sure' : topTip.prob_pct + '%'}</span>
-                  <span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || '')}">${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}${inSlipTop ? (isBanter ? ' Don Enter' : ' Added') : ''}</span>
+                  <span class="em-canva-pick-label"><small>MAIN.PY MODEL PICK</small> ${esc(topTip.label)}.</span>
+                  <span class="em-canva-prob-badge">${isBanter ? topTip.prob_pct + '% Sure' : topTip.prob_pct + '% model probability'}</span>
+                  ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `<span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || (hasVerifiedOdds ? 'Verified bookmaker price' : 'Model reference estimate; not a bookmaker price'))}">${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}${inSlipTop ? (isBanter ? ' Don Enter' : ' Added') : ''}</span>` : `<span class="em-canva-odds-badge unavailable">No price supplied</span>`}
                 </div>
 
                 <button type="button" class="em-info-circle-btn btn-grid-details"
@@ -4519,9 +4561,22 @@
     }
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    // A real model probability is sufficient to render a pick. Odds are a
+    // separate optional price layer and must not gate model output.
+    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) &&
+      Number(topTip.prob_pct) > 0 && Boolean(m.prediction_provenance && m.prediction_provenance.probability_source);
     const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
-    if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
+    if (m.odds_status === 'exhibition_no_tips') {
+      // Keep excluded cups/youth/women fixtures informational. Their lack of
+      // a prediction is not an odds or model-price failure.
+      topTip = m.top_tip || {
+        label: 'Predictions excluded by script',
+        odds: null,
+        prob_pct: null,
+        market: 'Information only',
+        endpoint_id: 'info'
+      };
+    } else if (!m.prediction_locked && !canShowModelPrediction) {
       topTip = m.prediction_status === 'BLOCKED'
         ? (m.top_tip || {
           label: `Prediction blocked: ${m.readiness_reason || 'main.py eligibility gate'}`,
@@ -4531,11 +4586,11 @@
           endpoint_id: 'gated'
         })
         : {
-          label: 'Model reference price unavailable',
+          label: ['READY', 'BACKTEST'].includes(m.prediction_status) ? 'Model output provenance unavailable' : 'Model output unavailable',
           odds: null,
           prob_pct: null,
-          market: 'Price unavailable',
-          endpoint_id: 'odds-unavailable'
+          market: 'Prediction unavailable',
+          endpoint_id: 'prediction-unavailable'
         };
     }
 
@@ -4582,7 +4637,6 @@
       topTip.market === 'Match Information Only' ||
       (topTip.label && topTip.label.toLowerCase().includes('ineligible')) ||
       Number(topTip.prob_pct || 0) === 0 ||
-      Number(topTip.odds || 0) === 0 ||
       topTip.endpoint_id === 'info'
     );
     const noPredUi = getNoPredictionUiMeta(m, topTip);
@@ -4685,7 +4739,7 @@
               <div class="grid-settled-top">
                 <span class="grid-pick-name">${escapeHtmlUtil(topTip.label)}.</span>
                 <span class="grid-prob-badge">${topTip.prob_pct}%</span>
-                <span class="grid-settled-odds">${m.prediction_status === 'BACKTEST' ? 'Replay' : '@' + Number(topTip.odds).toFixed(2)}</span>
+                <span class="grid-settled-odds">${m.prediction_status === 'BACKTEST' ? 'Replay' : (Number(topTip.odds) > 1 ? '@' + Number(topTip.odds).toFixed(2) : 'Model only')}</span>
               </div>
             `}
             <div class="grid-settled-status-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem;">
@@ -4731,12 +4785,12 @@
           <!-- Model Pick Box: Clean Inline Pick + Probability + Odds (No Probability Meter Box) -->
           <div class="grid-odds-box">
             <div class="grid-odds-top-inline">
-              <span class="grid-pick-name" title="${escapeHtmlUtil(topTip.label)}">${escapeHtmlUtil(topTip.label)}.</span>
-              <span class="grid-prob-badge">${topTip.prob_pct}%</span>
+              <span class="grid-pick-name" title="Main.py model pick: ${escapeHtmlUtil(topTip.label)}"><small>MAIN.PY MODEL PICK</small> ${escapeHtmlUtil(topTip.label)}.</span>
+              <span class="grid-prob-badge">${topTip.prob_pct}% model probability</span>
               <button class="grid-odds-val ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
                 data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-odds="${topTip.odds}"
                 title="${escapeHtmlUtil(canAddToSlip ? `Add to slip @${Number(topTip.odds).toFixed(2)}` : (topTip.odds_label || 'Estimated price; live bookmaker odds unavailable'))}">
-                ${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}
+                ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}` : 'No price supplied'}
               </button>
             </div>
           </div>
@@ -5606,6 +5660,67 @@
     const f = fixture || state.activeFixture;
     if (!f) return;
 
+    // Populate the detail hero from the selected calendar fixture immediately;
+    // an analytics request error must not leave generic template teams visible.
+    const hName = document.getElementById('footyHomeTeamName');
+    const aName = document.getElementById('footyAwayTeamName');
+    const hBadge = document.getElementById('footyHomeBadge');
+    const aBadge = document.getElementById('footyAwayBadge');
+    if (hName) hName.textContent = f.home_team || 'Home team unavailable';
+    if (aName) aName.textContent = f.away_team || 'Away team unavailable';
+    if (hBadge) hBadge.innerHTML = getClubBadge(f.home_team, f.home_logo, f.home_team_id);
+    if (aBadge) aBadge.innerHTML = getClubBadge(f.away_team, f.away_logo, f.away_team_id);
+    const kickoffEl = document.getElementById('footyMatchDateTime');
+    const kickoffRaw = f.match_date_utc || f.match_date || null;
+    let kickoffText = f.display_date_wat || null;
+    if (!kickoffText && kickoffRaw) {
+      const kickoffDate = new Date(String(kickoffRaw).endsWith('Z') || String(kickoffRaw).includes('+') ? kickoffRaw : `${String(kickoffRaw).replace(' ', 'T')}Z`);
+      if (!Number.isNaN(kickoffDate.getTime())) {
+        const datePart = kickoffDate.toLocaleDateString('en-US', { timeZone: 'Africa/Lagos', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' });
+        const timePart = kickoffDate.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false });
+        kickoffText = `${datePart} - Kickoff: ${timePart} (Africa/Lagos time)`;
+      }
+    }
+    if (kickoffEl) kickoffEl.textContent = kickoffText || 'Kickoff time unavailable';
+    const breadcrumbEl = document.getElementById('footyBreadcrumbLeague');
+    if (breadcrumbEl) breadcrumbEl.textContent = [f.country, f.league_name].filter(Boolean).join(' • ') || 'Competition unavailable';
+    const venueEl = document.getElementById('footyVenue');
+    if (venueEl) venueEl.textContent = f.venue ? `Verified match details • Stadium - ${f.venue}` : 'Verified match details';
+    for (const id of ['footyHomeRating', 'footyAwayRating', 'heroSinglePickProb', 'heroSinglePickOdd']) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = id === 'heroSinglePickProb' ? 'No model probability' : id === 'heroSinglePickOdd' ? 'No bookmaker price' : 'Unavailable';
+    }
+    const pickTag = document.getElementById('heroSinglePickTag');
+    const pickMarket = document.getElementById('heroSinglePickMarket');
+    const heroButton = document.getElementById('btnAnalyticsHeroTopPick');
+    if (pickTag) pickTag.textContent = 'MODEL UNAVAILABLE';
+    if (pickMarket) pickMarket.textContent = 'Waiting for verified match data';
+    if (heroButton) { heroButton.disabled = true; heroButton.onclick = null; }
+    for (const id of ['footyHomeSquares', 'footyAwaySquares']) {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = '<span class="footy-sq empty" title="Verified form has not loaded">-</span>';
+    }
+    for (const id of ['footyOver25Pct', 'footyOver15Pct', 'footyBttsPct', 'footyGoalsMatch', 'footyCardsPct', 'footyCornersPct']) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = 'Unavailable';
+    }
+    for (const id of ['pushPullHomeLbl', 'pushPullDrawLbl', 'pushPullAwayLbl']) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = 'Model probability unavailable';
+    }
+    for (const id of ['pushPullHome', 'pushPullDraw', 'pushPullAway']) {
+      const el = document.getElementById(id);
+      if (el) el.style.width = '0%';
+    }
+    const summary = document.getElementById('footyAiSummaryText');
+    if (summary) summary.textContent = 'Verified model summary is loading.';
+    const standingsWrap = document.getElementById('footyStandingsTableWrap');
+    if (standingsWrap) standingsWrap.textContent = 'Loading verified standings…';
+    const predictionPanel = document.getElementById('analyticsSurePickContainer');
+    if (predictionPanel) predictionPanel.textContent = 'Loading verified model output…';
+    const auditTable = document.getElementById('endpointsAuditTable');
+    if (auditTable) auditTable.textContent = 'Loading model endpoint results…';
+
     const narrativeBox = document.getElementById('verdictNarrativeBox');
     if (narrativeBox) {
       narrativeBox.innerHTML = `
@@ -5630,7 +5745,7 @@
       if (f.provider) qs.set('provider', String(f.provider));
       const url = `/api/match-analytics?${qs.toString()}`;
       const data = await api(url);
-      if (data && (data.status === 'insufficient_data' || !data.match_info)) {
+      if (data && !data.match_info) {
         if (narrativeBox) {
           narrativeBox.innerHTML = `
             <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 8px; padding: 1rem; color: #991b1b;">
@@ -5643,6 +5758,12 @@
         if (pillarsGrid) pillarsGrid.innerHTML = '';
         const ticketsGrid = document.getElementById('analyticsTicketsGrid');
         if (ticketsGrid) ticketsGrid.innerHTML = '<div style="padding: 1rem; color: #64748b; font-size: 0.85rem;">No high-conviction tickets generated due to missing verified historical data.</div>';
+        const predictionPanel = document.getElementById('analyticsSurePickContainer');
+        if (predictionPanel) predictionPanel.textContent = data.message || 'No verified model output is available for this fixture.';
+        const standingsWrap = document.getElementById('footyStandingsTableWrap');
+        if (standingsWrap) standingsWrap.textContent = 'Verified standings unavailable.';
+        const auditTable = document.getElementById('endpointsAuditTable');
+        if (auditTable) auditTable.textContent = 'Model endpoint results unavailable.';
         return;
       }
       renderMatchAnalytics(data);
@@ -5660,6 +5781,12 @@
       if (pillarsGrid) pillarsGrid.innerHTML = '';
       const ticketsGrid = document.getElementById('analyticsTicketsGrid');
       if (ticketsGrid) ticketsGrid.innerHTML = '<div style="padding: 1rem; color: #64748b; font-size: 0.85rem;">No high-conviction tickets generated due to missing verified historical data.</div>';
+      const predictionPanel = document.getElementById('analyticsSurePickContainer');
+      if (predictionPanel) predictionPanel.textContent = err.message || 'No verified model output is available for this fixture.';
+      const standingsWrap = document.getElementById('footyStandingsTableWrap');
+      if (standingsWrap) standingsWrap.textContent = 'Verified standings unavailable.';
+      const auditTable = document.getElementById('endpointsAuditTable');
+      if (auditTable) auditTable.textContent = 'Model endpoint results unavailable.';
     }
   }
 
@@ -5683,7 +5810,9 @@
 
     // 1. FootyStats Top Breadcrumb & Hero Banner
     const activeF = state.activeFixture || {};
-    const isFinished = (data.match_info?.status === 'finished') || (activeF.status === 'finished');
+    const finishedStates = ['finished', 'ft', 'full_time', 'full-time', 'completed', 'aet', 'pen'];
+    const isFinished = finishedStates.includes(String(data.match_info?.status || '').toLowerCase()) ||
+      finishedStates.includes(String(activeF.fixture_status || activeF.status || '').toLowerCase());
     const hScore = data.match_info?.home_score != null ? Number(data.match_info.home_score) : (activeF.home_score != null ? Number(activeF.home_score) : null);
     const aScore = data.match_info?.away_score != null ? Number(data.match_info.away_score) : (activeF.away_score != null ? Number(activeF.away_score) : null);
 
@@ -5702,17 +5831,19 @@
     const footyDateTime = document.getElementById('footyMatchDateTime');
     if (footyDateTime) {
       const rawMatchIso = data.match_info?.match_date || state.activeFixture?.match_date || null;
-      const matchDateObj = rawMatchIso ? new Date(String(rawMatchIso).endsWith('Z') || String(rawMatchIso).includes('+') ? rawMatchIso : String(rawMatchIso).replace(' ', 'T') + 'Z') : new Date();
-      const dateStrWat = !isNaN(matchDateObj.getTime())
+      const matchDateObj = rawMatchIso ? new Date(String(rawMatchIso).endsWith('Z') || String(rawMatchIso).includes('+') ? rawMatchIso : String(rawMatchIso).replace(' ', 'T') + 'Z') : null;
+      const dateStrWat = matchDateObj && !isNaN(matchDateObj.getTime())
         ? matchDateObj.toLocaleDateString('en-US', { timeZone: 'Africa/Lagos', weekday: 'long', month: 'short', day: 'numeric', year: 'numeric' })
-        : (data.match_info?.display_date_wat || 'Upcoming');
-      const timeWat = data.match_info?.time_wat || data.match_info?.time || (!isNaN(matchDateObj.getTime()) ? matchDateObj.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false }) : '--:--');
-      footyDateTime.textContent = `${dateStrWat} - Kickoff: ${timeWat} (Africa/Lagos time)`;
+        : (data.match_info?.display_date_wat || null);
+      const timeWat = data.match_info?.time_wat || data.match_info?.time || (matchDateObj && !isNaN(matchDateObj.getTime()) ? matchDateObj.toLocaleTimeString('en-GB', { timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit', hour12: false }) : null);
+      footyDateTime.textContent = dateStrWat && timeWat
+        ? `${dateStrWat} - Kickoff: ${timeWat} (Africa/Lagos time)`
+        : (dateStrWat || 'Kickoff time unavailable');
     }
 
     const footyVenue = document.getElementById('footyVenue');
     if (footyVenue) {
-      footyVenue.textContent = `Stats, H2H & xG • Stadium - ${data.match_info.venue || 'Municipal Stadium'}`;
+      footyVenue.textContent = `Stats, H2H & xG${data.match_info.venue ? ` • Stadium - ${data.match_info.venue}` : ''}`;
     }
 
     // Update center VS or Score chip
@@ -5738,16 +5869,16 @@
       }
     }
 
-    const pHomeModel = Math.round((data.probs?.home_win || 0.45) * 100);
-    const pAwayModel = Math.round((data.probs?.away_win || 0.30) * 100);
+    const pHomeModel = data.probs?.home_win != null ? Math.round(data.probs.home_win * 100) : null;
+    const pAwayModel = data.probs?.away_win != null ? Math.round(data.probs.away_win * 100) : null;
 
     // Home Hero Unit (Badge, Model Share, Form Squares, Name)
     const footyHomeBadge = document.getElementById('footyHomeBadge');
-    if (footyHomeBadge) footyHomeBadge.innerHTML = getClubBadge(data.match_info.home_team, data.match_info.home_logo);
+    if (footyHomeBadge) footyHomeBadge.innerHTML = getClubBadge(data.match_info.home_team, data.match_info.home_logo, data.match_info.home_team_id);
     const footyHomeName = document.getElementById('footyHomeTeamName');
     if (footyHomeName) footyHomeName.textContent = data.match_info.home_team;
     const footyHomeRating = document.getElementById('footyHomeRating');
-    if (footyHomeRating) footyHomeRating.textContent = `${pHomeModel}% Win`;
+    if (footyHomeRating) footyHomeRating.textContent = pHomeModel == null ? 'Unavailable' : `${pHomeModel}% Win`;
     const footyHomeSquares = document.getElementById('footyHomeSquares');
     if (footyHomeSquares) {
       const rawForm = data.form_and_h2h?.home?.form;
@@ -5766,11 +5897,11 @@
 
     // Away Hero Unit (Badge, Model Share, Form Squares, Name)
     const footyAwayBadge = document.getElementById('footyAwayBadge');
-    if (footyAwayBadge) footyAwayBadge.innerHTML = getClubBadge(data.match_info.away_team, data.match_info.away_logo);
+    if (footyAwayBadge) footyAwayBadge.innerHTML = getClubBadge(data.match_info.away_team, data.match_info.away_logo, data.match_info.away_team_id);
     const footyAwayName = document.getElementById('footyAwayTeamName');
     if (footyAwayName) footyAwayName.textContent = data.match_info.away_team;
     const footyAwayRating = document.getElementById('footyAwayRating');
-    if (footyAwayRating) footyAwayRating.textContent = `${pAwayModel}% Win`;
+    if (footyAwayRating) footyAwayRating.textContent = pAwayModel == null ? 'Unavailable' : `${pAwayModel}% Win`;
     const footyAwaySquares = document.getElementById('footyAwaySquares');
     if (footyAwaySquares) {
       const rawFormAway = data.form_and_h2h?.away?.form;
@@ -5788,30 +5919,23 @@
     }
 
     // Single Authoritative Engine Pick & Single Verified Odd in Hero Banner (Never 1/X/2 multiple guesses)
-    const topHeroPick = (data.recommended_tickets && data.recommended_tickets.length)
-      ? data.recommended_tickets[0]
-      : {
-        title: `${data.match_info.home_team} Win`,
-        selection: `${data.match_info.home_team} Win`,
-        odds: data.match_info.home_odds || 1.85,
-        probability: `${Math.max(pHomeModel, pAwayModel)}%`
-      };
+    const topHeroPick = (data.recommended_tickets && data.recommended_tickets.length) ? data.recommended_tickets[0] : null;
     const heroBtn = document.getElementById('btnAnalyticsHeroTopPick');
     const heroTagEl = document.getElementById('heroSinglePickTag');
     const heroMktEl = document.getElementById('heroSinglePickMarket');
     const heroProbEl = document.getElementById('heroSinglePickProb');
     const heroOddEl = document.getElementById('heroSinglePickOdd');
-    const singleMktName = topHeroPick.selection || topHeroPick.title || `${data.match_info.home_team} Win`;
-    const singleOddVal = parseFloat(topHeroPick.odds || data.match_info.home_odds || 1.85);
-    if (heroTagEl) heroTagEl.textContent = isBanter ? 'OGA MODEL PICK' : 'VERIFIED PICK';
+    const singleMktName = topHeroPick ? (topHeroPick.selection || topHeroPick.title) : (data.prediction_reason || data.match_info.readiness_reason || 'Prediction unavailable');
+    const singleOddVal = Number(topHeroPick?.odds) > 1 ? Number(topHeroPick.odds) : null;
+    if (heroTagEl) heroTagEl.textContent = topHeroPick ? (data.match_info.prediction_status === 'BACKTEST' ? 'RETROSPECTIVE MODEL OUTPUT' : 'MODEL OUTPUT') : 'MODEL UNAVAILABLE';
     if (heroMktEl) heroMktEl.textContent = singleMktName;
-    if (heroProbEl) heroProbEl.textContent = `${topHeroPick.probability || '65%'}`;
-    if (heroOddEl) heroOddEl.textContent = `@${singleOddVal.toFixed(2)}`;
-    if (heroBtn) {
+    if (heroProbEl) heroProbEl.textContent = topHeroPick?.probability || 'No model probability';
+    if (heroOddEl) heroOddEl.textContent = singleOddVal ? `Model ref @${singleOddVal.toFixed(2)}` : 'No bookmaker price';
+      if (heroBtn) {
       const matchTitleStr = `${data.match_info.home_team} vs ${data.match_info.away_team}`;
       heroBtn.setAttribute('data-match', matchTitleStr);
-      heroBtn.setAttribute('data-market', singleMktName);
-      if (isFinished) {
+      heroBtn.setAttribute('data-market', singleMktName || '');
+      if (isFinished || !topHeroPick || !singleOddVal || data.match_info.prediction_status === 'BACKTEST' || data.match_info.odds_status !== 'provider_verified') {
         heroBtn.disabled = true;
         heroBtn.classList.remove('in-slip');
         heroBtn.style.opacity = '0.55';
@@ -5879,42 +6003,46 @@
 
     const o25 = document.getElementById('footyOver25Pct');
     if (o25) {
-      const p = data.probs?.over_2_5 != null ? Math.round(data.probs.over_2_5 * 100) : 55;
-      o25.textContent = `${p}%`;
+      const p = data.probs?.over_2_5 != null ? Math.round(data.probs.over_2_5 * 100) : null;
+      o25.textContent = p == null ? 'Unavailable' : `${p}%`;
     }
     const o15 = document.getElementById('footyOver15Pct');
     if (o15) {
-      const p = data.probs?.over_1_5 != null ? Math.round(data.probs.over_1_5 * 100) : 85;
-      o15.textContent = `${p}%`;
+      const p = data.probs?.over_1_5 != null ? Math.round(data.probs.over_1_5 * 100) : null;
+      o15.textContent = p == null ? 'Unavailable' : `${p}%`;
     }
     const btts = document.getElementById('footyBttsPct');
     if (btts) {
-      const p = data.probs?.btts_yes != null ? Math.round(data.probs.btts_yes * 100) : 40;
-      btts.textContent = `${p}%`;
+      const p = data.probs?.btts_yes != null ? Math.round(data.probs.btts_yes * 100) : null;
+      btts.textContent = p == null ? 'Unavailable' : `${p}%`;
     }
     const gm = document.getElementById('footyGoalsMatch');
     if (gm) {
-      const totalLambda = (parseFloat(data.match_info.home_lambda || 1.6) + parseFloat(data.match_info.away_lambda || 1.2)).toFixed(1);
-      gm.textContent = totalLambda;
+      const hLambdaRaw = data.match_info.home_lambda, aLambdaRaw = data.match_info.away_lambda;
+      const hLambda = Number(hLambdaRaw), aLambda = Number(aLambdaRaw);
+      gm.textContent = hLambdaRaw != null && aLambdaRaw != null && Number.isFinite(hLambda) && Number.isFinite(aLambda) ? (hLambda + aLambda).toFixed(1) : 'Unavailable';
     }
 
     const cardEl = document.getElementById('footyCardsPct');
     if (cardEl) {
-      const p = data.probs?.cards_over_35 != null ? Math.round(data.probs.cards_over_35 * 100) : 55;
-      cardEl.textContent = `${p}%`;
+      const p = data.probs?.cards_over_35 != null ? Math.round(data.probs.cards_over_35 * 100) : null;
+      cardEl.textContent = p == null ? 'Unavailable' : `${p}%`;
     }
     const cornerEl = document.getElementById('footyCornersPct');
     if (cornerEl) {
-      const p = data.probs?.corners_over_95 != null ? Math.round(data.probs.corners_over_95 * 100) : 58;
-      cornerEl.textContent = `${p}%`;
+      const p = data.probs?.corners_over_95 != null ? Math.round(data.probs.corners_over_95 * 100) : null;
+      cornerEl.textContent = p == null ? 'Unavailable' : `${p}%`;
     }
 
     // 1C. Mathematical Model Summary Narrative (No fake GPT-5 or paywall)
     const aiNarrative = document.getElementById('footyAiSummaryText');
     if (aiNarrative) {
-      const homeXg = parseFloat(data.match_info.home_lambda || 1.65).toFixed(2);
-      const awayXg = parseFloat(data.match_info.away_lambda || 1.25).toFixed(2);
-      if (isBanter) {
+      const homeXg = data.match_info.home_lambda != null && Number.isFinite(Number(data.match_info.home_lambda)) ? Number(data.match_info.home_lambda).toFixed(2) : 'unavailable';
+      const awayXg = data.match_info.away_lambda != null && Number.isFinite(Number(data.match_info.away_lambda)) ? Number(data.match_info.away_lambda).toFixed(2) : 'unavailable';
+      const modelHasOutput = Boolean(data.recommended_tickets?.length) && ['READY', 'BACKTEST'].includes(data.match_info.prediction_status);
+      if (!modelHasOutput) {
+        aiNarrative.textContent = `The main.py model did not produce a prediction: ${data.prediction_reason || data.match_info.readiness_reason || 'verified model inputs are unavailable'}.`;
+      } else if (isBanter) {
         aiNarrative.innerHTML = `
           <p style="margin: 0 0 0.5rem 0; line-height: 1.6; font-size: 0.92rem; color: #e2e8f0;">
             <strong>Match Gist:</strong> ${data.match_info.home_team} dey host ${data.match_info.away_team} for stadium where Poisson model run establish say: <em>${data.verdict?.headline || 'clash go hot well well'}</em>.
@@ -5936,9 +6064,11 @@
     }
 
     // 1D. Win Likelihood Push-Pull Bar
-    const pH = Math.round((data.probs?.home_win || 0.48) * 100);
-    const pD = Math.round((data.probs?.draw || 0.26) * 100);
-    const pA = Math.max(0, 100 - pH - pD);
+    const has1x2 = [data.probs?.home_win, data.probs?.draw, data.probs?.away_win]
+      .every(v => v !== null && v !== undefined && Number.isFinite(Number(v)) && Number(v) >= 0 && Number(v) <= 1);
+    const pH = has1x2 ? Math.round(data.probs.home_win * 100) : 0;
+    const pD = has1x2 ? Math.round(data.probs.draw * 100) : 0;
+    const pA = has1x2 ? Math.round(data.probs.away_win * 100) : 0;
     const ppH = document.getElementById('pushPullHome');
     const ppD = document.getElementById('pushPullDraw');
     const ppA = document.getElementById('pushPullAway');
@@ -5949,12 +6079,20 @@
     const ppHLbl = document.getElementById('pushPullHomeLbl');
     const ppDLbl = document.getElementById('pushPullDrawLbl');
     const ppALbl = document.getElementById('pushPullAwayLbl');
-    if (ppHLbl) ppHLbl.textContent = `${data.match_info.home_team} ${pH}%`;
-    if (ppDLbl) ppDLbl.textContent = `Draw ${pD}%`;
-    if (ppALbl) ppALbl.textContent = `${data.match_info.away_team} ${pA}%`;
+    if (ppHLbl) ppHLbl.textContent = has1x2 ? `${data.match_info.home_team} ${pH}%` : `${data.match_info.home_team} unavailable`;
+    if (ppDLbl) ppDLbl.textContent = has1x2 ? `Draw ${pD}%` : 'Draw unavailable';
+    if (ppALbl) ppALbl.textContent = has1x2 ? `${data.match_info.away_team} ${pA}%` : `${data.match_info.away_team} unavailable`;
 
     // 1E. Authentic FootyStats League Standings Table (with Home & Away highlighting)
     const standingsWrap = document.getElementById('footyStandingsTableWrap');
+    const standingsTitle = document.getElementById('footyStandingsTitle');
+    if (standingsTitle) {
+      const context = data.standings_context || 'Current stored standings';
+      standingsTitle.textContent = context.includes('context only')
+        ? `${data.match_info.league_name || 'League'} standings · current context only`
+        : `${data.match_info.league_name || 'League'} standings`;
+      standingsTitle.title = context;
+    }
     if (standingsWrap) {
       const standings = data.standings || [];
       if (standings.length > 0) {
@@ -6008,126 +6146,69 @@
       } else {
         standingsWrap.innerHTML = `
           <div style="padding: 1.5rem; text-align: center; color: #94a3b8; font-size: 0.85rem;">
-            ${isBanter ? 'League standings table dey load make you wait small...' : `Standings table being updated for ${data.match_info.league_name || 'this competition'}.`}
+            ${isBanter ? 'No verified standings are available for this competition.' : `Verified standings are unavailable for ${data.match_info.league_name || 'this competition'}.`}
           </div>
         `;
       }
     }
 
-    // 2. ONE Sure Prediction Section (Faithful to Platform Logic)
+    // 2. Show only an actual main.py prediction. No home-win, probability,
+    // edge, stake, or price fallback is synthesized in the detail view.
     const surePickContainer = document.getElementById('analyticsSurePickContainer');
     if (surePickContainer) {
-      const topTicket = (data.recommended_tickets && data.recommended_tickets.length) ? data.recommended_tickets[0] : {
-        title: `${data.match_info.home_team} Win`,
-        selection: `${data.match_info.home_team} Win`,
-        odds: data.match_info.home_odds || 2.06,
-        probability: '56.0%',
-        edge: '+4.8%',
-        stake_suggestion: '₦2,500',
-        rationale: isBanter
-          ? `${data.match_info.home_team} get heavy ginger and clear mathematical power pass the opponent.`
-          : `${data.match_info.home_team} holds decisive statistical superiority and form momentum.`
-      };
+      const topTicket = (data.recommended_tickets && data.recommended_tickets.length)
+        ? data.recommended_tickets[0]
+        : null;
+      const selection = topTicket && (topTicket.selection || topTicket.title);
+      const probabilityText = topTicket && topTicket.probability;
+      const probability = probabilityText != null ? String(probabilityText) : null;
+      const referencePrice = Number(topTicket && topTicket.odds) > 1 ? Number(topTicket.odds) : null;
+      const isModelReplay = data.match_info.prediction_status === 'BACKTEST';
+      const isPredictionIneligible = activeF.prediction_eligible === false;
+      const hasActualPrediction = Boolean(topTicket && selection && probability);
+      const reason = data.prediction_reason || data.match_info.readiness_reason || 'Required verified model inputs are unavailable';
+      const isWon = hasActualPrediction && !isPredictionIneligible && isFinished && hScore != null && aScore != null &&
+        checkPredictionSettlement(selection, hScore, aScore, data.match_info.home_team, data.match_info.away_team);
+      const settledNarrative = hasActualPrediction && isFinished && hScore != null && aScore != null
+        ? getDynamicSettledNarrative(data.match_info, {
+            market: selection, label: selection,
+            prob_pct: Number.parseFloat(probability), odds: referencePrice
+          }, hScore, aScore, isWon, isBanter)
+        : null;
 
-      const inSlip = state.betslip.items.some(i => i.match === `${data.match_info.home_team} vs ${data.match_info.away_team}` && i.market === topTicket.selection);
-
-      const isPredictionIneligible = (
-        activeF.prediction_eligible === false ||
-        topTicket.market === 'Match Information Only' ||
-        (topTicket.selection && topTicket.selection.toLowerCase().includes('ineligible'))
-      );
-      const isWon = !isPredictionIneligible && isFinished && hScore != null && aScore != null && checkPredictionSettlement(topTicket.selection || topTicket.title, hScore, aScore, data.match_info.home_team, data.match_info.away_team);
-      const settledNarrative = (isFinished && hScore != null && aScore != null) ? (
-        isPredictionIneligible ? {
-          analysis: isBanter
-            ? `Result logged: ${hScore}-${aScore} (${data.match_info.home_team} vs ${data.match_info.away_team}). Algorithmic betting models were not active for this fixture.`
-            : `Official match result recorded (${hScore}-${aScore}). Algorithmic betting models were inactive for this non-senior or friendly fixture.`,
-          algoResponse: isBanter
-            ? `No prediction settled: fixture classified as INELIGIBLE. No Brier score calculated; model weights unchanged.`
-            : `No prediction settlement executed. Ineligible fixture is excluded from Brier scoring, Kelly bankroll calculation, and model calibration.`
-        } : getDynamicSettledNarrative(data.match_info, { market: topTicket.selection || topTicket.title, label: topTicket.title, prob_pct: parseInt(topTicket.probability) || 60, odds: topTicket.odds }, hScore, aScore, isWon, isBanter)
-      ) : null;
-
-      surePickContainer.innerHTML = `
+      surePickContainer.innerHTML = hasActualPrediction ? `
         <div class="sure-prediction-hero-card">
           <div class="sure-pred-main-row">
             <div class="sure-pred-info">
               <div class="sure-pred-top-meta">
-                <span class="sure-pred-badge">${isBanter ? 'SURE BANKER CHOP PICK' : 'TOP ALGORITHMIC SURE PREDICTION'}</span>
-                <span class="sure-pred-edge-badge">${topTicket.edge || (isBanter ? '+4.8% Sweet Edge' : '+4.8% Edge')}</span>
+                <span class="sure-pred-badge">${isModelReplay ? 'RETROSPECTIVE MODEL OUTPUT' : 'MAIN.PY MODEL OUTPUT'}</span>
+                <span class="sure-pred-edge-badge">${esc(topTicket.model_source || data.prediction_provenance?.probability_source || 'Model source recorded')}</span>
               </div>
-              <h3 class="sure-pred-title">${esc(topTicket.title)}</h3>
+              <h3 class="sure-pred-title">${esc(selection)}</h3>
               <div class="sure-pred-metrics-row">
-                <span class="sure-odds-pill">@ ${Number(topTicket.odds).toFixed(2)}</span>
-                <span class="sure-prob-pill">${topTicket.probability} ${isBanter ? 'Chance to Enter' : 'Win Likelihood'}</span>
-                <span class="sure-stake-pill">${isBanter ? 'Advised Stake: ' : 'Suggested Stake: '}${topTicket.stake_suggestion || '₦2,500'}</span>
+                <span class="sure-prob-pill">${esc(probability)} model probability</span>
+                <span class="sure-odds-pill">${referencePrice ? `Model reference ${referencePrice.toFixed(2)}` : 'Bookmaker price unavailable'}</span>
+                ${isModelReplay ? '<span class="sure-stake-pill">Not published before kickoff · Not bettable</span>' : ''}
               </div>
-              <p class="sure-pred-rationale">${esc(topTicket.rationale)}</p>
+              <p class="sure-pred-rationale">${esc(topTicket.rationale || 'Prediction returned by the main.py model.')}</p>
             </div>
-            ${(isFinished && hScore != null && aScore != null) ? `
-              <div class="sure-pred-cta-box settled" style="display: flex; flex-direction: column; align-items: flex-end; justify-content: center; gap: 0.45rem;">
-                <span style="font-family: var(--font-mono); font-weight: 800; font-size: 0.95rem; color: #fff; background: rgba(0,0,0,0.5); padding: 0.25rem 0.65rem; border-radius: 6px; border: 1px solid rgba(255,255,255,0.18);">Score: ${hScore} - ${aScore}</span>
-                ${isPredictionIneligible ? `
-                  <span class="em-settled-outcome-pill ineligible" style="background: rgba(148, 163, 184, 0.2); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.4); font-weight: 700; font-size: 0.72rem; padding: 0.25rem 0.6rem; border-radius: 9999px;">
-                    NO PREDICTION (INELIGIBLE)
-                  </span>
-                ` : `
-                  <button type="button" class="em-settled-icon-btn ${isWon ? 'won' : 'lost'} btn-open-settled-modal"
-                    data-home="${esc(data.match_info.home_team)}" data-away="${esc(data.match_info.away_team)}" data-score="${hScore} - ${aScore}"
-                    data-pick="${esc(topTicket.title)}" data-odds="${Number(topTicket.odds).toFixed(2)}"
-                    data-won="${isWon ? 'true' : 'false'}"
-                    data-analysis="${esc(settledNarrative ? settledNarrative.analysis : '')}"
-                    data-algo="${esc(settledNarrative ? settledNarrative.algoResponse : '')}"
-                    title="${isWon ? 'Prediction Won' : 'Prediction Lost'} • Click to view Result Analysis &amp; Algorithm Response"
-                    aria-label="${isWon ? 'Prediction Won' : 'Prediction Lost'}">
-                    ${isWon ? `
-                      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
-                      </svg>
-                    ` : `
-                      <svg viewBox="0 0 20 20" width="16" height="16" fill="currentColor">
-                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd" />
-                      </svg>
-                    `}
-                  </button>
-                `}
-              </div>
-            ` : `
-              <div class="sure-pred-cta-box">
-                <button type="button" class="btn-sure-add-slip pick-trigger ${inSlip ? 'in-slip' : ''}"
-                  data-home="${esc(data.match_info.home_team)}" data-away="${esc(data.match_info.away_team)}" data-league="${data.match_info.league_id || 'PL'}" data-market="${esc(topTicket.selection)}" data-odds="${topTicket.odds}">
-                  <span>${inSlip ? (isBanter ? 'Don Enter Slip' : 'Added to Bet Slip') : (isBanter ? '+ Chop Am For Slip' : '+ Add to Bet Slip')}</span>
-                </button>
-              </div>
-            `}
+            <div class="sure-pred-cta-box settled" style="display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:.45rem">
+              ${isFinished && hScore != null && aScore != null ? `<span class="sure-odds-pill">Final score: ${hScore} - ${aScore}</span>` : ''}
+              ${isFinished && settledNarrative ? `<span class="em-settled-outcome-pill ${isWon ? 'won' : 'lost'}">${isWon ? 'PICK WON' : 'PICK LOST'}</span>` : ''}
+              ${settledNarrative ? `<span class="sure-pred-rationale">${esc(settledNarrative.analysis)}</span>` : ''}
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div class="sure-prediction-hero-card">
+          <div class="sure-pred-info">
+            <span class="sure-pred-badge">${isPredictionIneligible ? 'EXCLUDED BY MAIN.PY' : (isFinished ? 'NO HISTORICAL PREDICTION' : 'PREDICTION BLOCKED BY MAIN.PY')}</span>
+            <h3 class="sure-pred-title">${isPredictionIneligible ? 'Prediction ineligible for this competition' : 'No verified prediction is available'}</h3>
+            <p class="sure-pred-rationale">${esc(reason)}${isFinished ? ' A retrospective result can only be calculated from verified records dated before kickoff; this page will not substitute post-match data.' : ''}</p>
+            ${isFinished && hScore != null && aScore != null ? `<p class="sure-pred-rationale">Final score: ${hScore} - ${aScore}</p>` : ''}
           </div>
         </div>
       `;
-
-      const sureBtn = surePickContainer.querySelector('.btn-sure-add-slip');
-      if (sureBtn) {
-        sureBtn.onclick = () => {
-          const home = sureBtn.getAttribute('data-home');
-          const away = sureBtn.getAttribute('data-away');
-          const league = sureBtn.getAttribute('data-league');
-          const market = sureBtn.getAttribute('data-market');
-          const odds = parseFloat(sureBtn.getAttribute('data-odds')) || 1.85;
-          addToSlip({
-            match: `${home} vs ${away}`,
-            home_team: home,
-            away_team: away,
-            league_id: league,
-            market: market,
-            odds: odds,
-            date: 'Today'
-          });
-          const nowBanter = state.personalityMode === 'BANTER';
-          const nowInSlip = state.betslip.items.some(i => i.match === `${home} vs ${away}` && i.market === market);
-          sureBtn.classList.toggle('in-slip', nowInSlip);
-          const sp = sureBtn.querySelector('span');
-          if (sp) sp.textContent = nowInSlip ? (nowBanter ? 'Don Enter Slip' : 'Added to Bet Slip') : (nowBanter ? '+ Chop Am For Slip' : '+ Add to Bet Slip');
-        };
-      }
     }
 
     // 3. Update the 3 Why Pillars (Algorithmic Rationale)
@@ -6156,10 +6237,10 @@
         subStratGrid.innerHTML = `
           <div class="strategy-clean-box">
             <div class="strategy-head">
-              <span class="strategy-title">Standard Market Equilibrium</span>
-              <span class="strategy-pill neutral">No Anomaly Flagged</span>
+              <span class="strategy-title">No verified strategy signal</span>
+              <span class="strategy-pill neutral">Unavailable</span>
             </div>
-            <p class="strategy-desc">Neither team exhibits bookmaker line distortions, false favorites, or extreme form mismatches. Odds reflect normal Poisson statistical distributions.</p>
+            <p class="strategy-desc">The model returned no verified sub-strategy result for this fixture.</p>
           </div>
         `;
       } else {
@@ -6691,6 +6772,9 @@
     if (!data) return;
     try {
       state.calendar.data = data;
+      data.prediction_count_on_page = Array.isArray(data.matches)
+        ? data.matches.filter(isMainPyHomepagePrediction).length
+        : 0;
       state.calendar.selectedDate = data.selected_date;
       state.calendar.selectedEndpoint = data.active_endpoint;
       state.calendar.availableDates = data.available_dates || [];
@@ -6711,10 +6795,10 @@
 
       // Update Date Header Banner
       if (isMultiDay) {
-        const countVal = data.total_fixtures || data.matches_count || (data.matches ? data.matches.length : 0);
+        const countVal = data.prediction_count_on_page || 0;
         const daysCovered = Array.isArray(data.dates_covered) && data.dates_covered.length ? data.dates_covered.length : (data.horizon_days || 7);
         if (dom.calendarBannerTitle) {
-          dom.calendarBannerTitle.innerHTML = `<span>All Upcoming Matches (${daysCovered}-Day API Window)</span> <span class="cal-badge-pill live">${countVal} Fixtures</span>`;
+          dom.calendarBannerTitle.innerHTML = `<span>All Upcoming Matches (${daysCovered}-Day API Window)</span> <span class="cal-badge-pill live">${countVal} Predictions on this page</span>`;
         }
         if (dom.calendarBannerSub) {
           dom.calendarBannerSub.textContent = 'Direct Live Football API multi-day schedule across upcoming matchdays — filter by league, confidence, or market';
@@ -6727,7 +6811,7 @@
           const dateFormatted = dObj.toLocaleDateString('en-US', dayOptions);
           const isToday = data.selected_date === getSystemTodayDateStr();
           if (dom.calendarBannerTitle) {
-            dom.calendarBannerTitle.innerHTML = `<span>Betting Tips of ${isToday ? 'Today, ' : ''}${dateFormatted}</span> <span class="cal-badge-pill live">${data.total_fixtures || data.matches_count || (data.matches ? data.matches.length : 0)} Matches Available</span>`;
+            dom.calendarBannerTitle.innerHTML = `<span>Predictions for ${isToday ? 'Today, ' : ''}${dateFormatted}</span> <span class="cal-badge-pill live">${data.prediction_count_on_page || 0} eligible picks</span>`;
           }
           if (dom.calendarBannerSub) {
             dom.calendarBannerSub.textContent = 'Verified probabilistic selections across all 33 quantitative model endpoints';
@@ -6739,7 +6823,7 @@
 
       renderCalendarDateStrip();
       renderCalendarEndpointsDropdown();
-      populateCalendarLeagueDropdown(data.matches);
+      populateCalendarLeagueDropdown((data.matches || []).filter(isMainPyHomepagePrediction));
 
       // Auto-bind activeFixture to today's real first match and sync fixture lists
       if (data.matches && data.matches.length > 0) {
@@ -6753,7 +6837,7 @@
             window.__sportymillHydratedFxIds.delete(eid);
           }
         });
-        state.fixtures = data.matches;
+        state.fixtures = data.matches.filter(isMainPyHomepagePrediction);
         const fixtureOpts = state.fixtures.map((f, i) => `
           <option value="${i}">${esc(f.home_team)} vs ${esc(f.away_team)} (${esc(f.league_id || f.league || 'PL')})</option>
         `).join('');
@@ -7577,7 +7661,7 @@
     // League filter
     if (state.calendar.activeLeague && state.calendar.activeLeague !== 'all') {
       const targetLg = state.calendar.activeLeague;
-      matches = matches.filter(m => (m.league_id === targetLg) || (m.league_name === targetLg));
+      matches = matches.filter(m => getCalendarCompetitionKey(m) === targetLg || m.league_id === targetLg || m.league_name === targetLg);
     }
 
     // Stake filter
@@ -7982,7 +8066,7 @@
     return null;
   }
 
-  function getClubBadge(name, logoUrlOverride = null) {
+  function getClubBadge(name, logoUrlOverride = null, providerTeamId = null) {
     const rawName = String(name || '').trim();
     let info = CLUB_CREST_DATA[rawName];
 
@@ -8022,6 +8106,9 @@
 
     // Priority 2: Official Club crest emblem (from live feed logoUrlOverride, or mapped id)
     let logoUrl = logoUrlOverride || null;
+    if (!logoUrl && providerTeamId) {
+      logoUrl = `https://live-football-api.com/teams/${encodeURIComponent(providerTeamId)}.png`;
+    }
     if (!logoUrl && info && info.id) {
       logoUrl = `https://media.api-sports.io/football/teams/${info.id}.png`;
     }
@@ -8062,7 +8149,31 @@
     return Math.min(1000, Math.round(bankroll * 0.001));
   }
 
+  // Homepage cards are reserved for predictions that main.py actually
+  // returned. A generalized/reference price is optional and never decides
+  // whether a prediction can be shown.
+  function isMainPyHomepagePrediction(match) {
+    if (!match || match.prediction_eligible !== true) return false;
+    if (!['READY', 'BACKTEST'].includes(String(match.prediction_status || '').toUpperCase())) return false;
+    if (match.odds_status === 'exhibition_no_tips') return false;
+    const externalId = String(match.external_id || '').trim();
+    if (!externalId || externalId.length < 5 || /^(SYN-|auto_|demo_|ext_)/i.test(externalId)) return false;
+    if (!match.home_team || !match.away_team || !match.top_tip || typeof match.top_tip !== 'object') return false;
+    if (match.top_tip.endpoint_id === 'info' || match.top_tip.endpoint_id === 'gated') return false;
+    const probability = Number(match.top_tip.prob_pct);
+    if (!Number.isFinite(probability) || probability <= 0 || probability > 100) return false;
+    if (!(match.top_tip.label || match.top_tip.market)) return false;
+    return Boolean(match.prediction_provenance && match.prediction_provenance.probability_source);
+  }
+
   // Populate Active Leagues Dropdown Toolbar (Fills space between Search and 33 Markets)
+  function getCalendarCompetitionKey(match) {
+    const country = String((match && match.country) || '').trim().toLowerCase();
+    const providerId = String((match && match.provider_competition_id) || '').trim();
+    const fallback = `${String((match && match.league_id) || '').trim()}|${String((match && match.league_name) || '').trim().toLowerCase()}`;
+    return `${country}::${providerId || fallback}`;
+  }
+
   function populateCalendarLeagueDropdown(matches) {
     const dropdown = document.getElementById('calendarLeagueDropdown');
     if (!dropdown) return;
@@ -8071,7 +8182,7 @@
     const leagueMap = new Map();
 
     (matches || []).forEach(m => {
-      const lid = m.league_id || m.league_name || 'other';
+      const lid = getCalendarCompetitionKey(m);
       const lname = m.league_name || m.country || 'Live League';
       if (!leagueMap.has(lid)) {
         leagueMap.set(lid, { id: lid, name: lname, count: 0 });
@@ -8101,6 +8212,7 @@
 
     const isBanter = state.personalityMode === 'BANTER';
     let matches = (state.calendar.data && state.calendar.data.matches) ? state.calendar.data.matches : [];
+    const hydrationCandidates = [...matches];
     const activeEp = state.calendar.selectedEndpoint;
 
     // Synchronize view mode toggle buttons in toolbar
@@ -8145,7 +8257,7 @@
     // Filter by Selected League Dropdown
     if (state.calendar.activeLeague && state.calendar.activeLeague !== 'all') {
       const targetLg = state.calendar.activeLeague;
-      matches = matches.filter(m => (m.league_id === targetLg) || (m.league_name === targetLg));
+      matches = matches.filter(m => getCalendarCompetitionKey(m) === targetLg || m.league_id === targetLg || m.league_name === targetLg);
     }
 
     // Filter by Stake Range (e.g. ₦1,000 to ₦5,000)
@@ -8172,6 +8284,10 @@
     }
 
     // Filter by probability threshold
+    // Retain the provider candidates for form hydration before display-only
+    // eligibility filtering. A candidate can enter the feed only after
+    // main.py re-evaluates it with verified form; blocked rows stay hidden.
+    const formHydrationCandidates = [...matches];
     const minProb = state.calendar.minProb || 'all';
     if (minProb !== 'all') {
       const threshold = Number(minProb);
@@ -8192,39 +8308,21 @@
       });
     }
 
-    // Helper function enforcing positive evidence of prediction eligibility
-    function isActionablePredictionFixture(m) {
-      if (!m) return false;
-      // 1. Positive prediction eligibility flag
-      if (m.prediction_eligible !== true) return false;
-      // 2. Verified fixture provenance
-      if (!m.external_id || typeof m.external_id !== 'string' || m.external_id.length < 5) return false;
-      if (m.external_id.startsWith('SYN-') || m.external_id.startsWith('auto_')) return false;
-      // 3. Valid team identities
-      if (!m.home_team || !m.away_team || m.home_team === 'Home' || m.away_team === 'Away') return false;
-      // 4. Successfully calculated prediction
-      const tip = m.top_tip;
-      if (!tip || typeof tip !== 'object') return false;
-      if (!tip.label || typeof tip.label !== 'string') return false;
-      if (tip.label.toLowerCase().includes('ineligible') || tip.market === 'Match Information Only') return false;
-      if (typeof tip.prob_pct !== 'number' || tip.prob_pct <= 0 || isNaN(tip.prob_pct)) return false;
-      // 5. Valid verified odds
-      const odds = Number(tip.odds);
-      if (isNaN(odds) || odds <= 1.0) return false;
-      if (m.odds_status === 'exhibition_no_tips' || m.odds_status === 'unverified_fallback' || m.odds_status === 'unavailable') return false;
-      return true;
-    }
-
-    // Filter out non-actionable or ineligible fixtures from primary feed by default
+    // Only show a provider fixture after main.py returns a sourced prediction.
+    // Missing bookmaker/reference odds do not suppress the model output.
     const totalRawMatches = matches.length;
-    const actionableMatches = matches.filter(isActionablePredictionFixture);
+    const actionableMatches = matches.filter(isMainPyHomepagePrediction);
     const nonActionableCount = totalRawMatches - actionableMatches.length;
-    const isShowingAll = state.calendar.showAllFixtures !== false;
-    if (!isShowingAll) {
-      matches = actionableMatches;
-    }
+    matches = actionableMatches;
+    state.calendar.showAllFixtures = false;
 
     const hasActiveFilters = (minProb !== 'all') || (selectedEps.length > 0) || (activeEp && activeEp !== 'all');
+
+    // Start history/model refresh before the empty-feed early return. This is
+    // how incomplete candidates can become eligible and trigger a re-render.
+    if (typeof scheduleProgressiveFormHydration === 'function') {
+      scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId);
+    }
 
     if (!matches.length) {
       const currDate = state.calendar.selectedDate || 'today';
@@ -8291,7 +8389,7 @@
         emptyMsg = providerMsg ? esc(providerMsg) : `Live football data is currently unavailable from our data provider. The cause has not been confirmed.`;
       } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
         emptyTitle = 'No Eligible Predictions';
-        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} fixtures were returned by the connected feed, but none match the current prediction filters. You can still inspect them and their data status.`;
+        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} provider fixtures were returned, but none passed the main.py eligibility and sourced prediction checks for this view. Blocked or informational fixtures are hidden from the prediction feed.`;
       } else if (state.calendar.searchQuery) {
         emptyMsg = `No matches match your search "<strong>${esc(state.calendar.searchQuery)}</strong>" on ${esc(dateTitle)}.`;
       } else if (hasActiveFilters) {
@@ -8336,9 +8434,9 @@
                 <span id="btnRetrySyncText">Retry Provider</span>
               </button>
             ` : `
-              ${(hasActiveFilters || state.calendar.searchQuery || ((state.calendar.data?.total_fixtures || 0) > 0 && !isShowingAll)) ? `
+              ${(hasActiveFilters || state.calendar.searchQuery) ? `
                 <button class="btn-empty-today" id="btnEmptyResetFilters">
-                  ${hasActiveFilters || state.calendar.searchQuery ? 'Reset Filters &amp; Show Fixtures' : 'Show All Listed Fixtures'}
+                  ${hasActiveFilters || state.calendar.searchQuery ? 'Reset Filters &amp; Show Eligible Predictions' : 'Show Eligible Predictions'}
                 </button>
               ` : `
                 <button class="btn-empty-today" id="btnEmptyRetryCurrentSlate" style="background: #00d665; color: #052e16; font-weight: 800; border: none; display: inline-flex; align-items: center; gap: 0.45rem;">
@@ -8406,7 +8504,7 @@
           state.calendar.selectedEndpoint = 'all';
           state.calendar.activeLeague = 'all';
           state.calendar.minStake = null;
-          state.calendar.showAllFixtures = true;
+          state.calendar.showAllFixtures = false;
           state.calendar.maxStake = null;
           if (dom.inputCalendarSearchTeam) dom.inputCalendarSearchTeam.value = '';
           if (dom.calendarSearchInput) dom.calendarSearchInput.value = '';
@@ -8425,7 +8523,7 @@
     const leagueList = [];
 
     matches.forEach(m => {
-      const lid = m.league_id || 'OTHER';
+      const lid = getCalendarCompetitionKey(m);
       if (!leagueMap.has(lid)) {
         const item = {
           id: lid,
@@ -8472,15 +8570,8 @@
     let ineligibleToggleHtml = '';
     if (nonActionableCount > 0) {
       ineligibleToggleHtml = `
-        <div class="ineligible-toggle-strip" style="display: flex; align-items: center; justify-content: space-between; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 8px; padding: 0.5rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: #94a3b8;">
-          <span>
-            ${isShowingAll
-          ? `Showing <strong>${matches.length}</strong> total fixtures (including ${nonActionableCount} informational / non-model fixtures).`
-          : `Showing <strong>${matches.length}</strong> actionable predictions (${nonActionableCount} non-model or unverified fixtures excluded).`}
-          </span>
-          <button type="button" id="btnToggleIneligibleFeed" style="background: rgba(15, 23, 42, 0.8); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 6px; padding: 0.2rem 0.6rem; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-            ${isShowingAll ? 'Show Actionable Predictions Only' : `Show All Fixtures (${totalRawMatches})`}
-          </button>
+        <div class="ineligible-toggle-strip" role="status" style="display: flex; align-items: center; justify-content: space-between; background: rgba(30, 41, 59, 0.5); border: 1px solid rgba(51, 65, 85, 0.6); border-radius: 8px; padding: 0.5rem 0.85rem; margin-bottom: 0.85rem; font-size: 0.8rem; color: #94a3b8;">
+          Showing <strong>${matches.length}</strong> eligible main.py predictions. ${nonActionableCount} provider fixtures without an eligible sourced model pick are hidden.
         </div>
       `;
     }
@@ -8495,7 +8586,7 @@
       const isLeagueFiltered = Boolean(state.calendar.activeLeague && state.calendar.activeLeague !== 'all');
       const isStakeFiltered = Boolean(state.calendar.minStake != null || state.calendar.maxStake != null);
 
-      if (!isShowingAll && !isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
+      if (!isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
         // 5 FEATURED PRIMARY ENDPOINTS HOMEPAGE ARCHITECTURE
         const TOP_5_PRIMARY_ENDPOINTS = [
           {
@@ -8851,7 +8942,7 @@
         if (state.calendar.isClubSearchActive) {
           displayedMatches = sortedLgMatches;
         } else if (isExpanded) {
-          displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
+          displayedMatches = (state.calendar.leagueFullSlates[lg.id] || sortedLgMatches).filter(isMainPyHomepagePrediction);
         } else {
           // Strictly max 5 matches per league on the home page as requested
           displayedMatches = sortedLgMatches.slice(0, 5);
@@ -8899,12 +8990,12 @@
       const totalPages = calData.total_pages || Math.ceil((calData.total_fixtures || matches.length) / (calData.limit || 100));
       const totalFixtures = calData.total_fixtures || matches.length;
       const curLimit = calData.limit || 100;
-      const pageFixtures = Number(calData.matches_count || curLimit);
+      const pageFixtureCandidates = Number(calData.matches_count || curLimit);
 
       const paginationHtml = `
         <div class="calendar-pagination-toolbar" style="margin-top: 2rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: var(--bg-card, #131b2e); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="font-size: 0.88rem; color: #94a3b8; font-weight: 600;">
-            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${pageFixtures}</span> fixtures on this page &bull; <span style="color: #ffffff; font-weight: 700;">${totalFixtures}</span> in the selected slate
+            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${matches.length}</span> main.py predictions displayed &bull; <span style="color: #ffffff; font-weight: 700;">${pageFixtureCandidates}</span> provider fixtures assessed on this page (${totalFixtures} in the selected slate)
           </div>
           <div style="display: flex; align-items: center; gap: 0.65rem;">
             ${curPage > 1 ? `
@@ -8924,15 +9015,6 @@
     }
 
     dom.calendarMatchesFeed.innerHTML = html;
-
-    const btnToggleIneligible = dom.calendarMatchesFeed.querySelector('#btnToggleIneligibleFeed');
-    if (btnToggleIneligible) {
-      btnToggleIneligible.addEventListener('click', (e) => {
-        e.preventDefault();
-        state.calendar.showAllFixtures = !state.calendar.showAllFixtures;
-        renderCalendarMatchesFeed();
-      });
-    }
 
     // Toggle "See all" games for a country and league from API
     dom.calendarMatchesFeed.querySelectorAll('.btn-league-see-all').forEach(btn => {
@@ -9123,9 +9205,6 @@
       });
     });
 
-    if (typeof scheduleProgressiveFormHydration === 'function') {
-      scheduleProgressiveFormHydration(matches, currentSlateRequestId);
-    }
   }
 
   // ===================================================================
@@ -11923,7 +12002,7 @@
           statUserSlipsSub.textContent = `${ua.total_slip_picks || 0} picks · Avg @${Number(ua.avg_slip_odds || 0).toFixed(2)} odds`;
         }
         if (statPreds) statPreds.textContent = `${(stats.total_predictions_all_time || 0).toLocaleString()}`;
-        if (statPrecision) statPrecision.textContent = stats.model_precision || '—';
+        if (statPrecision) statPrecision.textContent = stats.model_precision || 'Unavailable';
         if (statSettledSub) {
           const settledN = stats.settled_predictions_count || 0;
           const brierVal = stats.brier_score != null ? stats.brier_score : '—';
@@ -12048,13 +12127,13 @@
                         <span class="dash-league-badge">${esc(f.league_name || f.league_id || 'Football')}</span>
                       </td>
                       <td>
-                        <span class="dash-pick-pill">${esc(f.recommended_pick || `${f.home_team} Win`)}</span>
+                        <span class="dash-pick-pill">${esc(f.recommended_pick || 'Prediction unavailable')}</span>
                       </td>
                       <td style="text-align: center;">
-                        <strong style="color:#38bdf8; font-family:var(--font-mono);">${f.recommended_prob_pct || 60}%</strong>
+                        <strong style="color:#38bdf8; font-family:var(--font-mono);">${f.recommended_prob_pct != null ? `${f.recommended_prob_pct}%` : 'Unavailable'}</strong>
                       </td>
                       <td style="text-align: center;">
-                        <span class="dash-odd-num">@${f.recommended_odds ? Number(f.recommended_odds).toFixed(2) : '1.85'}</span>
+                        <span class="dash-odd-num">${Number(f.recommended_odds) > 1 ? `@${Number(f.recommended_odds).toFixed(2)}` : 'No price'}</span>
                       </td>
                       <td style="text-align: right;">
                         <button type="button" class="btn-dash-analyze" data-idx="${i}">Analyze →</button>
@@ -12075,10 +12154,10 @@
                   </div>
                   <div class="dash-mobile-match-title">${esc(f.home_team)} <span class="dash-vs-dim">vs</span> ${esc(f.away_team)}</div>
                   <div class="dash-mobile-pick-row">
-                    <span class="dash-pick-pill">${esc(f.recommended_pick || `${f.home_team} Win`)}</span>
+                    <span class="dash-pick-pill">${esc(f.recommended_pick || 'Prediction unavailable')}</span>
                     <div class="dash-mobile-odds-meta">
-                      <span class="dash-mobile-conf">${f.recommended_prob_pct || 60}%</span>
-                      <strong class="dash-odd-num">@${f.recommended_odds ? Number(f.recommended_odds).toFixed(2) : '1.85'}</strong>
+                      <span class="dash-mobile-conf">${f.recommended_prob_pct != null ? `${f.recommended_prob_pct}%` : 'Unavailable'}</span>
+                      <strong class="dash-odd-num">${Number(f.recommended_odds) > 1 ? `@${Number(f.recommended_odds).toFixed(2)}` : 'No price'}</strong>
                     </div>
                   </div>
                 </div>

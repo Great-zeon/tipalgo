@@ -3,6 +3,7 @@ const path = require('path');
 const assert = require('assert');
 
 const app = fs.readFileSync(path.join(__dirname, '../static/app.js'), 'utf8');
+const html = fs.readFileSync(path.join(__dirname, '../static/index.html'), 'utf8');
 const streak = app.slice(app.indexOf('function renderStreakBadges'), app.indexOf('// Render Odds Breakup Grid'));
 const builder = app.slice(app.indexOf('function buildFixturePayload'), app.indexOf('// Execute Live Prediction'));
 const endpointList = app.slice(app.indexOf('allEndpoints: ['), app.indexOf('// DOM Elements Cache'));
@@ -21,6 +22,52 @@ assert(builder.includes('f.model_reference_odds'), 'prediction payload uses pric
 assert(!app.includes('Verified bookmaker odds for this exact market are unavailable'), 'general reference prices are not blocked by the client quote gate');
 assert(app.includes("['/predict/sure-bet', '/predict/value-screener'].includes(path)"), 'only bookmaker value analysis requires exact live prices');
 assert(app.includes("preMatchStatuses.includes(lifecycle)"), 'client refuses to predict finished, live, stale, or unconfirmed fixtures');
+assert((app.match(/const canShowModelPrediction = \['READY', 'BACKTEST'\]\.includes\(m\.prediction_status\) &&[\s\S]{0,180}Number\(topTip\.prob_pct\) > 0/g) || []).length === 2,
+  'a sourced positive model probability renders independently of optional price');
+const alerts = app.slice(app.indexOf('function updateLiveModelNotifications'), app.indexOf('function renderNotificationsPage'));
+assert(!alerts.includes("? '1.20'"), 'notifications never invent fallback odds');
+assert(!alerts.includes('|| 88'), 'notifications never invent fallback probabilities');
+assert(alerts.includes('prediction_provenance.probability_source'), 'notifications require source-tagged model output');
+assert(app.includes('function getCalendarCompetitionKey'), 'calendar groups by provider competition identity, not colliding model league code');
+const homepagePredictionGate = app.slice(app.indexOf('function isMainPyHomepagePrediction'), app.indexOf('// Populate Active Leagues Dropdown Toolbar'));
+const homepagePredictionGateCode = homepagePredictionGate.replace(/\/\/[^\n]*/g, '');
+assert(homepagePredictionGate.includes('match.prediction_eligible !== true'), 'homepage prediction feed requires main.py eligibility');
+assert(homepagePredictionGate.includes('prediction_provenance.probability_source'), 'homepage prediction feed requires sourced model provenance');
+assert(!/bookmaker|\bprice\b|\bodds\s*(?:[!<>=]|\|\|)/i.test(homepagePredictionGateCode), 'homepage prediction eligibility does not depend on odds');
+const isHomepagePrediction = new Function('match', `${homepagePredictionGateCode}; return isMainPyHomepagePrediction(match);`);
+const validNoOddsPick = {
+  prediction_eligible: true,
+  prediction_status: 'READY',
+  external_id: 'fixture-12345',
+  home_team: 'Home', away_team: 'Away',
+  top_tip: { label: 'Home Win', prob_pct: 62, endpoint_id: 'home-win' },
+  prediction_provenance: { probability_source: 'main.py-model' },
+  odds_status: 'unavailable'
+};
+assert(isHomepagePrediction(validNoOddsPick), 'an eligible sourced main.py pick remains visible with no odds');
+assert(!isHomepagePrediction({ ...validNoOddsPick, prediction_status: 'BLOCKED', prediction_eligible: false }), 'main.py-blocked fixtures are hidden');
+assert(!isHomepagePrediction({ ...validNoOddsPick, odds_status: 'exhibition_no_tips' }), 'script-excluded competitions are hidden');
+assert(app.includes('matches = actionableMatches;'), 'homepage renders only main.py eligible prediction cards');
+assert(!app.includes('btnToggleIneligibleFeed'), 'blocked/informational provider fixtures cannot be toggled into the homepage feed');
+assert(app.includes('scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId)'), 'non-rendered provider candidates still hydrate form and may be promoted by main.py');
+const calendarRender = app.slice(app.indexOf('function renderCalendarMatchesFeed'), app.indexOf('// ===================================================================\n  // 2. SPORTYBET-STYLE BET SLIP ENGINE'));
+assert(calendarRender.indexOf('scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId)') < calendarRender.indexOf('if (!matches.length)'), 'form hydration starts even when no eligible predictions are initially renderable');
+assert(calendarRender.includes('(state.calendar.leagueFullSlates[lg.id] || sortedLgMatches).filter(isMainPyHomepagePrediction)'), 'expanded league slates also hide fixtures blocked by main.py');
+assert(!app.includes('Number(topTip.odds || 0) === 0'), 'missing odds do not invalidate a model prediction or its settlement');
+assert(!app.includes('!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction'), 'bookmaker price availability does not gate model prediction rendering');
+assert(app.includes("settledBadge: 'NO PREDICTION (SCRIPT EXCLUSION)'"), 'excluded competitions never fall through to price-unavailable or finished-lock messaging');
+assert(app.includes("settledBadge: 'NO RETROSPECTIVE PREDICTION'"), 'finished fixture model-input failures are distinguished from lifecycle blocks');
+const analyticsRender = app.slice(app.indexOf('function renderMatchAnalytics'), app.indexOf('function renderAuditTable'));
+assert(!analyticsRender.includes("probability: '56.0%'"), 'match analytics never invents a default prediction');
+assert(!analyticsRender.includes("odds: data.match_info.home_odds || 2.06"), 'match analytics never invents a reference price');
+assert(analyticsRender.includes('getClubBadge(data.match_info.home_team, data.match_info.home_logo, data.match_info.home_team_id)'), 'match analytics uses provider team IDs/logos for club badges');
+assert(!html.includes('Saturday Oct 17, 2026 - 1:00am'), 'match detail template contains no sample kickoff date');
+assert(!html.includes('id="footyHomeRating">1.85') && !html.includes('id="footyAwayRating">2.50'), 'match detail template contains no sample prices');
+assert(app.includes("kickoffText || 'Kickoff time unavailable'"), 'missing kickoff remains unavailable instead of using the current date');
+assert(app.includes('v !== null && v !== undefined && Number.isFinite(Number(v))'), 'missing model probabilities do not render as 0%');
+assert(app.includes('No verified strategy signal'), 'empty strategy output is not described as a verified market finding');
+assert(!app.includes('recommended_prob_pct || 60'), 'dashboard never substitutes a demo confidence value');
+assert(!app.includes("'1.85'}</span>"), 'dashboard never substitutes demo odds');
 assert(endpointPaths.length === 33, `the frontend exposes exactly 33 endpoint entries (found ${endpointPaths.length})`);
 assert(endpointPaths.every(endpoint => quoteMappedPaths.has(endpoint) || blockedPaths.has(endpoint)), 'every endpoint is exact-market mapped or explicitly blocked');
 

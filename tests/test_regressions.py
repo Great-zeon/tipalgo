@@ -150,7 +150,7 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
         # Estimates are labeled in the card and must not become bookmaker slip prices.
         self.assertIn("EST.", app_js)
         self.assertIn("odds_status === 'provider_verified'", app_js)
-        self.assertIn("const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);", app_js)
+        self.assertIn("const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));", app_js)
 
     # REGRESSION-007: Fabricated players cannot appear in production analytics
     async def test_regression_007_no_fabricated_players(self):
@@ -161,8 +161,8 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
 
         # Check full match analytics endpoint
         resp = await self.client.get("/api/match-analytics?home_team=Arsenal&away_team=Chelsea&league_id=PL")
-        self.assertEqual(resp.status_code, 503)
-        self.assertIn("verified bookmaker prices", resp.json().get("detail", "").lower())
+        self.assertEqual(resp.status_code, 200)
+        self.assertIn(resp.json().get("status"), {"success", "insufficient_data"})
 
     # REGRESSION-008: Fabricated odds cannot appear
     async def test_regression_008_no_fabricated_odds_fallbacks(self):
@@ -173,12 +173,16 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(odds.get("draw_odds"))
         self.assertIsNone(odds.get("away_odds"))
 
-    # REGRESSION-009: Analytics narrative follows actual statistical advantage
-    async def test_regression_009_narrative_follows_numbers(self):
-        # Match where Away team (Arsenal) is vastly superior to Home team (Sheffield United)
+    # REGRESSION-009: Analytics model output does not depend on bookmaker quotes
+    async def test_regression_009_analytics_does_not_require_bookmaker_prices(self):
         resp = await self.client.get("/api/match-analytics?home_team=Sheffield United&away_team=Arsenal&league_id=PL")
-        self.assertEqual(resp.status_code, 503)
-        self.assertIn("verified bookmaker prices", resp.json().get("detail", "").lower())
+        self.assertEqual(resp.status_code, 200)
+        body = resp.json()
+        self.assertIn(body.get("status"), {"success", "insufficient_data"})
+        self.assertIsNone(body.get("match_info", {}).get("home_odds"))
+        if body.get("prediction_status") in {"READY", "BACKTEST"}:
+            self.assertTrue(body.get("recommended_tickets"))
+            self.assertTrue(body.get("prediction_provenance", {}).get("probability_source"))
 
     # REGRESSION-010: Completed matches cannot appear as upcoming fixtures
     async def test_regression_010_no_finished_matches_in_upcoming(self):
