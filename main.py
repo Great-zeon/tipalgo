@@ -5951,6 +5951,19 @@ async def insufficient_data_exception_handler(request: Request, exc: Insufficien
         }
     )
 
+@app.exception_handler(SQLAlchemyError)
+async def database_service_unavailable_handler(request: Request, exc: SQLAlchemyError):
+    """Report database outages as an explicit retriable service error."""
+    logger.error("Database operation failed at %s: %s", request.url.path, type(exc).__name__)
+    return JSONResponse(
+        status_code=503,
+        content={
+            "status": "error",
+            "detail": "Database Service Unavailable. Please retry shortly.",
+        },
+        headers={"Retry-After": "5"},
+    )
+
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
     import traceback

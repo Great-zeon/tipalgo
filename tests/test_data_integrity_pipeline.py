@@ -126,7 +126,7 @@ class TestFixtureIntegrityAndQuarantine:
 
     def test_fix_006_duplicate_fixture_prevention(self):
         """FIX-006: External ID uniqueness prevents duplicate fixture records."""
-        conn = sqlite3.connect("tipalgo.db")
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
         c = conn.cursor()
         c.execute("""
             SELECT external_id, count(*) 
@@ -168,7 +168,7 @@ class TestTimezoneAndDateResolution:
 
     def test_time_001_utc_storage(self):
         """TIME-001: HistoricalMatch dates are stored as valid ISO / UTC timestamps."""
-        conn = sqlite3.connect("tipalgo.db")
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
         c = conn.cursor()
         c.execute("SELECT match_date FROM historical_matches WHERE source_classification = 'provider_verified' LIMIT 10")
         rows = c.fetchall()
@@ -222,7 +222,7 @@ class TestDatabaseSchemaAndProvenance:
 
     def test_db_001_provenance_columns_exist(self):
         """DB-001: All required data provenance columns exist on historical_matches."""
-        conn = sqlite3.connect("tipalgo.db")
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
         c = conn.cursor()
         c.execute("PRAGMA table_info(historical_matches)")
         columns = [row[1] for row in c.fetchall()]
@@ -245,7 +245,7 @@ class TestDatabaseSchemaAndProvenance:
 
     def test_db_002_prediction_logs_provenance_columns(self):
         """DB-002: Prediction logs have source_classification and model_version columns."""
-        conn = sqlite3.connect("tipalgo.db")
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
         c = conn.cursor()
         c.execute("PRAGMA table_info(prediction_logs)")
         columns = [row[1] for row in c.fetchall()]
@@ -257,7 +257,7 @@ class TestDatabaseSchemaAndProvenance:
     def test_db_003_source_classification_values_valid(self):
         """DB-003: All historical_matches have valid, known source classifications."""
         valid_classes = {"provider_verified", "provider_cached", "stale_cache", "manual", "seed", "synthetic", "unverified"}
-        conn = sqlite3.connect("tipalgo.db")
+        conn = sqlite3.connect(os.environ["DATABASE_PATH"])
         c = conn.cursor()
         c.execute("SELECT DISTINCT source_classification FROM historical_matches")
         found = {r[0] for r in c.fetchall()}

@@ -329,7 +329,10 @@ def evaluate_market_settlement(
         won = (h > a)
     elif ep == "away-win" or "away win" in mkt_lower or mkt_lower == "2":
         won = (a > h)
-    elif ep == "draw" or "draw" in mkt_lower or mkt_lower in ("x", "stalemate"):
+    # The word "draw" appears in double-chance markets (1X / X2); only treat
+    # it as a standalone draw selection here so the correct double-chance rule
+    # below gets a chance to evaluate those selections.
+    elif ep == "draw" or mkt_lower in ("draw", "x", "stalemate"):
         won = (h == a)
 
     # 2. Double Chance (1X, X2, 12)

@@ -35,7 +35,13 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from main import app, PredictionLog, HistoricalMatch
 
 client = TestClient(app)
-DB_PATH = os.path.join(os.path.dirname(__file__), "..", "tipalgo.db")
+DB_PATH = os.environ["DATABASE_PATH"]
+
+
+@pytest.fixture(autouse=True)
+def _restore_frozen_ledger_for_each_audit(frozen_prediction_ledger):
+    """Keep audit results stable even when earlier tests append predictions."""
+    return None
 
 
 def get_db_connection():
@@ -219,7 +225,7 @@ class TestMetricsRecomputation:
         cursor.execute("SELECT COUNT(*) FROM prediction_logs WHERE source_classification IN ('synthetic', 'invalid')")
         quarantined = cursor.fetchone()[0]
         conn.close()
-        assert quarantined == 36 # 20 synthetic + 16 invalid
+        assert quarantined == 36 # frozen ledger: 20 synthetic + 16 invalid
 
         res = client.get("/api/predictions/history?limit=500")
         assert res.status_code == 200
@@ -291,7 +297,9 @@ class TestMetricsRecomputation:
         assert "predictions" in data
         assert len(data["predictions"]) == 10
         assert "pagination" in data
-        assert data["pagination"]["total_records"] >= 366
+        # The public audit endpoint intentionally includes only the 366
+        # provider-verified prediction rows, excluding seed/synthetic/invalid.
+        assert data["pagination"]["total_records"] == 366
 
         # System Status route must resolve HTTP 200
         status_res = client.get("/status")

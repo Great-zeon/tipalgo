@@ -597,9 +597,10 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
 
     # REGRESSION-027: Unverified teams never receive predictions from seeded/fallback statistics.
     async def test_regression_027_three_fixtures_differentiation(self):
-        f1_payload = {"home_team": "Real Madrid", "away_team": "Osasuna", "league_id": "PD", "home_odds": 2.10, "draw_odds": 3.25, "away_odds": 3.80, "bankroll": 1000000.0, "min_edge": 0.04}
-        f2_payload = {"home_team": "Arsenal", "away_team": "Chelsea", "league_id": "PL", "home_odds": 1.75, "draw_odds": 3.60, "away_odds": 4.50, "bankroll": 1000000.0, "min_edge": 0.04}
-        f3_payload = {"home_team": "Inter", "away_team": "Juventus", "league_id": "SA", "home_odds": 1.95, "draw_odds": 3.40, "away_odds": 4.10, "bankroll": 1000000.0, "min_edge": 0.04}
+        # Use deliberately unique names so no other test can seed the same clubs.
+        f1_payload = {"home_team": "Unknown Audit Club A1", "away_team": "Unknown Audit Club B1", "league_id": "PD", "home_odds": 2.10, "draw_odds": 3.25, "away_odds": 3.80, "bankroll": 1000000.0, "min_edge": 0.04}
+        f2_payload = {"home_team": "Unknown Audit Club A2", "away_team": "Unknown Audit Club B2", "league_id": "PL", "home_odds": 1.75, "draw_odds": 3.60, "away_odds": 4.50, "bankroll": 1000000.0, "min_edge": 0.04}
+        f3_payload = {"home_team": "Unknown Audit Club A3", "away_team": "Unknown Audit Club B3", "league_id": "SA", "home_odds": 1.95, "draw_odds": 3.40, "away_odds": 4.10, "bankroll": 1000000.0, "min_edge": 0.04}
 
         r1 = await self.client.post("/predict/value-screener", json=f1_payload, headers=self.auth_headers)
         r2 = await self.client.post("/predict/value-screener", json=f2_payload, headers=self.auth_headers)
@@ -611,12 +612,11 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
             self.assertFalse(body.get("pattern_matched"))
             self.assertTrue(body.get("message") or body.get("detail"))
 
-        j1, j2, j3 = p1.json(), p2.json(), p3.json()
-        self.assertEqual(j1["match"], "Real Madrid vs Osasuna")
-        self.assertEqual(j2["match"], "Arsenal vs Chelsea")
-        self.assertEqual(j3["match"], "Inter vs Juventus")
-        self.assertNotEqual((j1.get("probability"), j1.get("edge")), (j2.get("probability"), j2.get("edge")))
-        self.assertNotEqual((j2.get("probability"), j2.get("edge")), (j3.get("probability"), j3.get("edge")))
+        # Unknown teams must remain safely unpredicted; the previous version
+        # referenced stale p1/p2/p3 variables from another test and raised NameError.
+        self.assertIn("Unknown Audit Club A1 and Unknown Audit Club B1", r1.json().get("message", ""))
+        self.assertIn("Unknown Audit Club A2 and Unknown Audit Club B2", r2.json().get("message", ""))
+        self.assertIn("Unknown Audit Club A3 and Unknown Audit Club B3", r3.json().get("message", ""))
 
     # REGRESSION-028: Accumulator Parlay Combined Odds Multiplication and Clean Edge Rejection
     async def test_regression_028_accumulator_combined_odds_math(self):

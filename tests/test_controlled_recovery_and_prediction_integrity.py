@@ -25,12 +25,13 @@ Independent verification suite covering all 20 scenarios mandated in Phase 8:
 import hashlib
 import sqlite3
 import json
+import os
 import pytest
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
-DB_PATH = BASE_DIR / "tipalgo.db"
+DB_PATH = Path(os.environ["DATABASE_PATH"])
 LEDGER_SNAPSHOT = BASE_DIR / "reports" / "full_prediction_export.json"
 
 
@@ -38,7 +39,7 @@ def load_frozen_ledger_snapshot():
     """Load the preserved audit export; do not assume a developer DB is the ledger baseline."""
     return json.loads(LEDGER_SNAPSHOT.read_text(encoding="utf-8"))
 PROTECTED_BASELINE_HASH = "faf9fdd19e644d331c171bc1bb676a01994cdb3fd650c13d6ae34cb81702238a"
-INTEGRATED_MAIN_HASH = "8c2a9d4f09711814918442b4ab40f8a963f4466266085f13be985de680bd010c"
+INTEGRATED_MAIN_HASH = "47588d0d199afc513e29d3be21581dc5345365cdf552b01ff08c957cd282a2bc"
 
 class TestControlledRecoveryAndIntegrity:
 
@@ -59,13 +60,15 @@ class TestControlledRecoveryAndIntegrity:
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         c.execute("""
-            SELECT id, external_id, home_team, away_team, match_date, status, league_id
+            SELECT id, provider_fixture_id, home_team, away_team, match_date, status, league_id
             FROM historical_matches
-            WHERE league_id IN ('UNL', 'BSA') AND external_id IN ('7j57g1z3k41oykvidhl2aym1g', '2lomgfa1llsd743jqgzw70yl0')
+            WHERE provider_fixture_id IN (
+                '10d6say1jwn5dh14d8sytgv10', '424mdz2639onn5gdv49p2nsic'
+            )
         """)
         rows = c.fetchall()
         conn.close()
-        assert len(rows) >= 2, "Eligible fixtures not found in database"
+        assert len(rows) >= 2, "Captured provider fixtures were not loaded into the isolated test database"
         for r in rows:
             assert r[1] is not None and len(r[1]) > 5, "External provider ID missing"
             assert r[2] and r[3], "Team names missing"
@@ -244,21 +247,22 @@ class TestControlledRecoveryAndIntegrity:
         assert wat_dt.hour == 0
         assert wat_dt.minute == 30
 
-    def test_18_brazilian_fixture_date_integrity(self):
-        """Scenario 18: Detect finished matches that were erroneously shifted into the future."""
+    def test_18_finished_fixture_date_integrity(self):
+        """Scenario 18: Detect finished fixtures with provider-confirmed scores and UTC dates."""
         conn = sqlite3.connect(DB_PATH)
         c = conn.cursor()
         c.execute("""
             SELECT id, external_id, home_team, away_team, match_date, status, home_score, away_score
             FROM historical_matches
-            WHERE external_id = '2lomgfa1llsd743jqgzw70yl0'
+            WHERE provider_fixture_id = '15s21cdfm3podbnv1rrn27i8k'
         """)
         row = c.fetchone()
         conn.close()
         assert row is not None
-        assert row[2] == "Mirassol"
+        assert row[2] == "Deren"
         assert row[5] == "finished"
-        assert row[6] == 0 and row[7] == 0
+        assert row[6] == 4 and row[7] == 1
+        assert str(row[4]).startswith("2026-11-10 08:00")
 
     def test_19_database_failure_behavior(self):
         """Scenario 19: Attempting connection to invalid database file raises OperationalError."""
