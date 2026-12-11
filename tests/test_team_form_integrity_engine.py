@@ -868,6 +868,11 @@ async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(asyn
     assert card["odds_provider"] is None
     assert card["bookmaker_odds"]["home"] is None
     assert card["bookmaker_odds"]["odds_status"] == "unavailable"
+    refs = card["model_reference_odds"]
+    assert refs["home_win"] == card["endpoint_tips"]["home-win"]["odds"]
+    assert refs["double_chance_1x"] > 1 and refs["double_chance_x2"] > 1
+    assert refs["over_1_5"] > 1 and refs["btts_yes"] > 1
+    assert card["bookmaker_odds"]["home"] is None, "general reference odds must not be exposed as bookmaker odds"
     assert card["top_tip"]["odds"] > 1
     assert card["top_tip"]["odds_is_bookmaker"] is False
     assert "not a bookmaker quote" in card["top_tip"]["odds_label"]

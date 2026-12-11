@@ -1010,6 +1010,11 @@
 
     const f = state.activeFixture || fallbackMatch;
     if (!f) return null;
+    const lifecycle = String(f.fixture_status || f.status || '').toLowerCase();
+    const preMatchStatuses = ['scheduled', 'not_started', 'not started', 'ns', 'timed'];
+    if (f.prediction_status !== 'READY' || f.prediction_locked || !preMatchStatuses.includes(lifecycle)) {
+      throw new Error('main.py has blocked this pick because the fixture is not confirmed as an eligible upcoming match. Finished, live, and unconfirmed fixtures cannot receive a new pre-match prediction.');
+    }
     const persona = state.personalityMode;
     const base = {
       home_team: f.home_team,
@@ -1022,6 +1027,8 @@
     };
 
     const marketQuotes = f.bookmaker_odds?.markets || f.market_odds || {};
+    const modelReferences = f.model_reference_odds || {};
+    const endpointTips = f.endpoint_tips || {};
     const getQuote = (market) => {
       const quote = marketQuotes[market];
       if (!quote || typeof quote !== 'object') return null;
@@ -1031,80 +1038,94 @@
       if (!(price > 1) || !quote.provider || !quote.bookmaker || !quote.market_id || !quote.observed_at || !expectedFixtureId || fixtureId !== expectedFixtureId) return null;
       return price;
     };
-    const hOdds = getQuote('home_win');
-    const dOdds = getQuote('draw');
-    const aOdds = getQuote('away_win');
-    const requiredQuote = (market, field) => {
-      const price = getQuote(market);
+    const modelTipPrice = (...endpointIds) => {
+      for (const endpointId of endpointIds) {
+        const tip = endpointTips[endpointId] || (f.tips || []).find(item => item?.endpoint_id === endpointId);
+        const price = Number(tip?.odds);
+        if (Number.isFinite(price) && price > 1) return price;
+      }
+      return null;
+    };
+    const getModelPrice = (field, ...endpointIds) => {
+      const price = Number(modelReferences[field]);
+      return Number.isFinite(price) && price > 1 ? price : modelTipPrice(...endpointIds);
+    };
+    const getPrice = (market, field, ...endpointIds) => getQuote(market) || getModelPrice(field, ...endpointIds);
+    const hOdds = getPrice('home_win', 'home_win', 'home-win');
+    const dOdds = getPrice('draw', 'draw', 'draw');
+    const aOdds = getPrice('away_win', 'away_win', 'away-win');
+    const requiredQuote = (market, field, ...endpointIds) => {
+      const price = getPrice(market, field, ...endpointIds);
       return price ? { [field]: price } : null;
     };
 
     switch (path) {
       case '/predict/home-win':
-        return { ...base, ...(requiredQuote('home_win', 'home_odds') || {}) };
+        return { ...base, ...(requiredQuote('home_win', 'home_odds', 'home-win') || {}) };
       case '/predict/draw':
-        return { ...base, ...(requiredQuote('draw', 'draw_odds') || {}) };
+        return { ...base, ...(requiredQuote('draw', 'draw_odds', 'draw') || {}) };
       case '/predict/away-win':
-        return { ...base, ...(requiredQuote('away_win', 'away_odds') || {}) };
+        return { ...base, ...(requiredQuote('away_win', 'away_odds', 'away-win') || {}) };
       case '/predict/double-chance':
       case '/predict/ml-predictor':
       case '/predict/super-tips':
       case '/predict/strong-home-dc':
         return { ...base, home_odds: hOdds, draw_odds: dOdds, away_odds: aOdds,
-          double_chance_1x_odds: getQuote('double_chance_1x'),
-          double_chance_x2_odds: getQuote('double_chance_x2') };
+          double_chance_1x_odds: getPrice('double_chance_1x', 'double_chance_1x', 'strong-home-dc'),
+          double_chance_x2_odds: getPrice('double_chance_x2', 'double_chance_x2', 'double-chance') };
       case '/predict/over-1-5':
-        return { ...base, ...(requiredQuote('over_1_5', 'over_odds') || {}) };
+        return { ...base, ...(requiredQuote('over_1_5', 'over_odds', 'over-1-5') || {}) };
       case '/predict/over-2-5':
-        return { ...base, ...(requiredQuote('over_2_5', 'over_odds') || {}) };
+        return { ...base, ...(requiredQuote('over_2_5', 'over_odds', 'over-2-5') || {}) };
       case '/predict/over-3-5':
-        return { ...base, ...(requiredQuote('over_3_5', 'over_odds') || {}) };
+        return { ...base, ...(requiredQuote('over_3_5', 'over_odds', 'over-3-5') || {}) };
       case '/predict/btts-yes':
-        return { ...base, ...(requiredQuote('btts_yes', 'btts_odds') || {}) };
+        return { ...base, ...(requiredQuote('btts_yes', 'btts_odds', 'btts-yes') || {}) };
       case '/predict/btts-no':
-        return { ...base, ...(requiredQuote('btts_no', 'btts_no_odds') || {}) };
+        return { ...base, ...(requiredQuote('btts_no', 'btts_no_odds', 'btts-no') || {}) };
       case '/predict/ht-result':
         return {
           ...base,
-          h_odds: getQuote('ht_home'),
-          d_odds: getQuote('ht_draw'),
-          a_odds: getQuote('ht_away')
+          h_odds: getPrice('ht_home', 'ht_home', 'ht-result'),
+          d_odds: getPrice('ht_draw', 'ht_draw', 'ht-result'),
+          a_odds: getPrice('ht_away', 'ht_away', 'ht-result')
         };
       case '/predict/win-to-nil':
-        return { ...base, ...(requiredQuote('win_to_nil', 'odds') || {}) };
+        return { ...base, ...(requiredQuote('win_to_nil', 'odds', 'win-to-nil') || {}) };
       case '/predict/correct-score':
         return base;
       case '/predict/corners-total':
-        return { ...base, line: 9.5, over_odds: getQuote('corners_over_9_5'), under_odds: getQuote('corners_under_9_5') };
+        return { ...base, line: 9.5, over_odds: getPrice('corners_over_9_5', 'corners_over_9_5', 'corners-total'), under_odds: getPrice('corners_under_9_5', 'corners_under_9_5', 'corners-total') };
       case '/predict/corners-1x2':
         return base;
       case '/predict/cards-total':
-        return { ...base, line: 3.5, over_odds: getQuote('cards_over_3_5'), under_odds: getQuote('cards_under_3_5') };
+        return { ...base, line: 3.5, over_odds: getPrice('cards_over_3_5', 'cards_over_3_5', 'cards-total'), under_odds: getPrice('cards_under_3_5', 'cards_under_3_5', 'cards-total') };
       case '/predict/cards-1x2':
         return {
           ...base,
-          home_odds: getQuote('cards_home'),
-          draw_odds: getQuote('cards_draw'),
-          away_odds: getQuote('cards_away')
+          home_odds: getModelPrice('cards_1x2', 'cards-1x2'),
+          draw_odds: getModelPrice('cards_1x2', 'cards-1x2'),
+          away_odds: getModelPrice('cards_1x2', 'cards-1x2')
         };
       case '/predict/goal-both-halves':
-        return { ...base, ...(requiredQuote('goal_both_halves', 'odds') || {}) };
+        return { ...base, ...(requiredQuote('goal_both_halves', 'odds', 'goal-both-halves') || {}) };
       case '/predict/team-total-goals':
-        return { ...base, target_team: f.home_team, venue: 'home', line: 1.5, over_odds: getQuote('home_over_1_5'), under_odds: getQuote('home_under_1_5') };
+        return { ...base, target_team: f.home_team, venue: 'home', line: 1.5, over_odds: getModelPrice('home_over_1_5', 'team-total-goals'), under_odds: getModelPrice('home_under_1_5', 'team-total-goals') };
       case '/predict/btts-over-2-5':
-        return { ...base, ...(requiredQuote('btts_over_2_5', 'odds') || {}) };
+        return { ...base, ...(requiredQuote('btts_over_2_5', 'odds', 'btts-over-2-5') || {}) };
       case '/predict/away-underdog':
-        return { ...base, ...(requiredQuote('away_win', 'away_odds') || {}) };
+        return { ...base, ...(requiredQuote('away_win', 'away_odds', 'away-underdog', 'away-win') || {}) };
       case '/predict/fade-underdog':
       case '/predict/form-gap':
       case '/predict/underdog-trap':
       case '/predict/straight-home-win':
-      case '/predict/team-to-score':
         return { ...base, home_odds: hOdds, away_odds: aOdds };
+      case '/predict/team-to-score':
+        return { ...base, home_odds: getModelPrice('home_over_0_5'), away_odds: getModelPrice('away_over_0_5') };
       case '/predict/sure-bet':
         return { ...base, market_odds: Object.fromEntries(Object.entries(marketQuotes).filter(([key]) => getQuote(key)).map(([key]) => [key, getQuote(key)])), min_edge: 0.02 };
       case '/predict/no-three-goals':
-        return { ...base, home_odds: hOdds, away_odds: aOdds, ...(requiredQuote('under_2_5', 'no_three_odds') || {}) };
+        return { ...base, home_odds: hOdds, away_odds: aOdds, ...(requiredQuote('under_2_5', 'no_three_odds', 'no-three-goals') || {}) };
       case '/predict/value-screener':
         return {
           ...base,
@@ -1134,12 +1155,9 @@
     try {
       const payload = buildFixturePayload(path);
       if (!payload) throw new Error('Select a verified fixture before requesting a prediction.');
-      const marketPriceWiringPending = new Set([
-        '/predict/correct-score', '/predict/corners-1x2', '/predict/team-to-score',
-        '/predict/accumulator', '/predict/batch-scan'
-      ]);
+      const marketPriceWiringPending = new Set(['/predict/accumulator', '/predict/batch-scan']);
       if (marketPriceWiringPending.has(path)) {
-        throw new Error('This endpoint is blocked until its selected market price is wired directly to the bookmaker quote.');
+        throw new Error('This endpoint needs a multi-fixture candidate slate. Select a fixture-specific endpoint to run main.py on this match.');
       }
       const quoteSpec = {
         '/predict/home-win': ['home_win'], '/predict/draw': ['draw'], '/predict/away-win': ['away_win'],
@@ -1161,13 +1179,15 @@
       const selectedFixture = state.activeFixture || (state.calendar?.data?.matches || [])[0] || (state.fixtures || [])[0] || null;
       const quotedMarkets = selectedFixture?.bookmaker_odds?.markets || selectedFixture?.market_odds || {};
       const selectedFixtureId = String(selectedFixture?.external_id ?? selectedFixture?.provider_fixture_id ?? '');
-      if (quoteSpec && !quoteSpec.every(market => {
+      const hasExactBookmakerPrices = Boolean(quoteSpec && quoteSpec.every(market => {
         const q = quotedMarkets[market];
         const quoteFixtureId = String(q?.fixture_id ?? q?.provider_fixture_id ?? '');
         return q && typeof q === 'object' && Number(q.price ?? q.odds) > 1 && q.provider && q.bookmaker && q.market_id && q.observed_at && selectedFixtureId && quoteFixtureId === selectedFixtureId;
-      })) {
-        throw new Error('Verified bookmaker odds for this exact market are unavailable. The prediction is blocked until the odds provider supplies them.');
+      }));
+      if (['/predict/sure-bet', '/predict/value-screener'].includes(path) && !hasExactBookmakerPrices) {
+        throw new Error('This market-value endpoint needs exact, current bookmaker prices. The main.py model prediction can still run with its general reference prices; Bet Slip remains disabled without verified quotes.');
       }
+      const usingModelReferences = !hasExactBookmakerPrices;
       const res = await api(path, {
         method: 'POST',
         body: JSON.stringify(payload)
@@ -1181,8 +1201,12 @@
       const stake = res.stake_suggestion || 'N/A';
       const odds = res.odds != null ? Number(res.odds) : null;
       const expl = res.explanation || {};
-      const headline = expl.headline || (matched ? 'Positive Value Detected (+EV)' : 'No Significant Edge Found');
-      const rule = expl.rule || (matched ? (res.message || 'Analyzed against strict statistical value criteria.') : (res.message || 'Fails the mandatory +4.0% value threshold.'));
+      const headline = usingModelReferences
+        ? (matched ? 'Model Pick (Reference Price)' : 'Model Pass (Reference Price)')
+        : (expl.headline || (matched ? 'Positive Value Detected (+EV)' : 'No Significant Edge Found'));
+      const rule = usingModelReferences
+        ? 'This prediction used the general reference price generated by main.py. It is not a bookmaker quote; no bet slip or stake calculation is available without verified odds.'
+        : (expl.rule || (matched ? (res.message || 'Analyzed against strict statistical value criteria.') : (res.message || 'Fails the mandatory +4.0% value threshold.')));
 
       // Recent 5 match form for both sides
       const homeMatches = res.recent_matches?.home?.all || [];
@@ -1198,7 +1222,7 @@
               </div>
             </div>
             <span class="outcome-status-badge ${matched ? 'success' : 'neutral'}">
-              ${matched ? 'VALUE EDGE CONFIRMED' : 'PASS / NO BET'}
+              ${usingModelReferences ? (matched ? 'MODEL PICK' : 'MODEL PASS') : (matched ? 'VALUE EDGE CONFIRMED' : 'PASS / NO BET')}
             </span>
           </div>
 
@@ -1212,12 +1236,12 @@
               <div class="cell-value">${prob}</div>
             </div>
             <div class="outcome-metric-cell">
-              <div class="cell-label">Value Edge</div>
+              <div class="cell-label">${usingModelReferences ? 'Reference Edge' : 'Value Edge'}</div>
               <div class="cell-value green">${edge}</div>
             </div>
             <div class="outcome-metric-cell">
-              <div class="cell-label">Suggested Stake (Kelly)</div>
-              <div class="cell-value">${stake}</div>
+              <div class="cell-label">${usingModelReferences ? 'Stake' : 'Suggested Stake (Kelly)'}</div>
+              <div class="cell-value">${usingModelReferences ? 'Unavailable without bookmaker odds' : stake}</div>
             </div>
           </div>
 
@@ -4204,13 +4228,21 @@
     const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
     const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
     if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
-      topTip = {
-        label: 'Bookmaker odds unavailable',
-        odds: null,
-        prob_pct: null,
-        market: 'Price unavailable',
-        endpoint_id: 'odds-unavailable'
-      };
+      topTip = m.prediction_status === 'BLOCKED'
+        ? (m.top_tip || {
+          label: `Prediction blocked: ${m.readiness_reason || 'main.py eligibility gate'}`,
+          odds: 0,
+          prob_pct: 0,
+          market: 'Prediction blocked',
+          endpoint_id: 'gated'
+        })
+        : {
+          label: 'Model reference price unavailable',
+          odds: null,
+          prob_pct: null,
+          market: 'Price unavailable',
+          endpoint_id: 'odds-unavailable'
+        };
     }
 
     const inSlipTop = state.betslip.items.some(i => i.match === `${m.home_team} vs ${m.away_team}` && i.market === topTip.market);
@@ -4480,13 +4512,21 @@
     const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
     const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
     if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
-      topTip = {
-        label: 'Bookmaker odds unavailable',
-        odds: null,
-        prob_pct: null,
-        market: 'Price unavailable',
-        endpoint_id: 'odds-unavailable'
-      };
+      topTip = m.prediction_status === 'BLOCKED'
+        ? (m.top_tip || {
+          label: `Prediction blocked: ${m.readiness_reason || 'main.py eligibility gate'}`,
+          odds: 0,
+          prob_pct: 0,
+          market: 'Prediction blocked',
+          endpoint_id: 'gated'
+        })
+        : {
+          label: 'Model reference price unavailable',
+          odds: null,
+          prob_pct: null,
+          market: 'Price unavailable',
+          endpoint_id: 'odds-unavailable'
+        };
     }
 
     const inSlipHome = state.betslip.items.some(i => i.match === `${m.home_team} vs ${m.away_team}` && i.market === `${m.home_team} Win`);

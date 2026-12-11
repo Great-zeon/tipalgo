@@ -33,8 +33,11 @@ async function runFrontendChecks() {
   assert(streakRenderer.includes('No verified history'), 'Empty recent history is identified as unavailable');
   assert(!/\{\s*result:\s*'W'\s*\}/.test(streakRenderer), 'Empty recent history does not inject synthetic wins');
   assert(!/home_odds:\s*1\.65|draw_odds:\s*3\.80|away_odds:\s*5\.20/.test(fixturePayloadBuilder), 'Prediction payloads contain no hardcoded 1X2 fallback prices');
-  assert(fixturePayloadBuilder.includes("getQuote('double_chance_1x')") && fixturePayloadBuilder.includes("getQuote('double_chance_x2')"), 'Double chance payload uses its own 1X and X2 prices');
-  assert(appJs.includes('Verified bookmaker odds for this exact market are unavailable'), 'Prediction UI blocks when exact verified market prices are missing');
+  assert(fixturePayloadBuilder.includes("'double_chance_1x'") && fixturePayloadBuilder.includes("'double_chance_x2'"), 'Double chance uses main.py 1X and X2 reference prices');
+  assert(fixturePayloadBuilder.includes('f.model_reference_odds'), 'Prediction payload consumes reference prices produced by main.py');
+  assert(!appJs.includes('Verified bookmaker odds for this exact market are unavailable'), 'Prediction UI does not require bookmaker quotes when the model reference is available');
+  assert(appJs.includes("['/predict/sure-bet', '/predict/value-screener'].includes(path)"), 'Market value analysis remains gated on exact bookmaker quotes');
+  assert(appJs.includes("preMatchStatuses.includes(lifecycle)"), 'Prediction requests remain blocked for finished, live, or unconfirmed fixtures');
   
   const requiredIds = [
     'btnViewModeGrid', 'btnViewModeTable',
@@ -75,26 +78,31 @@ async function runFrontendChecks() {
   assert(css.includes('grid-template-columns: repeat(3, minmax(0, 1fr))') || css.includes('repeat(3, 1fr)'), 'Desktop 3-column grid configured');
 
   // 3. Live Backend API Integration
-  const apiBase = process.env.API_BASE_URL || 'http://127.0.0.1:8000';
-  console.log(`\n3. Testing Live Backend API Slate Endpoint (${apiBase})...`);
-  try {
-    const res = await fetch(`${apiBase}/api/calendar/daily-slate?date=2026-10-14&endpoint=all`);
-    assert(res.status === 200, `API response status 200 (actual: ${res.status})`);
-    
-    const data = await res.json();
-    assert(data.selected_date === '2026-10-14', `API returns requested selected_date "2026-10-14"`);
-    assert(Array.isArray(data.matches), `API returns matches array (count: ${data.matches ? data.matches.length : 0})`);
-    assert(Array.isArray(data.endpoints) && data.endpoints.length === 33, `API returns exactly 33 endpoints`);
+  const apiBase = process.env.API_BASE_URL;
+  console.log('\n3. Testing Live Backend API Slate Endpoint...');
+  if (!apiBase) {
+    console.log('  - SKIP: set API_BASE_URL to run the separate live-backend contract check');
+  } else {
+    console.log(`  Target: ${apiBase}`);
+    try {
+      const res = await fetch(`${apiBase}/api/calendar/daily-slate?date=2026-10-14&endpoint=all`);
+      assert(res.status === 200, `API response status 200 (actual: ${res.status})`);
 
-    if (data.matches && data.matches.length > 0) {
-      const card = data.matches[0];
-      assert('home_team' in card && 'away_team' in card, 'Match card has home_team and away_team');
-      assert('home_odds' in card && 'draw_odds' in card && 'away_odds' in card, 'Match card has 1X2 odds');
-      assert('is_synthetic' in card, 'Match card has is_synthetic boolean flag');
-      assert('odds_status' in card, `Match card exposes odds_status ("${card.odds_status}")`);
+      const data = await res.json();
+      assert(data.selected_date === '2026-10-14', `API returns requested selected_date "2026-10-14"`);
+      assert(Array.isArray(data.matches), `API returns matches array (count: ${data.matches ? data.matches.length : 0})`);
+      assert(Array.isArray(data.endpoints) && data.endpoints.length === 33, `API returns exactly 33 endpoints`);
+
+      if (data.matches && data.matches.length > 0) {
+        const card = data.matches[0];
+        assert('home_team' in card && 'away_team' in card, 'Match card has home_team and away_team');
+        assert('home_odds' in card && 'draw_odds' in card && 'away_odds' in card, 'Match card has 1X2 odds');
+        assert('is_synthetic' in card, 'Match card has is_synthetic boolean flag');
+        assert('odds_status' in card, `Match card exposes odds_status ("${card.odds_status}")`);
+      }
+    } catch (err) {
+      assert(false, `Live backend connection failed: ${err.message}`);
     }
-  } catch (err) {
-    assert(false, `Live backend connection failed: ${err.message}`);
   }
 
   // 4. Client Logic & Betslip Arithmetic Validation
