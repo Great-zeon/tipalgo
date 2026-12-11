@@ -31,7 +31,7 @@ from main import (
 
 
 class _DummyPredictor:
-    async def get_probabilities(self, db, home_team, away_team, league_id):
+    async def get_probabilities(self, db, home_team, away_team, league_id, **kwargs):
         return {
             "home_prob": 0.66,
             "draw_prob": 0.21,
@@ -60,6 +60,11 @@ class _DummyPredictor:
                 "home_clean_sheet": 0.48,
             },
         }
+
+
+def test_copa_competition_name_is_excluded_by_main_py_policy():
+    assert main.is_excluded_competition("ECU_COPA", "Copa", "Ecuador", "Independiente del Valle", "Universidad") is True
+    assert main.is_excluded_competition("ECU_LEAGUE", "LigaPro Serie A", "Ecuador", "Independiente del Valle", "Universidad") is False
 
 
 @pytest.fixture
@@ -546,6 +551,54 @@ async def test_pre_match_prediction_locked_after_live_and_full_time(isolated_db)
         assert log_row.outcome in ("LOST", "incorrect")
     finally:
         tfi.get_team_form_integrity_engine = orig_get_engine
+
+
+@pytest.mark.asyncio
+async def test_finished_eligible_fixture_shows_as_of_backtest_not_bettable(isolated_db, monkeypatch):
+    db, _, _ = isolated_db
+    import team_form_integrity_service as tfi
+
+    ready_bundle = {
+        "home_form": ["W", "W", "D", "W", "W"],
+        "home_venue_form": ["W", "W", "W", "D", "W"],
+        "away_form": ["L", "L", "D", "L", "W"],
+        "away_venue_form": ["L", "L", "L", "D", "L"],
+        "form_completeness": {},
+        "form_provider": "live-football-api",
+    }
+
+    class _ReadyIntegrity:
+        async def hydrate_fixtures_batch(self, *args, **kwargs):
+            return {"888203": ready_bundle}
+
+    monkeypatch.setattr(tfi, "get_team_form_integrity_engine", lambda: _ReadyIntegrity())
+    fixture = LiveFixtureItem(
+        {
+            "id": 888203,
+            "home": {"id": 42, "name": "Arsenal"},
+            "away": {"id": 43, "name": "Bournemouth"},
+            "kickoff": "15:00",
+            "score": {"home": 2, "away": 1},
+            "league": {"id": 47, "name": "Premier League", "country": "England"},
+            "status": {"status": "FT", "state": "finished"},
+        },
+        provider="live-football-api",
+        fallback_date=datetime.now(timezone.utc) - timedelta(days=1),
+    )
+
+    cards, _ = await format_fixture_cards_helper(
+        [fixture], db, _DummyPredictor(), endpoint="all", allow_live_form_fetch=False
+    )
+
+    card = cards[0]
+    assert card["prediction_status"] == "BACKTEST"
+    assert card["prediction_mode"] == "retrospective_backtest"
+    assert card["prediction_eligible"] is True
+    assert card["top_tip"]["prediction_mode"] == "retrospective_backtest"
+    assert card["top_tip"]["bettable"] is False
+    assert card["home_score"] == 2 and card["away_score"] == 1
+    # Replay results must not be mixed into the pre-match prediction record.
+    assert (await db.execute(select(PredictionLog).where(PredictionLog.provider_fixture_id == "888203"))).scalar_one_or_none() is None
 
 
 @pytest.mark.asyncio

@@ -818,6 +818,43 @@ async def test_form_readiness_gate_and_prediction_integration(async_db):
 
 
 @pytest.mark.asyncio
+async def test_historical_replay_ignores_current_standings(async_db, monkeypatch):
+    import main
+    async def forbidden_current_table(*args, **kwargs):
+        raise AssertionError("Historical replay must not read current league standings")
+
+    monkeypatch.setattr(main, "fetch_league_table", forbidden_current_table)
+
+    def record(team_goals, opp_goals):
+        return {"team_goals": team_goals, "opp_goals": opp_goals, "status": "finished"}
+
+    bundle = {
+        "home_form": ["W"] * 5,
+        "home_venue_form": ["W"] * 5,
+        "away_form": ["L"] * 5,
+        "away_venue_form": ["L"] * 5,
+        "home_form_details": [record(2, 0)] * 5,
+        "home_venue_form_details": [record(2, 0)] * 5,
+        "away_form_details": [record(0, 2)] * 5,
+        "away_venue_form_details": [record(0, 2)] * 5,
+        "form_completeness": {
+            "home_overall": {"verified": 5, "requested": 5, "status": "complete"},
+            "home_home": {"verified": 5, "requested": 5, "status": "complete"},
+            "away_overall": {"verified": 5, "requested": 5, "status": "complete"},
+            "away_away": {"verified": 5, "requested": 5, "status": "complete"},
+        },
+    }
+    probs = await PredictorService().get_probabilities(
+        async_db, "Home Alpha", "Away Beta", "TST_ASOF",
+        precomputed_form_bundle=bundle,
+        precomputed_h2h_bundle={"home_wins": 0},
+        use_current_standings=False,
+    )
+    assert probs["source"] == "verified_form_only"
+    assert probs["prediction_eligible"] is True
+
+
+@pytest.mark.asyncio
 async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(async_db):
     """General reference prices support a model pick; they are never bookmaker quotes."""
     target = datetime(2026, 12, 20, 15, 0, tzinfo=timezone.utc)

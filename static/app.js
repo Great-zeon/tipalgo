@@ -4045,6 +4045,16 @@
     const isLiveStatus = liveStatuses.includes(status);
     const reason = String((m && (m.readiness_reason || (m.form_readiness && m.form_readiness.readiness_reason))) || (topTip && topTip.readiness_reason) || '').toUpperCase();
     const predictionBlocked = Boolean(m && m.prediction_status === 'BLOCKED') || Boolean(topTip && topTip.endpoint_id === 'gated');
+    if (m && m.prediction_status === 'BACKTEST') {
+      return {
+        isFormGated: false,
+        mainLabel: 'Retrospective model replay',
+        subLabel: 'Calculated from verified pre-kickoff form',
+        settledBadge: 'BACKTEST PICK',
+        settledOddsBadge: 'Reference only',
+        title: 'This pick was reconstructed for evaluation from verified inputs dated before kickoff. It was not published before the match and cannot be bet.'
+      };
+    }
     if (m && !m.prediction_locked && ['stale', 'unknown', 'delayed'].includes(status)) {
       return {
         isFormGated: false,
@@ -4225,8 +4235,8 @@
 
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
-    const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
+    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
     if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
       topTip = m.prediction_status === 'BLOCKED'
         ? (m.top_tip || {
@@ -4401,10 +4411,10 @@
                   ` : `
                     <div class="em-settled-pick-group btn-settled-pick-notify"
                       data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
-                      title="Match completed (${scoreText}) • Bets cannot be placed on finished fixtures. Click for settlement details.">
+                      title="Match completed (${scoreText}) • ${m.prediction_status === 'BACKTEST' ? 'Retrospective replay from verified pre-kickoff form; not published pre-match.' : 'Bets cannot be placed on finished fixtures.'} Click for settlement details.">
                       <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                       <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
-                      <span class="em-settled-odds-badge">@${Number(topTip.odds).toFixed(2)}</span>
+                      <span class="em-settled-odds-badge">${m.prediction_status === 'BACKTEST' ? 'Replay' : '@' + Number(topTip.odds).toFixed(2)}</span>
                     </div>
                   `}
                   <div class="em-settled-status-group">
@@ -4509,8 +4519,8 @@
     }
     const hasVerifiedOdds = m.odds_status === 'provider_verified' &&
       m.bookmaker_odds && ['home', 'draw', 'away'].every(k => Number(m.bookmaker_odds[k]) > 1);
-    const canShowModelPrediction = m.prediction_status === 'READY' && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
-    const canAddToSlip = hasVerifiedOdds || Boolean(m.prediction_locked);
+    const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) && Number(topTip.odds) > 1 && Number(topTip.prob_pct) > 0;
+    const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
     if (!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction) {
       topTip = m.prediction_status === 'BLOCKED'
         ? (m.top_tip || {
@@ -4675,7 +4685,7 @@
               <div class="grid-settled-top">
                 <span class="grid-pick-name">${escapeHtmlUtil(topTip.label)}.</span>
                 <span class="grid-prob-badge">${topTip.prob_pct}%</span>
-                <span class="grid-settled-odds">@${Number(topTip.odds).toFixed(2)}</span>
+                <span class="grid-settled-odds">${m.prediction_status === 'BACKTEST' ? 'Replay' : '@' + Number(topTip.odds).toFixed(2)}</span>
               </div>
             `}
             <div class="grid-settled-status-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem;">

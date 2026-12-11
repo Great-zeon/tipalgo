@@ -485,7 +485,7 @@ EXCLUDED_COMPETITION_KEYWORDS = [
     "cup", "friendly", "friendlies", "amateur", "women", "femenil", "femenin", "female", "frauen",
     "femminil", "wsl", "u17", "u18", "u19", "u20", "u21", "u23", "youth",
     "yth", "primavera", "revelação", "revelacao", "pl2", "premier league 2",
-    "beker", "pokal", "trophy", "fa cup", "efl cup", "carabao", "copa del rey",
+    "beker", "pokal", "trophy", "copa", "fa cup", "efl cup", "carabao", "copa del rey",
     "dfb pokal", "coupe de france", "coppa italia", "knvb", "reserve", "reserves",
     "shield", "supercup", "super cup"
 ]
@@ -2496,6 +2496,7 @@ class PredictorService:
         allow_live_fetch: bool = True,
         precomputed_form_bundle: Optional[Dict[str, Any]] = None,
         precomputed_h2h_bundle: Optional[Dict[str, Any]] = None,
+        use_current_standings: bool = True,
     ):
         if precomputed_form_bundle is not None:
             form_bundle = precomputed_form_bundle
@@ -2581,7 +2582,10 @@ class PredictorService:
                 "expected_goals": result['expected_goals'],
                 "all_probs": probs
             }
-        table = await fetch_league_table(db, league_id)
+        # For historical replay/backtests, current standings would include
+        # information learned after the fixture. Use only the verified
+        # pre-kickoff form bundle in that case.
+        table = await fetch_league_table(db, league_id) if use_current_standings else {}
         home_resolved = resolve_team_name(home_team, table)
         away_resolved = resolve_team_name(away_team, table)
         home_info = table.get(home_resolved, {}) if (table and home_resolved) else {}
@@ -8629,6 +8633,7 @@ async def format_fixture_cards_helper(
                 away_team_id=getattr(m, "away_team_id", None),
                 allow_live_fetch=False,
                 precomputed_form_bundle=_fb_bundle,
+                use_current_standings=str(norm_rec.get("status") or "").lower() not in {"finished", "ft", "aet", "pen"},
             )
             home_i = probs.get("home_info", {}) or {}
             away_i = probs.get("away_info", {}) or {}
@@ -9189,11 +9194,25 @@ async def format_fixture_cards_helper(
         readiness_info = evaluate_form_readiness(_fb_bundle)
         readiness_info["model_fallback"] = bool(is_fallback)
         is_confirmed_pre_match = m_status in ("scheduled", "not_started")
+        has_verified_final_score = (
+            str(m_status or "").lower() in {"finished", "ft", "aet", "pen"}
+            and h_score is not None
+            and a_score is not None
+        )
+        # Replay completed eligible fixtures only from the verified, strictly
+        # pre-kickoff form bundle. These are labeled backtests, never pre-match
+        # picks or bet-slip selections.
+        historical_replay_ready = bool(
+            has_verified_final_score
+            and not is_fallback
+            and readiness_info["readiness"] == "READY"
+            and readiness_info.get("eligible_for_prediction", False)
+        )
         is_card_blocked = (not prediction_locked) and (
             bool(is_fallback)
             or readiness_info["readiness"] != "READY"
             or not readiness_info.get("eligible_for_prediction", False)
-            or not is_confirmed_pre_match
+            or (not is_confirmed_pre_match and not historical_replay_ready)
         )
         card_readiness_reason = None
         if is_card_blocked:
@@ -9227,7 +9246,7 @@ async def format_fixture_cards_helper(
                 )
             prediction_status = "BLOCKED"
         else:
-            prediction_status = "READY"
+            prediction_status = "BACKTEST" if historical_replay_ready and not prediction_locked else "READY"
 
         if not prediction_locked and isinstance(top_tip, dict):
             top_tip = dict(top_tip)
@@ -9267,7 +9286,7 @@ async def format_fixture_cards_helper(
                 top_tip["probability"] = round(float(_p_pct), 1) if _p_pct is not None else None
                 top_tip["model_fair_odds"] = round(100.0 / float(_p_pct), 2) if (_p_pct and float(_p_pct) > 0) else None
 
-        if prediction_status != "READY" and not prediction_locked:
+        if prediction_status not in ("READY", "BACKTEST") and not prediction_locked:
             tips = []
             endpoint_tip_map = {
                 key: {**value, "qualified": False, "prediction_status": "BLOCKED", "odds": None}
@@ -9301,6 +9320,8 @@ async def format_fixture_cards_helper(
             }
 
         top_tip = _attach_price_provenance(top_tip)
+        if prediction_status == "BACKTEST":
+            top_tip = {**top_tip, "prediction_mode": "retrospective_backtest", "bettable": False}
         for _tip in tips:
             _tip.update(_attach_price_provenance(_tip))
         for _ep_tip in endpoint_tip_map.values():
@@ -9311,9 +9332,9 @@ async def format_fixture_cards_helper(
             "external_id": m.external_id,
             "is_synthetic": is_syn,
             "odds_status": "unavailable",
-            "model_price_status": ("provider_reference" if has_provider_odds else ("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference")) if prediction_status == "READY" else "unavailable",
+            "model_price_status": ("provider_reference" if has_provider_odds else ("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference")) if prediction_status in ("READY", "BACKTEST") else "unavailable",
             "odds_provider": None,
-            "odds_type": "provider_reference" if has_provider_odds else (("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference") if prediction_status == "READY" else None),
+            "odds_type": "provider_reference" if has_provider_odds else (("model_fair" if top_tip.get("prediction_kind") == "model_only" else "estimated_reference") if prediction_status in ("READY", "BACKTEST") else None),
             "odds_label": "No bookmaker quote available" if not has_provider_odds else "Provider-supplied reference; not bookmaker-verified",
             "bookmaker": None,
             "market_id": None,
@@ -9417,16 +9438,17 @@ async def format_fixture_cards_helper(
             },
             "top_tip": top_tip,
             "model_only_pick": top_tip.get("prediction_kind") == "model_only",
-            "top_prob": top_tip.get("prob_pct") if prediction_status == "READY" else None,
-            "model_probability": round(float(top_tip["prob_pct"]) / 100.0, 4) if (prediction_status == "READY" and top_tip.get("prob_pct") is not None) else None,
-            "model_fair_odds": round(100.0 / float(top_tip["prob_pct"]), 2) if (prediction_status == "READY" and top_tip.get("prob_pct")) else None,
+            "top_prob": top_tip.get("prob_pct") if prediction_status in ("READY", "BACKTEST") else None,
+            "model_probability": round(float(top_tip["prob_pct"]) / 100.0, 4) if (prediction_status in ("READY", "BACKTEST") and top_tip.get("prob_pct") is not None) else None,
+            "model_fair_odds": round(100.0 / float(top_tip["prob_pct"]), 2) if (prediction_status in ("READY", "BACKTEST") and top_tip.get("prob_pct")) else None,
             "prediction_status": prediction_status,
+            "prediction_mode": "retrospective_backtest" if prediction_status == "BACKTEST" else ("pre_match_locked" if prediction_locked else "pre_match" if prediction_status == "READY" else None),
             "readiness_reason": card_readiness_reason,
             "is_banker_80": bool(prediction_status == "READY" and top_tip.get("prob_pct") is not None and top_tip["prob_pct"] >= 80),
             "prediction_locked": prediction_locked,
             "consensus_score": len(q_eps),
             "qualified_endpoints": list(q_eps),
-            "prediction_eligible": bool(prediction_status == "READY" and readiness_info["eligible_for_prediction"]),
+            "prediction_eligible": bool(prediction_status in ("READY", "BACKTEST") and readiness_info["eligible_for_prediction"]),
             "competition_category": "senior_professional",
             "banter": banter
         })
