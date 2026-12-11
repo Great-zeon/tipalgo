@@ -67,7 +67,7 @@ Verification on December 12:
 - Focused form-integrity, fixture-integrity, API-only fixture, and lifecycle tests: **65 passed**.
 - `git diff --check`: passed.
 
-No live provider calls or production verification were performed. The fixes remain local; no commit, push, or deploy was performed. A fixture that still lacks required verified inputs will remain hidden until hydration produces evidence and `main.py` returns an eligible sourced pick; the UI will not manufacture a prediction for it.
+No live provider calls or production verification were performed. The implementation was committed and pushed to `origin/main` as `47e88f5`; Render deployment status was not independently verified. A fixture that still lacks required verified inputs remains hidden until hydration produces evidence and `main.py` returns an eligible sourced pick; the UI does not manufacture a prediction for it.
 
 ## December 12 screenshot follow-up: ineligible rows on the homepage
 
@@ -76,4 +76,4 @@ The latest pasted slate contains two different cases that should not be presente
 - Paraguay Supercopa, Japan U21 J-League, Liga MX Femenil, and Japan Empress's Cup Women are explicitly excluded by the competition policy in `main.py` (the Paraguay match is also postponed).
 - Guatemala Municipal–Mixco is marked `Script Inputs Incomplete`; it must remain out of the prediction feed until the verified input bundle is complete and `main.py` changes it to READY/BACKTEST.
 
-The same pasted slate shows eligible selections for El Salvador, Trinidad and Tobago, Bolivia, New Zealand, and other competitions with estimated reference prices. That is evidence that bookmaker odds are not the reason those particular excluded/incomplete rows are blocked. The homepage predicate added above hides all five categories of blocked/excluded rows, keeps a sourced eligible pick with no odds, and allows the incomplete Guatemala candidate to be hydrated and reconsidered. An older deployed bundle can still show the informational rows; this local change must be deployed for the live page to reflect the filter.
+The same pasted slate shows eligible selections for El Salvador, Trinidad and Tobago, Bolivia, New Zealand, and other competitions with estimated reference prices. That is evidence that bookmaker odds are not the reason those particular excluded/incomplete rows are blocked. The homepage predicate hides blocked/excluded rows, keeps sourced eligible picks with no odds, and allows incomplete candidates to be hydrated and reconsidered. Commit `47e88f5` has been pushed to `origin/main` for Render auto-deploy; the deployment itself was not independently verified, and no live provider request was made.
