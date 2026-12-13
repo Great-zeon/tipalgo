@@ -27,6 +27,8 @@ async function runFrontendChecks() {
   const html = fs.readFileSync(path.join(__dirname, '../static/index.html'), 'utf8');
   const appJs = fs.readFileSync(path.join(__dirname, '../static/app.js'), 'utf8');
 
+  assert(html.includes('/static/app.js?v=169'), 'index.html requests the cache-busted recovery-enabled app bundle');
+
   console.log('0. Auditing data integrity fallbacks in frontend code...');
   const streakRenderer = appJs.slice(appJs.indexOf('function renderStreakBadges'), appJs.indexOf('// Render Odds Breakup Grid'));
   const fixturePayloadBuilder = appJs.slice(appJs.indexOf('function buildFixturePayload'), appJs.indexOf('// Execute Live Prediction'));
@@ -110,6 +112,11 @@ async function runFrontendChecks() {
   // Verify stale response race condition guard exists
   assert(appJs.includes('currentSlateRequestId'), 'app.js includes currentSlateRequestId sequence tracker');
   assert(appJs.includes('thisRequestId !== currentSlateRequestId'), 'app.js discards stale in-flight responses');
+  assert(appJs.includes('shouldRecoverEmptyTodaySlate && initialSlateNeedsRetry'), "Today's initially empty prediction slate triggers automatic recovery");
+  assert(appJs.includes('for (let attempt = 1; attempt <= 3; attempt++)'), 'Empty today slate gets bounded repeated fresh requests');
+  assert(appJs.includes('retryData.matches.some(isMainPyHomepagePrediction)'), 'Recovery only stops after a sourced main.py prediction arrives');
+  assert(appJs.includes('cached.matches.some(isMainPyHomepagePrediction)'), 'Cached provider-only slate is discarded instead of shown as an empty prediction feed');
+  assert(appJs.includes('|| todaySlateStillHasNoPicks'), 'Provider-only today response is not cached as a settled empty slate');
 
   // Verify betslip math
   // Multiplicative combined odds rule: product(odds)

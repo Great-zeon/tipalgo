@@ -4056,7 +4056,7 @@
     if (m && m.prediction_status === 'BACKTEST') {
       return {
         isFormGated: false,
-        mainLabel: 'Retrospective model replay',
+        mainLabel: 'Retrospective model output',
         subLabel: 'Calculated from verified pre-kickoff form',
         settledBadge: 'BACKTEST PICK',
         settledOddsBadge: 'Reference only',
@@ -4129,7 +4129,7 @@
         mainLabel: 'No retrospective prediction available',
         subLabel: reason ? reason.replace(/_/g, ' ').toLowerCase() : 'Required pre-kickoff inputs were not verified',
         settledBadge: 'NO HISTORICAL PREDICTION',
-        settledOddsBadge: 'No replay',
+        settledOddsBadge: 'Unavailable',
         title: reason
           ? `No retrospective pick was generated because main.py could not verify the required pre-kickoff input: ${reason}.`
           : 'A finished match can show a retrospective prediction only when the model can reconstruct verified data from before kickoff.'
@@ -4177,6 +4177,23 @@
       settledOddsBadge: 'Info Only',
       title: 'Predictions Ineligible: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.'
     };
+  }
+
+  function getSettledOddsLabel(match, tip) {
+    const odds = Number(tip && tip.odds);
+    if (String(match && match.prediction_status || '').toUpperCase() === 'BACKTEST') {
+      return Number.isFinite(odds) && odds > 1
+        ? odds.toFixed(2)
+        : 'Model only';
+    }
+    return Number.isFinite(odds) && odds > 1 ? odds.toFixed(2) : 'Model only';
+  }
+
+  function getSettledOddsTitle(match, tip) {
+    if (String(match && match.prediction_status || '').toUpperCase() === 'BACKTEST') {
+      return (tip && tip.odds_label) || 'Retrospective main.py model output; estimated reference only, not a bookmaker quote and not bettable.';
+    }
+    return (tip && tip.odds_label) || 'Finished match; this price is not bettable.';
   }
 
   // Helper: Unified Employer Mockup Match Card (Canva Layout)
@@ -4270,6 +4287,8 @@
     const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) &&
       Number(topTip.prob_pct) > 0 && Boolean(m.prediction_provenance && m.prediction_provenance.probability_source);
     const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
+    const settledOddsLabel = getSettledOddsLabel(m, topTip);
+    const settledOddsTitle = getSettledOddsTitle(m, topTip);
     if (m.odds_status === 'exhibition_no_tips') {
       // main.py has explicitly excluded this competition from predictions.
       // Preserve that policy result; do not misreport it as a missing price.
@@ -4316,6 +4335,7 @@
         }
       } catch (e) { }
     }
+    if (/^\d{2}:\d{2}$/.test(timeColText)) timeColText += ' WAT';
     let statusColText = isBanker ? (isBanter ? 'SURE BANKER' : 'BANKER') : 'PRE';
     let showStatusBadge = true;
     if (isFinished) {
@@ -4397,7 +4417,7 @@
         <div class="em-card-body">
           <!-- Left Column: Time & Teams with Form Stats Stacked Directly Under Each Club -->
           <div class="em-main-left">
-            <div class="em-matchup-meta">
+            <div class="em-matchup-meta" title="Kickoff time shown in Africa/Lagos (WAT, UTC+1)">
               <div class="em-time-box">
                 <span class="em-time-val">${timeColText}</span>
                 ${showStatusBadge ? `<span class="em-status-badge ${isLive ? 'live' : ''}">${statusColText}</span>` : ''}
@@ -4453,10 +4473,10 @@
                   ` : `
                     <div class="em-settled-pick-group btn-settled-pick-notify"
                       data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-score="${scoreText}"
-                      title="Match completed (${scoreText}) • ${m.prediction_status === 'BACKTEST' ? 'Retrospective replay from verified pre-kickoff form; not published pre-match.' : 'Bets cannot be placed on finished fixtures.'} Click for settlement details.">
+                      title="Match completed (${scoreText}) • ${m.prediction_status === 'BACKTEST' ? 'Retrospective main.py output from verified pre-kickoff form; not published pre-match.' : 'Bets cannot be placed on finished fixtures.'} Click for settlement details.">
                       <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                       <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
-                      <span class="em-settled-odds-badge">${m.prediction_status === 'BACKTEST' ? 'Replay' : (Number(topTip.odds) > 1 ? '@' + Number(topTip.odds).toFixed(2) : 'Model only')}</span>
+                      <span class="em-settled-odds-badge" title="${esc(settledOddsTitle)}">${esc(settledOddsLabel)}</span>
                     </div>
                   `}
                   <div class="em-settled-status-group">
@@ -4515,7 +4535,7 @@
                   title="${canAddToSlip ? (inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')) : esc(topTip.odds_label || 'Estimated model reference price; bookmaker odds unavailable')}" aria-disabled="${canAddToSlip ? 'false' : 'true'}">
                   <span class="em-canva-pick-label"><small>MAIN.PY MODEL PICK</small> ${esc(topTip.label)}.</span>
                   <span class="em-canva-prob-badge">${isBanter ? topTip.prob_pct + '% Sure' : topTip.prob_pct + '% model probability'}</span>
-                  ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `<span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || (hasVerifiedOdds ? 'Verified bookmaker price' : 'Model reference estimate; not a bookmaker price'))}">${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}${inSlipTop ? (isBanter ? ' Don Enter' : ' Added') : ''}</span>` : `<span class="em-canva-odds-badge unavailable">No price supplied</span>`}
+                  ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `<span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || (hasVerifiedOdds ? 'Verified bookmaker price' : 'Model reference estimate; not a bookmaker price'))}">${Number(topTip.odds).toFixed(2)}</span>` : `<span class="em-canva-odds-badge unavailable">No price supplied</span>`}
                 </div>
 
                 <button type="button" class="em-info-circle-btn btn-grid-details"
@@ -4566,6 +4586,8 @@
     const canShowModelPrediction = ['READY', 'BACKTEST'].includes(m.prediction_status) &&
       Number(topTip.prob_pct) > 0 && Boolean(m.prediction_provenance && m.prediction_provenance.probability_source);
     const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));
+    const settledOddsLabel = getSettledOddsLabel(m, topTip);
+    const settledOddsTitle = getSettledOddsTitle(m, topTip);
     if (m.odds_status === 'exhibition_no_tips') {
       // Keep excluded cups/youth/women fixtures informational. Their lack of
       // a prediction is not an odds or model-price failure.
@@ -4615,7 +4637,8 @@
         }
       } catch (e) { }
     }
-    let timeTagHtml = `<span class="grid-time-tag">${localTimeStr}</span>`;
+    const timeLabel = /^\d{2}:\d{2}$/.test(localTimeStr) ? `${localTimeStr} WAT` : localTimeStr;
+    let timeTagHtml = `<span class="grid-time-tag" title="Kickoff time shown in Africa/Lagos (WAT, UTC+1)">${escapeHtmlUtil(timeLabel)}</span>`;
     if (isFinished) {
       timeTagHtml = `<span class="grid-time-tag settled" style="background: rgba(100, 116, 139, 0.2); color: #94a3b8; font-weight: 700; border: 1px solid rgba(148, 163, 184, 0.3); font-size: 0.72rem;">FT</span>`;
     } else if (isLive) {
@@ -4739,7 +4762,7 @@
               <div class="grid-settled-top">
                 <span class="grid-pick-name">${escapeHtmlUtil(topTip.label)}.</span>
                 <span class="grid-prob-badge">${topTip.prob_pct}%</span>
-                <span class="grid-settled-odds">${m.prediction_status === 'BACKTEST' ? 'Replay' : (Number(topTip.odds) > 1 ? '@' + Number(topTip.odds).toFixed(2) : 'Model only')}</span>
+                <span class="grid-settled-odds" title="${escapeHtmlUtil(settledOddsTitle)}">${escapeHtmlUtil(settledOddsLabel)}</span>
               </div>
             `}
             <div class="grid-settled-status-row" style="display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: 0.35rem;">
@@ -4790,7 +4813,7 @@
               <button class="grid-odds-val ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
                 data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-odds="${topTip.odds}"
                 title="${escapeHtmlUtil(canAddToSlip ? `Add to slip @${Number(topTip.odds).toFixed(2)}` : (topTip.odds_label || 'Estimated price; live bookmaker odds unavailable'))}">
-                ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `${hasVerifiedOdds ? '@' : '~@'}${Number(topTip.odds).toFixed(2)}${hasVerifiedOdds ? '' : ' EST.'}` : 'No price supplied'}
+                ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? Number(topTip.odds).toFixed(2) : 'No price supplied'}
               </button>
             </div>
           </div>
@@ -6879,6 +6902,8 @@
     state.calendar.limit = curLimit;
 
     const cacheKey = `${targetDate}__${targetEndpoint}__p${curPage}__l${curLimit}`;
+    const isTodaySlate = targetDate === getSystemTodayDateStr() || targetDate === 'today';
+    const shouldRecoverEmptyTodaySlate = isTodaySlate && targetEndpoint === 'all';
 
     // Reuse an in-flight request before changing its request ID. Advancing the
     // ID here would make the original response look stale and leave the UI on
@@ -6915,6 +6940,16 @@
       }
     }
 
+    // A previously cached provider-only response can contain fixtures without
+    // their main.py prediction payload. Do not briefly render that stale empty
+    // state on reload; fetch a fresh slate and let the recovery path below
+    // wait for sourced predictions.
+    if (cached && shouldRecoverEmptyTodaySlate && Array.isArray(cached.matches) && cached.matches.length > 0 && !cached.matches.some(isMainPyHomepagePrediction)) {
+      cached = null;
+      clientSlateMemoryCache.delete(cacheKey);
+      try { sessionStorage.removeItem(`sportymill_slate_${cacheKey}`); } catch (e) { }
+    }
+
     if (cached && Array.isArray(cached.matches) && cached.matches.length > 0) {
       state.calendar.isLoading = false;
       applyCalendarSlateData(cached);
@@ -6932,16 +6967,27 @@
         let data = await api(url, { timeoutMs: 85000 });
         if (!data) return;
 
-        // Automatic 1-shot fresh retry if default initial load returned empty non-error slate
-        if (!isRefresh && targetDate === getSystemTodayDateStr() && targetEndpoint === 'all' && data.status !== 'error' && data.provider_status !== 'error' && (!Array.isArray(data.matches) || data.matches.length === 0)) {
-          const retryUrl = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}&refresh=1&_t=${Date.now()}`;
-          const retryData = await api(retryUrl).catch(() => null);
-          if (retryData && Array.isArray(retryData.matches) && retryData.matches.length > 0) {
-            data = retryData;
+        // Retry an empty or failed initial slate after a short pause. This lets
+        // cold provider workers settle before presenting an empty/error state.
+        const initialSlateHasNoModelPicks = Array.isArray(data.matches) && data.matches.length > 0 && !data.matches.some(isMainPyHomepagePrediction);
+        const initialSlateNeedsRetry = data.status === 'error' || data.provider_status === 'error' || !Array.isArray(data.matches) || data.matches.length === 0 || initialSlateHasNoModelPicks;
+        if (!isRefresh && shouldRecoverEmptyTodaySlate && initialSlateNeedsRetry) {
+          // Cold starts can return provider fixtures before the prediction
+          // worker/cache is ready. A retry only counts as recovered when it
+          // actually contains a sourced, eligible main.py prediction.
+          for (let attempt = 1; attempt <= 3; attempt++) {
+            if (thisRequestId !== currentSlateRequestId) return;
+            await new Promise(resolve => setTimeout(resolve, 900 * attempt));
+            if (thisRequestId !== currentSlateRequestId) return;
+            const retryUrl = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}&refresh=1&_t=${Date.now()}`;
+            const retryData = await api(retryUrl).catch(() => null);
+            if (retryData) data = retryData;
+            if (retryData && Array.isArray(retryData.matches) && retryData.matches.some(isMainPyHomepagePrediction)) break;
           }
         }
 
-        if (data.provider_status === 'error' || data.status === 'error' || !Array.isArray(data.matches) || data.matches.length === 0) {
+        const todaySlateStillHasNoPicks = shouldRecoverEmptyTodaySlate && Array.isArray(data.matches) && data.matches.length > 0 && !data.matches.some(isMainPyHomepagePrediction);
+        if (data.provider_status === 'error' || data.status === 'error' || !Array.isArray(data.matches) || data.matches.length === 0 || todaySlateStillHasNoPicks) {
           clientSlateMemoryCache.delete(cacheKey);
           try { sessionStorage.removeItem(`sportymill_slate_${cacheKey}`); } catch (e) { }
         } else if (data && Array.isArray(data.matches) && data.matches.length > 0) {
