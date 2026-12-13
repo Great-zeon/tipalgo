@@ -5490,7 +5490,6 @@
     'view-screener',
     'view-accumulator',
     'view-batch',
-    'view-match-analytics',
     'view-slip-history',
     'view-contest'
   ]);
