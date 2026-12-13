@@ -9267,10 +9267,28 @@
   // ===================================================================
   // 2. SPORTYBET-STYLE BET SLIP ENGINE (eCommerce Cart Flyout)
   // ===================================================================
+  function _shouldUseDockedDesktopSlip() {
+    const mainAreaEl = document.getElementById('mainContentArea');
+    return window.innerWidth >= 920 && Boolean(mainAreaEl && mainAreaEl.classList.contains('has-desktop-slip'));
+  }
+
   function syncBetslipPlacement() {
     if (!dom.betslipSidebar) return;
-    if (dom.betslipSidebar.parentElement !== document.body) {
-      document.body.appendChild(dom.betslipSidebar);
+    const desktopSlipFabEl = document.getElementById('desktopSlipFab');
+    if (_shouldUseDockedDesktopSlip()) {
+      if (dom.homeSlipCol && dom.betslipSidebar.parentElement !== dom.homeSlipCol) {
+        dom.homeSlipCol.appendChild(dom.betslipSidebar);
+      }
+      dom.betslipSidebar.classList.remove('open');
+      if (dom.betslipBackdrop) dom.betslipBackdrop.classList.remove('open');
+      if (desktopSlipFabEl) desktopSlipFabEl.style.display = 'none';
+    } else {
+      if (dom.betslipSidebar.parentElement !== document.body) {
+        document.body.appendChild(dom.betslipSidebar);
+      }
+      if (desktopSlipFabEl) {
+        desktopSlipFabEl.style.display = window.innerWidth >= 920 ? 'flex' : 'none';
+      }
     }
   }
   window.addEventListener('resize', syncBetslipPlacement);
@@ -9297,21 +9315,28 @@
         mobMenu.setAttribute('aria-hidden', 'true');
       }
 
-      if (dom.betslipSidebar.parentElement !== document.body) {
-        document.body.appendChild(dom.betslipSidebar);
-        void dom.betslipSidebar.offsetWidth;
+      if (!_shouldUseDockedDesktopSlip()) {
+        if (dom.betslipSidebar.parentElement !== document.body) {
+          document.body.appendChild(dom.betslipSidebar);
+          void dom.betslipSidebar.offsetWidth;
+        }
+        requestAnimationFrame(() => {
+          dom.betslipSidebar.classList.add('open');
+          if (dom.betslipBackdrop) dom.betslipBackdrop.classList.add('open');
+        });
+        document.body.style.overflow = 'hidden';
+        document.documentElement.style.overflow = 'hidden';
+      } else {
+        syncBetslipPlacement();
       }
-      requestAnimationFrame(() => {
-        dom.betslipSidebar.classList.add('open');
-        if (dom.betslipBackdrop) dom.betslipBackdrop.classList.add('open');
-      });
-      document.body.style.overflow = 'hidden';
-      document.documentElement.style.overflow = 'hidden';
     } else {
       dom.betslipSidebar.classList.remove('open');
       if (dom.betslipBackdrop) dom.betslipBackdrop.classList.remove('open');
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
+      if (_shouldUseDockedDesktopSlip()) {
+        syncBetslipPlacement();
+      }
     }
   }
 
