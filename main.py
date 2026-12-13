@@ -9782,9 +9782,8 @@ async def get_calendar_daily_slate(
     safe_page = max(1, int(page or 1))
     raw_date = str(date or "").strip().lower()
     is_multi_day_upcoming = raw_date in ["next-5-days", "upcoming", "all-upcoming", "multi-day"]
-    # The calendar is paged in fixed 25-fixture slices for both single-date and
-    # multi-day views; never let an upcoming request materialize the full slate.
-    safe_limit = max(1, min(25, int(limit or 25)))
+    # Allow up to 60 fixtures per calendar page so eligible predictions populate Page 1 reliably.
+    safe_limit = max(1, min(60, int(limit or 25)))
 
     if not raw_date or raw_date in ["today", "undefined", "null", "none"]:
         target_date = today_str

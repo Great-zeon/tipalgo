@@ -6894,7 +6894,7 @@
     }
   }
 
-  const INITIAL_CALENDAR_PAGE_SIZE = 25;
+  const INITIAL_CALENDAR_PAGE_SIZE = 60;
 
   async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false) {
     if (!dom.calendarMatchesFeed) return;
@@ -6902,8 +6902,8 @@
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
     const targetEndpoint = endpointId || 'all';
     const curPage = Math.max(1, parseInt(page, 10) || 1);
-    const defaultLim = 25;
-    const maxCap = 25;
+    const defaultLim = 60;
+    const maxCap = 60;
     const curLimit = Math.max(1, Math.min(maxCap, parseInt(limit, 10) || defaultLim));
 
     state.calendar.selectedDate = targetDate;
