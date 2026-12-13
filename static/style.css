@@ -7680,7 +7680,7 @@ body.filter-drawer-open {
 
 @media (min-width: 1024px) {
   #view-match-analytics.active {
-    padding-right: 350px !important;
+    padding-right: 430px !important;
     box-sizing: border-box !important;
   }
 }
