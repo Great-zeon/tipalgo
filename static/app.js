@@ -9269,17 +9269,16 @@
   // ===================================================================
   function syncBetslipPlacement() {
     if (!dom.betslipSidebar) return;
-    if (window.innerWidth <= 919) {
-      if (dom.betslipSidebar.parentElement !== document.body) {
-        document.body.appendChild(dom.betslipSidebar);
-      }
-    } else {
-      if (dom.homeSlipCol && dom.betslipSidebar.parentElement !== dom.homeSlipCol) {
-        dom.homeSlipCol.appendChild(dom.betslipSidebar);
-      }
+    if (dom.betslipSidebar.parentElement !== document.body) {
+      document.body.appendChild(dom.betslipSidebar);
     }
   }
   window.addEventListener('resize', syncBetslipPlacement);
+
+  const desktopSlipFab = document.getElementById('desktopSlipFab');
+  if (desktopSlipFab) {
+    desktopSlipFab.addEventListener('click', () => toggleSlip(true));
+  }
 
   function toggleSlip(forceOpen) {
     if (!dom.betslipSidebar) return;
@@ -9298,29 +9297,21 @@
         mobMenu.setAttribute('aria-hidden', 'true');
       }
 
-      if (window.innerWidth <= 919) {
-        if (dom.betslipSidebar.parentElement !== document.body) {
-          document.body.appendChild(dom.betslipSidebar);
-          // Flush layout so initial translate3d(105%, 0, 0) computes before transitioning to 0
-          void dom.betslipSidebar.offsetWidth;
-        }
-        requestAnimationFrame(() => {
-          dom.betslipSidebar.classList.add('open');
-          if (dom.betslipBackdrop) dom.betslipBackdrop.classList.add('open');
-        });
-        document.body.style.overflow = 'hidden';
-        document.documentElement.style.overflow = 'hidden';
-      } else {
-        syncBetslipPlacement();
+      if (dom.betslipSidebar.parentElement !== document.body) {
+        document.body.appendChild(dom.betslipSidebar);
+        void dom.betslipSidebar.offsetWidth;
       }
+      requestAnimationFrame(() => {
+        dom.betslipSidebar.classList.add('open');
+        if (dom.betslipBackdrop) dom.betslipBackdrop.classList.add('open');
+      });
+      document.body.style.overflow = 'hidden';
+      document.documentElement.style.overflow = 'hidden';
     } else {
       dom.betslipSidebar.classList.remove('open');
       if (dom.betslipBackdrop) dom.betslipBackdrop.classList.remove('open');
       document.body.style.overflow = '';
       document.documentElement.style.overflow = '';
-      if (window.innerWidth >= 920) {
-        syncBetslipPlacement();
-      }
     }
   }
 
@@ -9511,6 +9502,8 @@
     }
     const bottomBadge = document.getElementById('bottomSlipBadge');
     if (bottomBadge) bottomBadge.textContent = count;
+    const desktopFabBadge = document.getElementById('desktopSlipFabCount');
+    if (desktopFabBadge) desktopFabBadge.textContent = count;
 
     // Saved Slip Editing Banner & Quick Save / Update Button
     const activeBanner = document.getElementById('activeSavedSlipBanner');
