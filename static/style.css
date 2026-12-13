@@ -7678,6 +7678,13 @@ body.filter-drawer-open {
   padding: 0.5rem 0 2.5rem;
 }
 
+@media (min-width: 1024px) {
+  #view-match-analytics.active {
+    padding-right: 350px !important;
+    box-sizing: border-box !important;
+  }
+}
+
 /* Top Navigation Bar */
 .analytics-top-bar {
   display: flex;

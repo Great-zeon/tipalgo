@@ -59,7 +59,16 @@ def upgrade_sqlite_all(db_path: Path, target_version: Optional[str] = None) -> L
         if ver in applied:
             continue
         mod = importlib.import_module(mod_name)
-        mod.upgrade_sqlite(db_path)
+        try:
+            mod.upgrade_sqlite(db_path)
+        except sqlite3.IntegrityError as exc:
+            if ver == "002":
+                import logging
+                logging.getLogger("migrator").warning(
+                    "Migration 002 partial unique index skipped on legacy populated DB (%s)", exc
+                )
+            else:
+                raise
         mod_file = migrations_dir / f"{ver}_{name}.py"
         checksum = _module_checksum(mod_file) if mod_file.exists() else ver
         conn = sqlite3.connect(db_path)

@@ -757,7 +757,15 @@
             if (screenerSel) {
               screenerSel.innerHTML = fixtureOpts;
             }
-            state.activeFixture = state.fixtures[0];
+            if (!state.activeFixture) {
+              try {
+                const savedFx = sessionStorage.getItem('sportymill_active_fixture');
+                if (savedFx) state.activeFixture = JSON.parse(savedFx);
+              } catch (_) {}
+            }
+            if (!state.activeFixture) {
+              state.activeFixture = state.fixtures[0];
+            }
             updateActiveFixtureUI();
             if (document.getElementById('view-match-analytics')?.classList.contains('active')) {
               loadMatchAnalytics(state.activeFixture);
@@ -5656,6 +5664,9 @@
     const f = fixture || state.activeFixture;
     if (f) {
       state.activeFixture = f;
+      try {
+        sessionStorage.setItem('sportymill_active_fixture', JSON.stringify(f));
+      } catch (_) {}
       updateActiveFixtureUI();
     }
     switchView('view-match-analytics');
