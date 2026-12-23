@@ -9051,7 +9051,7 @@
       const paginationHtml = `
         <div class="calendar-pagination-toolbar" style="margin-top: 2rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: var(--bg-card, #131b2e); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
           <div style="font-size: 0.88rem; color: #94a3b8; font-weight: 600;">
-            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${matches.length}</span> main.py predictions displayed &bull; <span style="color: #ffffff; font-weight: 700;">${pageFixtureCandidates}</span> provider fixtures assessed on this page (${totalFixtures} in the selected slate)
+            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${matches.length}</span> predictions displayed &bull; <span style="color: #ffffff; font-weight: 700;">${pageFixtureCandidates}</span> provider fixtures assessed on this page (${totalFixtures} in the selected slate)
           </div>
           <div style="display: flex; align-items: center; gap: 0.65rem;">
             ${curPage > 1 ? `

@@ -67,6 +67,8 @@ const activeCalendarPick = app.slice(activeCalendarPickStart, activeCalendarPick
 assert(activeCalendarPick.includes('<span class="em-canva-pick-label">${esc(topTip.label)}.</span>'), 'upcoming calendar picks show the selection without an internal model label');
 assert(activeCalendarPick.includes('<span class="em-canva-prob-badge">${topTip.prob_pct}%</span>'), 'upcoming calendar picks show the probability as a percentage only');
 assert(!activeCalendarPick.includes('model probability') && !activeCalendarPick.includes('MAIN.PY MODEL PICK'), 'upcoming calendar picks keep the compact settled-card presentation');
+assert(app.includes('${matches.length}</span> predictions displayed'), 'calendar pagination avoids exposing the internal script name');
+assert(!app.includes('${matches.length}</span> main.py predictions displayed'), 'calendar pagination does not label predictions as main.py output');
 const analyticsRender = app.slice(app.indexOf('function renderMatchAnalytics'), app.indexOf('function renderAuditTable'));
 assert(!analyticsRender.includes("probability: '56.0%'"), 'match analytics never invents a default prediction');
 assert(!analyticsRender.includes("odds: data.match_info.home_odds || 2.06"), 'match analytics never invents a reference price');
