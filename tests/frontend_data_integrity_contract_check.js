@@ -57,6 +57,16 @@ assert(!app.includes('Number(topTip.odds || 0) === 0'), 'missing odds do not inv
 assert(!app.includes('!hasVerifiedOdds && !m.prediction_locked && !canShowModelPrediction'), 'bookmaker price availability does not gate model prediction rendering');
 assert(app.includes("settledBadge: 'NO PREDICTION (SCRIPT EXCLUSION)'"), 'excluded competitions never fall through to price-unavailable or finished-lock messaging');
 assert(app.includes("settledBadge: 'NO RETROSPECTIVE PREDICTION'"), 'finished fixture model-input failures are distinguished from lifecycle blocks');
+const activeMatchComment = app.indexOf('<!-- Active Match: Clean Inline Pick');
+const activeCalendarPickStart = app.indexOf('<div class="em-canva-pred-row">', activeMatchComment);
+const activeCalendarPickEnd = app.indexOf(
+  '\n\n                <button type="button" class="em-info-circle-btn',
+  activeCalendarPickStart
+);
+const activeCalendarPick = app.slice(activeCalendarPickStart, activeCalendarPickEnd);
+assert(activeCalendarPick.includes('<span class="em-canva-pick-label">${esc(topTip.label)}.</span>'), 'upcoming calendar picks show the selection without an internal model label');
+assert(activeCalendarPick.includes('<span class="em-canva-prob-badge">${topTip.prob_pct}%</span>'), 'upcoming calendar picks show the probability as a percentage only');
+assert(!activeCalendarPick.includes('model probability') && !activeCalendarPick.includes('MAIN.PY MODEL PICK'), 'upcoming calendar picks keep the compact settled-card presentation');
 const analyticsRender = app.slice(app.indexOf('function renderMatchAnalytics'), app.indexOf('function renderAuditTable'));
 assert(!analyticsRender.includes("probability: '56.0%'"), 'match analytics never invents a default prediction');
 assert(!analyticsRender.includes("odds: data.match_info.home_odds || 2.06"), 'match analytics never invents a reference price');
