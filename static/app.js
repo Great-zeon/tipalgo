@@ -745,7 +745,7 @@
           }
         }),
         api('/api/upcoming-fixtures').then(fixtures => {
-          if (fixtures && fixtures.length) {
+          if (fixtures && fixtures.length && !state.calendar.data) {
             state.fixtures = fixtures;
             const fixtureOpts = state.fixtures.map((f, i) => `
               <option value="${i}">${f.home_team} vs ${f.away_team} (${f.league_id || 'PL'})</option>
@@ -788,7 +788,29 @@
   // Update Active Fixture UI
   async function updateActiveFixtureUI() {
     const f = state.activeFixture;
-    if (!f) return;
+    if (!f) {
+      if (dom.currentMatchTitle) dom.currentMatchTitle.textContent = 'No fixture selected';
+      if (dom.currentLeaguePill) dom.currentLeaguePill.textContent = 'NO MATCH';
+      if (dom.heroHomeTeamName) dom.heroHomeTeamName.textContent = 'Home team:';
+      if (dom.heroAwayTeamName) dom.heroAwayTeamName.textContent = 'Away team:';
+      if (dom.heroPickTitle) dom.heroPickTitle.textContent = 'No fixture selected';
+      if (dom.heroOddsValue) dom.heroOddsValue.textContent = 'Odds: Unavailable';
+      if (dom.heroModelProbability) dom.heroModelProbability.textContent = 'Select a verified fixture to view a model projection.';
+      if (dom.heroEdgeBadge) {
+        dom.heroEdgeBadge.textContent = 'NO FIXTURE';
+        dom.heroEdgeBadge.className = 'hero-edge-badge neutral';
+      }
+      if (dom.heroKellyStake) dom.heroKellyStake.textContent = 'Suggested Stake: ₦0';
+      if (dom.heroExpectedReturn) dom.heroExpectedReturn.textContent = 'Est. Payout: ₦0';
+      if (dom.metricWinRate) dom.metricWinRate.textContent = 'N/A';
+      if (dom.metricEdgePercent) dom.metricEdgePercent.textContent = 'N/A';
+      if (dom.metricConfidenceRating) dom.metricConfidenceRating.textContent = 'N/A';
+      if (dom.heroHomeStreak) renderStreakBadges(dom.heroHomeStreak, []);
+      if (dom.heroAwayStreak) renderStreakBadges(dom.heroAwayStreak, []);
+      if (dom.heroCommentaryText) dom.heroCommentaryText.textContent = 'Select a verified fixture to view a model projection.';
+      renderMarketBreakupGrid(null);
+      return;
+    }
 
     if (dom.currentMatchTitle) dom.currentMatchTitle.textContent = `${f.home_team} VS ${f.away_team}`;
     if (dom.currentLeaguePill) dom.currentLeaguePill.textContent = (f.league_name || (f.league_id === 'PD' ? 'LA LIGA' : 'PREMIER LEAGUE')).toUpperCase();
@@ -6757,10 +6779,16 @@
   // -------------------------------------------------------------------
   // HIGH-PERFORMANCE SLATE ENGINE (Stale-While-Revalidate + Skeletons)
   // -------------------------------------------------------------------
+  const CLIENT_SLATE_CACHE_TTL_MS = 5 * 60 * 1000;
   const clientSlateMemoryCache = new Map();
   let activeSlateRequestKey = null;
   let activeSlateRequestPromise = null;
   let currentSlateRequestId = 0;
+
+  function isFreshClientSlateCacheEntry(entry) {
+    const age = Date.now() - Number(entry?.cachedAt);
+    return Boolean(entry?.data) && Number.isFinite(age) && age >= 0 && age <= CLIENT_SLATE_CACHE_TTL_MS;
+  }
 
   function renderShimmeringSkeletonCards() {
     if (!dom.calendarMatchesFeed) return;
@@ -6856,37 +6884,51 @@
 
       renderCalendarDateStrip();
       renderCalendarEndpointsDropdown();
-      populateCalendarLeagueDropdown((data.matches || []).filter(isMainPyHomepagePrediction));
+      const matches = Array.isArray(data.matches) ? data.matches : [];
+      populateCalendarLeagueDropdown(matches.filter(isMainPyHomepagePrediction));
 
-      // Auto-bind activeFixture to today's real first match and sync fixture lists
-      if (data.matches && data.matches.length > 0) {
-        data.matches.forEach(m => {
-          const eid = String(m && m.external_id || '').trim();
-          if (!eid) return;
-          const formLengths = [m.home_form, m.home_venue_form, m.away_form, m.away_venue_form]
-            .map(form => Array.isArray(form) ? form.length : 0);
-          if (formLengths.some(length => length < 5)) {
-            // A fixture cache may predate its separately hydrated form data.
-            window.__sportymillHydratedFxIds.delete(eid);
-          }
-        });
-        state.fixtures = data.matches.filter(isMainPyHomepagePrediction);
-        const fixtureOpts = state.fixtures.map((f, i) => `
-          <option value="${i}">${esc(f.home_team)} vs ${esc(f.away_team)} (${esc(f.league_id || f.league || 'PL')})</option>
-        `).join('');
-        if (dom.fixtureSelect) {
-          dom.fixtureSelect.innerHTML = fixtureOpts;
+      matches.forEach(m => {
+        const eid = String(m && m.external_id || '').trim();
+        if (!eid) return;
+        const formLengths = [m.home_form, m.home_venue_form, m.away_form, m.away_venue_form]
+          .map(form => Array.isArray(form) ? form.length : 0);
+        if (formLengths.some(length => length < 5)) {
+          // A fixture cache may predate its separately hydrated form data.
+          window.__sportymillHydratedFxIds.delete(eid);
         }
-        const screenerSel = document.getElementById('screenerFixtureSelect');
-        if (screenerSel) {
-          screenerSel.innerHTML = fixtureOpts;
-        }
-        if (!state.activeFixture || state.activeFixture.home_team === 'Arsenal') {
-          state.activeFixture = data.matches[0];
-          updateActiveFixtureUI();
-        }
-        updateLiveModelNotifications(data.matches);
+      });
+
+      state.fixtures = matches.filter(isMainPyHomepagePrediction);
+      const fixtureOpts = state.fixtures.map((f, i) => `
+        <option value="${i}">${esc(f.home_team)} vs ${esc(f.away_team)} (${esc(f.league_id || f.league || 'PL')})</option>
+      `).join('');
+      const fixtureIdentity = fixture => fixture
+        ? String(fixture.external_id || `${fixture.home_team || ''}|${fixture.away_team || ''}|${fixture.match_date || ''}`)
+        : '';
+      const previousFixtureIdentity = fixtureIdentity(state.activeFixture);
+      const nextActiveFixture =
+        state.fixtures.find(f => fixtureIdentity(f) === previousFixtureIdentity) ||
+        state.fixtures[0] ||
+        matches.find(f => fixtureIdentity(f) === previousFixtureIdentity) ||
+        matches[0] ||
+        null;
+      state.activeFixture = nextActiveFixture;
+      const selectedFixtureIndex = state.fixtures.findIndex(f => fixtureIdentity(f) === fixtureIdentity(nextActiveFixture));
+
+      if (dom.fixtureSelect) {
+        dom.fixtureSelect.innerHTML = fixtureOpts;
+        dom.fixtureSelect.value = selectedFixtureIndex >= 0 ? String(selectedFixtureIndex) : '';
       }
+      const screenerSel = document.getElementById('screenerFixtureSelect');
+      if (screenerSel) {
+        screenerSel.innerHTML = fixtureOpts;
+        screenerSel.value = selectedFixtureIndex >= 0 ? String(selectedFixtureIndex) : '';
+      }
+
+      if (previousFixtureIdentity !== fixtureIdentity(nextActiveFixture)) {
+        updateActiveFixtureUI();
+      }
+      updateLiveModelNotifications(matches);
     } catch (err) {
       console.error('Error applying calendar slate metadata:', err);
     } finally {
@@ -6930,13 +6972,22 @@
     }
 
     // 1. Instant Cache Check (Memory -> SessionStorage) for 0ms fluid loading
-    let cached = isRefresh ? null : clientSlateMemoryCache.get(cacheKey);
+    const memoryEntry = isRefresh ? null : clientSlateMemoryCache.get(cacheKey);
+    let cached = isFreshClientSlateCacheEntry(memoryEntry) ? memoryEntry.data : null;
+    if (memoryEntry && !cached) {
+      clientSlateMemoryCache.delete(cacheKey);
+    }
     if (!cached && !isRefresh) {
       try {
         const stored = sessionStorage.getItem(`sportymill_slate_${cacheKey}`);
         if (stored) {
-          cached = JSON.parse(stored);
-          clientSlateMemoryCache.set(cacheKey, cached);
+          const storedEntry = JSON.parse(stored);
+          if (isFreshClientSlateCacheEntry(storedEntry)) {
+            cached = storedEntry.data;
+            clientSlateMemoryCache.set(cacheKey, storedEntry);
+          } else {
+            sessionStorage.removeItem(`sportymill_slate_${cacheKey}`);
+          }
         }
       } catch (e) { }
     }
@@ -7001,9 +7052,10 @@
           clientSlateMemoryCache.delete(cacheKey);
           try { sessionStorage.removeItem(`sportymill_slate_${cacheKey}`); } catch (e) { }
         } else if (data && Array.isArray(data.matches) && data.matches.length > 0) {
-          clientSlateMemoryCache.set(cacheKey, data);
+          const cacheEntry = { data, cachedAt: Date.now() };
+          clientSlateMemoryCache.set(cacheKey, cacheEntry);
           try {
-            sessionStorage.setItem(`sportymill_slate_${cacheKey}`, JSON.stringify(data));
+            sessionStorage.setItem(`sportymill_slate_${cacheKey}`, JSON.stringify(cacheEntry));
           } catch (e) { }
         }
 

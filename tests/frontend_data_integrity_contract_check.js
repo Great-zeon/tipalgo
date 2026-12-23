@@ -50,6 +50,82 @@ assert(!isHomepagePrediction({ ...validNoOddsPick, odds_status: 'exhibition_no_t
 assert(app.includes('matches = actionableMatches;'), 'homepage renders only main.py eligible prediction cards');
 assert(!app.includes('btnToggleIneligibleFeed'), 'blocked/informational provider fixtures cannot be toggled into the homepage feed');
 assert(app.includes('scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId)'), 'non-rendered provider candidates still hydrate form and may be promoted by main.py');
+const upcomingFixturesStart = app.indexOf("api('/api/upcoming-fixtures')");
+const upcomingFixturesEnd = app.indexOf('dom.bankerCardsGrid', upcomingFixturesStart);
+const upcomingFixturesInit = app.slice(upcomingFixturesStart, upcomingFixturesEnd);
+assert(upcomingFixturesInit.includes('!state.calendar.data'), 'background fixtures cannot overwrite a loaded calendar slate');
+const calendarApplyStart = app.indexOf('function applyCalendarSlateData');
+const calendarApplyEnd = app.indexOf('const INITIAL_CALENDAR_PAGE_SIZE', calendarApplyStart);
+const calendarApply = app.slice(calendarApplyStart, calendarApplyEnd);
+assert(calendarApply.includes('state.fixtures = matches.filter(isMainPyHomepagePrediction)'), 'calendar responses replace the shared fixture list even when empty');
+assert(calendarApply.includes('state.activeFixture = nextActiveFixture'), 'active fixture selection stays bound to the current calendar slate');
+const applyCalendarSlateData = new Function(
+  'state', 'dom', 'document', 'window', 'isMainPyHomepagePrediction',
+  'renderCalendarDateStrip', 'renderCalendarEndpointsDropdown', 'populateCalendarLeagueDropdown',
+  'updateActiveFixtureUI', 'updateLiveModelNotifications', 'renderCalendarMatchesFeed', 'esc', 'getSystemTodayDateStr',
+  `${calendarApply}; return applyCalendarSlateData;`
+);
+const makeCalendarHarness = activeFixture => {
+  const screenerSelect = { innerHTML: '', value: '' };
+  const dom = {
+    calendarBannerTitle: null,
+    calendarBannerSub: null,
+    fixtureSelect: { innerHTML: '', value: '' },
+    calendarMatchesFeed: null
+  };
+  const state = { calendar: {}, fixtures: [], activeFixture };
+  const updateActiveCalls = [];
+  const noop = () => {};
+  const apply = applyCalendarSlateData(
+    state,
+    dom,
+    { getElementById: id => id === 'screenerFixtureSelect' ? screenerSelect : null },
+    { __sportymillHydratedFxIds: new Set() },
+    isHomepagePrediction,
+    noop,
+    noop,
+    noop,
+    () => updateActiveCalls.push(state.activeFixture),
+    noop,
+    noop,
+    value => String(value),
+    () => '2026-12-23'
+  );
+  return { apply, dom, screenerSelect, state, updateActiveCalls };
+};
+const emptyCalendarHarness = makeCalendarHarness({ external_id: 'old-fixture', home_team: 'Old', away_team: 'Match' });
+emptyCalendarHarness.apply({
+  selected_date: '2026-12-23',
+  active_endpoint: 'all',
+  available_dates: [],
+  endpoints: [],
+  matches: []
+});
+assert.deepStrictEqual(emptyCalendarHarness.state.fixtures, [], 'an empty calendar slate clears the previous fixture list');
+assert.strictEqual(emptyCalendarHarness.state.activeFixture, null, 'an empty calendar slate clears the previous active fixture');
+assert.strictEqual(emptyCalendarHarness.dom.fixtureSelect.value, '', 'an empty calendar slate clears the fixture selector');
+assert.strictEqual(emptyCalendarHarness.screenerSelect.value, '', 'an empty calendar slate clears the screener selector');
+const firstCalendarFixture = { ...validNoOddsPick, external_id: 'calendar-fixture-1', home_team: 'Home 1', away_team: 'Away 1' };
+const secondCalendarFixture = { ...validNoOddsPick, external_id: 'calendar-fixture-2', home_team: 'Home 2', away_team: 'Away 2' };
+const selectedCalendarHarness = makeCalendarHarness({ ...secondCalendarFixture });
+selectedCalendarHarness.apply({
+  selected_date: '2026-12-23',
+  active_endpoint: 'all',
+  available_dates: [],
+  endpoints: [],
+  matches: [firstCalendarFixture, secondCalendarFixture]
+});
+assert.strictEqual(selectedCalendarHarness.state.activeFixture, secondCalendarFixture, 'the active fixture rebinds to the current calendar response');
+assert.strictEqual(selectedCalendarHarness.dom.fixtureSelect.value, '1', 'the fixture selector follows the active calendar fixture');
+assert.strictEqual(selectedCalendarHarness.screenerSelect.value, '1', 'the screener selector follows the active calendar fixture');
+const clientSlateCacheGateStart = app.indexOf('function isFreshClientSlateCacheEntry');
+const clientSlateCacheGateEnd = app.indexOf('function renderShimmeringSkeletonCards', clientSlateCacheGateStart);
+const clientSlateCacheGate = app.slice(clientSlateCacheGateStart, clientSlateCacheGateEnd);
+const isFreshClientSlateCacheEntry = new Function('CLIENT_SLATE_CACHE_TTL_MS', `${clientSlateCacheGate}; return isFreshClientSlateCacheEntry;`)(5 * 60 * 1000);
+const clientSlateCacheNow = Date.now();
+assert(isFreshClientSlateCacheEntry({ data: { matches: [] }, cachedAt: clientSlateCacheNow }), 'fresh client slate cache entries can be reused');
+assert(!isFreshClientSlateCacheEntry({ data: { matches: [] }, cachedAt: clientSlateCacheNow - (5 * 60 * 1000) - 1 }), 'client slate cache entries older than five minutes are rejected');
+assert(!isFreshClientSlateCacheEntry({ data: { matches: [] }, cachedAt: clientSlateCacheNow + 1000 }), 'future-dated client slate cache entries are rejected');
 const calendarRender = app.slice(app.indexOf('function renderCalendarMatchesFeed'), app.indexOf('// ===================================================================\n  // 2. SPORTYBET-STYLE BET SLIP ENGINE'));
 assert(calendarRender.indexOf('scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId)') < calendarRender.indexOf('if (!matches.length)'), 'form hydration starts even when no eligible predictions are initially renderable');
 assert(calendarRender.includes('(state.calendar.leagueFullSlates[lg.id] || sortedLgMatches).filter(isMainPyHomepagePrediction)'), 'expanded league slates also hide fixtures blocked by main.py');

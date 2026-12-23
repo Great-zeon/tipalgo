@@ -707,7 +707,7 @@ prediction_count_cache = TTLCache(ttl_seconds=config.PREDICTION_COUNT_TTL)
 calendar_slate_cache = TTLCache(ttl_seconds=300)
 h2h_cache = TTLCache(ttl_seconds=86400)
 leagues_teams_cache = TTLCache(ttl_seconds=86400)
-upcoming_fixtures_cache = TTLCache(ttl_seconds=86400)
+upcoming_fixtures_cache = TTLCache(ttl_seconds=300)
 banker_slate_cache = TTLCache(ttl_seconds=60)
 _calendar_form_jobs_active: set[str] = set()
 _calendar_form_jobs_done: Dict[str, float] = {}
@@ -9579,6 +9579,7 @@ async def format_fixture_cards_helper(
     return match_cards, endpoint_counts
 
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
+_raw_date_inflight: Dict[Tuple[int, str], asyncio.Task[Any]] = {}
 
 
 def _calendar_fixture_from_provider(raw_fixture: Dict[str, Any], provider: str, query_date: str):
@@ -9613,34 +9614,46 @@ def _prefer_earlier_duplicate_boundary_fixture(current: Any, candidate: Any, pro
     return bool(candidate_dt and (current_dt is None or candidate_dt < current_dt))
 
 
+async def _fetch_provider_date(service: Any, target_date: str):
+    prov_result = await service.fetch_live_fixtures_with_provenance(target_date)
+    if prov_result.success and not prov_result.matches:
+        await asyncio.sleep(0.25)
+        prov_result = await service.fetch_live_fixtures_with_provenance(target_date)
+
+    raw_cache_key = f"raw_prov:{target_date}"
+    if prov_result.success and prov_result.matches:
+        calendar_slate_cache.set(raw_cache_key, prov_result)
+    else:
+        calendar_slate_cache.delete(raw_cache_key)
+    return prov_result
+
+
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
     raw_cache_key = f"raw_prov:{target_date}"
-    if not refresh:
-        cached = calendar_slate_cache.get(raw_cache_key)
-        if cached is not None and getattr(cached, "success", False) and getattr(cached, "matches", None):
-            return cached
-
     lock_key = (id(asyncio.get_running_loop()), target_date)
     lock = _raw_date_locks.setdefault(lock_key, asyncio.Lock())
+
     async with lock:
-        if not refresh:
+        task = _raw_date_inflight.get(lock_key)
+        if task is not None and task.done():
+            task = None
+
+        if task is None and not refresh:
             cached = calendar_slate_cache.get(raw_cache_key)
             if cached is not None and getattr(cached, "success", False) and getattr(cached, "matches", None):
                 return cached
 
-        prov_result = await service.fetch_live_fixtures_with_provenance(target_date)
-        # Absorb transient empty HTTP 200 glitches before declaring no matches
-        if prov_result.success and not prov_result.matches:
-            await asyncio.sleep(0.25)
-            retry_res = await service.fetch_live_fixtures_with_provenance(target_date)
-            if retry_res.success and retry_res.matches:
-                prov_result = retry_res
+        if task is None:
+            task = asyncio.create_task(_fetch_provider_date(service, target_date))
+            _raw_date_inflight[lock_key] = task
 
-        if prov_result.success and prov_result.matches:
-            calendar_slate_cache.set(raw_cache_key, prov_result)
-        else:
-            calendar_slate_cache.delete(raw_cache_key)
-        return prov_result
+            def clear_completed_task(completed_task: asyncio.Task[Any]) -> None:
+                if _raw_date_inflight.get(lock_key) is completed_task:
+                    _raw_date_inflight.pop(lock_key, None)
+
+            task.add_done_callback(clear_completed_task)
+
+    return await asyncio.shield(task)
 
 
 async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refresh: bool = False):
@@ -10923,9 +10936,10 @@ async def get_leagues_and_teams(db: AsyncSession = Depends(get_db)):
 
 @app.get("/api/upcoming-fixtures")
 async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
+    no_cache_headers = {"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"}
     cached = upcoming_fixtures_cache.get("all")
     if cached is not None:
-        return Response(content=cached, media_type="application/json")
+        return Response(content=cached, media_type="application/json", headers=no_cache_headers)
 
     from football_ingestion import FootballDataService
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
@@ -10970,7 +10984,7 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
     serialized = json.dumps(result)
     if result:
         upcoming_fixtures_cache.set("all", serialized)
-    return Response(content=serialized, media_type="application/json")
+    return Response(content=serialized, media_type="application/json", headers=no_cache_headers)
 
 @app.get("/api/banker-slate")
 async def get_banker_slate(min_prob: float = 0.60, min_edge: float = 0.01,
