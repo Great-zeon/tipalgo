@@ -4541,8 +4541,8 @@
                 <div class="em-pred-pill-wrap ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}"
                   data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-market="${esc(topTip.market)}" data-odds="${topTip.odds}"
                   title="${canAddToSlip ? (inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')) : esc(topTip.odds_label || 'Estimated model reference price; bookmaker odds unavailable')}" aria-disabled="${canAddToSlip ? 'false' : 'true'}">
-                  <span class="em-canva-pick-label"><small>MAIN.PY MODEL PICK</small> ${esc(topTip.label)}.</span>
-                  <span class="em-canva-prob-badge">${isBanter ? topTip.prob_pct + '% Sure' : topTip.prob_pct + '% model probability'}</span>
+                  <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
+                  <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
                   ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? `<span class="em-canva-odds-badge ${inSlipTop ? 'in-slip' : ''}" title="${esc(topTip.odds_label || (hasVerifiedOdds ? 'Verified bookmaker price' : 'Model reference estimate; not a bookmaker price'))}">${Number(topTip.odds).toFixed(2)}</span>` : `<span class="em-canva-odds-badge unavailable">No price supplied</span>`}
                 </div>
 
