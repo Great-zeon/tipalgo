@@ -69,6 +69,12 @@ assert(activeCalendarPick.includes('<span class="em-canva-prob-badge">${topTip.p
 assert(!activeCalendarPick.includes('model probability') && !activeCalendarPick.includes('MAIN.PY MODEL PICK'), 'upcoming calendar picks keep the compact settled-card presentation');
 assert(app.includes('${matches.length}</span> predictions displayed'), 'calendar pagination avoids exposing the internal script name');
 assert(!app.includes('${matches.length}</span> main.py predictions displayed'), 'calendar pagination does not label predictions as main.py output');
+const gridPickStart = app.indexOf('<!-- Model Pick Box: Clean Inline Pick');
+const gridPickEnd = app.indexOf('<!-- Card Action Buttons -->', gridPickStart);
+const gridPick = app.slice(gridPickStart, gridPickEnd);
+assert(gridPick.includes('<span class="grid-pick-name" title="${escapeHtmlUtil(topTip.label)}">${escapeHtmlUtil(topTip.label)}.</span>'), 'homepage card view shows only the selection label');
+assert(gridPick.includes('<span class="grid-prob-badge">${topTip.prob_pct}%</span>'), 'homepage card view shows the percentage only');
+assert(!gridPick.includes('MAIN.PY MODEL PICK') && !gridPick.includes('model probability'), 'homepage card view omits internal model wording');
 const analyticsRender = app.slice(app.indexOf('function renderMatchAnalytics'), app.indexOf('function renderAuditTable'));
 assert(!analyticsRender.includes("probability: '56.0%'"), 'match analytics never invents a default prediction');
 assert(!analyticsRender.includes("odds: data.match_info.home_odds || 2.06"), 'match analytics never invents a reference price');

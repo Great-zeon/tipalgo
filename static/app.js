@@ -4816,8 +4816,8 @@
           <!-- Model Pick Box: Clean Inline Pick + Probability + Odds (No Probability Meter Box) -->
           <div class="grid-odds-box">
             <div class="grid-odds-top-inline">
-              <span class="grid-pick-name" title="Main.py model pick: ${escapeHtmlUtil(topTip.label)}"><small>MAIN.PY MODEL PICK</small> ${escapeHtmlUtil(topTip.label)}.</span>
-              <span class="grid-prob-badge">${topTip.prob_pct}% model probability</span>
+              <span class="grid-pick-name" title="${escapeHtmlUtil(topTip.label)}">${escapeHtmlUtil(topTip.label)}.</span>
+              <span class="grid-prob-badge">${topTip.prob_pct}%</span>
               <button class="grid-odds-val ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
                 data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-odds="${topTip.odds}"
                 title="${escapeHtmlUtil(canAddToSlip ? `Add to slip @${Number(topTip.odds).toFixed(2)}` : (topTip.odds_label || 'Estimated price; live bookmaker odds unavailable'))}">
