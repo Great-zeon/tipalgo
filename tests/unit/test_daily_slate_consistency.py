@@ -1,0 +1,418 @@
+import asyncio
+import json
+from datetime import datetime, timedelta, timezone
+from types import SimpleNamespace
+from zoneinfo import ZoneInfo
+
+import pytest
+from httpx import ASGITransport, AsyncClient
+
+import main
+from main import app
+
+
+FIXED_NOW = datetime(2026, 12, 24, 12, 0, tzinfo=ZoneInfo("Africa/Lagos"))
+SLATE_DATE = "2026-12-24"
+
+
+def _fixture(fixture_id, status="NS", kickoff=None, home_score=None, away_score=None):
+    return SimpleNamespace(
+        id=fixture_id,
+        external_id=str(fixture_id),
+        home_team=f"Home {fixture_id}",
+        away_team=f"Away {fixture_id}",
+        home_team_id=f"h-{fixture_id}",
+        away_team_id=f"a-{fixture_id}",
+        league_id="TEST",
+        match_date=kickoff or datetime(2026, 12, 24, 16, 0, tzinfo=ZoneInfo("Africa/Lagos")),
+        status=status,
+        provider_status=status,
+        home_score=home_score,
+        away_score=away_score,
+        provider_updated_at=FIXED_NOW,
+        home_odds=None,
+        away_odds=None,
+        draw_odds=None,
+    )
+
+
+def _card(fixture):
+    return {
+        "id": fixture.id,
+        "external_id": fixture.external_id,
+        "home_team_id": fixture.home_team_id,
+        "away_team_id": fixture.away_team_id,
+        "status": fixture.status,
+        "fixture_status": fixture.status,
+        "match_date_utc": fixture.match_date.astimezone(timezone.utc).isoformat(),
+        "home_score": fixture.home_score,
+        "away_score": fixture.away_score,
+        "prediction_eligible": True,
+        "prediction_status": "READY",
+        "readiness_reason": None,
+        "top_tip": {"label": "Home Win", "prob_pct": 61, "endpoint_id": "home-win"},
+        "prediction_provenance": {"probability_source": "offline-test-model"},
+    }
+
+
+@pytest.fixture(autouse=True)
+def clear_slate_state(monkeypatch):
+    main.calendar_slate_cache.clear()
+    main.upcoming_fixtures_cache.clear()
+    main._daily_slate_generations.clear()
+    monkeypatch.setattr(main, "now_lagos", lambda: FIXED_NOW)
+
+
+@pytest.mark.asyncio
+async def test_cold_initial_request_returns_evaluated_eligible_slate(monkeypatch):
+    fixtures = [_fixture("cold-1")]
+    calls = []
+
+    async def fake_fetch(_service, date, refresh=False):
+        calls.append((date, refresh))
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        return ([_card(item) for item in items], {})
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}&endpoint=all")
+
+    assert response.status_code == 200
+    data = response.json()
+    assert [item["external_id"] for item in data["matches"]] == ["cold-1"]
+    assert data["matches"][0]["prediction_eligible"] is True
+    assert calls == [(SLATE_DATE, False)]
+    assert data["slate_version"]
+
+
+@pytest.mark.asyncio
+async def test_same_date_requests_preserve_fixture_and_eligibility_results(monkeypatch):
+    fixtures = [_fixture("stable-1"), _fixture("stable-2")]
+    fetch_calls = []
+
+    async def fake_fetch(_service, date, refresh=False):
+        fetch_calls.append((date, refresh))
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        return ([_card(item) for item in items], {})
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        first = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json()
+        cached = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json()
+        refreshed = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}&refresh=true")).json()
+
+    def result_signature(payload):
+        return (
+            [(m["external_id"], m["home_team_id"], m["away_team_id"]) for m in payload["matches"]],
+            [(m["prediction_eligible"], m["prediction_status"], m["readiness_reason"]) for m in payload["matches"]],
+            payload["slate_version"],
+        )
+
+    assert result_signature(first) == result_signature(cached) == result_signature(refreshed)
+    assert fetch_calls == [(SLATE_DATE, False), (SLATE_DATE, True)]
+
+
+@pytest.mark.asyncio
+async def test_genuine_fixture_or_eligibility_change_creates_new_version(monkeypatch):
+    current_fixture = [_fixture("change-1")]
+
+    async def fake_fetch(_service, _date, refresh=False):
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), current_fixture
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        cards = [_card(item) for item in items]
+        if items[0].home_team_id == "h-change-2":
+            cards[0]["prediction_eligible"] = False
+            cards[0]["prediction_status"] = "BLOCKED"
+            cards[0]["readiness_reason"] = "MISSING_VERIFIED_FORM"
+        return cards, {}
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        first = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json()
+        current_fixture[:] = [_fixture("change-1")]
+        current_fixture[0].home_team_id = "h-change-2"
+        changed = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}&refresh=true")).json()
+
+    assert first["slate_version"] != changed["slate_version"]
+    assert first["matches"][0]["prediction_eligible"] is True
+    assert changed["matches"][0]["prediction_eligible"] is False
+
+
+@pytest.mark.asyncio
+async def test_incomplete_provider_refresh_does_not_replace_last_complete_raw_slate():
+    previous = SimpleNamespace(success=True, matches=[{"id": "previous"}])
+    main.calendar_slate_cache.set("raw_prov:2026-12-24", previous)
+
+    class FailedProvider:
+        async def fetch_live_fixtures_with_provenance(self, _date):
+            return SimpleNamespace(success=False, matches=[], error_code="PROVIDER_UNAVAILABLE")
+
+    result = await main._fetch_date_with_raw_cache(FailedProvider(), SLATE_DATE, refresh=True)
+
+    assert result.success is False
+    assert main.calendar_slate_cache.get("raw_prov:2026-12-24") == previous
+
+
+@pytest.mark.asyncio
+async def test_daily_boundary_lookup_failure_blocks_partial_fixture_population(monkeypatch):
+    fixture_response = SimpleNamespace(success=True, matches=[{"id": "primary"}])
+    failure = SimpleNamespace(success=False, matches=[], error_code="PROVIDER_UNAVAILABLE")
+
+    async def fake_fetch(_service, date, refresh=False):
+        return fixture_response if date == SLATE_DATE else failure
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
+    result, items = await main._fetch_fixtures_for_lagos_date(
+        SimpleNamespace(provider="live-football-api"),
+        SLATE_DATE,
+    )
+
+    assert result is failure
+    assert items == []
+
+
+@pytest.mark.asyncio
+async def test_multi_day_partial_provider_retrieval_is_not_published(monkeypatch):
+    previous = {
+        "status": "ok",
+        "provider_status": "ok",
+        "matches": [{
+            "external_id": "previous-upcoming",
+            "status": "NS",
+            "fixture_status": "NS",
+            "match_date_utc": (FIXED_NOW + timedelta(days=2)).astimezone(timezone.utc).isoformat(),
+        }],
+    }
+    key = "slate:upcoming:all:p1:l25"
+    main.calendar_slate_cache.set(key, previous)
+
+    async def fake_fetch(_service, date, refresh=False):
+        if date == SLATE_DATE:
+            return SimpleNamespace(
+                success=False,
+                error_code="PROVIDER_UNAVAILABLE",
+                user_message="Provider unavailable",
+                matches=[],
+            )
+        return SimpleNamespace(success=True, matches=[], matches_count=0)
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/calendar/daily-slate?date=upcoming&refresh=true")
+
+    assert response.json()["status"] == "error"
+    assert main.calendar_slate_cache.get(key) == previous
+
+
+@pytest.mark.asyncio
+async def test_multi_day_second_wave_failure_is_not_published(monkeypatch):
+    previous = {"status": "ok", "provider_status": "ok", "matches": [{"external_id": "prior"}]}
+    key = "slate:upcoming:all:p1:l25"
+    main.calendar_slate_cache.set(key, previous)
+
+    async def fake_fetch(_service, date, refresh=False):
+        if date == "2026-12-31":
+            return SimpleNamespace(
+                success=False,
+                error_code="PROVIDER_UNAVAILABLE",
+                user_message="Provider unavailable",
+                matches=[],
+            )
+        return SimpleNamespace(
+            success=True,
+            matches=[{}] if date in {"2026-12-29", "2026-12-30"} else [],
+        )
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/calendar/daily-slate?date=upcoming&refresh=true")
+
+    assert response.json()["status"] == "error"
+    assert main.calendar_slate_cache.get(key) == previous
+
+
+@pytest.mark.asyncio
+async def test_failed_refresh_keeps_last_completed_response_cache(monkeypatch):
+    fixture = _fixture("last-complete")
+    calls = 0
+
+    async def fake_fetch(_service, _date, refresh=False):
+        nonlocal calls
+        calls += 1
+        if refresh:
+            failure = SimpleNamespace(
+                success=False,
+                error_code="PROVIDER_UNAVAILABLE",
+                user_message="Provider unavailable",
+                matches=[],
+            )
+            return failure, []
+        return SimpleNamespace(success=True, matches=[{}], user_message="ok"), [fixture]
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        return ([_card(item) for item in items], {})
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    key = f"slate:{SLATE_DATE}:all:p1:l25"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        complete = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json()
+        failed = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}&refresh=true")).json()
+        cached = (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json()
+
+    assert failed["status"] == "error"
+    assert cached["matches"] == complete["matches"]
+    assert main.calendar_slate_cache.get(key)["matches"] == complete["matches"]
+    assert calls == 2
+
+
+@pytest.mark.asyncio
+async def test_concurrent_refresh_cannot_publish_older_evaluation(monkeypatch):
+    first_started = asyncio.Event()
+    release_first = asyncio.Event()
+    call_count = 0
+
+    async def fake_fetch(_service, _date, refresh=False):
+        nonlocal call_count
+        call_count += 1
+        current = call_count
+        if current == 1:
+            first_started.set()
+            await release_first.wait()
+        fixture = _fixture(f"version-{current}")
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), [fixture]
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        return ([_card(item) for item in items], {})
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    url = f"/api/calendar/daily-slate?date={SLATE_DATE}&refresh=true"
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        older_request = asyncio.create_task(client.get(url))
+        await first_started.wait()
+        newer_response = await client.get(url)
+        release_first.set()
+        older_response = await older_request
+        cached = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
+
+    assert newer_response.json()["matches"][0]["external_id"] == "version-2"
+    assert older_response.json()["matches"][0]["external_id"] == "version-1"
+    assert cached.json()["matches"][0]["external_id"] == "version-2"
+
+
+@pytest.mark.asyncio
+async def test_upcoming_route_filters_live_terminal_and_unconfirmed_fixtures(monkeypatch):
+    fixtures = [
+        _fixture("scheduled", kickoff=FIXED_NOW + timedelta(hours=3)),
+        _fixture("live", "1H", FIXED_NOW - timedelta(minutes=10), 1, 0),
+        _fixture("finished", "FT", FIXED_NOW - timedelta(hours=1), 2, 1),
+        _fixture("postponed", "PST", FIXED_NOW + timedelta(hours=4)),
+        _fixture("cancelled", "CANC", FIXED_NOW + timedelta(hours=5)),
+        _fixture("unknown", "VERIFY", FIXED_NOW + timedelta(hours=6)),
+    ]
+
+    async def fake_fetch(_service, _date, refresh=False):
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        cards = [_card(item) for item in items]
+        for card in cards:
+            if card["status"] != "NS":
+                card["prediction_eligible"] = False
+                card["prediction_status"] = "BLOCKED"
+                card["top_tip"] = {"label": "Prediction Unavailable", "endpoint_id": "gated"}
+        return cards, {}
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
+
+    matches = response.json()["matches"]
+    assert {item["external_id"] for item in matches} == {
+        "scheduled", "live", "finished", "postponed", "cancelled", "unknown",
+    }
+    assert [
+        item["external_id"] for item in matches if item["prediction_eligible"]
+    ] == ["scheduled"]
+
+
+@pytest.mark.asyncio
+async def test_cached_slate_is_revalidated_after_kickoff(monkeypatch):
+    now = [FIXED_NOW]
+    monkeypatch.setattr(main, "now_lagos", lambda: now[0])
+    fetch_calls = []
+
+    async def fake_fetch(_service, _date, refresh=False):
+        fetch_calls.append(refresh)
+        if len(fetch_calls) == 1:
+            fixtures = [_fixture("lifecycle-cache", kickoff=FIXED_NOW + timedelta(hours=1))]
+        else:
+            fixtures = [
+                _fixture(
+                    "lifecycle-cache",
+                    "FT",
+                    FIXED_NOW + timedelta(hours=1),
+                    1,
+                    0,
+                )
+            ]
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
+
+    async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
+        cards = [_card(item) for item in items]
+        for card in cards:
+            if card["status"] == "FT":
+                card["prediction_eligible"] = False
+                card["prediction_status"] = "BACKTEST"
+                card["bettable"] = False
+        return cards, {}
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        first = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
+        assert len(first.json()["matches"]) == 1
+        now[0] = FIXED_NOW + timedelta(hours=2)
+        after_kickoff = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
+
+    assert fetch_calls == [False, False]
+    assert len(after_kickoff.json()["matches"]) == 1
+    assert after_kickoff.json()["matches"][0]["prediction_eligible"] is False
+    assert after_kickoff.json()["matches"][0]["bettable"] is False
+
+
+@pytest.mark.asyncio
+async def test_upcoming_fixtures_endpoint_revalidates_stale_cached_entries(monkeypatch):
+    stale_kickoff = FIXED_NOW.astimezone(timezone.utc) - timedelta(hours=1)
+    stale_cache = [{
+        "external_id": "stale-cache",
+        "status": "NS",
+        "provider_status": "NS",
+        "match_date_utc": stale_kickoff.isoformat(),
+    }]
+    main.upcoming_fixtures_cache.set("all", json.dumps(stale_cache))
+    fixture = _fixture("current-upcoming", kickoff=FIXED_NOW + timedelta(hours=3))
+    calls = []
+
+    async def fake_fetch(_service, date, refresh=False):
+        calls.append(date)
+        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), [fixture]
+
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        response = await client.get("/api/upcoming-fixtures")
+
+    assert response.status_code == 200
+    assert [item["external_id"] for item in response.json()] == ["current-upcoming"]
+    assert len(calls) == 2

@@ -20,6 +20,7 @@ Run: uvicorn tipalgo_v21:app --reload
 
 import os, sys, json, hashlib, asyncio, logging, math, secrets, pickle, time, argparse, uuid, random, copy, re
 from pathlib import Path
+from types import SimpleNamespace
 from dotenv import load_dotenv
 load_dotenv()
 from datetime import datetime, timedelta, timezone
@@ -707,7 +708,7 @@ prediction_count_cache = TTLCache(ttl_seconds=config.PREDICTION_COUNT_TTL)
 calendar_slate_cache = TTLCache(ttl_seconds=300)
 h2h_cache = TTLCache(ttl_seconds=86400)
 leagues_teams_cache = TTLCache(ttl_seconds=86400)
-upcoming_fixtures_cache = TTLCache(ttl_seconds=86400)
+upcoming_fixtures_cache = TTLCache(ttl_seconds=300)
 banker_slate_cache = TTLCache(ttl_seconds=60)
 _calendar_form_jobs_active: set[str] = set()
 _calendar_form_jobs_done: Dict[str, float] = {}
@@ -9579,6 +9580,37 @@ async def format_fixture_cards_helper(
     return match_cards, endpoint_counts
 
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
+_daily_slate_generations: Dict[str, int] = {}
+_daily_slate_generation_sequence = 0
+
+
+def _start_daily_slate_evaluation(cache_key: str) -> int:
+    global _daily_slate_generation_sequence
+    _daily_slate_generation_sequence += 1
+    generation = _daily_slate_generation_sequence
+    _daily_slate_generations[cache_key] = generation
+    return generation
+
+
+def _is_current_daily_slate_evaluation(cache_key: str, generation: int) -> bool:
+    return _daily_slate_generations.get(cache_key) == generation
+
+
+def _publish_daily_slate_if_current(cache_key: str, generation: int, payload: Dict[str, Any]) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        calendar_slate_cache.set(cache_key, payload)
+        _daily_slate_generations.pop(cache_key, None)
+
+
+def _delete_daily_slate_if_current(cache_key: str, generation: int) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        calendar_slate_cache.delete(cache_key)
+        _daily_slate_generations.pop(cache_key, None)
+
+
+def _complete_daily_slate_evaluation(cache_key: str, generation: int) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        _daily_slate_generations.pop(cache_key, None)
 
 
 def _calendar_fixture_from_provider(raw_fixture: Dict[str, Any], provider: str, query_date: str):
@@ -9638,7 +9670,7 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
 
         if prov_result.success and prov_result.matches:
             calendar_slate_cache.set(raw_cache_key, prov_result)
-        else:
+        elif prov_result.success:
             calendar_slate_cache.delete(raw_cache_key)
         return prov_result
 
@@ -9659,6 +9691,8 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     )
     if not primary_res.success:
         return primary_res, []
+    if not prev_res.success:
+        return prev_res, []
 
     utc_start, utc_end = get_lagos_day_utc_bounds(lagos_date_str)
     date_batches = []
@@ -9693,7 +9727,9 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
                 datetime.strptime(prev_date_str, "%Y-%m-%d") - timedelta(days=1)
             ).strftime("%Y-%m-%d")
             older_res = await _fetch_date_with_raw_cache(service, older_date_str, refresh=refresh)
-            if older_res.success and older_res.matches:
+            if not older_res.success:
+                return older_res, []
+            if older_res.matches:
                 date_batches.insert(0, (older_date_str, older_res.matches))
 
     by_ext_id: Dict[str, Any] = {}
@@ -9755,6 +9791,78 @@ def _calendar_fixture_sort_key(fixture: Any):
         str(getattr(fixture, "home_team", "") or "").casefold(),
         str(getattr(fixture, "away_team", "") or "").casefold(),
         str(getattr(fixture, "external_id", "") or ""),
+    )
+
+
+def _actionable_daily_fixture(fixture: Any, lagos_now: datetime, target_date: str) -> bool:
+    if target_date < lagos_now.strftime("%Y-%m-%d"):
+        return True
+
+    lifecycle = resolve_fixture_lifecycle_state(
+        status=getattr(fixture, "status", None),
+        provider_status=getattr(fixture, "provider_status", None),
+        match_date=getattr(fixture, "match_date", None),
+        home_score=getattr(fixture, "home_score", None),
+        away_score=getattr(fixture, "away_score", None),
+        provider_updated_at=getattr(fixture, "provider_updated_at", None),
+    )
+    if lifecycle not in {"scheduled", "not_started"}:
+        return False
+    kickoff = parse_to_utc(getattr(fixture, "match_date", None))
+    return kickoff is not None and kickoff >= lagos_now
+
+
+def _daily_slate_version(
+    fixture_items: List[Any],
+    cards: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    cards_by_id = {
+        str(card.get("external_id") or ""): card
+        for card in cards or []
+        if card.get("external_id")
+    }
+    by_id = {}
+    for fixture in fixture_items:
+        fixture_id = str(getattr(fixture, "external_id", "") or "").strip()
+        if not fixture_id:
+            continue
+        card = cards_by_id.get(fixture_id, {})
+        by_id[fixture_id] = {
+            "fixture_id": fixture_id,
+            "home_team_id": str(getattr(fixture, "home_team_id", "") or ""),
+            "away_team_id": str(getattr(fixture, "away_team_id", "") or ""),
+            "kickoff": str(parse_to_utc(getattr(fixture, "match_date", None)) or ""),
+            "status": str(
+                getattr(fixture, "status", "")
+                or getattr(fixture, "provider_status", "")
+                or ""
+            ),
+            "home_score": getattr(fixture, "home_score", None),
+            "away_score": getattr(fixture, "away_score", None),
+            "prediction_eligible": card.get("prediction_eligible"),
+            "prediction_status": card.get("prediction_status"),
+            "readiness_reason": card.get("readiness_reason"),
+        }
+    encoded = json.dumps(
+        [by_id[key] for key in sorted(by_id)],
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _cached_card_is_actionable(card: Dict[str, Any], lagos_now: datetime, target_date: str) -> bool:
+    return _actionable_daily_fixture(
+        SimpleNamespace(
+            status=card.get("fixture_status") or card.get("status"),
+            provider_status=card.get("provider_status"),
+            match_date=card.get("match_date_utc") or card.get("match_date"),
+            home_score=card.get("home_score"),
+            away_score=card.get("away_score"),
+            provider_updated_at=card.get("provider_updated_at"),
+        ),
+        lagos_now,
+        target_date,
     )
 
 
@@ -9825,13 +9933,41 @@ async def get_calendar_daily_slate(
     if not refresh:
         cached_data = calendar_slate_cache.get(cache_key)
         if cached_data and cached_data.get("matches"):
-            return Response(content=json.dumps(cached_data), media_type="application/json", headers=no_cache_hdrs)
-    else:
-        calendar_slate_cache.delete(cache_key)
+            if is_multi_day_upcoming:
+                cached_date = today_str
+            else:
+                cached_date = target_date
+            if all(
+                _cached_card_is_actionable(card, lagos_now, cached_date)
+                for card in cached_data["matches"]
+            ):
+                return Response(content=json.dumps(cached_data), media_type="application/json", headers=no_cache_hdrs)
+            calendar_slate_cache.delete(cache_key)
+
+    evaluation_generation = _start_daily_slate_evaluation(cache_key)
 
     # API-ONLY: Fetch authentic fixtures directly from football provider
     from football_ingestion import FootballDataService, LiveFixtureItem
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
+
+    def provider_error_payload(failure: Any) -> Dict[str, Any]:
+        return {
+            "status": "error",
+            "provider_status": "error",
+            "provider_error_code": failure.error_code,
+            "provider_message": failure.user_message,
+            "selected_date": response_date,
+            "available_dates": all_dates,
+            "active_endpoint": ep_filter,
+            "endpoints": endpoints_response,
+            "page": safe_page,
+            "limit": safe_limit,
+            "total_pages": 1,
+            "has_more": False,
+            "total_fixtures": 0,
+            "matches_count": 0,
+            "matches": [],
+        }
 
     if is_multi_day_upcoming:
         # Fetch multi-day upcoming horizon as far as the API provides fixtures (up to 14 days)
@@ -9840,29 +9976,15 @@ async def get_calendar_daily_slate(
             *[_fetch_date_with_raw_cache(service, dt, refresh=refresh) for dt in wave1_dates]
         )
 
-        # If first date failed (e.g. insufficient credits / auth failure), return transparent provider error
+        # Do not publish a partial horizon if any requested date failed.
         first_err = next((r for r in wave1_results if not r.success), None)
-        any_ok = any(r.success for r in wave1_results)
-        if not any_ok and first_err:
-            err_payload = {
-                "status": "error",
-                "provider_status": "error",
-                "provider_error_code": first_err.error_code,
-                "provider_message": first_err.user_message,
-                "selected_date": response_date,
-                "available_dates": all_dates,
-                "active_endpoint": ep_filter,
-                "endpoints": endpoints_response,
-                "page": safe_page,
-                "limit": safe_limit,
-                "total_pages": 1,
-                "has_more": False,
-                "total_fixtures": 0,
-                "matches_count": 0,
-                "matches": []
-            }
-            calendar_slate_cache.delete(cache_key)
-            return Response(content=json.dumps(err_payload), media_type="application/json", headers=no_cache_hdrs)
+        if first_err:
+            _complete_daily_slate_evaluation(cache_key, evaluation_generation)
+            return Response(
+                content=json.dumps(provider_error_payload(first_err)),
+                media_type="application/json",
+                headers=no_cache_hdrs,
+            )
 
         all_results = list(wave1_results)
         # Continue into days +7..+13 only if the end of week 1 still returned live schedule data
@@ -9871,6 +9993,14 @@ async def get_calendar_daily_slate(
             wave2_results = await asyncio.gather(
                 *[_fetch_date_with_raw_cache(service, dt, refresh=refresh) for dt in wave2_dates]
             )
+            wave2_error = next((r for r in wave2_results if not r.success), None)
+            if wave2_error:
+                _complete_daily_slate_evaluation(cache_key, evaluation_generation)
+                return Response(
+                    content=json.dumps(provider_error_payload(wave2_error)),
+                    media_type="application/json",
+                    headers=no_cache_hdrs,
+                )
             all_results.extend(wave2_results)
 
         raw_fixtures_by_id: Dict[str, Any] = {}
@@ -9890,10 +10020,20 @@ async def get_calendar_daily_slate(
         fixture_items = list(raw_fixtures_by_id.values()) + fixture_items
 
         if is_multi_day_upcoming:
-            fixture_items = [item for item in fixture_items if _calendar_fixture_status_rank(item) <= 1]
+            fixture_items = [
+                item for item in fixture_items
+                if _actionable_daily_fixture(
+                    item,
+                    lagos_now,
+                    (
+                        utc_to_lagos(parse_to_utc(item.match_date)).strftime("%Y-%m-%d")
+                        if parse_to_utc(item.match_date) is not None
+                        else today_str
+                    ),
+                )
+            ]
 
-        # Put upcoming events on the first page; retain completed/stale events
-        # in the calendar after actionable schedule entries.
+        # Keep the actionable schedule in stable kickoff order.
         fixture_items.sort(key=_calendar_fixture_sort_key)
 
         if not fixture_items:
@@ -9913,7 +10053,7 @@ async def get_calendar_daily_slate(
                 "matches_count": 0,
                 "matches": []
             }
-            calendar_slate_cache.delete(cache_key)
+            _delete_daily_slate_if_current(cache_key, evaluation_generation)
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
         offset = (safe_page - 1) * safe_limit
@@ -9966,38 +10106,25 @@ async def get_calendar_daily_slate(
             "total_fixtures": total_fixtures_count,
             "matches_count": len(paginated_cards),
             "matches": paginated_cards,
+            "slate_version": _daily_slate_version(fixture_items, paginated_cards),
             "provider_status": "ok",
             "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
             "provider_sync_pending": False,
             "provider_message": f"Retrieved {total_fixtures_count} upcoming fixtures across {len(dates_with_matches)} matchdays."
         }
-        calendar_slate_cache.set(cache_key, response_payload)
+        _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
         return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
     prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(service, target_date, refresh=refresh)
 
     if not prov_result.success:
         # Transparent provider failure reporting. ZERO fake matches. NO database fallback.
-        err_payload = {
-            "status": "error",
-            "provider_status": "error",
-            "provider_error_code": prov_result.error_code,
-            "provider_message": prov_result.user_message,
-            "selected_date": target_date,
-            "available_dates": all_dates,
-            "active_endpoint": ep_filter,
-            "endpoints": endpoints_response,
-            "page": safe_page,
-            "limit": safe_limit,
-            "total_pages": 1,
-            "has_more": False,
-            "total_fixtures": 0,
-            "matches_count": 0,
-            "matches": []
-        }
-        # CRITICAL: Never cache provider errors so retries always query the live provider fresh
-        calendar_slate_cache.delete(cache_key)
-        return Response(content=json.dumps(err_payload), media_type="application/json", headers=no_cache_hdrs)
+        _complete_daily_slate_evaluation(cache_key, evaluation_generation)
+        return Response(
+            content=json.dumps(provider_error_payload(prov_result)),
+            media_type="application/json",
+            headers=no_cache_hdrs,
+        )
 
     if not fixture_items:
         empty_payload = {
@@ -10016,10 +10143,11 @@ async def get_calendar_daily_slate(
             "matches_count": 0,
             "matches": []
         }
-        calendar_slate_cache.delete(cache_key)
+        _delete_daily_slate_if_current(cache_key, evaluation_generation)
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
-    # Avoid filling page one with early kickoffs that have already finished.
+    # Keep verified historical results available to the formatter as
+    # non-bettable replays; lifecycle gates control prediction eligibility.
     fixture_items.sort(key=_calendar_fixture_sort_key)
 
     # Process through statistical model & 33 prediction endpoints
@@ -10069,15 +10197,16 @@ async def get_calendar_daily_slate(
         "total_fixtures": total_fixtures_count,
         "matches_count": len(paginated_cards),
         "matches": paginated_cards,
+        "slate_version": _daily_slate_version(fixture_items, paginated_cards),
         "provider_status": "ok",
         "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
         "provider_sync_pending": False,
         "provider_message": prov_result.user_message
     }
 
-    calendar_slate_cache.set(cache_key, response_payload)
-    if ep_filter == "all" and safe_page == 1:
+    if ep_filter == "all" and safe_page == 1 and _is_current_daily_slate_evaluation(cache_key, evaluation_generation):
         calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
+    _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
 
     return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
@@ -10926,7 +11055,12 @@ async def get_leagues_and_teams(db: AsyncSession = Depends(get_db)):
 async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
     cached = upcoming_fixtures_cache.get("all")
     if cached is not None:
-        return Response(content=cached, media_type="application/json")
+        cached_fixtures = json.loads(cached)
+        cached_now = now_lagos()
+        cached_date = cached_now.strftime("%Y-%m-%d")
+        if all(_cached_card_is_actionable(item, cached_now, cached_date) for item in cached_fixtures):
+            return Response(content=cached, media_type="application/json")
+        upcoming_fixtures_cache.delete("all")
 
     from football_ingestion import FootballDataService
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
@@ -10947,7 +11081,15 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
     items = list(by_ext.values()) + extra_items
     upcoming = [
         f for f in items
-        if f.match_date and str(f.status).lower() not in ["finished", "ft", "aet", "cancelled", "postponed"]
+        if _actionable_daily_fixture(
+            f,
+            lagos_now,
+            (
+                utc_to_lagos(parse_to_utc(f.match_date)).strftime("%Y-%m-%d")
+                if parse_to_utc(f.match_date) is not None
+                else today_str
+            ),
+        )
     ]
 
     result = []
@@ -10964,6 +11106,8 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
             "match_date_wat": dt_meta["match_date_wat"],
             "time_wat": dt_meta["time_wat"],
             "timezone": dt_meta["timezone"],
+            "status": getattr(f, "status", None),
+            "provider_status": getattr(f, "provider_status", None),
             "home_odds": f.home_odds,
             "away_odds": f.away_odds,
             "draw_odds": f.draw_odds,
