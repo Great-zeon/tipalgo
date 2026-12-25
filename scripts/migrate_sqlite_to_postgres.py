@@ -100,21 +100,21 @@ class MigrationDiscrepancyError(Exception):
 
 
 def parse_datetime_safe(val: Any) -> Optional[datetime]:
-    """Parse various SQLite datetime formats into timezone-aware UTC datetime."""
+    """Parse various SQLite datetime formats into naive UTC datetime (matching TIMESTAMP WITHOUT TIME ZONE)."""
     if val is None or str(val).strip() in ("", "None", "null"):
         return None
     if isinstance(val, datetime):
-        if not val.tzinfo:
-            return val.replace(tzinfo=timezone.utc)
-        return val.astimezone(timezone.utc)
+        if val.tzinfo is not None:
+            return val.astimezone(timezone.utc).replace(tzinfo=None)
+        return val
 
     val_str = str(val).strip()
     clean_str = val_str.replace("Z", "+00:00")
     try:
         dt = datetime.fromisoformat(clean_str)
-        if not dt.tzinfo:
-            dt = dt.replace(tzinfo=timezone.utc)
-        return dt.astimezone(timezone.utc)
+        if dt.tzinfo is not None:
+            return dt.astimezone(timezone.utc).replace(tzinfo=None)
+        return dt
     except Exception:
         pass
 
@@ -129,14 +129,14 @@ def parse_datetime_safe(val: Any) -> Optional[datetime]:
     ):
         try:
             dt = datetime.strptime(val_str[:26], fmt)
-            if not dt.tzinfo:
-                dt = dt.replace(tzinfo=timezone.utc)
-            return dt.astimezone(timezone.utc)
+            if dt.tzinfo is not None:
+                return dt.astimezone(timezone.utc).replace(tzinfo=None)
+            return dt
         except Exception:
             continue
 
     logger.warning(f"Could not parse datetime string: {val_str}. Using current UTC.")
-    return datetime.now(timezone.utc)
+    return datetime.now(timezone.utc).replace(tzinfo=None)
 
 
 def canonical_serialize_val(val: Any, col_name: str) -> str:
@@ -224,7 +224,10 @@ def normalize_target_url(raw_url: str) -> str:
     
     if "postgres" in url and "?" in url:
         base_url, query_str = url.split("?", 1)
-        params = [p for p in query_str.split("&") if not p.startswith("sslmode=")]
+        params = [
+            p for p in query_str.split("&")
+            if p and not p.startswith("sslmode=") and not p.startswith("channel_binding=")
+        ]
         url = f"{base_url}?{'&'.join(params)}" if params else base_url
     return url
 
@@ -381,7 +384,7 @@ async def execute_migration(
                     if records_to_insert:
                         if is_pg:
                             stmt = pg_insert(model_cls).values(records_to_insert)
-                            stmt = stmt.on_conflict_do_nothing(index_elements=['id'])
+                            stmt = stmt.on_conflict_do_nothing()
                         else:
                             stmt = sqlite_insert(model_cls).values(records_to_insert)
                             stmt = stmt.on_conflict_do_nothing(index_elements=['id'])

@@ -102,6 +102,13 @@ class Config:
             _raw_db = _raw_db.replace("postgres://", "postgresql+asyncpg://", 1)
         elif _raw_db.startswith("postgresql://") and not _raw_db.startswith("postgresql+asyncpg://"):
             _raw_db = _raw_db.replace("postgresql://", "postgresql+asyncpg://", 1)
+        if "postgres" in _raw_db and "?" in _raw_db:
+            _b_url, _q_str = _raw_db.split("?", 1)
+            _q_params = [
+                _p for _p in _q_str.split("&")
+                if _p and not _p.startswith("sslmode=") and not _p.startswith("channel_binding=")
+            ]
+            _raw_db = f"{_b_url}?{'&'.join(_q_params)}" if _q_params else _b_url
         DATABASE_URL = _raw_db
     DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
     SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_urlsafe(32))
@@ -1057,13 +1064,21 @@ if "sqlite" in config.DATABASE_URL:
     )
 else:
     # Managed PostgreSQL (e.g. Render / Neon / Supabase) via asyncpg
+    import ssl as _ssl
+    _pg_connect_args: Dict[str, Any] = {}
+    if any(_h in config.DATABASE_URL for _h in ("neon.tech", "render.com", "supabase.co", "rds.amazonaws.com")):
+        _pg_ssl = _ssl.create_default_context()
+        _pg_ssl.check_hostname = False
+        _pg_ssl.verify_mode = _ssl.CERT_NONE
+        _pg_connect_args["ssl"] = _pg_ssl
     engine = create_async_engine(
         config.DATABASE_URL,
         echo=config.DEBUG,
         pool_size=config.DB_POOL_SIZE,
         max_overflow=20,
         pool_pre_ping=True,
-        pool_recycle=300
+        pool_recycle=300,
+        connect_args=_pg_connect_args,
     )
 
 if "sqlite" in config.DATABASE_URL:
@@ -1127,7 +1142,7 @@ async def ensure_whitelisted_users(db: AsyncSession):
                 password_hash=hash_password(default_pwd),
                 bankroll=1000000.0,
                 subscription_tier="pro",
-                subscription_expiry=datetime.now(timezone.utc) + timedelta(days=3650),
+                subscription_expiry=_naive_utc_now() + timedelta(days=3650),
                 is_admin=acc["is_admin"],
                 personality_mode="PROFESSIONAL",
                 locale="NG"
@@ -1135,7 +1150,7 @@ async def ensure_whitelisted_users(db: AsyncSession):
             db.add(u)
         else:
             u.subscription_tier = "pro"
-            u.subscription_expiry = datetime.now(timezone.utc) + timedelta(days=3650)
+            u.subscription_expiry = _naive_utc_now() + timedelta(days=3650)
             u.is_admin = acc["is_admin"]
             if not verify_password(default_pwd, u.password_hash):
                 u.password_hash = hash_password(default_pwd)
