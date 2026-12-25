@@ -9778,6 +9778,7 @@ async def get_calendar_daily_slate(
     page: int = 1,
     limit: int = 100,
     refresh: bool = False,
+    background_tasks: BackgroundTasks = None,
     db: AsyncSession = Depends(get_db),
     predictor: PredictorService = Depends(get_predictor)
 ):
@@ -10068,6 +10069,38 @@ async def get_calendar_daily_slate(
     for ep_entry in endpoints_response:
         ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)
 
+    eligible_count = sum(1 for c in paginated_cards if c.get("prediction_eligible"))
+    form_hydration_pending = False
+    if paginated_cards and eligible_count == 0 and ep_filter == "all":
+        bg_candidates = []
+        for c in paginated_cards[:25]:
+            eid = str(c.get("external_id") or "").strip()
+            if not eid or c.get("odds_status") == "exhibition_no_tips":
+                continue
+            if eid not in _calendar_form_jobs_active:
+                _calendar_form_jobs_active.add(eid)
+                bg_candidates.append({
+                    "external_id": eid,
+                    "home_team": c.get("home_team") or "",
+                    "away_team": c.get("away_team") or "",
+                    "home_team_id": c.get("home_team_id"),
+                    "away_team_id": c.get("away_team_id"),
+                    "league_id": c.get("league_id") or "",
+                    "country": c.get("country") or "",
+                    "provider": c.get("provider") or "live-football-api",
+                    "fixture_status": c.get("fixture_status") or c.get("status") or "",
+                    "provider_status": c.get("provider_status") or "",
+                    "match_date": parse_to_utc(c.get("match_date_utc") or c.get("match_date")),
+                    "refresh_history": True,
+                })
+            form_hydration_pending = True
+        if bg_candidates and background_tasks is not None:
+            background_tasks.add_task(
+                _run_calendar_form_hydration_job,
+                bg_candidates,
+                [fx["external_id"] for fx in bg_candidates],
+            )
+
     response_payload = {
         "status": "ok",
         "selected_date": target_date,
@@ -10084,12 +10117,14 @@ async def get_calendar_daily_slate(
         "provider_status": "ok",
         "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
         "provider_sync_pending": False,
+        "form_hydration_pending": form_hydration_pending,
         "provider_message": prov_result.user_message
     }
 
-    calendar_slate_cache.set(cache_key, response_payload)
-    if ep_filter == "all" and safe_page == 1:
-        calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
+    if not form_hydration_pending:
+        calendar_slate_cache.set(cache_key, response_payload)
+        if ep_filter == "all" and safe_page == 1:
+            calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
 
     return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 

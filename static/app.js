@@ -3989,7 +3989,7 @@
             }
           }
         });
-        if (shouldRerenderEligiblePredictions && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
+        if (shouldRerenderEligiblePredictions || (dom.calendarMatchesFeed && dom.calendarMatchesFeed.querySelector('.hydrating-slate-state'))) && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
           shouldRerenderEligiblePredictions = false;
           renderCalendarMatchesFeed();
         }
@@ -8482,6 +8482,37 @@
             loadCalendarSlate(currDate, activeEp || 'all', state.calendar.page || 1, state.calendar.limit || 20);
           }
         }, 2200);
+        return;
+      }
+
+      const isHydrationActive = Boolean(
+        !isProviderError &&
+        (state.calendar.data?.total_fixtures || 0) > 0 &&
+        (
+          state.calendar.data?.form_hydration_pending ||
+          formHydrationCandidates.some(m => {
+            const eid = String(m.external_id || '').trim();
+            return Boolean(
+              m.__hydratingForms ||
+              m.__formsPending ||
+              (eid && window.__sportymillFormHydrationInFlight && window.__sportymillFormHydrationInFlight.has(eid))
+            );
+          })
+        )
+      );
+
+      if (isHydrationActive) {
+        dom.calendarMatchesFeed.innerHTML = `
+          <div class="calendar-empty-state-card hydrating-slate-state" style="border: 1px solid rgba(56, 189, 248, 0.35); background: rgba(15, 23, 42, 0.75); padding: 3.5rem 1.5rem; text-align: center;">
+            <div class="empty-icon-box" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; margin: 0 auto 1.25rem;">
+              <div class="loader-spinner" style="width: 30px; height: 30px; border: 3px solid rgba(56, 189, 248, 0.25); border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.85s linear infinite;"></div>
+            </div>
+            <h3 class="empty-title" style="color: #38bdf8; font-size: 1.15rem; font-weight: 800;">Hydrating Verified Match Histories &amp; Predictions...</h3>
+            <p class="empty-sub" style="color: var(--text-secondary); max-width: 460px; margin: 0.5rem auto 1rem;">
+              Retrieved ${Number(state.calendar.data.total_fixtures).toLocaleString()} provider fixtures for <strong>${esc(dateTitle)}</strong>. Verifying team form and model eligibility now...
+            </p>
+          </div>
+        `;
         return;
       }
 
