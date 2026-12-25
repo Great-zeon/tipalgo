@@ -704,7 +704,7 @@ venue_form_cache = TTLCache(ttl_seconds=config.VENUE_FORM_CACHE_TTL)
 league_table_cache = TTLCache(ttl_seconds=config.LEAGUE_TABLE_CACHE_TTL)
 recent_matches_cache = TTLCache(ttl_seconds=config.RECENT_MATCHES_CACHE_TTL)
 prediction_count_cache = TTLCache(ttl_seconds=config.PREDICTION_COUNT_TTL)
-calendar_slate_cache = TTLCache(ttl_seconds=300)
+calendar_slate_cache = TTLCache(ttl_seconds=900)
 h2h_cache = TTLCache(ttl_seconds=86400)
 leagues_teams_cache = TTLCache(ttl_seconds=86400)
 upcoming_fixtures_cache = TTLCache(ttl_seconds=300)
@@ -5828,6 +5828,48 @@ async def lifespan(app: FastAPI):
     logger.info("SportyMill v21 started – Paid-only mode with Value Screener")
 
     # Non-blocking background maintenance, whitelisted users, 14-day verified history backfill, screener load & cache pre-warm
+    async def _prewarm_slate_window():
+        if "pytest" in sys.modules or not config.FOOTBALL_API_KEY:
+            return
+        try:
+            lagos_now = now_lagos()
+            target_dates = [
+                lagos_now.strftime("%Y-%m-%d"),
+                (lagos_now + timedelta(days=1)).strftime("%Y-%m-%d"),
+            ]
+            from football_ingestion import FootballDataService
+            from team_form_integrity_service import get_team_form_integrity_engine
+            service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
+            predictor_bg = PredictorService()
+            integrity_bg = get_team_form_integrity_engine()
+            for t_date in target_dates:
+                async with AsyncSessionLocal() as s_bg:
+                    _prov_res, items = await _fetch_fixtures_for_lagos_date(service, t_date, refresh=False)
+                    if not items:
+                        continue
+                    items.sort(key=_calendar_fixture_sort_key)
+                    top_slice = items[:60]
+                    await integrity_bg.hydrate_fixtures_batch(
+                        s_bg,
+                        top_slice,
+                        sync_candidate_slice=top_slice[:30],
+                        allow_live_fetch=True,
+                        limit=5,
+                    )
+                    await format_fixture_cards_helper(
+                        top_slice,
+                        s_bg,
+                        predictor_bg,
+                        "all",
+                        sync_candidate_slice=None,
+                        allow_live_form_fetch=False,
+                    )
+                    calendar_slate_cache.delete(f"slate:{t_date}:all:p1:l60")
+                    calendar_slate_cache.delete(f"slate:{t_date}:all")
+            logger.info(f"FootyStats-style background slate pre-warm finished for {target_dates}")
+        except Exception as pw_err:
+            logger.warning(f"Background slate pre-warm notice: {pw_err}")
+
     async def _prewarm_initial_cache():
         try:
             async with AsyncSessionLocal() as session:
@@ -5837,16 +5879,26 @@ async def lifespan(app: FastAPI):
                     if not screener.load():
                         await screener.train_from_db(session)
                     await ensure_recent_history_populated(session, days=60)
-                predictor_bg = PredictorService()
                 today_str = now_lagos().strftime("%Y-%m-%d")
                 await get_leagues_and_teams(db=session)
-                logger.info(f"Startup cache & DB integrity pre-warm completed for {today_str} (0 extra /team_matches credits spent).")
+                logger.info(f"Startup cache & DB integrity pre-warm completed for {today_str}.")
+            await _prewarm_slate_window()
         except Exception as e:
             logger.warning(f"Startup cache pre-warm error: {e}")
 
-    asyncio.create_task(_prewarm_initial_cache())
+    async def _periodic_slate_warmer():
+        if "pytest" in sys.modules:
+            return
+        while True:
+            await asyncio.sleep(900)
+            await _prewarm_slate_window()
+
+    prewarm_task = asyncio.create_task(_prewarm_initial_cache())
+    periodic_warmer_task = asyncio.create_task(_periodic_slate_warmer())
 
     yield
+    prewarm_task.cancel()
+    periodic_warmer_task.cancel()
     venue_form_cache.clear()
     league_table_cache.clear()
     recent_matches_cache.clear()
