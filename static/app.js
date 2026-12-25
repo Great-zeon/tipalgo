@@ -3989,7 +3989,7 @@
             }
           }
         });
-        if (shouldRerenderEligiblePredictions || (dom.calendarMatchesFeed && dom.calendarMatchesFeed.querySelector('.hydrating-slate-state'))) && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
+        if ((shouldRerenderEligiblePredictions || (dom.calendarMatchesFeed && dom.calendarMatchesFeed.querySelector('.hydrating-slate-state'))) && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
           shouldRerenderEligiblePredictions = false;
           renderCalendarMatchesFeed();
         }
