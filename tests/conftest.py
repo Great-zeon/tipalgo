@@ -8,13 +8,26 @@ import json
 from pathlib import Path
 import pytest
 
+from provider_credentials import staging_preflight_enabled
+from staging_preflight import (
+    mark_disposable_staging_database_initialized,
+    validate_staging_database_paths,
+)
 
-_test_db_dir = Path(tempfile.gettempdir()) / "sportymill-pytest"
-_test_db_dir.mkdir(parents=True, exist_ok=True)
-_test_db_path = Path(os.environ.get(
-    "SPORTYMILL_TEST_DATABASE_PATH",
-    str(_test_db_dir / f"sportymill-{os.getpid()}.sqlite3"),
-))
+if staging_preflight_enabled():
+    _test_db_path = validate_staging_database_paths(
+        os.environ.get("DATABASE_PATH"),
+        os.environ.get("SPORTYMILL_TEST_DATABASE_PATH"),
+        os.environ.get("DATABASE_URL", "").strip() or None,
+        require_fresh=True,
+    )
+else:
+    _test_db_dir = Path(tempfile.gettempdir()) / "sportymill-pytest"
+    _test_db_dir.mkdir(parents=True, exist_ok=True)
+    _test_db_path = Path(os.environ.get(
+        "SPORTYMILL_TEST_DATABASE_PATH",
+        str(_test_db_dir / f"sportymill-{os.getpid()}.sqlite3"),
+    ))
 os.environ["DATABASE_PATH"] = str(_test_db_path)
 
 
@@ -28,7 +41,17 @@ def pytest_sessionstart(session):
     from migrations.migrator import upgrade_sqlite_all
 
     db_path = Path(os.environ["DATABASE_PATH"])
+    if staging_preflight_enabled():
+        validate_staging_database_paths(
+            os.environ.get("DATABASE_PATH"),
+            os.environ.get("SPORTYMILL_TEST_DATABASE_PATH"),
+            os.environ.get("DATABASE_URL", "").strip() or None,
+            require_fresh=True,
+        )
     upgrade_sqlite_all(db_path)
+    if staging_preflight_enabled():
+        mark_disposable_staging_database_initialized(db_path)
+        return
 
     # These rows are test fixtures only. They let directory endpoints verify
     # their response shape without relying on or fabricating production data.

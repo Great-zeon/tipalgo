@@ -78,7 +78,8 @@ MIGRATION_ORDER = [
     "bet_slips",
     "calibration_state",
     "feature_store",
-    "prediction_logs"
+    "prediction_logs",
+    "prediction_evaluation_events",
 ]
 
 TABLES_IN_DEPENDENCY_ORDER = MIGRATION_ORDER
@@ -224,10 +225,14 @@ def normalize_target_url(raw_url: str) -> str:
     
     if "postgres" in url and "?" in url:
         base_url, query_str = url.split("?", 1)
-        params = [
-            p for p in query_str.split("&")
-            if p and not p.startswith("sslmode=") and not p.startswith("channel_binding=")
-        ]
+        params = []
+        for param in query_str.split("&"):
+            if param.startswith("channel_binding="):
+                if param not in ("channel_binding=prefer", "channel_binding=disable"):
+                    raise ValueError("asyncpg cannot enforce the requested channel_binding setting.")
+                continue
+            if not param.startswith("sslmode="):
+                params.append(param)
         url = f"{base_url}?{'&'.join(params)}" if params else base_url
     return url
 
@@ -243,13 +248,12 @@ def build_engine_for_url(norm_url: str, echo: bool = False):
         connect_args = {}
         if any(h in norm_url for h in ("render.com", "neon.tech", "supabase.co", "rds.amazonaws.com")) or "ssl" in norm_url:
             ssl_ctx = ssl.create_default_context()
-            ssl_ctx.check_hostname = False
-            ssl_ctx.verify_mode = ssl.CERT_NONE
             connect_args["ssl"] = ssl_ctx
 
         return create_async_engine(
             norm_url,
             echo=echo,
+            hide_parameters=True,
             pool_size=10,
             max_overflow=20,
             pool_pre_ping=True,
@@ -316,13 +320,32 @@ async def execute_migration(
 
     # 3. Read & Transfer Data
     src_conn = sqlite3.connect(sqlite_path)
-    src_conn.row_factory = sqlite3.Row
-    src_cur = src_conn.cursor()
 
     migrated_counts: Dict[str, int] = {}
 
-    if not verify_only:
-        async with TargetSession() as session:
+    src_q_res = src_conn.execute(
+        "SELECT count(*) FROM prediction_logs WHERE source_classification IN ('invalid', 'synthetic', 'seed', 'unverified')"
+    )
+    src_quarantined_count = src_q_res.fetchone()[0]
+    source_verified_count, source_distinct_fixtures, source_won, source_lost = src_conn.execute("""
+        SELECT count(*), count(DISTINCT provider_fixture_id),
+            count(CASE WHEN outcome = 'correct' THEN 1 END),
+            count(CASE WHEN outcome = 'incorrect' THEN 1 END)
+        FROM prediction_logs WHERE source_classification = 'provider_verified'
+    """).fetchone()
+    src_conn.close()
+
+
+    # 4. Forensic Reconciliation & Audit Validation
+    logger.info("=" * 72)
+    logger.info("POST-MIGRATION FORENSIC RECONCILIATION")
+    logger.info("=" * 72)
+
+    async with TargetSession() as session:
+        if not verify_only:
+            src_conn = sqlite3.connect(sqlite_path)
+            src_conn.row_factory = sqlite3.Row
+            src_cur = src_conn.cursor()
             for table_name in MIGRATION_ORDER:
                 model_cls = TABLE_MODEL_MAP[table_name]
                 expected_cnt = source_counts.get(table_name, 0)
@@ -384,15 +407,12 @@ async def execute_migration(
                     if records_to_insert:
                         if is_pg:
                             stmt = pg_insert(model_cls).values(records_to_insert)
-                            stmt = stmt.on_conflict_do_nothing()
+                            stmt = stmt.on_conflict_do_nothing(index_elements=['id'])
                         else:
                             stmt = sqlite_insert(model_cls).values(records_to_insert)
                             stmt = stmt.on_conflict_do_nothing(index_elements=['id'])
 
                         await session.execute(stmt)
-                        if not dry_run:
-                            await session.commit()
-
                     offset += len(rows)
                     if offset % 5000 == 0 or offset >= expected_cnt:
                         logger.info(f"  -> {table_name} progress: {offset} / {expected_cnt}")
@@ -400,45 +420,8 @@ async def execute_migration(
                 cnt_res = await session.execute(select(func.count(model_cls.id)))
                 migrated_counts[table_name] = cnt_res.scalar() or 0
                 logger.info(f"Table {table_name} migration complete: {migrated_counts[table_name]} rows in target.")
+            src_conn.close()
 
-            # PostgreSQL sequence synchronization with empty table protection
-            if is_pg and not dry_run:
-                logger.info("Synchronizing PostgreSQL primary key sequences...")
-                for table_name in MIGRATION_ORDER:
-                    try:
-                        await session.execute(text(f"""
-                            DO $$
-                            DECLARE
-                                v_max_id bigint;
-                                v_seq text;
-                            BEGIN
-                                SELECT pg_get_serial_sequence('{table_name}', 'id') INTO v_seq;
-                                IF v_seq IS NOT NULL THEN
-                                    SELECT MAX(id) FROM {table_name} INTO v_max_id;
-                                    IF v_max_id IS NOT NULL THEN
-                                        PERFORM setval(v_seq, v_max_id, true);
-                                    ELSE
-                                        PERFORM setval(v_seq, 1, false);
-                                    END IF;
-                                END IF;
-                            END $$;
-                        """))
-                    except Exception as seq_err:
-                        logger.warning(f"Notice setting sequence for {table_name}: {seq_err}")
-                await session.commit()
-
-    src_q_res = src_conn.execute(
-        "SELECT count(*) FROM prediction_logs WHERE source_classification IN ('invalid', 'synthetic', 'seed', 'unverified')"
-    )
-    src_quarantined_count = src_q_res.fetchone()[0]
-    src_conn.close()
-
-    # 4. Forensic Reconciliation & Audit Validation
-    logger.info("=" * 72)
-    logger.info("POST-MIGRATION FORENSIC RECONCILIATION")
-    logger.info("=" * 72)
-
-    async with TargetSession() as session:
         target_counts = {}
         for table_name in MIGRATION_ORDER:
             model_cls = TABLE_MODEL_MAP[table_name]
@@ -482,54 +465,80 @@ async def execute_migration(
         net_profit = round(float(o_row.net_profit or 0.0), 2)
         strike_rate = round((won / (won + lost) * 100), 1) if (won + lost) > 0 else 0.0
 
-    discrepancies = []
-    if not sanitize_test_data:
-        for tbl in MIGRATION_ORDER:
-            src_c = source_counts.get(tbl, 0)
-            tgt_c = target_counts.get(tbl, 0)
-            if src_c != tgt_c:
-                discrepancies.append(f"Table '{tbl}' mismatch: source={src_c}, target={tgt_c}")
+        discrepancies = []
+        if not sanitize_test_data:
+            for tbl in MIGRATION_ORDER:
+                src_c = source_counts.get(tbl, 0)
+                tgt_c = target_counts.get(tbl, 0)
+                if src_c != tgt_c:
+                    discrepancies.append(f"Table '{tbl}' mismatch: source={src_c}, target={tgt_c}")
 
-    if pv_count != 366:
-        discrepancies.append(f"Provider-verified predictions count mismatch: expected 366, got {pv_count}")
-    if distinct_fid_count != 366:
-        discrepancies.append(f"Distinct provider fixture IDs mismatch: expected 366, got {distinct_fid_count}")
-    if not sanitize_test_data and quarantined_count != src_quarantined_count:
-        discrepancies.append(f"Quarantined records mismatch: expected {src_quarantined_count}, got {quarantined_count}")
-    if won != 203 or lost != 163:
-        discrepancies.append(f"Settled outcomes mismatch: expected 203 won / 163 lost, got {won} won / {lost} lost")
+        if pv_count != source_verified_count:
+            discrepancies.append(f"Provider-verified predictions count mismatch: expected {source_verified_count}, got {pv_count}")
+        if distinct_fid_count != source_distinct_fixtures:
+            discrepancies.append(f"Distinct provider fixture IDs mismatch: expected {source_distinct_fixtures}, got {distinct_fid_count}")
+        if not sanitize_test_data and quarantined_count != src_quarantined_count:
+            discrepancies.append(f"Quarantined records mismatch: expected {src_quarantined_count}, got {quarantined_count}")
+        if (won, lost) != (source_won, source_lost):
+            discrepancies.append(f"Settled outcomes mismatch: expected {source_won} won / {source_lost} lost, got {won} won / {lost} lost")
 
-    reconciliation = {
-        "status": "SUCCESS" if not discrepancies else "DISCREPANCY_DETECTED",
-        "database_engine": "postgresql" if is_pg else "sqlite_staging_rehearsal",
-        "target_url_redacted": redact_db_url(norm_url),
-        "source_sqlite_path": sqlite_path,
-        "total_source_records": total_source_rows,
-        "total_migrated_records": sum(target_counts.values()),
-        "source_counts": source_counts,
-        "target_counts": target_counts,
-        "source_sha256_fingerprints": source_fingerprints,
-        "provider_verified_count": pv_count,
-        "quarantined_count": quarantined_count,
-        "distinct_provider_fixture_ids": distinct_fid_count,
-        "won_count": won,
-        "lost_count": lost,
-        "pending_count": pending,
-        "strike_rate_pct": strike_rate,
-        "net_profit_units": net_profit,
-        "discrepancies": discrepancies
-    }
+        reconciliation = {
+            "status": ("DRY_RUN_OK" if dry_run else "SUCCESS") if not discrepancies else "DISCREPANCY_DETECTED",
+            "database_engine": "postgresql" if is_pg else "sqlite_staging_rehearsal",
+            "target_url_redacted": redact_db_url(norm_url),
+            "source_sqlite_path": sqlite_path,
+            "total_source_records": total_source_rows,
+            "total_migrated_records": sum(target_counts.values()),
+            "source_counts": source_counts,
+            "target_counts": target_counts,
+            "source_sha256_fingerprints": source_fingerprints,
+            "provider_verified_count": pv_count,
+            "quarantined_count": quarantined_count,
+            "distinct_provider_fixture_ids": distinct_fid_count,
+            "won_count": won,
+            "lost_count": lost,
+            "pending_count": pending,
+            "strike_rate_pct": strike_rate,
+            "net_profit_units": net_profit,
+            "discrepancies": discrepancies
+        }
 
-    logger.info("Migration Forensic Reconciliation Results:")
-    for k, v in reconciliation.items():
-        if k not in ("source_counts", "target_counts", "source_sha256_fingerprints", "discrepancies"):
-            logger.info(f"  - {k:<30}: {v}")
+        logger.info("Migration Forensic Reconciliation Results:")
+        for k, v in reconciliation.items():
+            if k not in ("source_counts", "target_counts", "source_sha256_fingerprints", "discrepancies"):
+                logger.info(f"  - {k:<30}: {v}")
 
-    if discrepancies:
-        for d in discrepancies:
-            logger.error(f"DISCREPANCY: {d}")
-        raise MigrationDiscrepancyError(f"Migration completed with {len(discrepancies)} discrepancy errors!")
+        if discrepancies:
+            for d in discrepancies:
+                logger.error(f"DISCREPANCY: {d}")
+            raise MigrationDiscrepancyError(f"Migration completed with {len(discrepancies)} discrepancy errors!")
 
+        if not dry_run and not verify_only:
+            # PostgreSQL sequence synchronization with empty table protection
+            if is_pg:
+                logger.info("Synchronizing PostgreSQL primary key sequences...")
+                for table_name in MIGRATION_ORDER:
+                    await session.execute(text(f"""
+                            DO $$
+                            DECLARE
+                                v_max_id bigint;
+                                v_seq text;
+                            BEGIN
+                                SELECT pg_get_serial_sequence('{table_name}', 'id') INTO v_seq;
+                                IF v_seq IS NOT NULL THEN
+                                    SELECT MAX(id) FROM {table_name} INTO v_max_id;
+                                    IF v_max_id IS NOT NULL THEN
+                                        PERFORM setval(v_seq, v_max_id, true);
+                                    ELSE
+                                        PERFORM setval(v_seq, 1, false);
+                                    END IF;
+                                END IF;
+                            END $$;
+                        """))
+
+            await session.commit()
+
+    await target_engine.dispose()
     logger.info("=" * 72)
     logger.info(f"MIGRATION COMPLETED SUCCESSFULLY ({'POSTGRESQL' if is_pg else 'SQLITE REHEARSAL'})")
     logger.info("=" * 72)
@@ -575,7 +584,7 @@ def main():
         print(json.dumps(res, indent=2))
         sys.exit(0)
     except Exception as e:
-        logger.error(f"Migration failed: {e}", exc_info=True)
+        logger.error("Migration failed (%s). Review the last completed step.", type(e).__name__)
         sys.exit(1)
 
 

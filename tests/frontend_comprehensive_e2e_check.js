@@ -27,7 +27,7 @@ async function runFrontendChecks() {
   const html = fs.readFileSync(path.join(__dirname, '../static/index.html'), 'utf8');
   const appJs = fs.readFileSync(path.join(__dirname, '../static/app.js'), 'utf8');
 
-  assert(html.includes('/static/app.js?v=169'), 'index.html requests the cache-busted recovery-enabled app bundle');
+  assert(/\/static\/app\.js\?v=\d+/.test(html), 'index.html requests the cache-busted recovery-enabled app bundle');
 
   console.log('0. Auditing data integrity fallbacks in frontend code...');
   const streakRenderer = appJs.slice(appJs.indexOf('function renderStreakBadges'), appJs.indexOf('// Render Odds Breakup Grid'));

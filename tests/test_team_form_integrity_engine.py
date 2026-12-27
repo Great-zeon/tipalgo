@@ -1,6 +1,6 @@
 import asyncio
 import json
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from types import SimpleNamespace
 
 import pytest
@@ -17,6 +17,7 @@ from main import (
     get_h2h_home_wins,
     get_team_recent_matches,
     get_team_venue_form,
+    persist_finished_provider_records_to_history,
 )
 from team_form_integrity_service import (
     LiveFootballHistoryClient,
@@ -191,6 +192,84 @@ async def test_historical_match_season_survives_verified_cache_persistence(async
     assert len(loaded) == 1
     assert loaded[0]["fixture_id"] == "season_fixture_1"
     assert loaded[0]["season"] == 2026
+
+
+@pytest.mark.asyncio
+async def test_verified_history_refresh_updates_competition_identity(async_db):
+    raw = _lfa_match("competition_update_1", "2026-11-20T20:00:00Z", "Alpha FC", "Beta FC", 2, 1)
+    record = validate_provider_historical_fixture(raw)
+    assert record is not None
+
+    existing = HistoricalMatch(
+        external_id=record["fixture_id"],
+        home_team="Old Home",
+        away_team="Old Away",
+        home_team_id="900",
+        away_team_id="901",
+        home_score=1,
+        away_score=0,
+        league_id="OLD_LEAGUE",
+        match_date=datetime(2026, 11, 20, 20, 0),
+        status="finished",
+        source_classification="provider_verified",
+        provider="live-football-api",
+    )
+    async_db.add(existing)
+    await async_db.flush()
+
+    engine = TeamFormIntegrityEngine(LiveFootballHistoryClient(api_key=""))
+    await engine._persist_verified_matches_to_db(async_db, [record])
+
+    assert existing.provider_competition_id == "1165"
+    assert (existing.home_team, existing.away_team) == ("Alpha FC", "Beta FC")
+    assert (existing.home_team_id, existing.away_team_id) == ("100", "200")
+
+
+@pytest.mark.asyncio
+async def test_finished_provider_history_replaces_stale_identity_and_score(async_db):
+    existing = HistoricalMatch(
+        external_id="finished_update_1",
+        home_team="Old Home",
+        away_team="Old Away",
+        home_score=0,
+        away_score=0,
+        league_id="OLD_LEAGUE",
+        match_date=datetime(2026, 11, 20, 20, 0),
+        status="live",
+        provider="live-football-api",
+        source_classification="provider_verified",
+        provider_status="live",
+    )
+    async_db.add(existing)
+    await async_db.flush()
+
+    updated = await persist_finished_provider_records_to_history(async_db, [{
+        "external_id": "finished_update_1",
+        "home_team": "Alpha FC",
+        "away_team": "Beta FC",
+        "home_team_id": "100",
+        "away_team_id": "200",
+        "provider_competition_id": "1165",
+        "home_score": 2,
+        "away_score": 1,
+        "league_id": "BRA_SERIE_A",
+        "match_date": "2026-11-20T20:00:00Z",
+        "status": "finished",
+        "provider_status": "FT",
+        "provider": "live-football-api",
+        "source_classification": "provider_verified",
+        "raw_payload": {"id": "finished_update_1", "status": "FT"},
+    }])
+
+    assert updated == 1
+    assert (existing.home_team, existing.away_team) == ("Alpha FC", "Beta FC")
+    assert (existing.home_score, existing.away_score) == (2, 1)
+    assert existing.status == "finished"
+    assert existing.provider_status == "FT"
+    assert existing.provider_competition_id == "1165"
+    assert existing.home_team_id == "100"
+    assert existing.away_team_id == "200"
+    assert json.loads(existing.raw_payload) == {"id": "finished_update_1", "status": "FT"}
 
 
 # ==============================================================================
@@ -407,6 +486,32 @@ def test_validation_rejects_seed_espn_bad_scores_and_duplicates():
     res_gremio = compute_independent_team_form(dups, team_name="Atl. Mineiro", team_id="1209")
     assert res_gremio["verified_count"] == 1
     assert res_gremio["matches"][0]["fixture_id"] == "887644"
+
+
+def test_history_requires_explicit_provider_identity_and_completed_team_ids():
+    valid = _lfa_match("123459", "2026-11-20 15:00", "Alpha FC", "Beta FC", 1, 0)
+    assert validate_provider_historical_fixture(valid) is not None
+
+    missing_provider = dict(valid)
+    missing_provider.pop("provider")
+    assert validate_provider_historical_fixture(missing_provider) is None
+
+    missing_source = dict(valid)
+    missing_source.pop("source_classification")
+    assert validate_provider_historical_fixture(missing_source) is None
+
+    missing_team_id = _lfa_match(
+        "123460", "2026-11-20 15:00", "Alpha FC", "Beta FC", 1, 0, home_id=""
+    )
+    assert validate_provider_historical_fixture(missing_team_id) is None
+
+    conflicting_status = {**valid, "provider_status": "live"}
+    assert validate_provider_historical_fixture(conflicting_status) is None
+
+    name_only_form = compute_independent_team_form(
+        [valid], team_name="Alpha FC", target_kickoff_utc=datetime(2026, 11, 21, tzinfo=timezone.utc)
+    )
+    assert name_only_form["verified_count"] == 0
 
 
 # ==============================================================================
@@ -857,7 +962,7 @@ async def test_historical_replay_ignores_current_standings(async_db, monkeypatch
 @pytest.mark.asyncio
 async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(async_db):
     """General reference prices support a model pick; they are never bookmaker quotes."""
-    target = datetime(2026, 12, 20, 15, 0, tzinfo=timezone.utc)
+    target = datetime.now(timezone.utc) + timedelta(days=1)
     async_db.add_all([
         LeagueTable(league_id="TST_PRICELESS", team_name="Home Alpha", position=2, played=10,
                     wins=7, draws=2, losses=1, goals_for=20, goals_against=7,
@@ -888,7 +993,7 @@ async def test_complete_verified_fixture_can_predict_without_bookmaker_odds(asyn
         home_team="Home Alpha", away_team="Away Beta", home_team_id="91001", away_team_id="91002",
         home_score=None, away_score=None, status="scheduled", provider_status="NS",
         provider_display_status="NS", source_classification="provider_verified", provider="live-football-api",
-        match_date=datetime(2026, 12, 20, 15), home_odds=None, draw_odds=None, away_odds=None,
+        match_date=target, home_odds=None, draw_odds=None, away_odds=None,
         home_logo=None, away_logo=None, raw_payload={"league": {"name": "Test League", "country": "Testland"}},
         odds_source="unavailable", provider_updated_at=None, synced_at=None,
     )

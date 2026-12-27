@@ -261,10 +261,12 @@ async def test_33_endpoints_missing_form_provider_429_and_independent_bypass(iso
         return_value=([], {"error_code": "RATE_LIMITED", "error_message": "HTTP 429"})
     )
     monkeypatch.setattr(tfi, "_shared_integrity_engine", eng)
+    from football_ingestion import ProviderResult
+    main_result = ProviderResult(success=True)
     monkeypatch.setattr(
         main,
         "_fetch_fixtures_for_lagos_date",
-        AsyncMock(return_value=(None, [
+        AsyncMock(return_value=(main_result, [
             SimpleNamespace(
                 external_id="acc_1", home_team="HomeClub", away_team="AwayClub",
                 league_id="TST_LG", match_date=datetime(2026, 12, 2, 18, 0),

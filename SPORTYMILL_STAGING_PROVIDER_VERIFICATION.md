@@ -1,12 +1,12 @@
 # Controlled Staging Provider Verification
 
-**Status:** Procedure prepared; not executed. No staging credentials were provided in this audit.
+**Status:** Procedure prepared; not executed. Local preflight safeguards do not authorize or make provider requests.
 
 ## Isolation requirements
 
-1. Use a dedicated staging Live Football API key and dedicated staging Sportmonks token. Do not reuse production secrets.
+1. This procedure's implemented safeguards cover Live Football API only. Sportmonks verification is not implemented or authorized here; do not configure or use a Sportmonks token for this stage.
 2. Use a disposable local database copy under `/private/tmp` with the test schema/migrations. Set `DATABASE_PATH` to that copy and confirm the resolved database path before running any command that writes.
-3. For Live Football API, allow only `https://live-football-api.com/api/v1` as the configured host. Abort if the resolved host differs. Live-provider tests require `SPORTYMILL_RUN_LIVE_PROVIDER_TESTS=1`; set it only for this controlled run.
+3. For Live Football API, allow only `https://live-football-api.com/api/v1` as the configured host. Abort if the resolved host differs. Live-provider tests require both `SPORTYMILL_RUN_LIVE_PROVIDER_TESTS=1` and `SPORTYMILL_STAGING_LIVE_REQUESTS=1`; do not set either until a separate live-request authorization is given.
 4. Never set a production app URL, production database URL, Render credential, or production provider key. Do not run migrations or calendar refreshes against any shared or hosted database.
 
 ## Live Football API form evidence

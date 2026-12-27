@@ -28,8 +28,8 @@ class TestVersionedMigrationsAndPostgresCompatibility:
     def test_fresh_sqlite_upgrade_and_reversible_downgrade(self, tmp_path: Path):
         db_path = tmp_path / "fresh.db"
         applied = migrator.upgrade_sqlite_all(db_path)
-        assert applied == ["001", "002", "003", "004"]
-        assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002", "003", "004"]
+        assert applied == ["001", "002", "003", "004", "005"]
+        assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002", "003", "004", "005"]
 
         conn = sqlite3.connect(db_path)
         try:
@@ -45,7 +45,7 @@ class TestVersionedMigrationsAndPostgresCompatibility:
             conn.close()
 
         reverted = migrator.downgrade_sqlite_to(db_path, target_version="002")
-        assert reverted == ["004", "003"]
+        assert reverted == ["005", "004", "003"]
         assert migrator.get_applied_sqlite_versions(db_path) == ["001", "002"]
 
         conn = sqlite3.connect(db_path)

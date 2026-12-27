@@ -15,6 +15,7 @@ MIGRATIONS = [
     ("002", "live_prediction_idempotency", "migrations.002_live_prediction_idempotency"),
     ("003", "prediction_provenance_and_versioning", "migrations.003_prediction_provenance_and_versioning"),
     ("004", "legacy_table_shape_reconciliation", "migrations.004_legacy_table_shape_reconciliation"),
+    ("005", "prepared_calendar_pages", "migrations.005_prepared_calendar_pages"),
 ]
 
 

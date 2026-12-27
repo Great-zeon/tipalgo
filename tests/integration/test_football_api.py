@@ -1,6 +1,7 @@
 import pytest
 import asyncio
 import os
+from datetime import date
 from unittest.mock import patch, MagicMock
 from football_ingestion import FootballDataService
 
@@ -73,14 +74,27 @@ async def test_api_service_server_error_500():
 
 @pytest.mark.asyncio
 async def test_live_api_connectivity():
-    """Run live provider checks only after an explicit opt-in."""
-    service = FootballDataService()
+    """Run a single explicitly staged fixture lookup only after opt-in."""
     if os.getenv("SPORTYMILL_RUN_LIVE_PROVIDER_TESTS") != "1":
         pytest.skip("Set SPORTYMILL_RUN_LIVE_PROVIDER_TESTS=1 to authorize live provider calls")
+    if os.getenv("SPORTYMILL_STAGING_PREFLIGHT") != "1":
+        pytest.fail("Live provider tests require fail-closed staging preflight mode.")
+    if os.getenv("SPORTYMILL_STAGING_LIVE_REQUESTS") != "1":
+        pytest.fail("Live provider tests require explicit staging live-request authorization.")
+    target_date = os.getenv("SPORTYMILL_STAGING_FIXTURE_DATE", "").strip()
+    if not target_date:
+        pytest.fail("Set SPORTYMILL_STAGING_FIXTURE_DATE to the approved fixture date.")
+    try:
+        date.fromisoformat(target_date)
+    except ValueError:
+        pytest.fail("SPORTYMILL_STAGING_FIXTURE_DATE must use YYYY-MM-DD.")
+    service = FootballDataService()
     if not service.is_configured:
-        pytest.skip("FOOTBALL_API_KEY not configured in environment")
+        pytest.fail("Staging provider key was not configured.")
     
-    fixtures = await service.fetch_live_fixtures_by_date("2026-10-14")
-    assert isinstance(fixtures, list)
-    # If connection succeeds, status code was 200
-    print(f"Verified live fixtures received: {len(fixtures)}")
+    result = await service.fetch_live_fixtures_with_provenance(target_date)
+    assert result.success and result.status_code == 200, (
+        f"Live fixture lookup failed (HTTP {result.status_code}, {result.error_code})"
+    )
+    assert result.matches, "The selected staging date returned no verified fixtures."
+    print(f"Verified live fixtures received: {len(result.matches)}")

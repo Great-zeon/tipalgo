@@ -29,7 +29,14 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from provider_errors import classify_live_football_error
-from provider_credentials import resolve_provider_key
+from provider_credentials import (
+    redact_provider_secrets,
+    resolve_provider_key,
+    staging_live_requests_enabled,
+    staging_preflight_enabled,
+    validate_staging_provider_credential,
+)
+from staging_preflight import get_staging_request_budget
 from sqlalchemy import and_, desc, func, or_, select
 from sqlalchemy.dialects.sqlite import insert as sqlite_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -293,11 +300,11 @@ def validate_provider_historical_fixture(
     if not isinstance(raw, dict):
         return None
 
-    provider = str(raw.get("provider") or AUTHORITATIVE_PROVIDER).strip().lower()
+    provider = str(raw.get("provider") or "").strip().lower()
     if provider != AUTHORITATIVE_PROVIDER or provider in REJECTED_PROVIDERS:
         return None
 
-    src_cls = str(raw.get("source_classification") or "provider_verified").strip().lower()
+    src_cls = str(raw.get("source_classification") or "").strip().lower()
     if src_cls not in ALLOWED_SOURCE_CLASSIFICATIONS:
         return None
 
@@ -327,17 +334,19 @@ def validate_provider_historical_fixture(
 
     home_team_id = str(raw.get("home_team_id") or home_obj.get("id") or "").strip() or None
     away_team_id = str(raw.get("away_team_id") or away_obj.get("id") or "").strip() or None
-
-    # Reject legacy pre-v1 24-26 char base36 hex IDs when missing team IDs (ambiguous clubs + WAT-shifted DB rows)
-    if (
-        not home_team_id
-        and not away_team_id
-        and re.fullmatch(r"[a-z0-9]{22,28}", ext_id.lower())
-        and not ext_id.isdigit()
-    ):
+    if not home_team_id or not away_team_id or home_team_id == away_team_id:
         return None
 
     # Validate completion status strictly
+    raw_provider_status = raw.get("provider_status")
+    if raw_provider_status is not None and str(raw_provider_status).strip():
+        provider_st, _, provider_is_live = extract_status_strings(raw_provider_status)
+        if (
+            provider_is_live
+            or provider_st in NON_COMPLETED_STATUSES
+            or provider_st not in COMPLETED_STATUSES
+        ):
+            return None
     st_low, st_disp, is_live = extract_status_strings(
         raw.get("status") if raw.get("status") is not None else raw.get("provider_status"),
         display_hint=raw.get("provider_status"),
@@ -431,54 +440,17 @@ def _match_touches_team(
     rec: Dict[str, Any],
     *,
     team_id: Optional[str],
-    full_canon: str,
-    short_canon: str,
-    league_id: Optional[str] = None,
 ) -> Optional[bool]:
-    """
-    Determine whether `rec` involves the target team and return True (home), False (away), or None.
-    Prefers exact provider `team_id`, then exact `full_canon`, avoiding unsafe ambiguous substring matches.
-    """
+    """Match only by exact provider team ID and return True (home), False (away), or None."""
     tid = str(team_id or "").strip()
     h_id = str(rec.get("home_team_id") or "").strip()
     a_id = str(rec.get("away_team_id") or "").strip()
-
-    if tid:
-        if h_id and h_id == tid:
-            return True
-        if a_id and a_id == tid:
-            return False
-        # When both records carry explicit provider team IDs and neither matches `tid`,
-        # never fall back to name matching (prevents Inter Milan vs Inter El Salvador collisions).
-        if h_id and a_id:
-            return None
-        # Also if record is missing team IDs completely and league differs, never match ambiguous names against a real team ID
-        rec_lg = str(rec.get("league_id") or "").strip().lower()
-        req_lg = str(league_id or "").strip().lower()
-        if req_lg and rec_lg and rec_lg != req_lg:
-            return None
-
-    # Canonical name checks
-    h_fc = rec.get("home_full_canon") or canon_team_keys(rec.get("home_team"))[0]
-    a_fc = rec.get("away_full_canon") or canon_team_keys(rec.get("away_team"))[0]
-
-    if full_canon:
-        if h_fc == full_canon:
-            return True
-        if a_fc == full_canon:
-            return False
-
-    # Short canonical fallback only when sharing league context and non-single generic word
-    h_sc = rec.get("home_short_canon") or canon_team_keys(rec.get("home_team"))[1]
-    a_sc = rec.get("away_short_canon") or canon_team_keys(rec.get("away_team"))[1]
-    rec_lg = str(rec.get("league_id") or "").strip().lower()
-    req_lg = str(league_id or "").strip().lower()
-    if short_canon and len(short_canon) >= 5 and (not req_lg or not rec_lg or rec_lg == req_lg):
-        if h_sc == short_canon and len(h_fc.split()) <= 2:
-            return True
-        if a_sc == short_canon and len(a_fc.split()) <= 2:
-            return False
-
+    if not tid:
+        return None
+    if h_id == tid:
+        return True
+    if a_id == tid:
+        return False
     return None
 
 
@@ -499,15 +471,15 @@ def compute_independent_team_form(
     """
     Pure, deterministic calculator computing a team's form from validated Live
     Football API records. Strict home/away venue form requires an explicit
-    non-neutral flag; include_unverified_venue is display-only and accepts the
-    provider's nominal home/away ordering when that flag is absent.
+    non-neutral flag; team membership requires an exact provider team-ID match.
+    include_unverified_venue is display-only and accepts the provider's nominal
+    home/away ordering when the venue flag is absent.
 
     Sorted strictly newest-to-oldest (`kickoff_utc DESC`) using only matches strictly
     before `target_kickoff_utc` and excluding `exclude_fixture_id`.
     """
     cutoff_utc = parse_to_utc_aware(target_kickoff_utc) or datetime.now(timezone.utc)
     excl_id = str(exclude_fixture_id or "").strip()
-    full_c, short_c = canon_team_keys(team_name)
     req_venue = str(venue or "").strip().lower() or None
 
     candidates: List[Dict[str, Any]] = []
@@ -540,9 +512,6 @@ def compute_independent_team_form(
         side = _match_touches_team(
             rec,
             team_id=team_id,
-            full_canon=full_c,
-            short_canon=short_c,
-            league_id=league_id,
         )
         if side is None:
             continue
@@ -725,9 +694,6 @@ def compute_independent_h2h(
     """
     cutoff_utc = parse_to_utc_aware(target_kickoff_utc) or datetime.now(timezone.utc)
     excl_id = str(exclude_fixture_id or "").strip()
-    h_fc, h_sc = canon_team_keys(home_team)
-    a_fc, a_sc = canon_team_keys(away_team)
-
     combined: List[Dict[str, Any]] = []
     for rec in verified_matches:
         norm = rec if "home_full_canon" in rec else validate_provider_historical_fixture(rec)
@@ -765,8 +731,8 @@ def compute_independent_h2h(
         if rec["kickoff_utc"] >= cutoff_utc:
             continue
 
-        side_home = _match_touches_team(rec, team_id=home_team_id, full_canon=h_fc, short_canon=h_sc)
-        side_away = _match_touches_team(rec, team_id=away_team_id, full_canon=a_fc, short_canon=a_sc)
+        side_home = _match_touches_team(rec, team_id=home_team_id)
+        side_away = _match_touches_team(rec, team_id=away_team_id)
         if side_home is None or side_away is None or side_home == side_away:
             continue
 
@@ -858,7 +824,9 @@ class LiveFootballHistoryClient:
         api_key: Optional[str] = None,
         base_url: Optional[str] = None,
         http_get: Optional[Callable[[str], Any]] = None,
+        request_limit: Optional[int] = None,
     ):
+        self.base_url = (base_url or DEFAULT_LFA_BASE).rstrip("/")
         if api_key is not None:
             explicit = str(api_key).strip()
             self.api_key = (
@@ -868,7 +836,18 @@ class LiveFootballHistoryClient:
             )
         else:
             self.api_key = resolve_lfa_api_key(None)
-        self.base_url = (base_url or DEFAULT_LFA_BASE).rstrip("/")
+        validate_staging_provider_credential(self.api_key, self.base_url)
+        if staging_preflight_enabled():
+            self.request_budget = get_staging_request_budget()
+            if request_limit is not None and request_limit != self.request_budget.limit:
+                raise RuntimeError("Client request limit must match the process-wide staging ceiling.")
+            self.max_requests = None
+        else:
+            self.request_budget = None
+            if request_limit is not None and request_limit < 0:
+                raise ValueError("request_limit cannot be negative.")
+            self.max_requests = request_limit
+        self.request_count = 0
         self._http_get = http_get  # Optional test injection hook returning (status_code, json_dict_or_text)
         self.last_credits_remaining: Optional[int] = None
         self._min_request_interval: float = 0.65
@@ -891,11 +870,45 @@ class LiveFootballHistoryClient:
                 "data": None,
             }
 
+        if (
+            self.request_budget is not None
+            and self._http_get is None
+            and not staging_live_requests_enabled()
+        ):
+            return {
+                "success": False,
+                "status_code": 0,
+                "error_code": "LIVE_PROVIDER_REQUESTS_DISABLED",
+                "error_message": "Live provider requests are disabled during local staging preflight.",
+                "data": None,
+            }
+
+        if staging_preflight_enabled():
+            max_retries = 0
+            max_429_retries = 0
+
         sep = "&" if "?" in path_and_query else "?"
         url = f"{self.base_url}{path_and_query}{sep}api_key={self.api_key}"
 
         total_loop = max(max_retries, max_429_retries) + 1
         for attempt in range(total_loop):
+            if self.request_budget is not None and not self.request_budget.reserve():
+                return {
+                    "success": False,
+                    "status_code": 0,
+                    "error_code": "REQUEST_BUDGET_EXCEEDED",
+                    "error_message": "The configured provider request ceiling was reached.",
+                    "data": None,
+                }
+            if self.request_budget is None and self.max_requests is not None and self.request_count >= self.max_requests:
+                return {
+                    "success": False,
+                    "status_code": 0,
+                    "error_code": "REQUEST_BUDGET_EXCEEDED",
+                    "error_message": "The configured provider request ceiling was reached.",
+                    "data": None,
+                }
+            self.request_count += 1
             retry_after_hdr: Optional[str] = None
             try:
                 if self._http_get is not None:
@@ -912,7 +925,11 @@ class LiveFootballHistoryClient:
                             "Accept": "application/json",
                         }
                     ) as session:
-                        async with session.get(url, timeout=18) as resp:
+                        async with session.get(
+                            url,
+                            timeout=18,
+                            allow_redirects=not staging_preflight_enabled(),
+                        ) as resp:
                             status_code = resp.status
                             retry_after_hdr = resp.headers.get("Retry-After")
                             body_text = await resp.text()
@@ -952,14 +969,14 @@ class LiveFootballHistoryClient:
                             "success": False,
                             "status_code": 403,
                             "error_code": error_code,
-                            "error_message": error_message,
+                            "error_message": redact_provider_secrets(error_message, self.api_key),
                             "data": None,
                         }
                     return {
                         "success": False,
                         "status_code": 400,
                         "error_code": "PROVIDER_ERROR",
-                        "error_message": msg,
+                        "error_message": redact_provider_secrets(msg, self.api_key),
                         "data": None,
                     }
 
@@ -969,7 +986,7 @@ class LiveFootballHistoryClient:
                         "success": False,
                         "status_code": status_code,
                         "error_code": error_code,
-                        "error_message": error_message,
+                        "error_message": redact_provider_secrets(error_message, self.api_key),
                         "data": None,
                     }
                 if status_code == 429:
@@ -985,13 +1002,16 @@ class LiveFootballHistoryClient:
                                 except Exception:
                                     pass
                         logger.warning(
-                            f"Live Football API HTTP 429 on {path_and_query} (attempt {attempt + 1}/{max_429_retries + 1}, "
-                            f"Retry-After={retry_after_hdr!r}, sleeping {delay:.2f}s)"
+                            f"Live Football API HTTP 429 on {redact_provider_secrets(path_and_query, self.api_key)} "
+                            f"(attempt {attempt + 1}/{max_429_retries + 1}, "
+                            f"Retry-After={redact_provider_secrets(retry_after_hdr, self.api_key)!r}, "
+                            f"sleeping {delay:.2f}s)"
                         )
                         await asyncio.sleep(delay)
                         continue
                     logger.error(
-                        f"Live Football API HTTP 429 retries exhausted on {path_and_query} "
+                        f"Live Football API HTTP 429 retries exhausted on "
+                        f"{redact_provider_secrets(path_and_query, self.api_key)} "
                         f"(attempts={max_429_retries + 1}, credits_remaining={self.last_credits_remaining})"
                     )
                     return {
@@ -1035,11 +1055,12 @@ class LiveFootballHistoryClient:
                 if attempt < max_retries:
                     await asyncio.sleep(0.45 * (attempt + 1))
                     continue
+                safe_error = redact_provider_secrets(exc, self.api_key)
                 return {
                     "success": False,
                     "status_code": 502,
                     "error_code": "PROVIDER_ERROR",
-                    "error_message": f"Live Football API connection failed: {exc}",
+                    "error_message": f"Live Football API connection failed: {safe_error}",
                     "data": None,
                 }
 
@@ -1083,15 +1104,17 @@ class LiveFootballHistoryClient:
             q = f"{base_q}&page={page}" if page is not None else base_q
             res = await self._request_json(q)
             if not res["success"]:
-                if pages_fetched == 0:
+                if pages_fetched == 0 or res.get("error_code") == "REQUEST_BUDGET_EXCEEDED":
                     return {
                         "success": False,
                         "status_code": res["status_code"],
                         "error_code": res["error_code"],
                         "error_message": res["error_message"],
-                        "matches": [],
-                        "available_seasons": [],
-                        "season": None,
+                        "matches": validated,
+                        "available_seasons": available_seasons,
+                        "season": resolved_season or None,
+                        "pages_fetched": pages_fetched,
+                        "raw_matches_count": total_raw,
                     }
                 partial_err_code = res.get("error_code")
                 partial_err_msg = res.get("error_message")
@@ -1261,7 +1284,7 @@ class LiveFootballHistoryClient:
                 checked_seasons.add(cand_season)
                 more = await self.fetch_team_matches_season(team_id, season=cand_season)
                 extras_checked += 1
-                total_pages_fetched += int(more.get("pages_fetched") or 1)
+                total_pages_fetched += int(more.get("pages_fetched") or 0)
                 total_raw_matches += int(more.get("raw_matches_count") or len(more.get("matches") or []))
                 if more["success"]:
                     all_verified.extend(more["matches"])
@@ -1277,9 +1300,27 @@ class LiveFootballHistoryClient:
                         f"Season fallback failed for team_id={team_id} season={cand_season}: "
                         f"{partial_err_code} ({partial_err_msg})"
                     )
-                    if more.get("error_code") in ("AUTH_FAILURE", "INSUFFICIENT_CREDITS", "RATE_LIMITED"):
+                    if more.get("error_code") in (
+                        "AUTH_FAILURE",
+                        "INSUFFICIENT_CREDITS",
+                        "RATE_LIMITED",
+                        "REQUEST_BUDGET_EXCEEDED",
+                    ):
                         if not all_verified:
                             return more
+                        if more.get("error_code") == "REQUEST_BUDGET_EXCEEDED":
+                            return {
+                                "success": False,
+                                "status_code": more.get("status_code", 0),
+                                "error_code": more["error_code"],
+                                "error_message": more.get("error_message"),
+                                "matches": all_verified,
+                                "seasons_checked": list(checked_seasons),
+                                "available_seasons": avail,
+                                "pages_fetched": total_pages_fetched,
+                                "raw_matches_count": total_raw_matches,
+                                "credits_remaining": self.last_credits_remaining,
+                            }
                         break
                 if max_extra_seasons is not None and extras_checked >= max_extra_seasons:
                     break
@@ -1563,6 +1604,7 @@ class TeamFormIntegrityEngine:
                 "away_team": r.away_team,
                 "home_team_id": r.home_team_id,
                 "away_team_id": r.away_team_id,
+                "provider_competition_id": r.provider_competition_id,
                 "home_logo": r.home_logo,
                 "away_logo": r.away_logo,
                 "home_score": r.home_score,
@@ -1627,19 +1669,32 @@ class TeamFormIntegrityEngine:
             })
             row = existing_map.get(fid)
             if row is not None:
+                if (
+                    str(row.provider or "").strip().lower() != AUTHORITATIVE_PROVIDER
+                    or str(row.source_classification or "").strip().lower() != "provider_verified"
+                ):
+                    logger.warning("Skipping provider history ID collision for fixture %s", fid)
+                    continue
                 row.home_score = int(m["home_score"])
                 row.away_score = int(m["away_score"])
+                row.home_team = m["home_team"]
+                row.away_team = m["away_team"]
+                row.match_date = ko_naive
                 row.status = "finished"
                 row.provider = AUTHORITATIVE_PROVIDER
                 row.source_classification = "provider_verified"
                 row.provider_fixture_id = fid
                 row.provider_status = m.get("status_display", "FT")
-                if m.get("home_team_id"):
-                    row.home_team_id = str(m["home_team_id"])
-                if m.get("away_team_id"):
-                    row.away_team_id = str(m["away_team_id"])
+                row.home_team_id = str(m["home_team_id"])
+                row.away_team_id = str(m["away_team_id"])
+                if m.get("provider_competition_id"):
+                    row.provider_competition_id = str(m["provider_competition_id"])
                 if m.get("league_id"):
                     row.league_id = str(m["league_id"])
+                if m.get("home_logo"):
+                    row.home_logo = m["home_logo"]
+                if m.get("away_logo"):
+                    row.away_logo = m["away_logo"]
                 row.raw_payload = raw_meta
                 row.provider_updated_at = now_naive
                 row.synced_at = now_naive
@@ -2038,6 +2093,24 @@ class TeamFormIntegrityEngine:
         t_names = {x for x in (home_team, away_team) if x}
 
         db_records = await self._load_verified_db_matches(db, team_ids=t_ids, team_names=t_names)
+        # Standalone /predict requests predate fixture IDs. Resolve only an
+        # unambiguous exact league/name pair from verified provider evidence.
+        # Calendar fixtures must always use their supplied provider IDs.
+        if not t_ids and not target_external_id and not target_kickoff_utc and league_id:
+            def unique_id(name):
+                ids = {
+                    record.get(f"{side}_team_id")
+                    for record in db_records
+                    if record.get("league_id") == league_id and record["kickoff_utc"] < cutoff
+                    for side in ("home", "away")
+                    if record.get(f"{side}_team") == name
+                }
+                return next(iter(ids)) if len(ids) == 1 else None
+
+            home_id, away_id = unique_id(home_team), unique_id(away_team)
+            if home_id and away_id and home_id != away_id:
+                home_team_id, away_team_id = home_id, away_id
+
         pool = self._combine_pool(
             self._team_memory_records.get(str(home_team_id or "").strip(), []),
             self._team_memory_records.get(str(away_team_id or "").strip(), []),

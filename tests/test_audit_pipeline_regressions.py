@@ -197,6 +197,11 @@ async def isolated_db(monkeypatch):
             HistoricalMatch(external_id="hist_b4", league_id="PL", home_team="Bournemouth", away_team="West Ham", match_date=base_dt + timedelta(days=4), home_score=1, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified"),
             HistoricalMatch(external_id="hist_b5", league_id="PL", home_team="Newcastle", away_team="Bournemouth", match_date=base_dt + timedelta(days=1), home_score=3, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified"),
         ]
+        # Match the provider IDs used by the fixture under test.
+        ids = {"Arsenal": "42", "Bournemouth": "43"}
+        for row in hist_rows:
+            row.home_team_id = ids.get(row.home_team, "home_" + row.external_id)
+            row.away_team_id = ids.get(row.away_team, "away_" + row.external_id)
         db.add_all(hist_rows)
         await db.commit()
         yield db, session_maker, user
@@ -248,7 +253,7 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
     day_n = datetime.now(timezone.utc).astimezone(ZoneInfo("Africa/Lagos")).date() + timedelta(days=1)
     day_n_str = day_n.isoformat()
     day_n_plus_1 = (day_n + timedelta(days=1)).isoformat()
-    day_n_minus_1 = (day_n - timedelta(days=1)).isoformat()
+    yesterday = (day_n - timedelta(days=2)).isoformat()
     # Keep the timezone boundary cases relative to the test date: 23:30 UTC
     # belongs to 00:30 WAT the following day.
     nov25_matches = [
@@ -269,7 +274,7 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
     ]
 
     async def fake_fetch(service, target_date, refresh=False):
-        by_date = {day_n_minus_1: nov24_matches, day_n_str: nov25_matches, day_n_plus_1: nov26_matches}
+        by_date = {yesterday: nov24_matches, day_n_str: nov25_matches, day_n_plus_1: nov26_matches}
         rows = by_date.get(target_date, [])
         return ProviderResult(success=True, status_code=200, matches=rows)
 
@@ -303,7 +308,7 @@ async def test_africa_lagos_calendar_midnight_uk_argentina_mexico_nigeria_and_ye
                 assert "1005" in by_id_26  # Mexico 03:00 UTC Dec 13 -> 04:00 WAT Dec 13
                 assert by_id_26["1005"]["time_wat"] == "04:00"
 
-                r24 = await client.get(f"/api/calendar/daily-slate?date={day_n_minus_1}&endpoint=all")
+                r24 = await client.get(f"/api/calendar/daily-slate?date={yesterday}&endpoint=all")
                 assert r24.status_code == 200
                 d24 = r24.json()
                 assert [m["external_id"] for m in d24["matches"]] == ["1000"]
@@ -940,10 +945,10 @@ async def test_auto_persist_finished_history_and_club_disambiguation(isolated_db
     main._invalidate_history_form_index()
     base_d = datetime(2026, 10, 1, 20, 0)
     db.add_all([
-        HistoricalMatch(external_id="lfa_bra_1", league_id="BSA", home_team="Atlético Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
-        HistoricalMatch(external_id="live_bra_1", league_id="BSA", home_team="Atl. Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),  # duplicate signature across feeds must dedup!
-        HistoricalMatch(external_id="lfa_bra_2", league_id="BSA", home_team="Palmeiras", away_team="Atlético Mineiro", match_date=base_d + timedelta(days=10), home_score=1, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
-        HistoricalMatch(external_id="lfa_col_1", league_id="COL", home_team="Independiente Medellín", away_team="Cali", match_date=base_d + timedelta(days=8), home_score=3, away_score=0, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="lfa_bra_1", home_team_id="opta_1", away_team_id="opta_5", league_id="BSA", home_team="Atlético Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="live_bra_1", home_team_id="opta_1", away_team_id="opta_5", league_id="BSA", home_team="Atl. Mineiro", away_team="Flamengo", match_date=base_d + timedelta(days=5), home_score=2, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),  # duplicate signature across feeds must dedup!
+        HistoricalMatch(external_id="lfa_bra_2", home_team_id="opta_2", away_team_id="opta_1", league_id="BSA", home_team="Palmeiras", away_team="Atlético Mineiro", match_date=base_d + timedelta(days=10), home_score=1, away_score=1, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
+        HistoricalMatch(external_id="lfa_col_1", home_team_id="opta_3", away_team_id="opta_4", league_id="COL", home_team="Independiente Medellín", away_team="Cali", match_date=base_d + timedelta(days=8), home_score=3, away_score=0, status="finished", provider="live-football-api", source_classification="provider_verified", raw_payload=json.dumps({"is_neutral": False})),
     ])
     await db.commit()
     main._invalidate_history_form_index()
@@ -957,3 +962,59 @@ async def test_auto_persist_finished_history_and_club_disambiguation(isolated_db
     assert bra_col_cards[1]["home_form"] == ["W"]
     assert bra_col_cards[1]["home_venue_form"] == ["W"]
 
+
+
+@pytest.mark.asyncio
+async def test_calendar_details_without_historical_row(isolated_db, monkeypatch):
+    import team_form_integrity_service as tfi
+    db, _, _ = isolated_db
+    day = _future_lagos_date()
+    raw = {
+        "id": 888202, "home": {"id": 42, "name": "Arsenal"},
+        "away": {"id": 43, "name": "Bournemouth"}, "kickoff": "15:00",
+        "league": {"id": 47, "name": "Premier League", "country": "England"},
+        "status": {"status": "NS", "state": "notstarted"},
+    }
+    async def cached(service, date, refresh=False):
+        return ProviderResult(success=True, matches=[raw] if date == day else [])
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", cached)
+    monkeypatch.setattr(main, "fetch_league_table", AsyncMock(return_value={}))
+    integrity = tfi.get_team_form_integrity_engine()
+    monkeypatch.setattr(integrity, "hydrate_fixtures_batch", AsyncMock(return_value={
+        "888202": {
+            "home_form": list("WWDWW"), "home_venue_form": list("WWWDW"),
+            "away_form": list("LLDLW"), "away_venue_form": list("LLLDL"),
+            "form_completeness": {}, "form_provider": "live-football-api",
+        }}))
+    monkeypatch.setattr(integrity, "get_head_to_head", AsyncMock(return_value={}))
+    kwargs = dict(home_team="Arsenal", away_team="Bournemouth", home_team_id="42",
+                  away_team_id="43", external_id="888202", match_date=day+"T15:00:00Z",
+                  db=db, predictor=_DummyPredictor())
+    slate = await main.get_calendar_daily_slate(date=day, limit=25, db=db, predictor=kwargs["predictor"])
+    assert slate.status_code == 200, slate.body
+    card, = json.loads(slate.body)["matches"]
+    assert str(card["external_id"]) == kwargs["external_id"]
+    assert str(card["home_team_id"]) == kwargs["home_team_id"]
+    assert str(card["away_team_id"]) == kwargs["away_team_id"]
+    assert datetime.fromisoformat(card["match_date_utc"]) == datetime.fromisoformat(kwargs["match_date"])
+    data = await main.get_match_analytics(**kwargs)
+    assert data["match_info"]["prediction_status"] == "READY"
+    assert data["probs"]["home_win"] == 0.66
+    assert data["probs"]["cards_over_35"] > 0
+    rows = {row["endpoint_id"]: row for row in data["audit_endpoints"]}
+    assert set(rows) == set(card["qualified_endpoints"])
+    assert rows["double-chance"]["model_prob"] == "87%"
+    assert rows["over-2-5"]["model_prob"] == "57%"
+    assert not {"away-win", "cards-total", "corners-total"}.intersection(rows)
+    assert "straight-home-win" in rows
+    kwargs["external_id"] = "888203"
+    missing = await main.get_match_analytics(**kwargs)
+    assert missing["audit_endpoints"] == [] and not missing["probs"]
+
+
+def test_runtime_neon_sslmode():
+    from sqlalchemy.dialects.postgresql.asyncpg import PGDialect_asyncpg
+    url = main._asyncpg_url("postgresql+asyncpg://user@db.neon.tech/sports?sslmode=require")
+    _, options = PGDialect_asyncpg().create_connect_args(url)
+    assert options["ssl"] == "require" and "sslmode" not in options

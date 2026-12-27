@@ -366,3 +366,18 @@ async def test_dashboard_stats_never_pulls_past_matches_as_today_fixtures():
             # Every sample fixture must be scheduled for today or the future, never in the past
             today_str = datetime.now(timezone.utc).strftime("%Y-%m-%d")
             assert f["match_date"][:10] >= today_str
+
+
+@pytest.mark.asyncio
+async def test_incomplete_lagos_date_does_not_publish_partial_slate(monkeypatch):
+    import main
+    failure = ProviderResult(success=False, status_code=503, error_code="PROVIDER_DOWN")
+
+    async def fetch(service, day, refresh=False):
+        if day == "2099-02-01":
+            return failure
+        return ProviderResult(success=True, matches=[{"id": 123456}])
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fetch)
+    result, fixtures = await main._fetch_fixtures_for_lagos_date(FootballDataService(), "2099-02-02")
+    assert result is failure and fixtures == []

@@ -147,10 +147,14 @@ class TestRegressions(unittest.IsolatedAsyncioTestCase):
         self.assertNotIn("over_odds: 2.80", app_js)
         self.assertNotIn("btts_odds: 1.70", app_js)
         self.assertNotIn("btts_no_odds: 2.15", app_js)
-        # Estimates are labeled in the card and must not become bookmaker slip prices.
-        self.assertIn("EST.", app_js)
+        # The card shows the numeric model reference only; provenance stays in its tooltip
+        # and the reference must not be presented as a bookmaker quote.
+        self.assertNotIn("EST.", app_js)
+        self.assertNotIn("~@", app_js)
+        self.assertIn("Model reference estimate; not a bookmaker price", app_js)
         self.assertIn("odds_status === 'provider_verified'", app_js)
-        self.assertIn("const canAddToSlip = m.prediction_status !== 'BACKTEST' && (hasVerifiedOdds || Boolean(m.prediction_locked));", app_js)
+        self.assertIn("const canAddToSlip = m.prediction_status === 'READY' && m.prediction_eligible && isUpcomingSlipFixture(m);", app_js)
+        self.assertIn("pick = { ...pick, odds: verifiedSlipPrice(pick) };", app_js)
 
     # REGRESSION-007: Fabricated players cannot appear in production analytics
     async def test_regression_007_no_fabricated_players(self):

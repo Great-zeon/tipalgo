@@ -27,7 +27,19 @@ from timezone_service import (
     WAT, UTC, now_utc as tz_now_utc, now_lagos, lagos_today_str,
     parse_to_utc, utc_to_lagos, get_lagos_day_utc_bounds, format_fixture_datetime_meta
 )
-from provider_credentials import DEFAULT_LFA_BASE, is_legacy_fallback, resolve_provider_key
+from provider_credentials import (
+    DEFAULT_LFA_BASE,
+    is_legacy_fallback,
+    resolve_provider_key,
+    sanitize_provider_artifact,
+    staging_preflight_enabled,
+)
+from staging_preflight import (
+    get_staging_request_budget,
+    mark_disposable_staging_database_initialized,
+    validate_local_application_url,
+    validate_staging_database_paths,
+)
 from fixture_integrity_service import (
     validate_and_normalize_fixture,
     normalize_lifecycle_status,
@@ -83,9 +95,32 @@ class Config:
     APP_NAME = "SportyMill v21 – Quantitative Sports Intelligence"
     DEBUG = os.getenv("DEBUG", "False").lower() == "true"
     ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
+    STAGING_PREFLIGHT = staging_preflight_enabled()
+    if STAGING_PREFLIGHT and ENVIRONMENT not in ("staging", "test"):
+        raise RuntimeError("Staging preflight requires ENVIRONMENT=staging or ENVIRONMENT=test.")
+    if STAGING_PREFLIGHT:
+        if any(os.getenv(name, "").strip() for name in (
+            "FOOTBALL_API_KEY",
+            "LIVE_FOOTBALL_API_KEY",
+            "REDIS_URL",
+            "SENTRY_DSN",
+            "PAYSTACK_SECRET_KEY",
+        )):
+            raise RuntimeError(
+                "Staging preflight rejects shared provider, Redis, telemetry, and payment credentials."
+            )
+        get_staging_request_budget()
     _db_path = os.getenv("DATABASE_PATH", "").strip()
+    _database_url_override = os.getenv("DATABASE_URL", "").strip() or None
+    if STAGING_PREFLIGHT:
+        _db_path = str(validate_staging_database_paths(
+            _db_path,
+            os.getenv("SPORTYMILL_TEST_DATABASE_PATH"),
+            _database_url_override,
+        ))
     if _db_path:
-        _target_dir = os.path.dirname(os.path.abspath(_db_path))
+        _db_path = str(Path(_db_path).expanduser().resolve())
+        _target_dir = os.path.dirname(_db_path)
         try:
             os.makedirs(_target_dir, exist_ok=True)
             _test_f = os.path.join(_target_dir, ".write_test")
@@ -93,23 +128,25 @@ class Config:
                 _f.write("ok")
             os.remove(_test_f)
             DATABASE_URL = f"sqlite+aiosqlite:///{_db_path}"
-        except (PermissionError, OSError):
-            _fallback = str(BASE_DIR / "tipalgo.db")
-            DATABASE_URL = f"sqlite+aiosqlite:///{_fallback}"
+        except (PermissionError, OSError) as exc:
+            raise RuntimeError("Configured DATABASE_PATH is not writable; refusing database fallback.") from exc
     else:
-        _raw_db = os.getenv("DATABASE_URL", f"sqlite+aiosqlite:///{str(BASE_DIR / 'tipalgo.db')}").strip()
+        if STAGING_PREFLIGHT:
+            raise RuntimeError("Staging preflight requires an isolated DATABASE_PATH.")
+        _raw_db = _database_url_override or f"sqlite+aiosqlite:///{BASE_DIR / 'tipalgo.db'}"
         if _raw_db.startswith("postgres://"):
             _raw_db = _raw_db.replace("postgres://", "postgresql+asyncpg://", 1)
         elif _raw_db.startswith("postgresql://") and not _raw_db.startswith("postgresql+asyncpg://"):
             _raw_db = _raw_db.replace("postgresql://", "postgresql+asyncpg://", 1)
-        if "postgres" in _raw_db and "?" in _raw_db:
-            _b_url, _q_str = _raw_db.split("?", 1)
-            _q_params = [
-                _p for _p in _q_str.split("&")
-                if _p and not _p.startswith("sslmode=") and not _p.startswith("channel_binding=")
-            ]
-            _raw_db = f"{_b_url}?{'&'.join(_q_params)}" if _q_params else _b_url
         DATABASE_URL = _raw_db
+    if STAGING_PREFLIGHT:
+        validate_staging_database_paths(
+            _db_path,
+            os.getenv("SPORTYMILL_TEST_DATABASE_PATH"),
+            _database_url_override,
+            resolved_database_url=DATABASE_URL,
+        )
+    STAGING_DATABASE_PATH = _db_path if STAGING_PREFLIGHT else ""
     DB_POOL_SIZE = int(os.getenv("DB_POOL_SIZE", "10"))
     SECRET_KEY = os.getenv("SECRET_KEY", secrets.token_urlsafe(32))
     ALGORITHM = "HS256"
@@ -182,6 +219,12 @@ class Config:
         or os.getenv("RENDER_EXTERNAL_URL")
         or ("http://localhost:8000" if PREVIEW_MODE else DEFAULT_SITE_URL)
     ).strip().rstrip("/")
+    if STAGING_PREFLIGHT:
+        for _url_env in ("SITE_URL", "CANONICAL_BASE_URL", "RENDER_EXTERNAL_URL"):
+            _url_value = os.getenv(_url_env, "").strip()
+            if _url_value:
+                validate_local_application_url(_url_value)
+        validate_local_application_url(SITE_URL)
     GOOGLE_SITE_VERIFICATION = os.getenv("GOOGLE_SITE_VERIFICATION", "").strip()
     GA4_MEASUREMENT_ID = os.getenv("GA4_MEASUREMENT_ID", "").strip()
 
@@ -711,7 +754,7 @@ venue_form_cache = TTLCache(ttl_seconds=config.VENUE_FORM_CACHE_TTL)
 league_table_cache = TTLCache(ttl_seconds=config.LEAGUE_TABLE_CACHE_TTL)
 recent_matches_cache = TTLCache(ttl_seconds=config.RECENT_MATCHES_CACHE_TTL)
 prediction_count_cache = TTLCache(ttl_seconds=config.PREDICTION_COUNT_TTL)
-calendar_slate_cache = TTLCache(ttl_seconds=900)
+calendar_slate_cache = TTLCache(ttl_seconds=300)
 h2h_cache = TTLCache(ttl_seconds=86400)
 leagues_teams_cache = TTLCache(ttl_seconds=86400)
 upcoming_fixtures_cache = TTLCache(ttl_seconds=300)
@@ -740,6 +783,15 @@ class User(Base):
     is_admin: Mapped[bool] = mapped_column(default=False)
     personality_mode: Mapped[str] = mapped_column(default="PROFESSIONAL")
     locale: Mapped[str] = mapped_column(default="NG")
+
+class PreparedCalendarPage(Base):
+    __tablename__ = "prepared_calendar_pages"
+
+    match_day: Mapped[str] = mapped_column(String(10), primary_key=True)
+    started_at: Mapped[float] = mapped_column(Float, nullable=False)
+    expires_at: Mapped[float] = mapped_column(Float, nullable=False)
+    payload: Mapped[str] = mapped_column(Text, nullable=False)
+
 
 class LeagueTable(Base):
     __tablename__ = "league_tables"
@@ -1056,6 +1108,23 @@ class AuthorizedDevice(Base):
     last_login: Mapped[datetime] = mapped_column(default=func.now())
     created_at: Mapped[datetime] = mapped_column(default=func.now())
 
+def _asyncpg_url(raw_url: str):
+    """Translate libpq sslmode into the keyword accepted by asyncpg."""
+    from sqlalchemy.engine import make_url
+    url = make_url(raw_url)
+    binding = url.query.get("channel_binding")
+    if binding is not None:
+        if binding not in ("disable", "prefer"):
+            raise ValueError("The asyncpg driver cannot enforce the requested channel_binding setting.")
+        url = url.difference_update_query(["channel_binding"])
+    if "sslmode" in url.query:
+        mode = url.query["sslmode"]
+        if "ssl" in url.query and url.query["ssl"] != mode:
+            raise ValueError("Conflicting PostgreSQL SSL settings")
+        url = url.difference_update_query(["sslmode"]).update_query_dict({"ssl": mode})
+    return url
+
+
 if "sqlite" in config.DATABASE_URL:
     engine = create_async_engine(
         config.DATABASE_URL,
@@ -1063,22 +1132,20 @@ if "sqlite" in config.DATABASE_URL:
         connect_args={"check_same_thread": False}
     )
 else:
-    # Managed PostgreSQL (e.g. Render / Neon / Supabase) via asyncpg
-    import ssl as _ssl
-    _pg_connect_args: Dict[str, Any] = {}
-    if any(_h in config.DATABASE_URL for _h in ("neon.tech", "render.com", "supabase.co", "rds.amazonaws.com")):
-        _pg_ssl = _ssl.create_default_context()
-        _pg_ssl.check_hostname = False
-        _pg_ssl.verify_mode = _ssl.CERT_NONE
-        _pg_connect_args["ssl"] = _pg_ssl
+    # Validate the Neon server certificate using the platform trust store.
+    import ssl
+    _pg_url = _asyncpg_url(config.DATABASE_URL)
+    _pg_connect_args = {}
+    if (_pg_url.host or "").endswith(".neon.tech"):
+        _pg_connect_args["ssl"] = ssl.create_default_context()
     engine = create_async_engine(
-        config.DATABASE_URL,
+        _pg_url,
+        connect_args=_pg_connect_args,
         echo=config.DEBUG,
         pool_size=config.DB_POOL_SIZE,
         max_overflow=20,
         pool_pre_ping=True,
-        pool_recycle=300,
-        connect_args=_pg_connect_args,
+        pool_recycle=300
     )
 
 if "sqlite" in config.DATABASE_URL:
@@ -2233,11 +2300,15 @@ class ScreenerModel:
             if not home_info or not away_info:
                 continue
 
-            home_recent = await get_team_recent_matches(db, m.home_team, "home", 5)
+            home_recent = await get_team_recent_matches(
+                db, m.home_team, "home", 5, team_id=m.home_team_id
+            )
             home_wins = sum(1 for r in home_recent if r['result'] == 'W')
             home_win_rate = home_wins / 5 if home_recent else 0.5
 
-            away_recent = await get_team_recent_matches(db, m.away_team, "away", 5)
+            away_recent = await get_team_recent_matches(
+                db, m.away_team, "away", 5, team_id=m.away_team_id
+            )
             away_losses = sum(1 for r in away_recent if r['result'] == 'L')
             away_loss_rate = away_losses / 5 if away_recent else 0.5
 
@@ -5152,37 +5223,38 @@ _candidate_cache = {}
 _CANDIDATE_CACHE_TTL = 180
 
 async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
-                                 min_edge: float = 0.01, min_prob: float = 0.55,
-                                 max_odds: float = 20.0) -> List[Dict]:
-    cache_key = f"candidate_bets:{min_edge:.3f}:{min_prob:.3f}:{max_odds:.1f}"
+                                 min_prob: float = 0.55) -> List[Dict]:
+    lagos_now = now_lagos()
+    cache_key = f"candidate_bets:{lagos_now.date().isoformat()}"
     cached = _candidate_cache.get(cache_key)
     if cached and time.time() - cached['ts'] < _CANDIDATE_CACHE_TTL:
-        return cached['data']
+        return [bet for bet in cached['data']
+                if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > datetime.now(timezone.utc)]
 
     # API-ONLY: Retrieve authentic upcoming fixtures for Lagos today & tomorrow
     from football_ingestion import FootballDataService
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
-    lagos_now = now_lagos()
     today_str = lagos_now.strftime("%Y-%m-%d")
     tomorrow_str = (lagos_now + timedelta(days=1)).strftime("%Y-%m-%d")
 
     by_ext: Dict[str, Any] = {}
-    fixtures_extra: List[Any] = []
+    complete = True
     for target_dt in (today_str, tomorrow_str):
-        _p_res, day_items = await _fetch_fixtures_for_lagos_date(service, target_dt)
+        result, day_items = await _fetch_fixtures_for_lagos_date(service, target_dt)
+        complete = complete and result.success
         for it in day_items:
             ext_id = str(getattr(it, "external_id", "") or "").strip()
             if ext_id:
                 by_ext[ext_id] = it
-            else:
-                fixtures_extra.append(it)
-    fixtures = list(by_ext.values()) + fixtures_extra
+    fixtures = by_ext.values()
     all_bets = []
     for fixture in fixtures:
-        if not fixture.match_date:
+        kickoff = parse_to_utc(fixture.match_date)
+        if not kickoff or kickoff <= datetime.now(timezone.utc):
             continue
-        # Skip finished or cancelled matches
-        if str(fixture.status).lower() in ["finished", "ft", "aet", "cancelled", "postponed"]:
+        if str(fixture.status).lower() not in {"scheduled", "ns", "timed", "not_started"}:
+            continue
+        if not (fixture.external_id and fixture.home_team_id and fixture.away_team_id):
             continue
         home = fixture.home_team
         away = fixture.away_team
@@ -5207,24 +5279,24 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
         if is_excluded_competition(league, l_name, l_country, home, away):
             continue
 
-        market_odds = {
-            'home_win': fixture.home_odds,
-            'draw': fixture.draw_odds,
-            'away_win': fixture.away_odds,
+        inputs = {
+            "target_kickoff_utc": kickoff,
+            "exclude_fixture_id": str(fixture.external_id),
+            "home_team_id": str(fixture.home_team_id),
+            "away_team_id": str(fixture.away_team_id),
         }
-        adv_stats = {
-            'home_odds': fixture.home_odds,
-            'draw_odds': fixture.draw_odds,
-            'away_odds': fixture.away_odds,
-            'league_avg_goals': 2.7
+        advanced_stats = {
+            "home_odds": fixture.home_odds, "draw_odds": fixture.draw_odds,
+            "away_odds": fixture.away_odds, "league_avg_goals": 2.7,
         }
         try:
-            probs_data = await predictor.get_probabilities(db, home, away, league, advanced_stats=adv_stats)
-        except Exception as e:
+            probs_data = await predictor.get_probabilities(
+                db, home, away, league, advanced_stats=advanced_stats, **inputs
+            )
+        except (InsufficientDataError, TypeError, ValueError):
             try:
-                probs_data = await predictor.get_probabilities(db, home, away, league)
-            except Exception as e2:
-                logger.warning(f"Skipping {home} vs {away}: {e2}")
+                probs_data = await predictor.get_probabilities(db, home, away, league, **inputs)
+            except InsufficientDataError:
                 continue
         if not probs_data.get("prediction_eligible") or (probs_data.get("form_readiness") or {}).get("readiness") == "UNAVAILABLE":
             continue
@@ -5232,52 +5304,53 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
         if not all_probs:
             continue
         market_map = {
-            'home_win': {'selection': f"{home} Win", 'odds_key': 'home_win'},
-            'draw': {'selection': "Draw", 'odds_key': 'draw'},
-            'away_win': {'selection': f"{away} Win", 'odds_key': 'away_win'},
-            'double_chance_1x': {'selection': f"{home} or Draw", 'odds_key': None},
-            'double_chance_x2': {'selection': f"{away} or Draw", 'odds_key': None},
-            'over_1_5': {'selection': "Over 1.5 Goals", 'odds_key': None},
-            'over_2_5': {'selection': "Over 2.5 Goals", 'odds_key': None},
-            'over_3_5': {'selection': "Over 3.5 Goals", 'odds_key': None},
-            'over_4_5': {'selection': "Over 4.5 Goals", 'odds_key': None},
-            'under_0_5': {'selection': "Under 0.5 Goals", 'odds_key': None},
-            'under_1_5': {'selection': "Under 1.5 Goals", 'odds_key': None},
-            'under_2_5': {'selection': "Under 2.5 Goals", 'odds_key': None},
-            'under_3_5': {'selection': "Under 3.5 Goals", 'odds_key': None},
-            'under_4_5': {'selection': "Under 4.5 Goals", 'odds_key': None},
-            'btts_yes': {'selection': "BTTS Yes", 'odds_key': None},
-            'btts_no': {'selection': "BTTS No", 'odds_key': None},
-            'home_clean_sheet': {'selection': f"{home} Clean Sheet", 'odds_key': None},
-            'away_clean_sheet': {'selection': f"{away} Clean Sheet", 'odds_key': None},
-            'home_over_0_5': {'selection': f"{home} Over 0.5 Goals", 'odds_key': None},
-            'home_over_1_5': {'selection': f"{home} Over 1.5 Goals", 'odds_key': None},
-            'home_over_2_5': {'selection': f"{home} Over 2.5 Goals", 'odds_key': None},
-            'away_over_0_5': {'selection': f"{away} Over 0.5 Goals", 'odds_key': None},
-            'away_over_1_5': {'selection': f"{away} Over 1.5 Goals", 'odds_key': None},
-            'away_over_2_5': {'selection': f"{away} Over 2.5 Goals", 'odds_key': None},
+            'home_win': {'selection': f"{home} Win"},
+            'draw': {'selection': "Draw"},
+            'away_win': {'selection': f"{away} Win"},
+            'double_chance_1x': {'selection': f"{home} or Draw"},
+            'double_chance_x2': {'selection': f"{away} or Draw"},
+            'over_1_5': {'selection': "Over 1.5 Goals"},
+            'over_2_5': {'selection': "Over 2.5 Goals"},
+            'over_3_5': {'selection': "Over 3.5 Goals"},
+            'over_4_5': {'selection': "Over 4.5 Goals"},
+            'under_0_5': {'selection': "Under 0.5 Goals"},
+            'under_1_5': {'selection': "Under 1.5 Goals"},
+            'under_2_5': {'selection': "Under 2.5 Goals"},
+            'under_3_5': {'selection': "Under 3.5 Goals"},
+            'under_4_5': {'selection': "Under 4.5 Goals"},
+            'btts_yes': {'selection': "BTTS Yes"},
+            'btts_no': {'selection': "BTTS No"},
+            'home_clean_sheet': {'selection': f"{home} Clean Sheet"},
+            'away_clean_sheet': {'selection': f"{away} Clean Sheet"},
+            'home_over_0_5': {'selection': f"{home} Over 0.5 Goals"},
+            'home_over_1_5': {'selection': f"{home} Over 1.5 Goals"},
+            'home_over_2_5': {'selection': f"{home} Over 2.5 Goals"},
+            'away_over_0_5': {'selection': f"{away} Over 0.5 Goals"},
+            'away_over_1_5': {'selection': f"{away} Over 1.5 Goals"},
+            'away_over_2_5': {'selection': f"{away} Over 2.5 Goals"},
         }
         for market_key, meta in market_map.items():
             prob = all_probs.get(market_key)
-            if prob is None or prob < min_prob:
+            if prob is None or not 0 < prob <= 1:
                 continue
-            if meta['odds_key'] is not None:
-                odds = market_odds.get(meta['odds_key'])
-            else:
-                odds = round(max(1.15, min(8.5, 1.0 / (prob * 0.94))), 2)
-            if not odds or not (1.01 <= odds <= max_odds):
-                continue
-            implied = 1.0 / odds
-            edge = prob - implied
-            if edge < min_edge:
-                continue
+            # This feed does not supply fixture/market-level bookmaker quote provenance.
+            # Keep qualified predictions available for collection without a price or edge.
             all_bets.append({
+                'external_id': str(fixture.external_id),
+                'home_team_id': str(fixture.home_team_id),
+                'away_team_id': str(fixture.away_team_id),
+                'status': 'scheduled',
+                'provider': fixture.provider,
+                'provider_competition_id': fixture.provider_competition_id,
+                'model_version': 'v2.1',
                 'match': f"{home} vs {away}",
                 'market': market_key,
+                'market_id': market_key,
                 'selection': meta['selection'],
-                'odds': odds,
+                'odds': None,
+                'odds_status': 'unavailable',
                 'model_prob': prob,
-                'edge': edge,
+                'edge': None,
                 'match_date': match_date,
                 'match_date_wat': meta_wat['match_date_wat'],
                 'time_wat': meta_wat['time_wat'],
@@ -5290,8 +5363,10 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                 'league_name': l_name,
                 'country': l_country,
             })
-    _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
-    return all_bets
+    if complete and all_bets:
+        _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
+    now = datetime.now(timezone.utc)
+    return [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
 
 def build_accumulator_from_candidates(candidates: List[Dict], target_odds: float,
                                       max_legs: Optional[int] = None,
@@ -5795,9 +5870,12 @@ async def lifespan(app: FastAPI):
             app.state.db_ready = True
             try:
                 await init_db()
-                from seed import seed_all
-                await seed_all()
-                logger.info("Fresh database initialized and seeded successfully.")
+                if not config.STAGING_PREFLIGHT:
+                    from seed import seed_all
+                    await seed_all()
+                    logger.info("Fresh database initialized and seeded successfully.")
+                else:
+                    logger.info("Fresh disposable staging database schema initialized.")
             except Exception as e:
                 logger.warning(f"Starter database seeding notice: {e}")
         else:
@@ -5810,6 +5888,8 @@ async def lifespan(app: FastAPI):
         while retries:
             try:
                 await init_db()
+                if config.STAGING_PREFLIGHT:
+                    mark_disposable_staging_database_initialized(config.STAGING_DATABASE_PATH)
                 logger.info("Database initialized successfully")
                 break
             except Exception as e:
@@ -5833,7 +5913,7 @@ async def lifespan(app: FastAPI):
     app.state.screener = screener
     logger.info("Screener model handle ready (deferred disk load)")
 
-    if os.getenv("SENTRY_DSN") and sentry_sdk:
+    if not config.STAGING_PREFLIGHT and os.getenv("SENTRY_DSN") and sentry_sdk:
         sentry_sdk.init(
             dsn=os.getenv("SENTRY_DSN"),
             traces_sample_rate=float(os.getenv("SENTRY_TRACES_SAMPLE_RATE", "1.0")),
@@ -5843,48 +5923,6 @@ async def lifespan(app: FastAPI):
     logger.info("SportyMill v21 started – Paid-only mode with Value Screener")
 
     # Non-blocking background maintenance, whitelisted users, 14-day verified history backfill, screener load & cache pre-warm
-    async def _prewarm_slate_window():
-        if "pytest" in sys.modules or not config.FOOTBALL_API_KEY:
-            return
-        try:
-            lagos_now = now_lagos()
-            target_dates = [
-                lagos_now.strftime("%Y-%m-%d"),
-                (lagos_now + timedelta(days=1)).strftime("%Y-%m-%d"),
-            ]
-            from football_ingestion import FootballDataService
-            from team_form_integrity_service import get_team_form_integrity_engine
-            service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
-            predictor_bg = PredictorService()
-            integrity_bg = get_team_form_integrity_engine()
-            for t_date in target_dates:
-                async with AsyncSessionLocal() as s_bg:
-                    _prov_res, items = await _fetch_fixtures_for_lagos_date(service, t_date, refresh=False)
-                    if not items:
-                        continue
-                    items.sort(key=_calendar_fixture_sort_key)
-                    top_slice = items[:60]
-                    await integrity_bg.hydrate_fixtures_batch(
-                        s_bg,
-                        top_slice,
-                        sync_candidate_slice=top_slice[:30],
-                        allow_live_fetch=True,
-                        limit=5,
-                    )
-                    await format_fixture_cards_helper(
-                        top_slice,
-                        s_bg,
-                        predictor_bg,
-                        "all",
-                        sync_candidate_slice=None,
-                        allow_live_form_fetch=False,
-                    )
-                    calendar_slate_cache.delete(f"slate:{t_date}:all:p1:l60")
-                    calendar_slate_cache.delete(f"slate:{t_date}:all")
-            logger.info(f"FootyStats-style background slate pre-warm finished for {target_dates}")
-        except Exception as pw_err:
-            logger.warning(f"Background slate pre-warm notice: {pw_err}")
-
     async def _prewarm_initial_cache():
         try:
             async with AsyncSessionLocal() as session:
@@ -5896,24 +5934,32 @@ async def lifespan(app: FastAPI):
                     await ensure_recent_history_populated(session, days=60)
                 today_str = now_lagos().strftime("%Y-%m-%d")
                 await get_leagues_and_teams(db=session)
-                logger.info(f"Startup cache & DB integrity pre-warm completed for {today_str}.")
-            await _prewarm_slate_window()
+                logger.info(f"Startup cache & DB integrity pre-warm completed for {today_str} (0 extra /team_matches credits spent).")
         except Exception as e:
             logger.warning(f"Startup cache pre-warm error: {e}")
 
-    async def _periodic_slate_warmer():
-        if "pytest" in sys.modules:
-            return
+    async def _warm_matchdays():
         while True:
+            today = now_lagos().date()
+            for day in (today, today + timedelta(days=1)):
+                try:
+                    await _warm_calendar_page(day.isoformat())
+                except Exception:
+                    logger.exception("Calendar warm-up failed for %s", day)
             await asyncio.sleep(900)
-            await _prewarm_slate_window()
 
-    prewarm_task = asyncio.create_task(_prewarm_initial_cache())
-    periodic_warmer_task = asyncio.create_task(_periodic_slate_warmer())
+    maintenance = []
+    if not config.STAGING_PREFLIGHT:
+        maintenance.append(asyncio.create_task(_prewarm_initial_cache()))
+        if "pytest" not in sys.modules and config.FOOTBALL_API_KEY:
+            maintenance.append(asyncio.create_task(_warm_matchdays()))
 
-    yield
-    prewarm_task.cancel()
-    periodic_warmer_task.cancel()
+    try:
+        yield
+    finally:
+        for task in maintenance:
+            task.cancel()
+        await asyncio.gather(*maintenance, return_exceptions=True)
     venue_form_cache.clear()
     league_table_cache.clear()
     recent_matches_cache.clear()
@@ -6205,7 +6251,7 @@ async def health(request: Request):
             async with AsyncSessionLocal() as session:
                 await session.execute(text("SELECT 1"))
         except Exception as e:
-            db_status = f"unhealthy: {e}"
+            db_status = "degraded"
         
     screener = getattr(request.app.state, "screener", None)
     screener_loaded = bool(screener and getattr(screener, "is_fitted", False))
@@ -6833,7 +6879,7 @@ async def validate_slip(req: ValidateSlipRequest, db: AsyncSession = Depends(get
                 away = m_parts[1].strip()
 
         league_id = str(item.get("league_id", item.get("league", "PL"))).strip()
-        raw_odds = item.get("odds", 1.85)
+        raw_odds = item.get("odds")
         market = str(item.get("market", item.get("tip", "Home Win"))).strip()
         item_status = str(item.get("status", "")).strip().lower()
 
@@ -7226,6 +7272,8 @@ def _evaluate_prediction_outcome(
             won = (as_ >= hs)
         else:
             won = (hs >= as_)
+    elif ep == "btts-over-2-5":
+        won = (hs > 0 and as_ > 0 and total_goals >= 3)
     elif ep == "over-1-5" or "over 1.5" in sel_l:
         won = (total_goals >= 2)
     elif ep == "over-2-5" or "over 2.5" in sel_l:
@@ -7244,8 +7292,6 @@ def _evaluate_prediction_outcome(
         won = (hs > 0 and as_ > 0)
     elif ep == "btts-no" or "btts no" in sel_l or "clean sheet" in sel_l:
         won = (hs == 0 or as_ == 0)
-    elif ep == "btts-over-2-5":
-        won = (hs > 0 and as_ > 0 and total_goals >= 3)
     elif ep == "win-to-nil":
         if away_team and away_team.lower() in sel_l:
             won = (as_ > hs and hs == 0)
@@ -7284,7 +7330,19 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
         candidates = []
         ext_ids = []
         for c in match_cards:
-            if not c or c.get("is_synthetic") or not c.get("prediction_eligible", False):
+            if not c or c.get("is_synthetic"):
+                continue
+            final = (
+                c.get("provider") == "live-football-api"
+                and str(c.get("fixture_status") or c.get("status") or "").lower() == "finished"
+                and c.get("home_score") is not None and c.get("away_score") is not None
+            )
+            fixture_id = str(c.get("external_id") or "").strip()
+            if final and fixture_id.isdigit():
+                candidates.append(c)
+                ext_ids.append(fixture_id)
+                continue
+            if not c.get("prediction_eligible", False):
                 continue
             if c.get("prediction_status") != "READY":
                 continue
@@ -7334,7 +7392,7 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
             sel_text = str(top_tip.get("label") or top_tip.get("market")).strip()
             h_team = str(c.get("home_team")).strip()
             a_team = str(c.get("away_team")).strip()
-            st_lower = str(c.get("status") or "").lower()
+            st_lower = str(c.get("fixture_status") or c.get("status") or "").lower()
             hs = c.get("home_score")
             as_ = c.get("away_score")
             is_finished = st_lower in finished_statuses and hs is not None and as_ is not None
@@ -7348,58 +7406,47 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                     pass
 
             matched_rows = existing_map.get(ext_id, [])
-            if matched_rows:
-                if is_finished:
-                    for existing in matched_rows:
-                        if existing.outcome in (None, "PENDING", "pending"):
-                            ex_odds = odds_val
-                            ex_sel = sel_text
-                            ex_odds_type = "model_fair"
-                            try:
-                                if existing.market_probs_json:
-                                    ex_market = json.loads(existing.market_probs_json)
-                                    ex_odds = float(ex_market.get("odds", odds_val))
-                                    ex_odds_type = str(ex_market.get("odds_type") or ex_odds_type)
-                                if existing.fixture_json:
-                                    ex_sel = str(json.loads(existing.fixture_json).get("selection") or sel_text)
-                            except Exception:
-                                pass
-                            out_val, u_ret, note = _evaluate_prediction_outcome(
-                                existing.endpoint, ex_sel, ex_odds, int(hs), int(as_),
-                                existing.home_team, existing.away_team, float(existing.confidence_percent or prob_val)
-                            )
-                            if ex_odds_type != "provider_verified":
-                                u_ret = None
-                                note += " Model/reference prices are not verified bookmaker prices; no profit return was calculated."
-                            existing.actual_home_score = int(hs)
-                            existing.actual_away_score = int(as_)
-                            existing.outcome = out_val
-                            existing.unit_return = u_ret
-                            existing.processed = True
-                            existing.settled_at = _naive_utc_now()
-                            existing.feedback_notes = note
-                            changed += 1
+            if is_finished:
+                score_markets = {
+                    "home-win", "straight-home-win", "away-win", "away-underdog", "draw",
+                    "double-chance", "strong-home-dc", "over-1-5", "over-2-5", "over-3-5",
+                    "over-4-5", "under-2-5", "no-three-goals", "btts-yes", "btts-no",
+                    "btts-over-2-5", "win-to-nil", "team-to-score",
+                }
+                for existing in matched_rows:
+                    if (existing.outcome not in (None, "PENDING", "pending")
+                            or existing.source_classification != "live_recorded"
+                            or (existing.endpoint or "").replace("_", "-") not in score_markets
+                            or not existing.created_at or not raw_dt
+                            or _to_naive_utc(existing.created_at) >= m_dt
+                            or not existing.match_date or _to_naive_utc(existing.match_date) != m_dt):
+                        continue
+                    try:
+                        ex_market = json.loads(existing.market_probs_json or "{}")
+                        ex_selection = json.loads(existing.fixture_json or "{}").get("selection")
+                        ex_odds = float(ex_market["odds"])
+                    except (KeyError, TypeError, ValueError):
+                        continue
+                    if not ex_selection:
+                        continue
+                    outcome, unit_return, notes = _evaluate_prediction_outcome(
+                        existing.endpoint, ex_selection, ex_odds, int(hs), int(as_),
+                        existing.home_team, existing.away_team, existing.confidence_percent,
+                    )
+                    existing.actual_home_score = int(hs)
+                    existing.actual_away_score = int(as_)
+                    existing.outcome = outcome
+                    existing.unit_return = unit_return if ex_market.get("odds_type") == "provider_verified" else None
+                    existing.processed = True
+                    existing.settled_at = _naive_utc_now()
+                    existing.feedback_notes = notes
+                    if c.get("prediction_locked") and (existing.endpoint or "").replace("_", "-") == ep_id:
+                        c["settlement_outcome"] = outcome
+                    changed += 1
                 continue
 
-            outcome_val = "PENDING"
-            unit_ret = None
-            settled_dt = None
-            processed_flag = False
-            notes = "Live Football API prediction recorded; awaiting final whistle."
-            a_hs = None
-            a_as = None
-
-            if is_finished:
-                outcome_val, unit_ret, notes = _evaluate_prediction_outcome(
-                    ep_id, sel_text, odds_val, int(hs), int(as_), h_team, a_team, prob_val
-                )
-                if str(top_tip.get("odds_type") or "model_fair") != "provider_verified":
-                    unit_ret = None
-                    notes += " Model/reference prices are not verified bookmaker prices; no profit return was calculated."
-                a_hs = int(hs)
-                a_as = int(as_)
-                settled_dt = _naive_utc_now()
-                processed_flag = True
+            if matched_rows or st_lower not in {"scheduled", "not_started"} or m_dt <= _naive_utc_now():
+                continue
 
             r_info_card = c.get("form_readiness") or {}
             new_log = await insert_versioned_prediction_log(
@@ -7424,13 +7471,9 @@ async def persist_and_settle_verified_cards(db: AsyncSession, match_cards: list)
                     "bookmaker_odds": c.get("bookmaker_odds"),
                 }),
                 confidence_percent=prob_val,
-                processed=processed_flag,
-                outcome=outcome_val,
-                actual_home_score=a_hs,
-                actual_away_score=a_as,
-                unit_return=unit_ret,
-                settled_at=settled_dt,
-                feedback_notes=notes,
+                processed=False,
+                outcome="PENDING",
+                feedback_notes="Live Football API prediction recorded; awaiting final whistle.",
                 source_classification="live_recorded",
                 provider_fixture_id=ext_id,
                 model_version="v2.1",
@@ -7856,7 +7899,7 @@ ALL_33_ENDPOINTS_METADATA = [
     {"id": "home-win", "name": "Home Win Advantage", "category": "outcomes", "icon": "1"},
     {"id": "draw", "name": "Draw / Stalemate", "category": "outcomes", "icon": "X"},
     {"id": "away-win", "name": "Away Win Momentum", "category": "outcomes", "icon": "2"},
-    {"id": "double-chance", "name": "Double Chance (1X)", "category": "outcomes", "icon": "1X"},
+    {"id": "double-chance", "name": "Double Chance", "category": "outcomes", "icon": "1X"},
     {"id": "over-1-5", "name": "Over 1.5 Total Goals", "category": "goals", "icon": "O1.5"},
     {"id": "over-2-5", "name": "Over 2.5 Total Goals", "category": "goals", "icon": "O2.5"},
     {"id": "over-3-5", "name": "Over 3.5 Total Goals", "category": "goals", "icon": "O3.5"},
@@ -8250,29 +8293,71 @@ async def persist_finished_provider_records_to_history(db: AsyncSession, records
     ext_ids = []
     for r in records:
         ext_id = str(r.get("external_id") or "").strip()
-        if not ext_id or len(ext_id) < 5 or ext_id.startswith(("ext_", "SYN-", "HM-GEN", "auto_", "demo_")):
+        if (
+            not ext_id
+            or len(ext_id) < 5
+            or ext_id.lower().startswith(("ext_", "syn-", "hm-gen", "auto_", "demo_"))
+            or str(r.get("provider") or "").strip().lower() != "live-football-api"
+            or str(r.get("source_classification") or "").strip().lower() != "provider_verified"
+        ):
             continue
         st = str(r.get("status") or "").strip().lower()
+        provider_status = str(r.get("provider_status") or "").strip().lower()
         hs = r.get("home_score")
         as_ = r.get("away_score")
-        if st not in finished_statuses or hs is None or as_ is None:
+        if (
+            st not in finished_statuses
+            or hs is None
+            or as_ is None
+            or isinstance(hs, bool)
+            or isinstance(as_, bool)
+        ):
+            continue
+        if provider_status and provider_status not in finished_statuses:
+            continue
+        try:
+            home_score = int(str(hs).strip())
+            away_score = int(str(as_).strip())
+        except (TypeError, ValueError):
+            continue
+        if not 0 <= home_score <= 50 or not 0 <= away_score <= 50:
             continue
         h_team = str(r.get("home_team") or "").strip()
         a_team = str(r.get("away_team") or "").strip()
-        if not h_team or not a_team:
+        h_team_id = str(r.get("home_team_id") or "").strip()
+        a_team_id = str(r.get("away_team_id") or "").strip()
+        if (
+            not h_team
+            or not a_team
+            or h_team.casefold() == a_team.casefold()
+            or not h_team_id
+            or not a_team_id
+            or h_team_id == a_team_id
+        ):
             continue
         raw_dt = r.get("match_date")
         dt_utc = parse_to_utc(raw_dt) if raw_dt else None
         if dt_utc is None:
             continue
+        raw_payload = r.get("raw_payload")
+        if raw_payload is not None:
+            raw_payload = sanitize_provider_artifact(raw_payload, config.FOOTBALL_API_KEY)
+            if isinstance(raw_payload, (dict, list)):
+                raw_payload = json.dumps(raw_payload)
+            else:
+                raw_payload = str(raw_payload)
         clean_recs.append({
             **r,
             "external_id": ext_id,
             "home_team": h_team,
             "away_team": a_team,
-            "home_score": int(hs),
-            "away_score": int(as_),
+            "home_team_id": h_team_id,
+            "away_team_id": a_team_id,
+            "provider_competition_id": str(r.get("provider_competition_id") or "").strip() or None,
+            "home_score": home_score,
+            "away_score": away_score,
             "match_date_naive": dt_utc.replace(tzinfo=None),
+            "raw_payload": raw_payload,
         })
         ext_ids.append(ext_id)
 
@@ -8291,26 +8376,42 @@ async def persist_finished_provider_records_to_history(db: AsyncSession, records
             ext_id = r["external_id"]
             existing = existing_by_ext.get(ext_id)
             if existing:
+                if (
+                    str(existing.provider or "").strip().lower() != "live-football-api"
+                    or str(existing.source_classification or "").strip().lower() != "provider_verified"
+                ):
+                    logger.warning("Skipping provider history ID collision for fixture %s", ext_id)
+                    continue
                 updated = False
-                if existing.home_score is None or existing.away_score is None:
-                    existing.home_score = r["home_score"]
-                    existing.away_score = r["away_score"]
-                    existing.status = "finished"
-                    updated = True
-                if not existing.home_team_id and r.get("home_team_id"):
-                    existing.home_team_id = str(r["home_team_id"])
-                    updated = True
-                if not existing.away_team_id and r.get("away_team_id"):
-                    existing.away_team_id = str(r["away_team_id"])
-                    updated = True
-                new_lg = str(r.get("league_id") or "")[:30]
-                if new_lg and str(existing.league_id or "").startswith("ESP_") and not new_lg.startswith("ESP_"):
-                    existing.league_id = new_lg
-                    updated = True
-                if existing.source_classification not in ("provider_verified", "provider_cached", "live_recorded"):
-                    existing.source_classification = "provider_verified"
-                    updated = True
+                updates = {
+                    "home_team": r["home_team"],
+                    "away_team": r["away_team"],
+                    "home_score": r["home_score"],
+                    "away_score": r["away_score"],
+                    "league_id": str(r.get("league_id") or existing.league_id or "INT")[:30],
+                    "match_date": r["match_date_naive"],
+                    "status": "finished",
+                    "provider": "live-football-api",
+                    "source_classification": "provider_verified",
+                    "provider_fixture_id": ext_id,
+                    "home_team_id": r["home_team_id"],
+                    "away_team_id": r["away_team_id"],
+                    "provider_status": r.get("provider_status") or r["status"],
+                }
+                if r.get("provider_competition_id"):
+                    updates["provider_competition_id"] = r["provider_competition_id"]
+                if r.get("home_logo"):
+                    updates["home_logo"] = r["home_logo"]
+                if r.get("away_logo"):
+                    updates["away_logo"] = r["away_logo"]
+                if r.get("raw_payload"):
+                    updates["raw_payload"] = r["raw_payload"]
+                for field, value in updates.items():
+                    if getattr(existing, field) != value:
+                        setattr(existing, field, value)
+                        updated = True
                 if updated:
+                    existing.provider_updated_at = now_naive
                     existing.synced_at = now_naive
                     changed += 1
             else:
@@ -8329,13 +8430,15 @@ async def persist_finished_provider_records_to_history(db: AsyncSession, records
                     away_odds=float(r.get("away_odds") or 3.40),
                     status="finished",
                     source_classification="provider_verified",
-                    provider=str(r.get("provider") or "live-football-api"),
+                    provider="live-football-api",
                     provider_fixture_id=ext_id,
-                    home_team_id=str(r.get("home_team_id") or "") or None,
-                    away_team_id=str(r.get("away_team_id") or "") or None,
-                    provider_status=str(r.get("provider_status") or "finished"),
+                    provider_competition_id=r.get("provider_competition_id"),
+                    home_team_id=r["home_team_id"],
+                    away_team_id=r["away_team_id"],
+                    provider_status=str(r.get("provider_status") or r["status"]),
                     provider_updated_at=now_naive,
                     synced_at=now_naive,
+                    raw_payload=r.get("raw_payload"),
                 )
                 db.add(new_hm)
                 existing_by_ext[ext_id] = new_hm
@@ -8445,6 +8548,7 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                                         "away_team": nf.away_team,
                                         "home_team_id": nf.home_team_id or None,
                                         "away_team_id": nf.away_team_id or None,
+                                        "provider_competition_id": nf.provider_competition_id or None,
                                         "home_logo": nf.home_logo,
                                         "away_logo": nf.away_logo,
                                         "home_score": int(nf.home_score),
@@ -8455,6 +8559,7 @@ async def ensure_recent_history_populated(db: AsyncSession, days: int = 60) -> D
                                         "provider": "live-football-api",
                                         "source_classification": "provider_verified",
                                         "provider_status": nf.provider_display_status or "FT",
+                                        "raw_payload": nf.raw_payload,
                                     })
                             if fin_recs:
                                 for idx in range(0, len(fin_recs), 500):
@@ -8519,7 +8624,8 @@ async def format_fixture_cards_helper(
         try:
             lock_res = await db.execute(
                 select(PredictionLog)
-                .where(PredictionLog.provider_fixture_id.in_(list(set(all_ext_ids))))
+                .where(PredictionLog.provider_fixture_id.in_(list(set(all_ext_ids))),
+                       PredictionLog.source_classification == "live_recorded")
                 .order_by(PredictionLog.created_at.asc(), PredictionLog.id.asc())
             )
             for prow in lock_res.scalars().all():
@@ -8562,7 +8668,7 @@ async def format_fixture_cards_helper(
             "away_team": raw_away_name or getattr(m, "away_team", None),
             "home_team_id": getattr(m, "home_team_id", None),
             "away_team_id": getattr(m, "away_team_id", None),
-            "provider_competition_id": getattr(m, "provider_competition_id", None) or (str(league_id).replace("L_", "") if league_id else None),
+            "provider_competition_id": getattr(m, "provider_competition_id", None),
             "home_score": getattr(m, "home_score", None),
             "away_score": getattr(m, "away_score", None),
             "league_id": league_id,
@@ -8666,7 +8772,7 @@ async def format_fixture_cards_helper(
                 # name searches for youth, cup, women's, or reserve fixtures.
                 "home_team_id": m.home_team_id,
                 "away_team_id": m.away_team_id,
-                "provider_competition_id": getattr(m, "provider_competition_id", None) or (str(league_id).replace("L_", "") if league_id else None),
+                "provider_competition_id": getattr(m, "provider_competition_id", None),
                 "provider": getattr(m, "provider", "live-football-api"),
                 "source_classification": getattr(m, "source_classification", "provider_verified"),
                 "home_prob_pct": 0,
@@ -8896,10 +9002,14 @@ async def format_fixture_cards_helper(
         if home_prob >= 0.50 or draw_prob >= 0.32: q_eps.add("ht-result")
         if win_nil_p >= 0.20 and home_prob >= 0.50: q_eps.add("win-to-nil")
         if max(home_prob, draw_prob, away_prob) >= 0.48: q_eps.add("correct-score")
-        if (hc + ac) >= 9.2: q_eps.add("corners-total")
-        if abs(hc - ac) >= 0.8: q_eps.add("corners-1x2")
-        if (h_cards + a_cards) >= 3.6: q_eps.add("cards-total")
-        if abs(h_cards - a_cards) >= 0.4: q_eps.add("cards-1x2")
+        # The standalone prop routes require verified event inputs. Descriptive
+        # projections derived from 1X2 alone cannot qualify these markets.
+        if home_i.get("home_corners_source") == away_i.get("away_corners_source") == "provider_verified":
+            if (hc + ac) >= 9.2: q_eps.add("corners-total")
+            if abs(hc - ac) >= 0.8: q_eps.add("corners-1x2")
+        if home_i.get("home_cards_source") == away_i.get("away_cards_source") == "provider_verified":
+            if (h_cards + a_cards) >= 3.6: q_eps.add("cards-total")
+            if abs(h_cards - a_cards) >= 0.4: q_eps.add("cards-1x2")
         if o15_p >= 0.76 and (home_prob >= 0.45 or away_prob >= 0.45): q_eps.add("goal-both-halves")
         if home_prob >= 0.50 or o25_p >= 0.54: q_eps.add("team-total-goals")
         if btts_y >= 0.50 and o25_p >= 0.50: q_eps.add("btts-over-2-5")
@@ -9206,8 +9316,6 @@ async def format_fixture_cards_helper(
         # Endpoint qualification and odds estimates come from main.py. These
         # general reference prices can support model selection, but are not
         # bookmaker quotes and must never enable bet-slip placement.
-        for ep_key in q_eps:
-            endpoint_counts[ep_key] = endpoint_counts.get(ep_key, 0) + 1
         if ep_filter != "all" and ep_filter not in q_eps:
             continue
 
@@ -9284,17 +9392,11 @@ async def format_fixture_cards_helper(
         prediction_locked = False
         locked_row = locked_preds_map.get(str(m.external_id or "").strip())
         if locked_row is not None:
-            is_after_start = str(m_status or "").lower() in (
-                "live", "in_play", "in-play", "1h", "2h", "ht", "halftime",
-                "finished", "ft", "aet", "pen", "stale"
-            )
             kickoff_utc = parse_to_utc(m.match_date)
-            recorded_before_kickoff = bool(
-                kickoff_utc is not None
-                and locked_row.created_at is not None
-                and (locked_row.created_at.replace(tzinfo=timezone.utc) if locked_row.created_at.tzinfo is None else locked_row.created_at.astimezone(timezone.utc)) <= kickoff_utc
-            )
-            if is_after_start or recorded_before_kickoff:
+            if (kickoff_utc is not None and locked_row.match_date is not None
+                    and parse_to_utc(locked_row.match_date) == kickoff_utc
+                    and locked_row.created_at is not None
+                    and parse_to_utc(locked_row.created_at) < kickoff_utc):
                 try:
                     l_fx = json.loads(locked_row.fixture_json) if locked_row.fixture_json else {}
                     l_mp = json.loads(locked_row.market_probs_json) if locked_row.market_probs_json else {}
@@ -9462,6 +9564,11 @@ async def format_fixture_cards_helper(
                 "odds_label": "Provider-supplied reference price; bookmaker verification unavailable",
             }
 
+        if prediction_status not in ("READY", "BACKTEST") or not readiness_info["eligible_for_prediction"]:
+            q_eps.clear()
+        for ep_key in q_eps:
+            endpoint_counts[ep_key] = endpoint_counts.get(ep_key, 0) + 1
+
         top_tip = _attach_price_provenance(top_tip)
         if prediction_status == "BACKTEST":
             top_tip = {**top_tip, "prediction_mode": "retrospective_backtest", "bettable": False}
@@ -9491,7 +9598,10 @@ async def format_fixture_cards_helper(
             "home_probability": home_prob if not is_fallback else None,
             "draw_probability": draw_prob if not is_fallback else None,
             "away_probability": away_prob if not is_fallback else None,
-            "model_probabilities": dict(all_p) if not is_fallback and isinstance(all_p, dict) else {},
+            "model_probabilities": {
+                **all_p, "cards_over_35": cards_tot_prob, "corners_over_95": corners_tot_prob,
+            } if not is_fallback and isinstance(all_p, dict) else {},
+            "model_totals": {"cards": h_cards + a_cards, "corners": hc + ac} if not is_fallback else {},
             "expected_goals": dict(probs.get("expected_goals") or {}) if not is_fallback else {},
             "home_logo": getattr(m, "home_logo", None),
             "away_logo": getattr(m, "away_logo", None),
@@ -9519,10 +9629,12 @@ async def format_fixture_cards_helper(
             "provider": getattr(m, "provider", "live-football-api"),
             "status": m_status,
             "fixture_status": m_status,
+            "provider_status": getattr(m, "provider_status", None),
+            "fixture_observed_at": str(getattr(m, "provider_updated_at", None) or "") or None,
             "home_score": h_score,
             "away_score": a_score,
             "league_id": m.league_id,
-            "provider_competition_id": getattr(m, "provider_competition_id", None) or (str(league_id).replace("L_", "") if league_id else None),
+            "provider_competition_id": getattr(m, "provider_competition_id", None),
             "league_name": league_name,
             "country": country,
             "match_date": meta["match_date_utc"],
@@ -9603,8 +9715,9 @@ async def format_fixture_cards_helper(
             "readiness_reason": card_readiness_reason,
             "is_banker_80": bool(prediction_status == "READY" and top_tip.get("prob_pct") is not None and top_tip["prob_pct"] >= 80),
             "prediction_locked": prediction_locked,
+            "settlement_outcome": locked_row.outcome if prediction_locked else None,
             "consensus_score": len(q_eps),
-            "qualified_endpoints": list(q_eps),
+            "qualified_endpoints": sorted(q_eps),
             "prediction_eligible": bool(prediction_status in ("READY", "BACKTEST") and readiness_info["eligible_for_prediction"]),
             "competition_category": "senior_professional",
             "banter": banter
@@ -9627,6 +9740,7 @@ async def format_fixture_cards_helper(
                     "away_team": getattr(fx, "away_team", None),
                     "home_team_id": getattr(fx, "home_team_id", None),
                     "away_team_id": getattr(fx, "away_team_id", None),
+                    "provider_competition_id": getattr(fx, "provider_competition_id", None),
                     "home_logo": getattr(fx, "home_logo", None),
                     "away_logo": getattr(fx, "away_logo", None),
                     "home_score": hs_f,
@@ -9635,7 +9749,9 @@ async def format_fixture_cards_helper(
                     "match_date": getattr(fx, "match_date", None),
                     "status": st_l,
                     "provider": getattr(fx, "provider", "live-football-api"),
+                    "source_classification": getattr(fx, "source_classification", None),
                     "provider_status": getattr(fx, "provider_status", "finished"),
+                    "raw_payload": getattr(fx, "raw_payload", None),
                     "home_odds": getattr(fx, "home_odds", None),
                     "draw_odds": getattr(fx, "draw_odds", None),
                     "away_odds": getattr(fx, "away_odds", None),
@@ -9647,6 +9763,49 @@ async def format_fixture_cards_helper(
 
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 _raw_date_inflight: Dict[Tuple[int, str], asyncio.Task[Any]] = {}
+
+
+_daily_slate_generations: Dict[str, int] = {}
+_daily_slate_generation_sequence = 0
+
+
+def _start_daily_slate_evaluation(cache_key: str) -> int:
+    global _daily_slate_generation_sequence
+    _daily_slate_generation_sequence += 1
+    generation = _daily_slate_generation_sequence
+    _daily_slate_generations[cache_key] = generation
+    return generation
+
+
+def _is_current_daily_slate_evaluation(cache_key: str, generation: int) -> bool:
+    return _daily_slate_generations.get(cache_key) == generation
+
+
+def _publish_daily_slate_if_current(cache_key: str, generation: int, payload: Dict[str, Any]) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        calendar_slate_cache.set(cache_key, payload)
+        if payload.get("active_endpoint") == "all":
+            for card in payload.get("matches", []):
+                fixture_id = str(card.get("external_id") or "")
+                kickoff = parse_to_utc(card.get("match_date_utc"))
+                if fixture_id and kickoff:
+                    evaluation_key = f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}"
+                    if card.get("prediction_status") == "READY" and card.get("prediction_eligible"):
+                        calendar_slate_cache.set(evaluation_key, card)
+                    else:
+                        calendar_slate_cache.delete(evaluation_key)
+        _daily_slate_generations.pop(cache_key, None)
+
+
+def _delete_daily_slate_if_current(cache_key: str, generation: int) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        calendar_slate_cache.delete(cache_key)
+        _daily_slate_generations.pop(cache_key, None)
+
+
+def _complete_daily_slate_evaluation(cache_key: str, generation: int) -> None:
+    if _is_current_daily_slate_evaluation(cache_key, generation):
+        _daily_slate_generations.pop(cache_key, None)
 
 
 def _calendar_fixture_from_provider(raw_fixture: Dict[str, Any], provider: str, query_date: str):
@@ -9688,35 +9847,38 @@ async def _fetch_provider_date(service: Any, target_date: str):
         prov_result = await service.fetch_live_fixtures_with_provenance(target_date)
 
     raw_cache_key = f"raw_prov:{target_date}"
-    if prov_result.success and prov_result.matches:
+    if prov_result.success:
         calendar_slate_cache.set(raw_cache_key, prov_result)
-    else:
-        calendar_slate_cache.delete(raw_cache_key)
     return prov_result
 
 
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
     raw_cache_key = f"raw_prov:{target_date}"
     lock_key = (id(asyncio.get_running_loop()), target_date)
+    inflight_key = (lock_key, bool(refresh))
     lock = _raw_date_locks.setdefault(lock_key, asyncio.Lock())
 
     async with lock:
-        task = _raw_date_inflight.get(lock_key)
+        task = _raw_date_inflight.get(inflight_key)
         if task is not None and task.done():
             task = None
 
         if task is None and not refresh:
             cached = calendar_slate_cache.get(raw_cache_key)
-            if cached is not None and getattr(cached, "success", False) and getattr(cached, "matches", None):
-                return cached
+            if cached is not None and getattr(cached, "success", False):
+                observed = getattr(cached, "observed_at", None)
+                if getattr(cached, "matches", None) or (
+                    observed and (datetime.now(timezone.utc) - observed).total_seconds() < 60
+                ):
+                    return cached
 
         if task is None:
             task = asyncio.create_task(_fetch_provider_date(service, target_date))
-            _raw_date_inflight[lock_key] = task
+            _raw_date_inflight[inflight_key] = task
 
             def clear_completed_task(completed_task: asyncio.Task[Any]) -> None:
-                if _raw_date_inflight.get(lock_key) is completed_task:
-                    _raw_date_inflight.pop(lock_key, None)
+                if _raw_date_inflight.get(inflight_key) is completed_task:
+                    _raw_date_inflight.pop(inflight_key, None)
 
             task.add_done_callback(clear_completed_task)
 
@@ -9739,6 +9901,8 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
     )
     if not primary_res.success:
         return primary_res, []
+    if not prev_res.success:
+        return prev_res, []
 
     utc_start, utc_end = get_lagos_day_utc_bounds(lagos_date_str)
     date_batches = []
@@ -9773,14 +9937,20 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
                 datetime.strptime(prev_date_str, "%Y-%m-%d") - timedelta(days=1)
             ).strftime("%Y-%m-%d")
             older_res = await _fetch_date_with_raw_cache(service, older_date_str, refresh=refresh)
-            if older_res.success and older_res.matches:
+            if not older_res.success:
+                return older_res, []
+            if older_res.matches:
                 date_batches.insert(0, (older_date_str, older_res.matches))
 
     by_ext_id: Dict[str, Any] = {}
     fallback_items: List[Any] = []
+    observations = {lagos_date_str: primary_res.observed_at, prev_date_str: prev_res.observed_at}
+    if prev_res.success and prev_res.matches and ambiguous_prev_boundary_ids:
+        observations[older_date_str] = older_res.observed_at
     for batch_date, raw_list in date_batches:
         for raw_m in raw_list:
             item = _calendar_fixture_from_provider(raw_m, service.provider, batch_date)
+            item.provider_updated_at = observations[batch_date]
             dt_u = parse_to_utc(item.match_date)
             if dt_u is None:
                 continue
@@ -9796,6 +9966,10 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
         item for item in by_ext_id.values()
         if (parsed := parse_to_utc(item.match_date)) is not None and utc_start <= parsed <= utc_end
     ] + fallback_items
+    merged = [
+        item for item in merged
+        if _actionable_daily_fixture(item, now_lagos(), lagos_date_str)
+    ]
     merged.sort(key=lambda it: parse_to_utc(it.match_date) or datetime.max.replace(tzinfo=timezone.utc))
     return primary_res, merged
 
@@ -9838,6 +10012,114 @@ def _calendar_fixture_sort_key(fixture: Any):
     )
 
 
+def _actionable_daily_fixture(fixture: Any, lagos_now: datetime, target_date: str) -> bool:
+    """Allow scheduled fixtures in the live daily slate; preserve past-date replay cards."""
+    if target_date < lagos_now.strftime("%Y-%m-%d"):
+        return True
+
+    status = resolve_fixture_lifecycle_state(
+        now_utc=lagos_now.astimezone(timezone.utc),
+        status=getattr(fixture, "status", None),
+        provider_status=getattr(fixture, "provider_status", None),
+        match_date=getattr(fixture, "match_date", None),
+        home_score=getattr(fixture, "home_score", None),
+        away_score=getattr(fixture, "away_score", None),
+        provider_updated_at=getattr(fixture, "provider_updated_at", None),
+    )
+    if status not in {"scheduled", "not_started"}:
+        return False
+
+    kickoff = parse_to_utc(getattr(fixture, "match_date", None))
+    if kickoff is None:
+        return False
+    return kickoff > lagos_now
+
+
+def _daily_slate_version(
+    fixture_items: List[Any],
+    cards: Optional[List[Dict[str, Any]]] = None,
+) -> str:
+    cards_by_id = {
+        str(card.get("external_id") or ""): card
+        for card in cards or []
+        if card.get("external_id")
+    }
+    by_id = {}
+    for fixture in fixture_items:
+        fixture_id = str(getattr(fixture, "external_id", "") or "").strip()
+        if not fixture_id:
+            continue
+        card = cards_by_id.get(fixture_id, {})
+        by_id[fixture_id] = {
+            "fixture_id": fixture_id,
+            "home_team_id": str(getattr(fixture, "home_team_id", "") or ""),
+            "away_team_id": str(getattr(fixture, "away_team_id", "") or ""),
+            "kickoff": str(parse_to_utc(getattr(fixture, "match_date", None)) or ""),
+            "status": str(
+                getattr(fixture, "status", "")
+                or getattr(fixture, "provider_status", "")
+                or ""
+            ),
+            "home_score": getattr(fixture, "home_score", None),
+            "away_score": getattr(fixture, "away_score", None),
+            "prediction_eligible": card.get("prediction_eligible"),
+            "prediction_status": card.get("prediction_status"),
+            "readiness_reason": card.get("readiness_reason"),
+        }
+    encoded = json.dumps(
+        [by_id[key] for key in sorted(by_id)],
+        sort_keys=True,
+        separators=(",", ":"),
+    ).encode("utf-8")
+    return hashlib.sha256(encoded).hexdigest()
+
+
+def _cached_card_is_actionable(card: Dict[str, Any], lagos_now: datetime, target_date: str) -> bool:
+    from types import SimpleNamespace
+    return _actionable_daily_fixture(
+        SimpleNamespace(
+            status=card.get("fixture_status") or card.get("status"),
+            provider_status=card.get("provider_status"),
+            match_date=card.get("match_date_utc") or card.get("match_date"),
+            home_score=card.get("home_score"),
+            away_score=card.get("away_score"),
+            provider_updated_at=card.get("fixture_observed_at"),
+        ),
+        lagos_now,
+        target_date,
+    )
+
+
+async def _read_prepared_calendar_page(db: AsyncSession, match_day: str, lagos_now: datetime):
+    row = await db.get(PreparedCalendarPage, match_day)
+    if row is None or row.expires_at <= time.time():
+        return None
+    payload = json.loads(row.payload)
+    cards = payload.get("matches") or []
+    if payload.get("selected_date") != match_day or not cards:
+        return None
+    if all(_cached_card_is_actionable(card, lagos_now, match_day) for card in cards):
+        return payload
+    return None
+
+
+async def _store_prepared_calendar_page(db: AsyncSession, day: str, payload: dict, started_at: float):
+    # Older overlapping processes cannot overwrite a later complete evaluation.
+    # Keep a bounded rolling set of derived pages. Authoritative records are separate.
+    async with db.begin_nested():
+        await db.execute(text("""
+            INSERT INTO prepared_calendar_pages (match_day, started_at, expires_at, payload)
+            VALUES (:day, :started, :expires, :payload)
+            ON CONFLICT (match_day) DO UPDATE SET started_at = excluded.started_at,
+                expires_at = excluded.expires_at, payload = excluded.payload
+            WHERE prepared_calendar_pages.started_at < excluded.started_at
+        """), {"day": day, "started": started_at, "expires": started_at + 16 * 60,
+               "payload": json.dumps(payload)})
+        await db.execute(text("DELETE FROM prepared_calendar_pages WHERE expires_at < :expired"),
+                         {"expired": started_at - 86400})
+    await db.commit()
+
+
 @app.get("/api/calendar/daily-slate")
 async def get_calendar_daily_slate(
     date: Optional[str] = None,
@@ -9845,7 +10127,6 @@ async def get_calendar_daily_slate(
     page: int = 1,
     limit: int = 100,
     refresh: bool = False,
-    background_tasks: BackgroundTasks = None,
     db: AsyncSession = Depends(get_db),
     predictor: PredictorService = Depends(get_predictor)
 ):
@@ -9863,8 +10144,9 @@ async def get_calendar_daily_slate(
     safe_page = max(1, int(page or 1))
     raw_date = str(date or "").strip().lower()
     is_multi_day_upcoming = raw_date in ["next-5-days", "upcoming", "all-upcoming", "multi-day"]
-    # Allow up to 60 fixtures per calendar page so eligible predictions populate Page 1 reliably.
-    safe_limit = max(1, min(60, int(limit or 25)))
+    # The calendar is paged in fixed 25-fixture slices for both single-date and
+    # multi-day views; never let an upcoming request materialize the full slate.
+    safe_limit = max(1, min(25, int(limit or 25)))
 
     if not raw_date or raw_date in ["today", "undefined", "null", "none"]:
         target_date = today_str
@@ -9902,12 +10184,35 @@ async def get_calendar_daily_slate(
     # and `next-5-days` can leak each other's selected_date metadata.
     response_date = raw_date if is_multi_day_upcoming else target_date
     cache_key = f"slate:{response_date}:{ep_filter}:p{safe_page}:l{safe_limit}"
+    durable_page = (
+        not is_multi_day_upcoming and ep_filter == "all" and safe_page == 1 and safe_limit == 25
+        and today_str <= target_date
+        <= (lagos_now + timedelta(days=7)).strftime("%Y-%m-%d")
+    )
     if not refresh:
         cached_data = calendar_slate_cache.get(cache_key)
-        if cached_data and cached_data.get("matches"):
-            return Response(content=json.dumps(cached_data), media_type="application/json", headers=no_cache_hdrs)
-    else:
-        calendar_slate_cache.delete(cache_key)
+        cached_cards = (cached_data or {}).get("matches") or []
+        needs_recheck = (
+            target_date == lagos_now.date().isoformat() and ep_filter == "all"
+            and not any(card.get("prediction_eligible") for card in cached_cards)
+        )
+        if cached_cards and not needs_recheck:
+            cached_date = today_str if is_multi_day_upcoming else target_date
+            if all(_cached_card_is_actionable(card, lagos_now, cached_date) for card in cached_cards):
+                return Response(content=json.dumps(cached_data), media_type="application/json", headers=no_cache_hdrs)
+            calendar_slate_cache.delete(cache_key)
+
+        if durable_page:
+            try:
+                prepared = await _read_prepared_calendar_page(db, target_date, lagos_now)
+                if prepared:
+                    return Response(content=json.dumps(prepared), media_type="application/json", headers=no_cache_hdrs)
+            except (SQLAlchemyError, ValueError):
+                await db.rollback()
+                logger.warning("Unable to read prepared calendar page")
+
+    started_at = time.time()
+    evaluation_generation = _start_daily_slate_evaluation(cache_key)
 
     # API-ONLY: Fetch authentic fixtures directly from football provider
     from football_ingestion import FootballDataService, LiveFixtureItem
@@ -9920,10 +10225,15 @@ async def get_calendar_daily_slate(
             *[_fetch_date_with_raw_cache(service, dt, refresh=refresh) for dt in wave1_dates]
         )
 
-        # If first date failed (e.g. insufficient credits / auth failure), return transparent provider error
-        first_err = next((r for r in wave1_results if not r.success), None)
-        any_ok = any(r.success for r in wave1_results)
-        if not any_ok and first_err:
+        all_results = list(wave1_results)
+        if all(r.success for r in wave1_results) and any(r.matches for r in wave1_results[-2:]):
+            wave2_dates = [(lagos_now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7, 14)]
+            all_results.extend(await asyncio.gather(
+                *[_fetch_date_with_raw_cache(service, dt, refresh=refresh) for dt in wave2_dates]
+            ))
+        # Avoid publishing a partial horizon as a complete slate.
+        first_err = next((r for r in all_results if not r.success), None)
+        if first_err is not None:
             err_payload = {
                 "status": "error",
                 "provider_status": "error",
@@ -9941,17 +10251,8 @@ async def get_calendar_daily_slate(
                 "matches_count": 0,
                 "matches": []
             }
-            calendar_slate_cache.delete(cache_key)
+            _complete_daily_slate_evaluation(cache_key, evaluation_generation)
             return Response(content=json.dumps(err_payload), media_type="application/json", headers=no_cache_hdrs)
-
-        all_results = list(wave1_results)
-        # Continue into days +7..+13 only if the end of week 1 still returned live schedule data
-        if any(r.success and r.matches for r in wave1_results[-2:]):
-            wave2_dates = [(lagos_now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(7, 14)]
-            wave2_results = await asyncio.gather(
-                *[_fetch_date_with_raw_cache(service, dt, refresh=refresh) for dt in wave2_dates]
-            )
-            all_results.extend(wave2_results)
 
         raw_fixtures_by_id: Dict[str, Any] = {}
         fixture_items = []
@@ -9964,13 +10265,26 @@ async def get_calendar_daily_slate(
                     it = _calendar_fixture_from_provider(m, service.provider, dt_label)
                     mid = str(it.external_id or "").strip()
                     if mid:
-                        raw_fixtures_by_id[mid] = it
+                        previous = raw_fixtures_by_id.get(mid)
+                        if previous is None or _prefer_earlier_duplicate_boundary_fixture(previous, it, service.provider):
+                            raw_fixtures_by_id[mid] = it
                     else:
                         fixture_items.append(it)
         fixture_items = list(raw_fixtures_by_id.values()) + fixture_items
 
         if is_multi_day_upcoming:
-            fixture_items = [item for item in fixture_items if _calendar_fixture_status_rank(item) <= 1]
+            fixture_items = [
+                item for item in fixture_items
+                if _actionable_daily_fixture(
+                    item,
+                    lagos_now,
+                    (
+                        utc_to_lagos(parse_to_utc(item.match_date)).strftime("%Y-%m-%d")
+                        if parse_to_utc(item.match_date) is not None
+                        else lagos_now.strftime("%Y-%m-%d")
+                    ),
+                )
+            ]
 
         # Put upcoming events on the first page; retain completed/stale events
         # in the calendar after actionable schedule entries.
@@ -9993,7 +10307,7 @@ async def get_calendar_daily_slate(
                 "matches_count": 0,
                 "matches": []
             }
-            calendar_slate_cache.delete(cache_key)
+            _delete_daily_slate_if_current(cache_key, evaluation_generation)
             return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
         offset = (safe_page - 1) * safe_limit
@@ -10046,12 +10360,13 @@ async def get_calendar_daily_slate(
             "total_fixtures": total_fixtures_count,
             "matches_count": len(paginated_cards),
             "matches": paginated_cards,
+            "slate_version": _daily_slate_version(fixture_items, paginated_cards),
             "provider_status": "ok",
             "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
             "provider_sync_pending": False,
             "provider_message": f"Retrieved {total_fixtures_count} upcoming fixtures across {len(dates_with_matches)} matchdays."
         }
-        calendar_slate_cache.set(cache_key, response_payload)
+        _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
         return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
     prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(service, target_date, refresh=refresh)
@@ -10076,14 +10391,24 @@ async def get_calendar_daily_slate(
             "matches": []
         }
         # CRITICAL: Never cache provider errors so retries always query the live provider fresh
-        calendar_slate_cache.delete(cache_key)
+        _complete_daily_slate_evaluation(cache_key, evaluation_generation)
         return Response(content=json.dumps(err_payload), media_type="application/json", headers=no_cache_hdrs)
 
     if not fixture_items:
+        if durable_page:
+            try:
+                await _store_prepared_calendar_page(db, target_date, {}, started_at)
+            except SQLAlchemyError:
+                await db.rollback()
+                logger.warning("Unable to invalidate prepared calendar page")
         empty_payload = {
             "status": "ok",
-            "provider_status": "ok",
-            "provider_message": prov_result.user_message or f"No matches scheduled or recorded for {target_date}.",
+            "provider_status": "schedule_unconfirmed" if target_date > today_str else "ok",
+            "provider_message": (
+                f"No fixtures have been published for {target_date} in the provider response. Check again closer to the date."
+                if target_date > today_str else
+                prov_result.user_message or f"No matches were returned for {target_date}."
+            ),
             "selected_date": target_date,
             "available_dates": all_dates,
             "active_endpoint": ep_filter,
@@ -10096,7 +10421,45 @@ async def get_calendar_daily_slate(
             "matches_count": 0,
             "matches": []
         }
-        calendar_slate_cache.delete(cache_key)
+        _delete_daily_slate_if_current(cache_key, evaluation_generation)
+        return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
+
+    # The unfiltered current-day calendar shows verified match states. Future
+    # and market-filtered slates keep the pre-match eligibility boundary.
+    if target_date == today_str and ep_filter == "all":
+        fixture_items = [
+            item for item in fixture_items
+            if resolve_fixture_lifecycle_state(
+                status=item.status, provider_status=item.provider_status,
+                match_date=item.match_date, home_score=item.home_score,
+                away_score=item.away_score, provider_updated_at=item.provider_updated_at,
+                now_utc=lagos_now.astimezone(timezone.utc),
+            ) in {"scheduled", "not_started", "live", "finished", "postponed", "cancelled",
+                  "suspended", "abandoned", "delayed"}
+        ]
+    else:
+        fixture_items = [
+            item for item in fixture_items
+            if _actionable_daily_fixture(item, lagos_now, target_date)
+        ]
+    if not fixture_items:
+        empty_payload = {
+            "status": "ok",
+            "provider_status": "ok",
+            "provider_message": "No actionable upcoming fixtures remain for the selected date.",
+            "selected_date": target_date,
+            "available_dates": all_dates,
+            "active_endpoint": ep_filter,
+            "endpoints": endpoints_response,
+            "page": safe_page,
+            "limit": safe_limit,
+            "total_pages": 1,
+            "has_more": False,
+            "total_fixtures": 0,
+            "matches_count": 0,
+            "matches": []
+        }
+        _delete_daily_slate_if_current(cache_key, evaluation_generation)
         return Response(content=json.dumps(empty_payload), media_type="application/json", headers=no_cache_hdrs)
 
     # Avoid filling page one with early kickoffs that have already finished.
@@ -10136,38 +10499,6 @@ async def get_calendar_daily_slate(
     for ep_entry in endpoints_response:
         ep_entry["count"] = endpoint_counts.get(ep_entry["id"], 0)
 
-    eligible_count = sum(1 for c in paginated_cards if c.get("prediction_eligible"))
-    form_hydration_pending = False
-    if paginated_cards and eligible_count == 0 and ep_filter == "all":
-        bg_candidates = []
-        for c in paginated_cards[:25]:
-            eid = str(c.get("external_id") or "").strip()
-            if not eid or c.get("odds_status") == "exhibition_no_tips":
-                continue
-            if eid not in _calendar_form_jobs_active:
-                _calendar_form_jobs_active.add(eid)
-                bg_candidates.append({
-                    "external_id": eid,
-                    "home_team": c.get("home_team") or "",
-                    "away_team": c.get("away_team") or "",
-                    "home_team_id": c.get("home_team_id"),
-                    "away_team_id": c.get("away_team_id"),
-                    "league_id": c.get("league_id") or "",
-                    "country": c.get("country") or "",
-                    "provider": c.get("provider") or "live-football-api",
-                    "fixture_status": c.get("fixture_status") or c.get("status") or "",
-                    "provider_status": c.get("provider_status") or "",
-                    "match_date": parse_to_utc(c.get("match_date_utc") or c.get("match_date")),
-                    "refresh_history": True,
-                })
-            form_hydration_pending = True
-        if bg_candidates and background_tasks is not None:
-            background_tasks.add_task(
-                _run_calendar_form_hydration_job,
-                bg_candidates,
-                [fx["external_id"] for fx in bg_candidates],
-            )
-
     response_payload = {
         "status": "ok",
         "selected_date": target_date,
@@ -10181,17 +10512,26 @@ async def get_calendar_daily_slate(
         "total_fixtures": total_fixtures_count,
         "matches_count": len(paginated_cards),
         "matches": paginated_cards,
+        "slate_version": _daily_slate_version(fixture_items, paginated_cards),
         "provider_status": "ok",
         "odds_provider": {"status": "not_requested", "reason": "Using main.py model reference odds; no live bookmaker feed configured."},
         "provider_sync_pending": False,
-        "form_hydration_pending": form_hydration_pending,
         "provider_message": prov_result.user_message
     }
 
-    if not form_hydration_pending:
-        calendar_slate_cache.set(cache_key, response_payload)
-        if ep_filter == "all" and safe_page == 1:
-            calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
+    if (durable_page and _is_current_daily_slate_evaluation(cache_key, evaluation_generation)
+            and paginated_cards and any(card.get("prediction_status") == "READY" and card.get("prediction_eligible")
+                                        for card in paginated_cards)
+            and all(_cached_card_is_actionable(card, lagos_now, target_date) for card in paginated_cards)):
+        try:
+            await _store_prepared_calendar_page(db, target_date, response_payload, started_at)
+        except SQLAlchemyError:
+            await db.rollback()
+            logger.warning("Unable to store prepared calendar page")
+
+    if ep_filter == "all" and safe_page == 1 and _is_current_daily_slate_evaluation(cache_key, evaluation_generation):
+        calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
+    _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
 
     return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
@@ -10477,6 +10817,31 @@ async def hydrate_calendar_fixture_forms(
     }
 
 
+async def _warm_calendar_page(day: str) -> None:
+    """Populate the exact first page used by the browser, then repair missing form."""
+    async def load_page():
+        async with AsyncSessionLocal() as db:
+            response = await get_calendar_daily_slate(
+                date=day, endpoint="all", page=1, limit=25, db=db, predictor=PredictorService(),
+            )
+            return json.loads(response.body)
+
+    page = await load_page()
+    missing = [
+        card for card in page.get("matches", [])
+        if not card.get("prediction_eligible") and card.get("odds_status") != "exhibition_no_tips"
+    ]
+    if not missing:
+        return
+    tasks = BackgroundTasks()
+    async with AsyncSessionLocal() as db:
+        await hydrate_calendar_fixture_forms({"fixtures": missing}, tasks, db)
+    if tasks.tasks:
+        # The shared hydration job invalidates affected slates on completion.
+        await tasks()
+        await load_page()
+
+
 @app.get("/api/calendar/search-team")
 async def search_team_all_dates(
     query: str = Query(..., min_length=2),
@@ -10486,7 +10851,8 @@ async def search_team_all_dates(
 ):
     clean_q = query.strip()
     q_lower = clean_q.lower()
-    search_cache_key = f"calendar-search:{q_lower}:{(endpoint or 'all').strip().lower()}"
+    lagos_now = now_lagos()
+    search_cache_key = f"calendar-search:{lagos_now.date().isoformat()}:{q_lower}:{(endpoint or 'all').strip().lower()}"
     cached_search = calendar_slate_cache.get(search_cache_key)
     if isinstance(cached_search, dict):
         return Response(content=json.dumps(cached_search), media_type="application/json")
@@ -10509,12 +10875,12 @@ async def search_team_all_dates(
     # 3. API-ONLY: Retrieve authentic fixtures across the rolling calendar window
     from football_ingestion import FootballDataService, LiveFixtureItem
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
-    lagos_now = now_lagos()
     
     # Search dates across past 1 day to next 10 days concurrently (reusing raw date cache)
     target_dates = [(lagos_now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(-1, 10)]
     prov_results = await asyncio.gather(*[_fetch_date_with_raw_cache(service, dt) for dt in target_dates])
 
+    checked_dates = [day for day, result in zip(target_dates, prov_results) if result.success]
     raw_candidates = []
     seen_fixture_ids = set()
     for dt_label, prov_res in zip(target_dates, prov_results):
@@ -10551,12 +10917,15 @@ async def search_team_all_dates(
     
     search_payload = {
         "query": clean_q,
+        "coverage": {"checked_dates": checked_dates, "requested_dates": len(target_dates),
+                     "complete": len(checked_dates) == len(target_dates)},
         "total_matches": len(match_cards),
         "upcoming_count": len(upcoming_cards),
         "past_count": len(past_cards),
         "matches": match_cards
     }
-    calendar_slate_cache.set(search_cache_key, search_payload)
+    if search_payload["coverage"]["complete"]:
+        calendar_slate_cache.set(search_cache_key, search_payload)
     return Response(content=json.dumps(search_payload), media_type="application/json")
 
 @app.get("/api/calendar/league-slate")
@@ -11041,7 +11410,10 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
     no_cache_headers = {"Cache-Control": "no-store, no-cache, must-revalidate", "Pragma": "no-cache"}
     cached = upcoming_fixtures_cache.get("all")
     if cached is not None:
-        return Response(content=cached, media_type="application/json", headers=no_cache_headers)
+        cached_now = now_lagos()
+        if all(_cached_card_is_actionable(item, cached_now, cached_now.date().isoformat()) for item in json.loads(cached)):
+            return Response(content=cached, media_type="application/json", headers=no_cache_headers)
+        upcoming_fixtures_cache.delete("all")
 
     from football_ingestion import FootballDataService
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
@@ -11062,7 +11434,7 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
     items = list(by_ext.values()) + extra_items
     upcoming = [
         f for f in items
-        if f.match_date and str(f.status).lower() not in ["finished", "ft", "aet", "cancelled", "postponed"]
+        if _actionable_daily_fixture(f, lagos_now, today_str)
     ]
 
     result = []
@@ -11070,6 +11442,10 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
         dt_meta = format_fixture_datetime_meta(f.match_date)
         result.append({
             "external_id": f.external_id,
+            "home_team_id": getattr(f, "home_team_id", None),
+            "away_team_id": getattr(f, "away_team_id", None),
+            "status": getattr(f, "status", None),
+            "provider_status": getattr(f, "provider_status", None),
             "home_team": f.home_team,
             "away_team": f.away_team,
             "league_id": f.league_id,
@@ -11092,27 +11468,16 @@ async def get_upcoming_fixtures(db: AsyncSession = Depends(get_db)):
 async def get_banker_slate(min_prob: float = 0.60, min_edge: float = 0.01,
                            db: AsyncSession = Depends(get_db),
                            predictor: PredictorService = Depends(get_predictor)):
-    cache_key = f"{min_prob}:{min_edge}"
-    cached = banker_slate_cache.get(cache_key)
-    if cached is not None:
-        return Response(content=cached, media_type="application/json")
-    candidates = await get_all_candidate_bets(db, predictor, min_edge=min_edge, min_prob=min_prob)
-    if len(candidates) < 4 and min_prob > 0.65:
-        candidates = await get_all_candidate_bets(db, predictor, min_edge=min_edge, min_prob=0.65)
-    if len(candidates) < 4 and min_prob > 0.55:
-        candidates = await get_all_candidate_bets(db, predictor, min_edge=min_edge, min_prob=0.55)
-    candidates = sorted(candidates, key=lambda x: x['model_prob'], reverse=True)
-    # Deduplicate by match so each match has its best candidate (strict uniqueness)
-    seen_matches = set()
+    candidates = await get_all_candidate_bets(db, predictor, min_prob=min_prob)
+    seen_fixtures = set()
     deduped = []
-    for c in candidates:
-        if c['match'] not in seen_matches:
-            seen_matches.add(c['match'])
-            deduped.append(c)
-    result = deduped[:16]
-    serialized = json.dumps(result)
-    if result:
-        banker_slate_cache.set(cache_key, serialized)
+    for candidate in sorted(candidates, key=lambda bet: bet["model_prob"], reverse=True):
+        fixture_id = candidate["external_id"]
+        if candidate["model_prob"] < min_prob or fixture_id in seen_fixtures:
+            continue
+        seen_fixtures.add(fixture_id)
+        deduped.append(candidate)
+    serialized = json.dumps(deduped[:16])
     return Response(content=serialized, media_type="application/json")
 
 
@@ -11132,6 +11497,39 @@ def get_verified_squad_meta(team_name: str, is_home: bool):
         "key_threats": [],
         "players": []
     }
+
+async def _calendar_detail_fixture(fixture_id, kickoff):
+    # Reuse the calendar's cached provider batches and UTC boundary handling.
+    # The browser supplies a search key only, never model inputs.
+    from football_ingestion import FootballDataService
+    day = kickoff.astimezone(WAT).date()
+    service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
+    result, fixtures = await _fetch_fixtures_for_lagos_date(service, day.isoformat())
+    if not result.success:
+        raise HTTPException(status_code=503, detail="Fixture verification temporarily unavailable.")
+    return next((item for item in fixtures
+                 if str(item.external_id) == fixture_id and parse_to_utc(item.match_date) == kickoff), None)
+
+
+def _qualified_market_rows(card):
+    if not card.get("prediction_eligible") or card.get("prediction_status") not in ("READY", "BACKTEST"):
+        return []
+    metadata = {ep["id"]: ep for ep in ALL_33_ENDPOINTS_METADATA}
+    rows = []
+    for key in sorted(set(card.get("qualified_endpoints") or [])):
+        tip = (card.get("endpoint_tips") or {}).get(key)
+        if not tip or tip.get("qualified") is False or tip.get("prob_pct") is None:
+            continue
+        meta = metadata.get(key, {})
+        rows.append({
+            "endpoint_id": key, "name": meta.get("name") or tip.get("market") or key,
+            "category": meta.get("category"), "selection": tip.get("label"),
+            "model_prob": f"{tip['prob_pct']}%", "odds": tip.get("odds"),
+            "odds_type": tip.get("odds_type"), "odds_label": tip.get("odds_label"),
+            "plain_explanation": tip.get("rationale"), "prediction_status": card["prediction_status"],
+        })
+    return rows
+
 
 @app.get("/api/match-analytics")
 async def get_match_analytics(
@@ -11157,64 +11555,95 @@ async def get_match_analytics(
     # when no authentic provider fixture ID was supplied.
     curr_match = None
     fixture_id = str(external_id or "").strip()
-    if fixture_id:
-        result = await db.execute(
-            select(HistoricalMatch).where(
-                (HistoricalMatch.external_id == fixture_id)
-                | (HistoricalMatch.provider_fixture_id == fixture_id)
-            ).limit(1)
+    kickoff = parse_to_utc(match_date) if match_date else None
+    if fixture_id and match_date and not kickoff:
+        raise HTTPException(status_code=422, detail="Invalid fixture kickoff.")
+    card = None
+    if fixture_id and kickoff and kickoff > tz_now_utc():
+        card = calendar_slate_cache.get(f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}")
+        if card is None:
+            try:
+                prepared = await _read_prepared_calendar_page(db, utc_to_lagos(kickoff).date().isoformat(), now_lagos())
+                card = next((item for item in (prepared or {}).get("matches", [])
+                             if str(item.get("external_id")) == fixture_id
+                             and parse_to_utc(item.get("match_date_utc")) == kickoff
+                             and item.get("prediction_status") == "READY"
+                             and item.get("prediction_eligible")), None)
+            except (SQLAlchemyError, ValueError):
+                await db.rollback()
+    if card is not None:
+        if home_team_id and str(card.get("home_team_id") or "") != str(home_team_id).strip():
+            raise HTTPException(status_code=409, detail="Selected home-team ID does not match the provider fixture.")
+        if away_team_id and str(card.get("away_team_id") or "") != str(away_team_id).strip():
+            raise HTTPException(status_code=409, detail="Selected away-team ID does not match the provider fixture.")
+
+    if card is None:
+        if fixture_id:
+            if kickoff and kickoff > tz_now_utc():
+                curr_match = await _calendar_detail_fixture(fixture_id, kickoff)
+            else:
+                result = await db.execute(
+                    select(HistoricalMatch).where(
+                        HistoricalMatch.provider == "live-football-api",
+                        (HistoricalMatch.external_id == fixture_id)
+                        | (HistoricalMatch.provider_fixture_id == fixture_id)
+                    ).limit(1)
+                )
+                curr_match = result.scalar_one_or_none()
+                if curr_match and kickoff and parse_to_utc(curr_match.match_date) != kickoff:
+                    curr_match = None
+                if curr_match is None and kickoff:
+                    curr_match = await _calendar_detail_fixture(fixture_id, kickoff)
+        if curr_match is None and not fixture_id:
+            result = await db.execute(
+                select(HistoricalMatch).where(
+                    HistoricalMatch.home_team == home_team,
+                    HistoricalMatch.away_team == away_team,
+                    HistoricalMatch.provider == "live-football-api",
+                ).order_by(HistoricalMatch.match_date.desc()).limit(1)
+            )
+            curr_match = result.scalar_one_or_none()
+
+        # Never promote browser-supplied fields into a provider-verified fixture.
+        # Return the selected names for context, but do not guess at identity,
+        # kickoff, scores, history, or a prediction when the exact record is absent.
+        if curr_match is None:
+            return {
+                "status": "insufficient_data",
+                "message": "This fixture or kickoff could not be verified. Refresh the calendar to check for a schedule change.",
+                "match_info": {
+                    "home_team": home_team, "away_team": away_team,
+                    "home_team_id": home_team_id, "away_team_id": away_team_id,
+                    "league_id": league_id, "match_date": None,
+                    "prediction_status": "BLOCKED",
+                    "readiness_reason": "VERIFIED_FIXTURE_RECORD_MISSING",
+                },
+                "probs": {}, "recommended_tickets": [], "audit_endpoints": [],
+                "form_and_h2h": {"home": {"matches": [], "home_matches": []}, "away": {"matches": [], "away_matches": []}, "h2h": {"matches": []}},
+                "standings": [],
+            }
+
+        # Respect the exact calendar fixture's names/IDs instead of request text
+        # or name-only fuzzy joins.
+        if fixture_id and str(getattr(curr_match, "external_id", "")) != fixture_id and str(getattr(curr_match, "provider_fixture_id", "")) != fixture_id:
+            raise HTTPException(status_code=404, detail="The requested provider fixture was not found.")
+        stored_home_id = str(getattr(curr_match, "home_team_id", "") or "").strip()
+        stored_away_id = str(getattr(curr_match, "away_team_id", "") or "").strip()
+        if home_team_id and stored_home_id and str(home_team_id).strip() != stored_home_id:
+            raise HTTPException(status_code=409, detail="Selected home-team ID does not match the provider fixture.")
+        if away_team_id and stored_away_id and str(away_team_id).strip() != stored_away_id:
+            raise HTTPException(status_code=409, detail="Selected away-team ID does not match the provider fixture.")
+
+        cards, _ = await format_fixture_cards_helper(
+            [curr_match], db, predictor, endpoint="all", allow_live_form_fetch=False
         )
-        curr_match = result.scalar_one_or_none()
-    if curr_match is None and not fixture_id:
-        result = await db.execute(
-            select(HistoricalMatch).where(
-                HistoricalMatch.home_team == home_team,
-                HistoricalMatch.away_team == away_team,
-                HistoricalMatch.provider == "live-football-api",
-            ).order_by(HistoricalMatch.match_date.desc()).limit(1)
-        )
-        curr_match = result.scalar_one_or_none()
-
-    # Never promote browser-supplied fields into a provider-verified fixture.
-    # Return the selected names for context, but do not guess at identity,
-    # kickoff, scores, history, or a prediction when the exact record is absent.
-    if curr_match is None:
-        return {
-            "status": "insufficient_data",
-            "message": "The selected fixture is not present in the verified provider fixture store. No prediction was generated.",
-            "match_info": {
-                "home_team": home_team, "away_team": away_team,
-                "home_team_id": home_team_id, "away_team_id": away_team_id,
-                "league_id": league_id, "match_date": None,
-                "prediction_status": "BLOCKED",
-                "readiness_reason": "VERIFIED_FIXTURE_RECORD_MISSING",
-            },
-            "probs": {}, "recommended_tickets": [], "audit_endpoints": [],
-            "form_and_h2h": {"home": {"matches": [], "home_matches": []}, "away": {"matches": [], "away_matches": []}, "h2h": {"matches": []}},
-            "standings": [],
-        }
-
-    # Respect the exact calendar fixture's names/IDs instead of request text
-    # or name-only fuzzy joins.
-    if fixture_id and str(getattr(curr_match, "external_id", "")) != fixture_id and str(getattr(curr_match, "provider_fixture_id", "")) != fixture_id:
-        raise HTTPException(status_code=404, detail="The requested provider fixture was not found.")
-    stored_home_id = str(getattr(curr_match, "home_team_id", "") or "").strip()
-    stored_away_id = str(getattr(curr_match, "away_team_id", "") or "").strip()
-    if home_team_id and stored_home_id and str(home_team_id).strip() != stored_home_id:
-        raise HTTPException(status_code=409, detail="Selected home-team ID does not match the provider fixture.")
-    if away_team_id and stored_away_id and str(away_team_id).strip() != stored_away_id:
-        raise HTTPException(status_code=409, detail="Selected away-team ID does not match the provider fixture.")
-
-    cards, _ = await format_fixture_cards_helper(
-        [curr_match], db, predictor, endpoint="all", allow_live_form_fetch=False
-    )
-    if not cards:
-        return {
-            "status": "insufficient_data",
-            "message": "Fixture failed main.py provider identity validation; no analytics or prediction was generated.",
-            "match_info": None,
-        }
-    card = cards[0]
+        if not cards:
+            return {
+                "status": "insufficient_data",
+                "message": "Fixture failed main.py provider identity validation; no analytics or prediction was generated.",
+                "match_info": None,
+            }
+        card = cards[0]
     is_banter = personality_mode.upper() == "BANTER"
     is_ready = card.get("prediction_status") in ("READY", "BACKTEST") and bool(card.get("prediction_eligible"))
     top = card.get("top_tip") if is_ready else None
@@ -11271,6 +11700,7 @@ async def get_match_analytics(
         return result
 
     match_info = {
+        "external_id": card.get("external_id"),
         "home_team": card.get("home_team"), "away_team": card.get("away_team"),
         "home_logo": card.get("home_logo"), "away_logo": card.get("away_logo"),
         "home_team_id": card.get("home_team_id"), "away_team_id": card.get("away_team_id"),
@@ -11285,6 +11715,7 @@ async def get_match_analytics(
         "home_lambda": (card.get("expected_goals") or {}).get("home"),
         "away_lambda": (card.get("expected_goals") or {}).get("away"),
         "prediction_status": card.get("prediction_status"),
+        "settlement_outcome": card.get("settlement_outcome"),
         "readiness_reason": card.get("readiness_reason"),
         "prediction_provenance": card.get("prediction_provenance"),
         "form_readiness": card.get("form_readiness"),
@@ -11312,19 +11743,27 @@ async def get_match_analytics(
     form_and_h2h = {
         "home": {
             "name": card.get("home_team"), "form": "".join(form_bundle["home_form"]) or None,
-            "home_form": "".join(form_bundle["home_venue_form"]) or None,
+            "home_form": "".join(form_bundle["home_venue_form"] or form_bundle["home_venue_listed_form"]) or None,
+            "home_label": "Listed side only, venue unconfirmed" if not form_bundle["home_venue_form"] and form_bundle["home_venue_listed_form"] else None,
             "status": (card.get("form_readiness") or {}).get("readiness"),
             "label": (card.get("form_readiness") or {}).get("readiness_reason"),
             "matches": _verified_history(form_bundle["home_form_details"]),
-            "home_matches": _verified_history(form_bundle["home_venue_form_details"]),
+            "home_matches": _verified_history(
+                form_bundle["home_venue_form_details"] if form_bundle["home_venue_form"]
+                else card.get("home_venue_listed_form_details") or []
+            ),
         },
         "away": {
             "name": card.get("away_team"), "form": "".join(form_bundle["away_form"]) or None,
-            "away_form": "".join(form_bundle["away_venue_form"]) or None,
+            "away_form": "".join(form_bundle["away_venue_form"] or form_bundle["away_venue_listed_form"]) or None,
+            "away_label": "Listed side only, venue unconfirmed" if not form_bundle["away_venue_form"] and form_bundle["away_venue_listed_form"] else None,
             "status": (card.get("form_readiness") or {}).get("readiness"),
             "label": (card.get("form_readiness") or {}).get("readiness_reason"),
             "matches": _verified_history(form_bundle["away_form_details"]),
-            "away_matches": _verified_history(form_bundle["away_venue_form_details"]),
+            "away_matches": _verified_history(
+                form_bundle["away_venue_form_details"] if form_bundle["away_venue_form"]
+                else card.get("away_venue_listed_form_details") or []
+            ),
         },
         "h2h": {
             "total_matches": int(h2h.get("total_matches") or 0),
@@ -11352,12 +11791,10 @@ async def get_match_analytics(
     return {
         "status": "success", "match_info": match_info, "probs": probs,
         "expected_goals": card.get("expected_goals"),
+        "model_totals": card.get("model_totals") or {},
         "verdict": {"headline": top.get("label") if top else "Prediction unavailable", "tag": card.get("prediction_status"), "narrative": card.get("readiness_reason") or "Prediction generated by the main.py model.", "pillars": []},
         "recommended_tickets": tickets, "sub_strategies": {"sub_strategies": []},
-        "audit_endpoints": [
-            {"name": tip.get("market"), "category": tip.get("category"), "selection": tip.get("label"), "odds": tip.get("odds"), "model_prob": f"{tip.get('prob_pct')}%" if tip.get("prob_pct") is not None else None, "implied_prob": None, "value_edge": None, "badge": "model", "plain_explanation": tip.get("rationale")}
-            for tip in card.get("tips", []) if isinstance(tip, dict)
-        ],
+        "audit_endpoints": _qualified_market_rows(card),
         "form_and_h2h": form_and_h2h, "standings": standings,
         "prediction_status": card.get("prediction_status"),
         "prediction_reason": card.get("readiness_reason"),
@@ -11702,7 +12139,6 @@ async def ep_accumulator(req: AccumulatorRequest, db: AsyncSession = Depends(get
     effective_target = max(1.10, float(req.target_odds or 4.0))
     candidates = await get_all_candidate_bets(
         db, predictor,
-        min_edge=req.min_edge,
         min_prob=req.min_probability
     )
     if not candidates:
@@ -11714,14 +12150,47 @@ async def ep_accumulator(req: AccumulatorRequest, db: AsyncSession = Depends(get
             "message": "No qualifying bets found. Try lowering thresholds.",
             "total_candidates": 0
         }
-    selected, combined_odds, overall_prob = build_accumulator_from_candidates(
-        candidates,
-        target_odds=effective_target,
-        max_legs=req.max_legs,
-        randomise=req.randomise,
-        seed=req.seed,
-        tolerance=req.tolerance
-    )
+    now = datetime.now(timezone.utc)
+    quotes_by_bookmaker = {}
+    for bet in candidates:
+        if (bet.get("odds_status") != "provider_verified" or not bet.get("odds_provider")
+                or not bet.get("bookmaker") or not bet.get("market_id") or not bet.get("external_id")
+                or bet["model_prob"] < req.min_probability or not (bet.get("odds") or 0) > 1
+                or bet.get("edge") is None or bet["edge"] < req.min_edge):
+            continue
+        observed = parse_to_utc(bet.get("observed_at"))
+        expires = parse_to_utc(bet.get("quote_expires_at"))
+        kickoff = parse_to_utc(bet.get("match_date"))
+        if observed and expires and kickoff and observed <= now < min(expires, kickoff):
+            quotes_by_bookmaker.setdefault(bet["bookmaker"], []).append(bet)
+    if not quotes_by_bookmaker:
+        selections = {}
+        for bet in sorted(candidates, key=lambda item: item["model_prob"], reverse=True):
+            if bet["model_prob"] >= req.min_probability:
+                selections.setdefault(bet["external_id"], bet)
+        legs = list(selections.values())[:req.max_legs]
+        return {
+            "pattern_matched": False,
+            "selection_only": True,
+            "feature": "Accu-Forge",
+            "target_odds": effective_target,
+            "legs": [
+                {**bet, "odds": None, "odds_status": "unavailable",
+                 "probability_percentage": f'{bet["model_prob"] * 100:.1f}%'}
+                for bet in legs
+            ],
+            "number_of_legs": len(legs),
+            "total_candidates_scanned": len(candidates),
+            "message": "Verified bookmaker prices are unavailable. Target odds and price edge cannot be calculated.",
+        }
+    proposals = [
+        build_accumulator_from_candidates(
+            quotes, target_odds=effective_target, max_legs=req.max_legs,
+            randomise=req.randomise, seed=req.seed, tolerance=req.tolerance
+        )
+        for quotes in quotes_by_bookmaker.values()
+    ]
+    selected, combined_odds, overall_prob = min(proposals, key=lambda result: abs(result[1] - effective_target))
     min_allowed_odds = effective_target * (1.0 - req.tolerance)
     max_allowed_odds = effective_target * (1.0 + req.tolerance)
     if not selected or combined_odds < min_allowed_odds or combined_odds > max_allowed_odds:
@@ -11736,7 +12205,7 @@ async def ep_accumulator(req: AccumulatorRequest, db: AsyncSession = Depends(get
     legs = []
     for bet in selected:
         legs.append({
-            "match": bet['match'],
+            **bet,
             "selection": bet['selection'],
             "odds": round(bet['odds'], 2),
             "probability_percentage": f"{bet['model_prob']*100:.1f}%",

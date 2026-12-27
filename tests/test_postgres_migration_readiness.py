@@ -226,11 +226,23 @@ class TestMigrationEngineArchitecture:
         assert order.index("league_tables") < order.index("historical_matches")
         assert order.index("historical_matches") < order.index("prediction_logs")
 
-    def test_migration_all_nine_tables_covered(self):
-        """All 9 tables must be present in migration dependency order."""
-        assert len(TABLES_IN_DEPENDENCY_ORDER) == 9
+    def test_migration_covers_authoritative_tables(self):
+        """All authoritative tables, including prediction evaluations, must be copied."""
+        assert len(TABLES_IN_DEPENDENCY_ORDER) == 10
         expected = [
             "users", "authorized_devices", "league_tables", "historical_matches",
-            "head_to_head", "bet_slips", "calibration_state", "feature_store", "prediction_logs"
+            "head_to_head", "bet_slips", "calibration_state", "feature_store", "prediction_logs",
+            "prediction_evaluation_events",
         ]
         assert TABLES_IN_DEPENDENCY_ORDER == expected
+
+
+def test_neon_driver_settings_and_timestamp_conversion():
+    from main import _asyncpg_url
+    from scripts.migrate_sqlite_to_postgres import parse_datetime_safe
+    from datetime import datetime
+    base = "postgresql+asyncpg://example@db.neon.tech/test?sslmode=require"
+    assert _asyncpg_url(base + "&channel_binding=prefer").query == {"ssl": "require"}
+    with pytest.raises(ValueError, match="channel_binding"):
+        _asyncpg_url(base + "&channel_binding=require")
+    assert parse_datetime_safe("2026-12-27T01:00:00+01:00") == datetime(2026, 12, 27)

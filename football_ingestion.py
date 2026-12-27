@@ -24,7 +24,14 @@ from dotenv import load_dotenv
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from provider_errors import classify_live_football_error
-from provider_credentials import resolve_provider_key
+from provider_credentials import (
+    resolve_provider_key,
+    redact_provider_secrets,
+    staging_preflight_enabled,
+    staging_live_requests_enabled,
+    validate_staging_provider_credential,
+)
+from staging_preflight import get_staging_request_budget
 
 load_dotenv()
 
@@ -299,6 +306,7 @@ class ProviderResult:
         self.user_message = user_message
         self.matches = matches or []
         self.credits_remaining = credits_remaining
+        self.observed_at = datetime.now(timezone.utc)
         self.raw_error = raw_error
 
     def to_dict(self) -> Dict[str, Any]:
@@ -525,6 +533,10 @@ class FootballDataService:
         else:
             raw_key = api_key.strip()
 
+        validate_staging_provider_credential(raw_key, self.base_url)
+        self.staging_request_budget = (
+            get_staging_request_budget() if staging_preflight_enabled() else None
+        )
         self.api_key = raw_key
         self.last_error: Optional[str] = None
 
@@ -596,14 +608,33 @@ class FootballDataService:
                 user_message="Football data authentication failed. The service administrator needs to verify the provider configuration."
             )
 
+        if self.staging_request_budget is not None and not staging_live_requests_enabled():
+            return ProviderResult(
+                success=False,
+                status_code=0,
+                error_code="LIVE_PROVIDER_REQUESTS_DISABLED",
+                user_message="Live provider requests are disabled during local staging preflight.",
+            )
+
         # 1. LIVE FOOTBALL API (live-football-api.com)
         if self.provider == "live-football-api":
             url = f"https://live-football-api.com/api/v1/matches?api_key={self.api_key}&date={target_date}"
             try:
+                if self.staging_request_budget is not None and not self.staging_request_budget.reserve():
+                    return ProviderResult(
+                        success=False,
+                        status_code=0,
+                        error_code="REQUEST_BUDGET_EXCEEDED",
+                        user_message="The configured provider request ceiling was reached.",
+                    )
                 from team_form_integrity_service import LiveFootballHistoryClient
                 await LiveFootballHistoryClient.pace_lfa_request(0.65)
                 async with aiohttp.ClientSession(headers={"User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)"}) as session:
-                    async with session.get(url, timeout=30) as resp:
+                    async with session.get(
+                        url,
+                        timeout=30,
+                        allow_redirects=self.staging_request_budget is None,
+                    ) as resp:
                         body_text = await resp.text()
                         try:
                             data = json.loads(body_text) if body_text else {}
@@ -666,8 +697,8 @@ class FootballDataService:
                                     success=False,
                                     status_code=resp.status,
                                     error_code="PROVIDER_ERROR",
-                                    user_message=f"Data provider notice: {err_msg}",
-                                    raw_error=err_msg
+                                    user_message=f"Data provider notice: {redact_provider_secrets(err_msg, self.api_key)}",
+                                    raw_error=redact_provider_secrets(err_msg, self.api_key)
                                 )
                         elif resp.status in (401, 403):
                             error_code, user_message = classify_live_football_error(resp.status, data)
@@ -676,7 +707,7 @@ class FootballDataService:
                                 status_code=resp.status,
                                 error_code=error_code,
                                 user_message=user_message,
-                                raw_error=body_text,
+                                raw_error=redact_provider_secrets(body_text, self.api_key),
                             )
                         elif resp.status == 429:
                             return ProviderResult(
@@ -684,7 +715,7 @@ class FootballDataService:
                                 status_code=429,
                                 error_code="RATE_LIMITED",
                                 user_message="Data provider rate limit reached. Please try again in a few moments.",
-                                raw_error=body_text
+                                raw_error=redact_provider_secrets(body_text, self.api_key)
                             )
                         else:
                             return ProviderResult(
@@ -692,16 +723,17 @@ class FootballDataService:
                                 status_code=resp.status,
                                 error_code="PROVIDER_UNAVAILABLE",
                                 user_message="We are currently unable to retrieve football data from our provider. Please try again later.",
-                                raw_error=body_text
+                                raw_error=redact_provider_secrets(body_text, self.api_key)
                             )
             except Exception as e:
-                logger.error(f"Failed to fetch date fixtures for {target_date}: {e}")
+                safe_error = redact_provider_secrets(e, self.api_key)
+                logger.error(f"Failed to fetch date fixtures for {target_date}: {safe_error}")
                 return ProviderResult(
                     success=False,
                     status_code=504,
                     error_code="PROVIDER_UNAVAILABLE",
                     user_message="We are currently unable to retrieve football data from our provider. Please try again later.",
-                    raw_error=str(e)
+                    raw_error=safe_error
                 )
 
         # 2. API-SPORTS (v3.football.api-sports.io)

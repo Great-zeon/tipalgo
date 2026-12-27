@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/static/style.css?v=146">
+  <link rel="stylesheet" href="/static/style.css?v=147">
 </head>
 
 <body class="light-platform">
@@ -725,7 +725,7 @@
               <a class="footy-nav-item active" href="#stats" data-target="tab-stats">Stats</a>
               <a class="footy-nav-item" href="#predictions" data-target="tab-predictions">Predictions</a>
               <a class="footy-nav-item" href="#standings" data-target="tab-standings">Standings</a>
-              <a class="footy-nav-item" href="#odds" data-target="tab-odds">Odds</a>
+              <a class="footy-nav-item" href="#odds" data-target="tab-odds">Markets</a>
             </nav>
           </div>
 
@@ -756,23 +756,23 @@
                     <div class="tile-strong"><span id="footyOver25Pct">Unavailable</span> <span class="tile-label">Over
                         2.5</span>
                     </div>
-                    <div class="tile-sub">Competition baseline: <span id="footyAvgOver25">Unavailable</span></div>
+                    <div class="tile-sub">Model estimate</div>
                   </div>
                   <div class="footy-grid-tile great">
                     <div class="tile-strong"><span id="footyOver15Pct">Unavailable</span> <span class="tile-label">Over
                         1.5</span>
                     </div>
-                    <div class="tile-sub">Competition baseline: <span id="footyAvgOver15">Unavailable</span></div>
+                    <div class="tile-sub">Model estimate</div>
                   </div>
                   <div class="footy-grid-tile average">
                     <div class="tile-strong"><span id="footyBttsPct">Unavailable</span> <span class="tile-label">BTTS</span>
                     </div>
-                    <div class="tile-sub">Competition baseline: <span id="footyAvgBtts">Unavailable</span></div>
+                    <div class="tile-sub">Model estimate</div>
                   </div>
                   <div class="footy-grid-tile">
-                    <div class="tile-strong"><span id="footyGoalsMatch">3.0</span> <span class="tile-label">Goals /
+                    <div class="tile-strong"><span id="footyGoalsMatch">—</span> <span class="tile-label">Goals /
                         Match</span></div>
-                    <div class="tile-sub">Competition baseline: <span id="footyAvgGoals">Unavailable</span></div>
+                    <div class="tile-sub">Model estimate</div>
                   </div>
                   <div class="footy-grid-tile highlight">
                     <div class="tile-strong"><span id="footyCardsPct">Unavailable</span> <span class="tile-label">Over 3.5
@@ -780,7 +780,7 @@
                     <div class="tile-sub">Projected cards: <span id="footyAvgCards">Unavailable</span></div>
                   </div>
                   <div class="footy-grid-tile great">
-                    <div class="tile-strong"><span id="footyCornersPct">58%</span> <span class="tile-label">Over 9.5
+                    <div class="tile-strong"><span id="footyCornersPct">—</span> <span class="tile-label">Over 9.5
                         Corners</span></div>
                     <div class="tile-sub">Projected corners: <span id="footyAvgCorners">Unavailable</span></div>
                   </div>
@@ -817,14 +817,14 @@
                 <!-- Push Pull Likelihood Bar -->
                 <div class="footy-push-pull-wrap">
                   <div class="push-pull-bar">
-                    <div class="bar-home" id="pushPullHome" style="width: 48%;"></div>
-                    <div class="bar-draw" id="pushPullDraw" style="width: 26%;"></div>
-                    <div class="bar-away" id="pushPullAway" style="width: 26%;"></div>
+                    <div class="bar-home" id="pushPullHome" style="width: 0%;"></div>
+                    <div class="bar-draw" id="pushPullDraw" style="width: 0%;"></div>
+                    <div class="bar-away" id="pushPullAway" style="width: 0%;"></div>
                   </div>
                   <div class="push-pull-labels">
-                    <span id="pushPullHomeLbl">Home 48%</span>
-                    <span id="pushPullDrawLbl">Draw 26%</span>
-                    <span id="pushPullAwayLbl">Away 26%</span>
+                    <span id="pushPullHomeLbl">Home —</span>
+                    <span id="pushPullDrawLbl">Draw —</span>
+                    <span id="pushPullAwayLbl">Away —</span>
                   </div>
                 </div>
 
@@ -835,7 +835,7 @@
               <!-- 4. Goals Scored & Conceded Matrix -->
               <div class="footy-stat-card">
                 <div class="footy-card-header">
-                  <h2 class="footy-card-title">Goals Scored &amp; Conceded Matrix</h2>
+                  <h2 class="footy-card-title">Expected goals by team</h2>
                 </div>
                 <div class="footy-goals-matrix-wrap" id="footyGoalsMatrixWrap"></div>
               </div>
@@ -851,7 +851,7 @@
                         <circle cx="12" cy="12" r="6" />
                         <circle cx="12" cy="12" r="2" />
                       </svg></span>
-                    <h2 class="footy-card-title">Primary Algorithmic Sure Prediction</h2>
+                    <h2 class="footy-card-title">Primary model prediction</h2>
                   </div>
                   <span class="badge-sure-pick">Single Top Probability Pick</span>
                 </div>
@@ -864,69 +864,22 @@
               <div class="footy-stat-card footy-why-audit-card" id="footyWhyAuditSection">
                 <div class="why-audit-header">
                   <div class="why-badge-pill">MODEL AUDIT</div>
-                  <h2 class="why-audit-title">Why This Prediction Was Picked</h2>
-                  <p class="why-audit-subtitle">Clear breakdown of projected goals, value pricing, recommended stake,
-                    and model probability.</p>
-                </div>
-
-                <!-- 3 Why Pillars: Why Winner, Why Odds/Market, Why Stake -->
-                <div class="why-pillars-grid">
-                  <div class="why-pillar-card">
-                    <div class="why-pillar-num">01</div>
-                    <div class="why-pillar-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <circle cx="12" cy="12" r="10" />
-                        <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" />
-                        <path d="M2 12h20" />
-                      </svg></div>
-                    <h3 class="why-pillar-title">Why This Winner Was Picked</h3>
-                    <p class="why-pillar-desc" id="whyWinnerDesc">
-                      Bivariate Poisson simulation calculates expected attacking output against opponent defensive
-                      concession rate, factoring in recent form streaks.
-                    </p>
-                  </div>
-                  <div class="why-pillar-card">
-                    <div class="why-pillar-num">02</div>
-                    <div class="why-pillar-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <line x1="18" y1="20" x2="18" y2="10" />
-                        <line x1="12" y1="20" x2="12" y2="4" />
-                        <line x1="6" y1="20" x2="6" y2="14" />
-                      </svg></div>
-                    <h3 class="why-pillar-title">Why This Specific Odd &amp; Market</h3>
-                    <p class="why-pillar-desc" id="whyOddsDesc">
-                      The algorithmic probability exceeds the bookmaker implied break-even price by a positive
-                      mathematical value edge (minimum +4.0% floor), creating long-term positive expectancy.
-                    </p>
-                  </div>
-                  <div class="why-pillar-card">
-                    <div class="why-pillar-num">03</div>
-                    <div class="why-pillar-icon"><svg viewBox="0 0 24 24" width="14" height="14" fill="none"
-                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-                      </svg></div>
-                    <h3 class="why-pillar-title">Why This Recommended Stake</h3>
-                    <p class="why-pillar-desc" id="whyStakeDesc">
-                      Derived strictly via fractional Kelly Criterion sizing to maximize exponential bankroll growth
-                      while
-                      providing full defense against drawdowns.
-                    </p>
-                  </div>
+                  <h2 class="why-audit-title">Match predictions</h2>
+                  <p class="why-audit-subtitle">Cards and corners are model estimates. Reference prices are not bookmaker quotes.</p>
                 </div>
 
                 <!-- Full 33 Endpoints Technical Breakdown Table -->
                 <div class="why-endpoints-matrix-wrap">
                   <div class="why-matrix-title-row">
                     <div>
-                      <h3 class="why-matrix-title">All 33 Prediction Markets Breakdown</h3>
-                      <p class="why-matrix-sub">Side-by-side comparison of model probabilities, bookmaker odds, value
-                        edge, and verdict.</p>
+                      <h3 class="why-matrix-title">Qualified prediction markets</h3>
+                      <p class="why-matrix-sub">Each qualifying model is listed with its selection, probability and price source.</p>
                     </div>
                     <div class="why-category-filter-pills" id="auditCategoryPills">
-                      <button type="button" class="why-cat-pill active" data-cat="all">All 33 Models</button>
+                      <button type="button" class="why-cat-pill active" data-cat="all">All qualified</button>
                       <button type="button" class="why-cat-pill" data-cat="outcomes">Match Winners</button>
                       <button type="button" class="why-cat-pill" data-cat="goals">Goals &amp; Totals</button>
-                      <button type="button" class="why-cat-pill" data-cat="value">Value Only</button>
+
                     </div>
                   </div>
 
@@ -1965,11 +1918,16 @@
               </div>
               <div class="summary-row">
                 <span id="slipOddsLabel">Combined Odds:</span>
-                <strong id="slipTotalOdds" class="accent-odds">0.00</strong>
+                <strong id="slipTotalOdds" class="accent-odds">Unavailable</strong>
               </div>
+              <div class="summary-row"><label for="slipStakeInput">Stake (₦)</label>
+                <input type="number" id="slipStakeInput" class="clean-input" min="1" step="1" value="1000" style="width: 7rem;"></div>
+              <div class="summary-row"><span>Potential gross return</span><strong id="slipPotentialWin">Unavailable</strong></div>
+              <div class="summary-row"><span>Potential profit</span><strong id="slipPotentialProfit">Unavailable</strong></div>
             </div>
 
             <div class="slip-footer-actions-stack">
+              <button type="button" id="btnCopySelections" class="btn-pill-light">Copy selections</button>
               <button type="button" class="btn-quick-save-slip disabled" id="btnQuickSaveSlip" disabled="disabled"
                 aria-disabled="true" title="Save or update this bet slip so you can reload it later">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -3173,7 +3131,7 @@
   <!-- Toast Notification -->
   <div id="platformToast" class="platform-toast"></div>
 
-  <script src="/static/app.js?v=169"></script>
+  <script src="/static/app.js?v=171"></script>
 </body>
 
 </html>

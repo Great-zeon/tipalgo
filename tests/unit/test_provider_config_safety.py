@@ -11,8 +11,16 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def test_missing_provider_key_uses_restored_live_football_fallback(tmp_path):
+def _normal_test_env():
     env = os.environ.copy()
+    env.pop("SPORTYMILL_STAGING_PREFLIGHT", None)
+    env.pop("SPORTYMILL_STAGING_LFA_API_KEY", None)
+    env.pop("SPORTYMILL_STAGING_MAX_PROVIDER_REQUESTS", None)
+    return env
+
+
+def test_missing_provider_key_leaves_lfa_unconfigured(tmp_path):
+    env = _normal_test_env()
     env["FOOTBALL_API_KEY"] = ""
     env["LIVE_FOOTBALL_API_KEY"] = ""
     env["DATABASE_PATH"] = str(tmp_path / "isolated.sqlite3")
@@ -21,13 +29,13 @@ def test_missing_provider_key_uses_restored_live_football_fallback(tmp_path):
         [
             sys.executable,
             "-c",
-            "import main; from provider_credentials import LEGACY_ACTIVE_LFA_KEY; "
+            "import main; "
             "from football_ingestion import FootballDataService; "
             "from team_form_integrity_service import LiveFootballHistoryClient; "
-            "assert main.config.FOOTBALL_API_KEY == LEGACY_ACTIVE_LFA_KEY; "
-            "assert FootballDataService().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "assert LiveFootballHistoryClient().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "print('shared fallback selected')",
+            "assert main.config.FOOTBALL_API_KEY == ''; "
+            "assert FootballDataService().api_key == ''; "
+            "assert LiveFootballHistoryClient().api_key == ''; "
+            "print('provider unconfigured')",
         ],
         cwd=ROOT,
         env=env,
@@ -37,11 +45,11 @@ def test_missing_provider_key_uses_restored_live_football_fallback(tmp_path):
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip().endswith("shared fallback selected")
+    assert result.stdout.strip().endswith("provider unconfigured")
 
 
-def test_lfa_uses_verified_fallback_when_environment_keys_are_set(tmp_path):
-    env = os.environ.copy()
+def test_lfa_prefers_provider_specific_key(tmp_path):
+    env = _normal_test_env()
     env["FOOTBALL_API_BASE"] = "https://live-football-api.com/api/v1"
     env["FOOTBALL_API_KEY"] = "established_provider_key_123456"
     env["LIVE_FOOTBALL_API_KEY"] = "other_alias_key_654321"
@@ -51,13 +59,13 @@ def test_lfa_uses_verified_fallback_when_environment_keys_are_set(tmp_path):
         [
             sys.executable,
             "-c",
-            "import main; from provider_credentials import LEGACY_ACTIVE_LFA_KEY; "
+            "import main; "
             "from football_ingestion import FootballDataService; "
             "from team_form_integrity_service import LiveFootballHistoryClient; "
-            "assert main.config.FOOTBALL_API_KEY == LEGACY_ACTIVE_LFA_KEY; "
-            "assert FootballDataService().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "assert LiveFootballHistoryClient().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "print('verified fallback overrides rejected env keys')",
+            "assert main.config.FOOTBALL_API_KEY == 'other_alias_key_654321'; "
+            "assert FootballDataService().api_key == 'other_alias_key_654321'; "
+            "assert LiveFootballHistoryClient().api_key == 'other_alias_key_654321'; "
+            "print('provider-specific key selected')",
         ],
         cwd=ROOT,
         env=env,
@@ -67,11 +75,11 @@ def test_lfa_uses_verified_fallback_when_environment_keys_are_set(tmp_path):
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip().endswith("verified fallback overrides rejected env keys")
+    assert result.stdout.strip().endswith("provider-specific key selected")
 
 
-def test_live_football_key_alias_cannot_override_verified_fallback(tmp_path):
-    env = os.environ.copy()
+def test_lfa_accepts_provider_specific_key(tmp_path):
+    env = _normal_test_env()
     env["FOOTBALL_API_BASE"] = "https://live-football-api.com/api/v1"
     env["FOOTBALL_API_KEY"] = ""
     env["LIVE_FOOTBALL_API_KEY"] = "provider_specific_test_key_123456"
@@ -81,13 +89,13 @@ def test_live_football_key_alias_cannot_override_verified_fallback(tmp_path):
         [
             sys.executable,
             "-c",
-            "import main; from provider_credentials import LEGACY_ACTIVE_LFA_KEY; "
+            "import main; "
             "from football_ingestion import FootballDataService; "
             "from team_form_integrity_service import LiveFootballHistoryClient; "
-            "assert main.config.FOOTBALL_API_KEY == LEGACY_ACTIVE_LFA_KEY; "
-            "assert FootballDataService().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "assert LiveFootballHistoryClient().api_key == LEGACY_ACTIVE_LFA_KEY; "
-            "print('verified fallback selected consistently')",
+            "assert main.config.FOOTBALL_API_KEY == 'provider_specific_test_key_123456'; "
+            "assert FootballDataService().api_key == 'provider_specific_test_key_123456'; "
+            "assert LiveFootballHistoryClient().api_key == 'provider_specific_test_key_123456'; "
+            "print('provider key selected consistently')",
         ],
         cwd=ROOT,
         env=env,
@@ -97,11 +105,11 @@ def test_live_football_key_alias_cannot_override_verified_fallback(tmp_path):
         check=False,
     )
     assert result.returncode == 0, result.stderr
-    assert result.stdout.strip().endswith("verified fallback selected consistently")
+    assert result.stdout.strip().endswith("provider key selected consistently")
 
 
 def test_live_football_key_is_not_used_for_api_sports(tmp_path):
-    env = os.environ.copy()
+    env = _normal_test_env()
     env["FOOTBALL_API_BASE"] = "https://v3.football.api-sports.io"
     env["FOOTBALL_API_KEY"] = ""
     env["LIVE_FOOTBALL_API_KEY"] = "provider_specific_test_key_123456"
@@ -127,16 +135,17 @@ def test_live_football_key_is_not_used_for_api_sports(tmp_path):
 
 
 @pytest.mark.asyncio
-async def test_missing_env_keys_resolve_to_shared_fallback_without_network_calls(monkeypatch):
+async def test_missing_env_keys_leave_both_clients_unconfigured(monkeypatch):
     monkeypatch.delenv("FOOTBALL_API_KEY", raising=False)
     monkeypatch.delenv("LIVE_FOOTBALL_API_KEY", raising=False)
+    monkeypatch.delenv("SPORTYMILL_STAGING_PREFLIGHT", raising=False)
+    monkeypatch.delenv("SPORTYMILL_STAGING_LFA_API_KEY", raising=False)
 
     from football_ingestion import FootballDataService
-    from provider_credentials import LEGACY_ACTIVE_LFA_KEY
     from team_form_integrity_service import LiveFootballHistoryClient
 
     fixture_service = FootballDataService()
     history_client = LiveFootballHistoryClient()
-    assert fixture_service.api_key == LEGACY_ACTIVE_LFA_KEY
-    assert fixture_service.is_configured is True
-    assert history_client.api_key == LEGACY_ACTIVE_LFA_KEY
+    assert fixture_service.api_key == ""
+    assert fixture_service.is_configured is False
+    assert history_client.api_key == ""

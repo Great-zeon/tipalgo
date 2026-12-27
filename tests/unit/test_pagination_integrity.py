@@ -9,6 +9,95 @@ import main
 from main import app
 
 
+def test_actionable_daily_fixture_excludes_terminal_and_live_states(monkeypatch):
+    now = datetime(2026, 12, 24, 12, 0, tzinfo=timezone.utc)
+    future = SimpleNamespace(
+        match_date=now + timedelta(hours=2),
+        status="NS",
+        provider_status="NS",
+        home_score=None,
+        away_score=None,
+        provider_updated_at=None,
+    )
+    finished = SimpleNamespace(
+        match_date=now - timedelta(hours=1),
+        status="FT",
+        provider_status="FT",
+        home_score=2,
+        away_score=1,
+        provider_updated_at=now,
+    )
+    live = SimpleNamespace(
+        match_date=now - timedelta(minutes=10),
+        status="1H",
+        provider_status="1H",
+        home_score=1,
+        away_score=0,
+        provider_updated_at=now,
+    )
+
+    monkeypatch.setattr(main, "now_lagos", lambda: now)
+    assert main._actionable_daily_fixture(future, now, "2026-12-24") is True
+    assert main._actionable_daily_fixture(finished, now, "2026-12-24") is False
+    assert main._actionable_daily_fixture(live, now, "2026-12-24") is False
+    assert main._actionable_daily_fixture(finished, now, "2026-12-23") is True
+
+
+def test_daily_slate_version_changes_only_with_identity_or_lifecycle():
+    base = SimpleNamespace(
+        external_id="900001",
+        home_team_id="10",
+        away_team_id="20",
+        match_date=datetime(2026, 12, 24, 18, 0, tzinfo=timezone.utc),
+        status="NS",
+        provider_status="NS",
+        home_score=None,
+        away_score=None,
+        home_team="A",
+        away_team="B",
+    )
+    changed_status = SimpleNamespace(
+        external_id="900001",
+        home_team_id="10",
+        away_team_id="20",
+        match_date=base.match_date,
+        status="FT",
+        provider_status="FT",
+        home_score=1,
+        away_score=0,
+        home_team="A",
+        away_team="B",
+    )
+    assert main._daily_slate_version([base]) != main._daily_slate_version([changed_status])
+    assert main._daily_slate_version([base, base]) == main._daily_slate_version([base])
+
+
+@pytest.mark.asyncio
+async def test_concurrent_refreshes_share_one_provider_evaluation(monkeypatch):
+    import asyncio
+
+    calls = []
+    gate = asyncio.Event()
+
+    async def fake_provider(_service, target_date):
+        calls.append(target_date)
+        await gate.wait()
+        return SimpleNamespace(success=True, matches=[{"id": "900001"}], user_message="ok")
+
+    monkeypatch.setattr(main, "_fetch_provider_date", fake_provider)
+    main._raw_date_inflight.clear()
+
+    first = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=True))
+    await asyncio.sleep(0)
+    second = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=True))
+    await asyncio.sleep(0)
+
+    assert len(calls) == 1
+    gate.set()
+    first_result, second_result = await asyncio.gather(first, second)
+    assert first_result is second_result
+
+
 def _install_fake_slate(monkeypatch, count=146):
     target_date = (datetime.now(timezone.utc).astimezone(ZoneInfo("Africa/Lagos")).date() + timedelta(days=1)).isoformat()
     kickoff_base = datetime.combine(datetime.fromisoformat(target_date).date(), datetime.min.time(), tzinfo=timezone.utc)
