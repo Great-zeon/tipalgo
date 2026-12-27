@@ -5237,72 +5237,46 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
     today_str = lagos_now.strftime("%Y-%m-%d")
     tomorrow_str = (lagos_now + timedelta(days=1)).strftime("%Y-%m-%d")
 
-    by_ext: Dict[str, Any] = {}
-    complete = True
-    for target_dt in (today_str, tomorrow_str):
-        result, day_items = await _fetch_fixtures_for_lagos_date(service, target_dt)
-        complete = complete and result.success
-        for it in day_items:
-            ext_id = str(getattr(it, "external_id", "") or "").strip()
-            if ext_id:
-                by_ext[ext_id] = it
-    fixtures = by_ext.values()
-    all_bets = []
-    for fixture in fixtures:
+    results = await asyncio.gather(*(
+        _fetch_fixtures_for_lagos_date(service, day) for day in (today_str, tomorrow_str)
+    ))
+    fixtures = {}
+    for result, items in results:
+        if result.success:
+            for fixture in items:
+                if (fixture.external_id and _actionable_daily_fixture(fixture, lagos_now, today_str)
+                        and getattr(fixture, "home_team_id", None) and getattr(fixture, "away_team_id", None)):
+                    fixtures[str(fixture.external_id)] = fixture
+
+    evaluations = {}
+    pending = []
+    for fixture_id, fixture in fixtures.items():
         kickoff = parse_to_utc(fixture.match_date)
-        if not kickoff or kickoff <= datetime.now(timezone.utc):
+        snapshot = calendar_slate_cache.get(f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}")
+        card = snapshot["card"] if snapshot else None
+        if (card and card.get("prediction_eligible")
+                and all(str(card.get(field) or "") == str(getattr(fixture, field) or "")
+                        for field in ("provider", "home_team_id", "away_team_id", "league_id"))):
+            evaluations[fixture_id] = card
+        else:
+            pending.append(fixture)
+
+    if pending:
+        started = time.time()
+        cards, _ = await format_fixture_cards_helper(pending, db, predictor, endpoint="all")
+        _remember_upcoming_evaluations(cards, started)
+        evaluations.update((str(card["external_id"]), card) for card in cards)
+
+    all_bets = []
+    for fixture_id, card in evaluations.items():
+        if card.get("prediction_status") != "READY" or not card.get("prediction_eligible"):
             continue
-        if str(fixture.status).lower() not in {"scheduled", "ns", "timed", "not_started"}:
-            continue
-        if not (fixture.external_id and fixture.home_team_id and fixture.away_team_id):
-            continue
-        home = fixture.home_team
-        away = fixture.away_team
-        league = fixture.league_id
+        fixture = fixtures[fixture_id]
+        home, away, league = fixture.home_team, fixture.away_team, fixture.league_id
+        l_name, l_country = card.get("league_name"), card.get("country")
         meta_wat = format_fixture_datetime_meta(fixture.match_date)
         match_date = meta_wat["match_date_utc"]
-
-        # Exclude youth, women, and friendly fixtures from algorithmic candidate bets
-        l_name = format_league_display_name(league)
-        l_country = get_league_country(league)
-        if getattr(fixture, "raw_payload", None):
-            try:
-                rp_data = json.loads(fixture.raw_payload) if isinstance(fixture.raw_payload, str) else fixture.raw_payload
-                if isinstance(rp_data, dict):
-                    raw_lg = rp_data.get("league", {})
-                    if raw_lg.get("name"):
-                        l_name = raw_lg["name"]
-                    if raw_lg.get("country"):
-                        l_country = raw_lg["country"]
-            except Exception:
-                pass
-        if is_excluded_competition(league, l_name, l_country, home, away):
-            continue
-
-        inputs = {
-            "target_kickoff_utc": kickoff,
-            "exclude_fixture_id": str(fixture.external_id),
-            "home_team_id": str(fixture.home_team_id),
-            "away_team_id": str(fixture.away_team_id),
-        }
-        advanced_stats = {
-            "home_odds": fixture.home_odds, "draw_odds": fixture.draw_odds,
-            "away_odds": fixture.away_odds, "league_avg_goals": 2.7,
-        }
-        try:
-            probs_data = await predictor.get_probabilities(
-                db, home, away, league, advanced_stats=advanced_stats, **inputs
-            )
-        except (InsufficientDataError, TypeError, ValueError):
-            try:
-                probs_data = await predictor.get_probabilities(db, home, away, league, **inputs)
-            except InsufficientDataError:
-                continue
-        if not probs_data.get("prediction_eligible") or (probs_data.get("form_readiness") or {}).get("readiness") == "UNAVAILABLE":
-            continue
-        all_probs = probs_data.get("all_probs", {})
-        if not all_probs:
-            continue
+        all_probs = card.get("model_probabilities", {})
         market_map = {
             'home_win': {'selection': f"{home} Win"},
             'draw': {'selection': "Draw"},
@@ -5342,7 +5316,7 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                 'status': 'scheduled',
                 'provider': fixture.provider,
                 'provider_competition_id': fixture.provider_competition_id,
-                'model_version': 'v2.1',
+                'model_version': (card.get('prediction_provenance') or {}).get('model_version'),
                 'match': f"{home} vs {away}",
                 'market': market_key,
                 'market_id': market_key,
@@ -5363,7 +5337,7 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                 'league_name': l_name,
                 'country': l_country,
             })
-    if complete and all_bets:
+    if all(result.success for result, _ in results):
         _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
     now = datetime.now(timezone.utc)
     return [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
@@ -9761,6 +9735,48 @@ async def format_fixture_cards_helper(
 
     return match_cards, endpoint_counts
 
+
+def _prediction_snapshot(card):
+    return tuple(card.get(field) for field in (
+        "provider", "home_team_id", "away_team_id", "league_id",
+        "fixture_status", "prediction_status", "prediction_eligible", "readiness_reason", "model_probabilities",
+    ))
+
+
+def _remember_upcoming_evaluations(cards, started):
+    now = now_lagos()
+    for card in cards:
+        fixture_id = card.get("external_id")
+        kickoff = parse_to_utc(card.get("match_date_utc"))
+        if not fixture_id or not kickoff or kickoff <= now:
+            continue
+        key = f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}"
+        previous = calendar_slate_cache.get(key)
+        if previous and previous["started"] > started:
+            continue
+        calendar_slate_cache.set(key, {"started": started, "card": card})
+        changed = (_prediction_snapshot(previous["card"]) != _prediction_snapshot(card)
+                   if previous else card.get("prediction_eligible"))
+        if changed:
+            day = utc_to_lagos(kickoff).date().isoformat()
+            calendar_slate_cache.delete_prefix(f"slate:{day}:")
+            calendar_slate_cache.delete_prefix("slate:upcoming:")
+            calendar_slate_cache.delete_prefix("calendar-search:")
+            _candidate_cache.clear()
+
+
+def _calendar_evaluations_current(cards):
+    for card in cards:
+        fixture_id = card.get("external_id")
+        kickoff = parse_to_utc(card.get("match_date_utc"))
+        if not fixture_id or not kickoff:
+            continue
+        snapshot = calendar_slate_cache.get(f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}")
+        if snapshot and _prediction_snapshot(snapshot["card"]) != _prediction_snapshot(card):
+            return False
+    return True
+
+
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 _raw_date_inflight: Dict[Tuple[int, str], asyncio.Task[Any]] = {}
 
@@ -9781,19 +9797,12 @@ def _is_current_daily_slate_evaluation(cache_key: str, generation: int) -> bool:
     return _daily_slate_generations.get(cache_key) == generation
 
 
-def _publish_daily_slate_if_current(cache_key: str, generation: int, payload: Dict[str, Any]) -> None:
+def _publish_daily_slate_if_current(cache_key: str, generation: int, payload: Dict[str, Any], started: float) -> None:
     if _is_current_daily_slate_evaluation(cache_key, generation):
-        calendar_slate_cache.set(cache_key, payload)
         if payload.get("active_endpoint") == "all":
-            for card in payload.get("matches", []):
-                fixture_id = str(card.get("external_id") or "")
-                kickoff = parse_to_utc(card.get("match_date_utc"))
-                if fixture_id and kickoff:
-                    evaluation_key = f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}"
-                    if card.get("prediction_status") == "READY" and card.get("prediction_eligible"):
-                        calendar_slate_cache.set(evaluation_key, card)
-                    else:
-                        calendar_slate_cache.delete(evaluation_key)
+            _remember_upcoming_evaluations(payload.get("matches", []), started)
+        if _calendar_evaluations_current(payload.get("matches", [])):
+            calendar_slate_cache.set(cache_key, payload)
         _daily_slate_generations.pop(cache_key, None)
 
 
@@ -10098,7 +10107,8 @@ async def _read_prepared_calendar_page(db: AsyncSession, match_day: str, lagos_n
     cards = payload.get("matches") or []
     if payload.get("selected_date") != match_day or not cards:
         return None
-    if all(_cached_card_is_actionable(card, lagos_now, match_day) for card in cards):
+    if (_calendar_evaluations_current(cards)
+            and all(_cached_card_is_actionable(card, lagos_now, match_day) for card in cards)):
         return payload
     return None
 
@@ -10198,7 +10208,8 @@ async def get_calendar_daily_slate(
         )
         if cached_cards and not needs_recheck:
             cached_date = today_str if is_multi_day_upcoming else target_date
-            if all(_cached_card_is_actionable(card, lagos_now, cached_date) for card in cached_cards):
+            if (_calendar_evaluations_current(cached_cards)
+                    and all(_cached_card_is_actionable(card, lagos_now, cached_date) for card in cached_cards)):
                 return Response(content=json.dumps(cached_data), media_type="application/json", headers=no_cache_hdrs)
             calendar_slate_cache.delete(cache_key)
 
@@ -10366,7 +10377,7 @@ async def get_calendar_daily_slate(
             "provider_sync_pending": False,
             "provider_message": f"Retrieved {total_fixtures_count} upcoming fixtures across {len(dates_with_matches)} matchdays."
         }
-        _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
+        _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload, started_at)
         return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
     prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(service, target_date, refresh=refresh)
@@ -10529,9 +10540,11 @@ async def get_calendar_daily_slate(
             await db.rollback()
             logger.warning("Unable to store prepared calendar page")
 
-    if ep_filter == "all" and safe_page == 1 and _is_current_daily_slate_evaluation(cache_key, evaluation_generation):
+    publish_first_page = (ep_filter == "all" and safe_page == 1
+                          and _is_current_daily_slate_evaluation(cache_key, evaluation_generation))
+    _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload, started_at)
+    if publish_first_page and _calendar_evaluations_current(paginated_cards):
         calendar_slate_cache.set(f"slate:{target_date}:all", response_payload)
-    _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload)
 
     return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
@@ -10627,9 +10640,22 @@ async def _run_calendar_form_hydration_job(fixtures: List[Dict[str, Any]], fixtu
             for item in fixtures
             if isinstance(item.get("match_date"), datetime)
         }
+        for fixture in fixtures:
+            kickoff = parse_to_utc(fixture.get("match_date"))
+            if not kickoff:
+                continue
+            key = f"calendar-evaluation:{fixture['external_id']}:{kickoff.isoformat()}"
+            snapshot = calendar_slate_cache.get(key)
+            if snapshot and all(
+                str(snapshot["card"].get(field) or "") == str(fixture.get(field) or "")
+                for field in ("provider", "home_team_id", "away_team_id", "league_id")
+            ):
+                calendar_slate_cache.delete(key)
         for date_key in affected_dates:
             calendar_slate_cache.delete_prefix(f"slate:{date_key}:")
         calendar_slate_cache.delete_prefix("slate:upcoming:")
+        calendar_slate_cache.delete_prefix("calendar-search:")
+        _candidate_cache.clear()
     except Exception as exc:
         logger.warning(f"Background verified form hydration notice: {exc}")
     finally:
@@ -10854,7 +10880,7 @@ async def search_team_all_dates(
     lagos_now = now_lagos()
     search_cache_key = f"calendar-search:{lagos_now.date().isoformat()}:{q_lower}:{(endpoint or 'all').strip().lower()}"
     cached_search = calendar_slate_cache.get(search_cache_key)
-    if isinstance(cached_search, dict):
+    if isinstance(cached_search, dict) and _calendar_evaluations_current(cached_search.get("matches", [])):
         return Response(content=json.dumps(cached_search), media_type="application/json")
     
     # 1. Alias expansion
@@ -11560,7 +11586,10 @@ async def get_match_analytics(
         raise HTTPException(status_code=422, detail="Invalid fixture kickoff.")
     card = None
     if fixture_id and kickoff and kickoff > tz_now_utc():
-        card = calendar_slate_cache.get(f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}")
+        snapshot = calendar_slate_cache.get(f"calendar-evaluation:{fixture_id}:{kickoff.isoformat()}")
+        card = snapshot["card"] if snapshot else None
+        if card and not _cached_card_is_actionable(card, now_lagos(), utc_to_lagos(kickoff).date().isoformat()):
+            card = None
         if card is None:
             try:
                 prepared = await _read_prepared_calendar_page(db, utc_to_lagos(kickoff).date().isoformat(), now_lagos())

@@ -1,4 +1,5 @@
 import json
+import time
 from datetime import datetime, timedelta, timezone
 from unittest.mock import AsyncMock
 
@@ -28,20 +29,47 @@ async def test_tool_candidates_keep_identity_and_exclude_kicked_off_fixtures(mon
     monkeypatch.setattr(main, "_candidate_cache", {})
     fetch = AsyncMock(return_value=(ProviderResult(success=True), [upcoming, started, live]))
     monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fetch)
-    predict = AsyncMock(return_value={
-        "prediction_eligible": True,
-        "all_probs": {"home_win": 0.81, "over_2_5": 0.72},
-    })
-    predictor = type("Predictor", (), {"get_probabilities": predict})()
-    result = await main.get_all_candidate_bets(None, predictor, min_prob=0.8)
-    [bet] = result
+    blocked = [fixture(fixture_id, now + timedelta(hours=2)) for fixture_id in (10227078, 887086, 10234841)]
+    fetch.return_value = ProviderResult(success=True), [upcoming, started, live, *blocked]
+    monkeypatch.setattr(main, "calendar_slate_cache", main.TTLCache())
+
+    def card(item, eligible):
+        return {
+            "external_id": item.external_id,
+            "provider": item.provider,
+            "home_team_id": item.home_team_id,
+            "away_team_id": item.away_team_id,
+            "league_id": item.league_id,
+            "fixture_status": "scheduled",
+            "match_date_utc": main.parse_to_utc(item.match_date).isoformat(),
+            "prediction_status": "READY" if eligible else "BLOCKED",
+            "prediction_eligible": eligible,
+            "readiness_reason": None if eligible else "MISSING_STANDINGS_OR_MODEL_INPUTS",
+            "model_probabilities": {"home_win": 0.81, "over_2_5": 0.72} if eligible else {},
+        }
+
+    ready = card(upcoming, True)
+    main._remember_upcoming_evaluations([ready], 1)
+    formatter = AsyncMock(return_value=([card(item, False) for item in blocked], {}))
+    monkeypatch.setattr(main, "format_fixture_cards_helper", formatter)
+    predictor = object()
+    [bet] = await main.get_all_candidate_bets(None, predictor, min_prob=0.8)
     assert bet["external_id"] == "123456" and bet["home_team_id"] == "42"
     assert bet["market_id"] == "home_win"
     assert bet["odds"] is None and bet["edge"] is None
-    assert predict.call_args.kwargs["target_kickoff_utc"] > now
-    assert predict.call_args.kwargs["exclude_fixture_id"] == "123456"
+    formatter.assert_awaited_once_with(blocked, None, predictor, endpoint="all")
     assert len(await main.get_all_candidate_bets(None, predictor, min_prob=0.7)) == 2
-    assert predict.await_count == 1
+
+    prior = card(blocked[0], False)
+    refreshed = card(blocked[0], True)
+    prior_started = time.time()
+    main._remember_upcoming_evaluations([prior], prior_started)
+    main.calendar_slate_cache.set(f"slate:{main.utc_to_lagos(main.parse_to_utc(prior['match_date_utc'])).date()}:all", {"matches": [prior]})
+    main._remember_upcoming_evaluations([refreshed], prior_started + 1)
+    main._remember_upcoming_evaluations([prior], prior_started)
+    assert not main._calendar_evaluations_current([prior])
+    assert main._calendar_evaluations_current([refreshed])
+    assert not main._candidate_cache
     assert fetch.await_count == 2
 
 
