@@ -620,21 +620,25 @@ class FootballDataService:
         if self.provider == "live-football-api":
             url = f"https://live-football-api.com/api/v1/matches?api_key={self.api_key}&date={target_date}"
             try:
+                from team_form_integrity_service import LiveFootballHistoryClient
+                await LiveFootballHistoryClient.pace_lfa_request(0.65, staging_budget=self.staging_request_budget)
                 if self.staging_request_budget is not None and not self.staging_request_budget.reserve():
+                    rate_limited = self.staging_request_budget.rate_limited
                     return ProviderResult(
                         success=False,
-                        status_code=0,
-                        error_code="REQUEST_BUDGET_EXCEEDED",
-                        user_message="The configured provider request ceiling was reached.",
+                        status_code=429 if rate_limited else 0,
+                        error_code="RATE_LIMITED" if rate_limited else "REQUEST_BUDGET_EXCEEDED",
+                        user_message=("The provider rate-limited this staging run." if rate_limited
+                                      else "The configured provider request ceiling was reached."),
                     )
-                from team_form_integrity_service import LiveFootballHistoryClient
-                await LiveFootballHistoryClient.pace_lfa_request(0.65)
                 async with aiohttp.ClientSession(headers={"User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)"}) as session:
                     async with session.get(
                         url,
                         timeout=30,
                         allow_redirects=self.staging_request_budget is None,
                     ) as resp:
+                        if resp.status == 429 and self.staging_request_budget is not None:
+                            self.staging_request_budget.stop_on_rate_limit()
                         body_text = await resp.text()
                         try:
                             data = json.loads(body_text) if body_text else {}

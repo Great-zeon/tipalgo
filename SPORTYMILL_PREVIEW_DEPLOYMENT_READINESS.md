@@ -83,3 +83,54 @@ The production access-denied issue was traced to removal of the previously worki
 ## 2026-12-08 last-five display correction
 
 The calendar's venue-specific history remained loading because strict venue form requires the provider to explicitly mark a match non-neutral, while the documented `/team_matches` schema provides home/away ordering but no neutral-ground field. The local change adds a separate display-only nominal home/away history list, keeps the venue-unverified label and unknown venue marker, leaves prediction readiness based on strict venue evidence, and stops hydration from endlessly waiting for unavailable neutral metadata. Five focused tests pass; JS/Python syntax and diff checks pass. This change is local and awaits push/deployment.
+
+## V1 candidate hosted handoff
+
+### Create the customer preview
+
+1. Sign into the correct workspace in the [Render Dashboard](https://dashboard.render.com/). Choose **New → Blueprint**, connect `Great-zeon/tipalgo`, select `release/sportymill-v1-candidate` and set **Blueprint Path** to `render.preview.yaml`. Review the plan before applying it. It should create the new free web service `sportymill-controlled-preview`. If that name already exists, inspect its repository, branch, database and environment groups before applying changes.
+2. Enter a unique password of at least 16 characters for `TIPALGO_DEFAULT_PASSWORD` in Render's secret field. The blueprint generates separate signing and admin secrets, disables payments and registration, and uses disposable SQLite with provider access disabled. Use the `tip_partner` test login with the preview password. Share the password through your approved secure channel.
+3. After Render marks the deploy live, copy its public URL from the service overview. Check `/health` for a connected database, the expected revision, preview mode and disabled payments. Open the root and sign in. This preview supports interface and account testing while provider-dependent acceptance remains pending. Do not import production customer data into this service.
+
+[Render Blueprint setup](https://render.com/docs/blueprint-spec) · [Render web services](https://render.com/docs/web-services)
+
+### Isolate the Neon rehearsal
+
+1. Sign into [Neon Console](https://console.neon.tech/), select the intended organization and check **Projects** for SportyMill. Create an isolated branch/database and a dedicated role for rehearsal. Keep production data out of any publicly reachable preview. If transferring customer data for the restore rehearsal, use a separate private database with restricted access.
+2. From **Connect**, select the rehearsal branch, database and role and turn **Connection pooling** off. Store the direct connection string in the approved secret environment. Provide access to the value through the secure workspace, without posting it in chat. Keep the console's connection policy intact. If `channel_binding=require` is mandatory, verify the endpoint with a compatible client and treat app connectivity as pending until the driver can meet the policy.
+3. Verify server identity and TLS with the actual client, then apply the candidate migrations to the isolated target. Rehearse the migration against a protected production backup with `scripts/migrate_sqlite_to_postgres.py --source <backup-path> --dry-run`, supplying the rehearsal `DATABASE_URL` through the environment. Verify rollback, then run the actual restore on the isolated target and reconcile source and destination counts and key relationships.
+
+[Neon Connect](https://neon.com/docs/connect/connect-from-any-app) · [Neon TLS](https://neon.com/docs/connect/connect-securely)
+
+### Verify the production disk and obtain a backup
+
+1. In Render, open the **production** service and inspect **Environment** for the presence of `DATABASE_URL` and the configured `DATABASE_PATH`. Record the current deploy ID and revision from **Events**. In **Disks**, record the persistent mount path and size. From the running service's shell, resolve the active SQLite file and verify that its canonical path is under the mount. If no `DATABASE_PATH` is set, confirm the application-directory `tipalgo.db` against the running revision. Treat a file outside the mount as ephemeral. Avoid a restart or redeploy until the backup is secured.
+2. On the running instance, use SQLite's online backup API with the source opened read-only. Do not copy a live SQLite main file in isolation. The following command takes the confirmed absolute source path and prints only a temporary backup path and SHA-256 digest.
+
+```bash
+umask 077
+python3 - /absolute/path/to/active.sqlite3 <<'PY'
+import hashlib
+import sqlite3
+import sys
+import tempfile
+from contextlib import closing
+from pathlib import Path
+
+source = Path(sys.argv[1]).resolve(strict=True)
+backup = Path(tempfile.mkdtemp(prefix="sportymill-backup-")) / "production.sqlite3"
+with closing(sqlite3.connect(source.as_uri() + "?mode=ro", uri=True)) as src:
+    with closing(sqlite3.connect(backup)) as dst:
+        src.backup(dst)
+        if dst.execute("PRAGMA integrity_check").fetchall() != [("ok",)]:
+            raise SystemExit("SQLite backup integrity check failed")
+with backup.open("rb") as stream:
+    print(hashlib.file_digest(stream, "sha256").hexdigest(), backup)
+PY
+```
+
+3. From a trusted workstation with an encrypted disk, use **Connect → SSH** and the private download path supported by Render, such as SCP, to transfer the backup to a directory readable only by the operator. Compare the SHA-256 hash at both ends, run SQLite integrity and foreign-key checks, and test a restored copy. Keep the original backup protected. If **Shell** or **SSH** is unavailable on the current plan, collect the plan and disk evidence and pause before changing the service.
+4. Before authorized production deployment, verify that the production environment has a current `LIVE_FOOTBALL_API_KEY` or `FOOTBALL_API_KEY` configured securely. The preview credential and the historical fallback are unsuitable for production. For the separately authorized database cutover, confirm the restored target, establish a write freeze or final synchronization, then set the production `DATABASE_URL` and clear `DATABASE_PATH` together. Verify the revision, database backend, account access and working fixture flow.
+5. Preserve the prior Render deployment and original SQLite backup. If the cutover fails, stop writes, preserve any new PostgreSQL writes for reconciliation, and restore the previous revision and SQLite environment settings together. Check the actual settings and storage after rollback, since shared environment groups and disks have separate rollback behavior.
+
+[Render disk verification and secure file transfer](https://render.com/docs/disks) · [Render shell access](https://render.com/docs/ssh) · [Render rollback](https://render.com/docs/rollbacks)

@@ -804,7 +804,7 @@ class LiveFootballHistoryClient:
     _global_last_request_ts: float = 0.0
 
     @classmethod
-    async def pace_lfa_request(cls, min_interval: float = 0.65) -> None:
+    async def pace_lfa_request(cls, min_interval: float = 0.65, *, staging_budget=None) -> None:
         """Process-wide rate limiter keeping Live Football API traffic <= ~1.5 req/s (Starter tier limit: 2 req/s)."""
         loop = asyncio.get_running_loop()
         lid = id(loop)
@@ -813,6 +813,8 @@ class LiveFootballHistoryClient:
             lock = asyncio.Lock()
             cls._global_rate_locks[lid] = lock
         async with lock:
+            if staging_budget is not None and staging_budget.rate_limited:
+                return
             now = time.monotonic()
             wait = min_interval - (now - cls._global_last_request_ts)
             if wait > 0:
@@ -857,6 +859,14 @@ class LiveFootballHistoryClient:
     async def _pace_live_request(self) -> None:
         await self.pace_lfa_request(self._min_request_interval)
 
+    def _log_staging_rate_limit_headers(self, headers) -> None:
+        names = ("Retry-After", "RateLimit", "RateLimit-Policy", "RateLimit-Limit",
+                 "RateLimit-Remaining", "RateLimit-Reset", "X-RateLimit-Limit",
+                 "X-RateLimit-Remaining", "X-RateLimit-Reset")
+        evidence = {name: redact_provider_secrets(headers[name], self.api_key)
+                    for name in names if name in headers}
+        logger.warning("Live Football API staging HTTP 429 headers: %r", evidence)
+
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
@@ -892,12 +902,16 @@ class LiveFootballHistoryClient:
 
         total_loop = max(max_retries, max_429_retries) + 1
         for attempt in range(total_loop):
+            if self.request_budget is not None and self._http_get is None:
+                await self.pace_lfa_request(self._min_request_interval, staging_budget=self.request_budget)
             if self.request_budget is not None and not self.request_budget.reserve():
+                rate_limited = self.request_budget.rate_limited
                 return {
                     "success": False,
-                    "status_code": 0,
-                    "error_code": "REQUEST_BUDGET_EXCEEDED",
-                    "error_message": "The configured provider request ceiling was reached.",
+                    "status_code": 429 if rate_limited else 0,
+                    "error_code": "RATE_LIMITED" if rate_limited else "REQUEST_BUDGET_EXCEEDED",
+                    "error_message": ("The provider rate-limited this staging run." if rate_limited
+                                      else "The configured provider request ceiling was reached."),
                     "data": None,
                 }
             if self.request_budget is None and self.max_requests is not None and self.request_count >= self.max_requests:
@@ -918,7 +932,8 @@ class LiveFootballHistoryClient:
                     status_code, payload = res
                     body_text = json.dumps(payload) if isinstance(payload, dict) else str(payload or "")
                 else:
-                    await self._pace_live_request()
+                    if self.request_budget is None:
+                        await self._pace_live_request()
                     async with aiohttp.ClientSession(
                         headers={
                             "User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)",
@@ -932,6 +947,9 @@ class LiveFootballHistoryClient:
                         ) as resp:
                             status_code = resp.status
                             retry_after_hdr = resp.headers.get("Retry-After")
+                            if status_code == 429 and self.request_budget is not None:
+                                self.request_budget.stop_on_rate_limit()
+                                self._log_staging_rate_limit_headers(resp.headers)
                             body_text = await resp.text()
 
                 try:
@@ -990,6 +1008,8 @@ class LiveFootballHistoryClient:
                         "data": None,
                     }
                 if status_code == 429:
+                    if self.request_budget is not None:
+                        self.request_budget.stop_on_rate_limit()
                     if attempt < max_429_retries:
                         if self._http_get is not None:
                             delay = 0.02

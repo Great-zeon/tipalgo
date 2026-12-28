@@ -51,3 +51,14 @@ def test_preview_html_uses_no_index_and_preview_banner(monkeypatch, tmp_path):
     response = main._render_seo_html(page)
     assert 'name="robots" content="noindex, nofollow"' in response.body.decode()
     assert 'id="previewEnvironmentBanner">' in response.body.decode()
+
+
+
+@pytest.mark.asyncio
+async def test_preview_requires_an_account_for_pro_access(monkeypatch):
+    import main
+
+    monkeypatch.setattr(main.config, "PREVIEW_MODE", True)
+    with pytest.raises(HTTPException) as error:
+        await main.get_demo_token(db=None)
+    assert error.value.status_code == 404

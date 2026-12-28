@@ -25,14 +25,24 @@ STAGING_INITIALIZED_MARKER = ".sportymill-staging-db-initialized"
 class StagingRequestBudget:
     limit: int
     requests_made: int = 0
+    _rate_limited: bool = field(default=False, init=False, repr=False)
     _lock: threading.Lock = field(default_factory=threading.Lock, repr=False)
 
     def reserve(self) -> bool:
         with self._lock:
-            if self.requests_made >= self.limit:
+            if self._rate_limited or self.requests_made >= self.limit:
                 return False
             self.requests_made += 1
             return True
+
+    def stop_on_rate_limit(self) -> None:
+        with self._lock:
+            self._rate_limited = True
+
+    @property
+    def rate_limited(self) -> bool:
+        with self._lock:
+            return self._rate_limited
 
 
 _staging_request_budget: StagingRequestBudget | None = None

@@ -379,7 +379,7 @@ async def test_staging_provider_clients_do_not_follow_redirects(monkeypatch):
             request_options.append(kwargs)
             return MockResponse()
 
-    async def no_pacing(cls, min_interval=0.65):
+    async def no_pacing(cls, min_interval=0.65, *, staging_budget=None):
         return None
 
     monkeypatch.setattr("aiohttp.ClientSession", MockSession)
@@ -435,7 +435,8 @@ async def test_staging_clients_block_real_requests_without_explicit_authorizatio
 async def test_staging_mode_stops_immediately_on_429_and_redacts_logs(monkeypatch, caplog):
     monkeypatch.setenv(STAGING_PREFLIGHT_ENV, "1")
     monkeypatch.setenv(STAGING_LFA_KEY_ENV, TEST_STAGING_KEY)
-    monkeypatch.setenv(STAGING_REQUEST_LIMIT_ENV, "1")
+    monkeypatch.setenv(STAGING_REQUEST_LIMIT_ENV, "3")
+    monkeypatch.setenv(STAGING_LIVE_REQUESTS_ENV, "1")
     monkeypatch.setenv("FOOTBALL_API_BASE", DEFAULT_LFA_BASE)
     calls = []
 
@@ -448,6 +449,9 @@ async def test_staging_mode_stops_immediately_on_429_and_redacts_logs(monkeypatc
     assert fixture_service.staging_request_budget is client.request_budget
     result = await client._request_json(f"/team_matches?api_key={TEST_STAGING_KEY}")
     assert result["error_code"] == "RATE_LIMITED"
+    assert (await client._request_json("/team_matches"))["error_code"] == "RATE_LIMITED"
+    next_fixture = await fixture_service.fetch_live_fixtures_with_provenance("2026-12-28")
+    assert next_fixture.error_code == "RATE_LIMITED"
     assert len(calls) == 1
     assert get_staging_request_budget().requests_made == 1
     assert TEST_STAGING_KEY not in caplog.text

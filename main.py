@@ -5844,12 +5844,12 @@ async def lifespan(app: FastAPI):
             app.state.db_ready = True
             try:
                 await init_db()
-                if not config.STAGING_PREFLIGHT:
+                if not config.STAGING_PREFLIGHT and not config.PREVIEW_MODE:
                     from seed import seed_all
                     await seed_all()
                     logger.info("Fresh database initialized and seeded successfully.")
                 else:
-                    logger.info("Fresh disposable staging database schema initialized.")
+                    logger.info("Fresh isolated database schema initialized.")
             except Exception as e:
                 logger.warning(f"Starter database seeding notice: {e}")
         else:
@@ -10986,6 +10986,8 @@ async def get_calendar_league_slate(
 
 @app.get("/auth/demo-token")
 async def get_demo_token(db: AsyncSession = Depends(get_db)):
+    if config.PREVIEW_MODE:
+        raise HTTPException(status_code=404, detail="Not found")
     res = await db.execute(select(User).where(User.email == "demo@tipalgo.com"))
     user = res.scalar_one_or_none()
     if not user:
