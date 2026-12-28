@@ -223,6 +223,9 @@ def normalize_target_url(raw_url: str) -> str:
     elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
         url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
     
+    if url.startswith("postgresql+psycopg://"):
+        return url
+
     if "postgres" in url and "?" in url:
         base_url, query_str = url.split("?", 1)
         params = []
@@ -246,7 +249,13 @@ def build_engine_for_url(norm_url: str, echo: bool = False):
 
     if is_pg:
         connect_args = {}
-        if any(h in norm_url for h in ("render.com", "neon.tech", "supabase.co", "rds.amazonaws.com")) or "ssl" in norm_url:
+        from sqlalchemy.engine import make_url
+        from postgres_security import psycopg_connect_args
+
+        url = make_url(norm_url)
+        if url.drivername == "postgresql+psycopg":
+            connect_args = psycopg_connect_args(url)
+        elif any(h in norm_url for h in ("render.com", "neon.tech", "supabase.co", "rds.amazonaws.com")) or "ssl" in norm_url:
             ssl_ctx = ssl.create_default_context()
             connect_args["ssl"] = ssl_ctx
 

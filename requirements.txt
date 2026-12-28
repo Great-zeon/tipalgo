@@ -3,6 +3,7 @@ aiohttp==3.13.5
 aiosignal==1.4.0
 aiosqlite==0.22.1
 asyncpg==0.32.0
+psycopg[binary]==3.3.11
 annotated-doc==0.0.5
 annotated-types==0.7.0
 anyio==4.12.1

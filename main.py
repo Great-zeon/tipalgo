@@ -1134,10 +1134,17 @@ if "sqlite" in config.DATABASE_URL:
 else:
     # Validate the Neon server certificate using the platform trust store.
     import ssl
-    _pg_url = _asyncpg_url(config.DATABASE_URL)
-    _pg_connect_args = {}
-    if (_pg_url.host or "").endswith(".neon.tech"):
-        _pg_connect_args["ssl"] = ssl.create_default_context()
+    from sqlalchemy.engine import make_url
+    from postgres_security import psycopg_connect_args
+
+    _pg_url = make_url(config.DATABASE_URL)
+    if _pg_url.drivername == "postgresql+psycopg":
+        _pg_connect_args = psycopg_connect_args(_pg_url)
+    else:
+        _pg_url = _asyncpg_url(config.DATABASE_URL)
+        _pg_connect_args = {}
+        if (_pg_url.host or "").endswith(".neon.tech"):
+            _pg_connect_args["ssl"] = ssl.create_default_context()
     engine = create_async_engine(
         _pg_url,
         connect_args=_pg_connect_args,

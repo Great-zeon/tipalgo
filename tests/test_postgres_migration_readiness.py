@@ -246,3 +246,23 @@ def test_neon_driver_settings_and_timestamp_conversion():
     with pytest.raises(ValueError, match="channel_binding"):
         _asyncpg_url(base + "&channel_binding=require")
     assert parse_datetime_safe("2026-12-27T01:00:00+01:00") == datetime(2026, 12, 27)
+
+
+def test_psycopg_preserves_neon_connection_security():
+    from sqlalchemy.engine import make_url
+    from scripts.migrate_sqlite_to_postgres import normalize_target_url
+    from scripts.preflight_production_postgres_migration import normalize_db_url
+    from postgres_security import psycopg_connect_args
+
+    raw_url = (
+        "postgresql+psycopg://user@db.neon.tech/sportymill"
+        "?sslmode=require&channel_binding=require"
+    )
+    assert normalize_target_url(raw_url) == normalize_db_url(raw_url) == raw_url
+    url = make_url(raw_url)
+    params = psycopg_connect_args(url)
+    assert params["sslmode"] == "verify-full"
+    assert params["channel_binding"] == "require"
+    assert params["sslrootcert"]
+    with pytest.raises(ValueError, match="URL authority"):
+        psycopg_connect_args(url.update_query_dict({"host": "example.org"}))

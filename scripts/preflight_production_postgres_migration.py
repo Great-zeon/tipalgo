@@ -35,6 +35,8 @@ from dotenv import load_dotenv
 load_dotenv()
 
 from sqlalchemy import text, inspect
+from sqlalchemy.engine import make_url
+from postgres_security import psycopg_connect_args
 from sqlalchemy.ext.asyncio import create_async_engine
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -84,6 +86,9 @@ def normalize_db_url(raw_url: str) -> str:
     elif url.startswith("postgresql://") and not url.startswith("postgresql+asyncpg://"):
         url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
     
+    if url.startswith("postgresql+psycopg://"):
+        return url
+
     if "postgres" in url and "?" in url:
         base_url, query_str = url.split("?", 1)
         params = [p for p in query_str.split("&") if not p.startswith("sslmode=")]
@@ -188,16 +193,17 @@ async def inspect_postgres_target(target_url: str, strict: bool = False) -> Dict
 
     if not is_pg and "sqlite" not in norm_url:
         res["status"] = "FAIL"
-        res["errors"].append("Target URL is neither a valid PostgreSQL (asyncpg) nor SQLite staging URL.")
+        res["errors"].append("Target URL is neither a valid PostgreSQL nor SQLite staging URL.")
         return res
 
     connect_args = {}
     if is_pg:
-        # Require SSL for cloud managed databases
-        if any(h in norm_url for h in ("render.com", "neon.tech", "supabase.co", "rds.amazonaws.com")) or "ssl" in norm_url:
+        url = make_url(norm_url)
+        if url.drivername == "postgresql+psycopg":
+            connect_args = psycopg_connect_args(url)
+            res["ssl_configured"] = bool(connect_args)
+        elif any(h in norm_url for h in ("render.com", "neon.tech", "supabase.co", "rds.amazonaws.com")) or "ssl" in norm_url:
             ssl_ctx = ssl.create_default_context()
-            ssl_ctx.check_hostname = False
-            ssl_ctx.verify_mode = ssl.CERT_NONE
             connect_args["ssl"] = ssl_ctx
             res["ssl_configured"] = True
 
