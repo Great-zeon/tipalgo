@@ -31,6 +31,7 @@
   const state = {
     token: null,
     previewMode: false,
+    paymentsEnabled: true,
     user: {
       username: 'demopro',
       phone_number: '08012345678',
@@ -620,22 +621,22 @@
       const response = await fetch('/health', { headers: { Accept: 'application/json' } });
       if (!response.ok) return;
       const health = await response.json();
-      if (health.preview_mode !== true) return;
-
-      state.previewMode = true;
+      state.previewMode = health.preview_mode === true;
+      state.paymentsEnabled = !state.previewMode && health.payments_enabled !== false;
       const banner = document.getElementById('previewEnvironmentBanner');
-      if (banner) banner.hidden = false;
+      if (banner && state.previewMode) banner.hidden = false;
+      if (state.paymentsEnabled) return;
 
       const checkout = document.getElementById('btnPaystackInitiate');
       if (checkout) {
         checkout.disabled = true;
         checkout.setAttribute('aria-disabled', 'true');
-        checkout.title = 'Payments are disabled in the staging preview.';
-        checkout.innerHTML = '<span>Payments disabled in staging preview</span>';
+        checkout.title = 'Payments are disabled.';
+        checkout.innerHTML = '<span>Payments disabled</span>';
       }
       const paymentStatus = document.getElementById('paystackStatusMsg');
       if (paymentStatus) {
-        paymentStatus.textContent = 'Staging preview: payment and subscription changes are disabled.';
+        paymentStatus.textContent = 'Payments are disabled.';
         paymentStatus.style.display = 'block';
       }
       return true;
@@ -13028,6 +13029,7 @@
   }
 
   async function initiatePaystackFlow() {
+    if (!state.paymentsEnabled) return;
     const statusMsg = document.getElementById('paystackStatusMsg');
     const btn = document.getElementById('btnPaystackInitiate');
 

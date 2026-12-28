@@ -95,6 +95,7 @@ class Config:
     APP_NAME = "SportyMill v21 – Quantitative Sports Intelligence"
     DEBUG = os.getenv("DEBUG", "False").lower() == "true"
     ENVIRONMENT = os.getenv("ENVIRONMENT", "development").lower()
+    PRESERVE_EXISTING_DATABASE = os.getenv("PRESERVE_EXISTING_DATABASE", "").strip().lower() == "true"
     STAGING_PREFLIGHT = staging_preflight_enabled()
     if STAGING_PREFLIGHT and ENVIRONMENT not in ("staging", "test"):
         raise RuntimeError("Staging preflight requires ENVIRONMENT=staging or ENVIRONMENT=test.")
@@ -195,6 +196,7 @@ class Config:
     if is_legacy_fallback(FOOTBALL_API_KEY):
         FOOTBALL_API_BASE = DEFAULT_LFA_BASE
     PAYSTACK_SECRET_KEY = os.getenv("PAYSTACK_SECRET_KEY", "")
+    PAYMENTS_ENABLED = os.getenv("PAYMENTS_ENABLED", "true").strip().lower() == "true"
     PAYSTACK_PUBLIC_KEY = os.getenv("PAYSTACK_PUBLIC_KEY", "")
     ADMIN_TOKEN = os.getenv("ADMIN_TOKEN", secrets.token_urlsafe(32))
     KELLY_FRACTION = float(os.getenv("KELLY_FRACTION", "0.25"))
@@ -5908,11 +5910,13 @@ async def lifespan(app: FastAPI):
         try:
             async with AsyncSessionLocal() as session:
                 if getattr(app.state, "db_ready", True):
-                    await ensure_whitelisted_users(session)
-                    await purge_synthetic_records_on_startup(session)
+                    if not config.PRESERVE_EXISTING_DATABASE:
+                        await ensure_whitelisted_users(session)
+                        await purge_synthetic_records_on_startup(session)
                     if not screener.load():
                         await screener.train_from_db(session)
-                    await ensure_recent_history_populated(session, days=60)
+                    if not config.PRESERVE_EXISTING_DATABASE:
+                        await ensure_recent_history_populated(session, days=60)
                 today_str = now_lagos().strftime("%Y-%m-%d")
                 await get_leagues_and_teams(db=session)
                 logger.info(f"Startup cache & DB integrity pre-warm completed for {today_str} (0 extra /team_matches credits spent).")
@@ -6267,7 +6271,7 @@ async def health(request: Request):
         },
         "environment": config.ENVIRONMENT,
         "preview_mode": config.PREVIEW_MODE,
-        "payments_enabled": not config.PREVIEW_MODE,
+        "payments_enabled": config.PAYMENTS_ENABLED and not config.PREVIEW_MODE,
     }
 
 @app.get("/status", response_class=HTMLResponse)
@@ -6523,11 +6527,15 @@ async def login_user(req: LoginRequest, request: Request, db: AsyncSession = Dep
     user = res.scalar_one_or_none()
 
     # Auto-seed if whitelisted account is requested
-    if not user and ident.lower() in [u.lower() for u in config.ALLOWED_USERNAMES]:
+    if (
+        not config.PRESERVE_EXISTING_DATABASE
+        and not user
+        and ident.lower() in [u.lower() for u in config.ALLOWED_USERNAMES]
+    ):
         await ensure_whitelisted_users(db)
         res = await db.execute(select(User).where(User.username == ident.lower()))
         user = res.scalar_one_or_none()
-    elif user and user.username in config.ALLOWED_USERNAMES:
+    elif not config.PRESERVE_EXISTING_DATABASE and user and user.username in config.ALLOWED_USERNAMES:
         default_pwd = os.getenv("TIPALGO_DEFAULT_PASSWORD", "TipAlgo2026!")
         if req.password == default_pwd and not verify_password(req.password, user.password_hash):
             user.password_hash = hash_password(default_pwd)
@@ -11298,8 +11306,8 @@ async def payment_initialize(
     user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
-    if config.PREVIEW_MODE:
-        raise HTTPException(status_code=503, detail="Payments are disabled in the staging preview.")
+    if config.PREVIEW_MODE or not config.PAYMENTS_ENABLED:
+        raise HTTPException(status_code=503, detail="Payments are disabled.")
     callback = req.callback_url or "http://localhost:8000/static/index.html?payment=success"
     if config.PAYSTACK_SECRET_KEY:
         try:
@@ -11330,8 +11338,8 @@ async def payment_verify(
     user: User = Depends(get_current_active_user),
     db: AsyncSession = Depends(get_db)
 ):
-    if config.PREVIEW_MODE:
-        raise HTTPException(status_code=503, detail="Payment verification is disabled in the staging preview.")
+    if config.PREVIEW_MODE or not config.PAYMENTS_ENABLED:
+        raise HTTPException(status_code=503, detail="Payment verification is disabled.")
     verified = False
     if config.PAYSTACK_SECRET_KEY:
         try:
@@ -12500,7 +12508,7 @@ async def submit_support_contact(req: SupportContactRequest, _ = Depends(rate_li
 
 @app.post("/webhook/paystack")
 async def paystack_webhook(request: Request, db: AsyncSession = Depends(get_db)):
-    if config.PREVIEW_MODE:
+    if config.PREVIEW_MODE or not config.PAYMENTS_ENABLED:
         raise HTTPException(status_code=404, detail="Not Found")
     payload = await request.body()
     signature = request.headers.get("x-paystack-signature")
