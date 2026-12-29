@@ -51,10 +51,8 @@ assert(app.includes('if (hasActiveFilters) matches = matches.filter(isMainPyHome
 assert(app.includes('state.calendar.showAllFixtures = !hasActiveFilters'), 'unfiltered calendar can show verified fixtures without predictions');
 assert(!app.includes('btnToggleIneligibleFeed'), 'blocked/informational provider fixtures cannot be toggled into the homepage feed');
 assert(app.includes('scheduleProgressiveFormHydration(formHydrationCandidates, currentSlateRequestId)'), 'non-rendered provider candidates still hydrate form and may be promoted by main.py');
-const upcomingFixturesStart = app.indexOf("api('/api/upcoming-fixtures')");
-const upcomingFixturesEnd = app.indexOf('Background init warning', upcomingFixturesStart);
-const upcomingFixturesInit = app.slice(upcomingFixturesStart, upcomingFixturesEnd);
-assert(upcomingFixturesInit.includes('!state.calendar.data'), 'background fixtures cannot overwrite a loaded calendar slate');
+const startup = app.slice(app.indexOf('async function startPlatformServices'), app.indexOf('async function updateActiveFixtureUI'));
+assert(!startup.includes("api('/api/upcoming-fixtures')"), 'startup avoids a second provider-backed fixture route');
 const calendarApplyStart = app.indexOf('function applyCalendarSlateData');
 const calendarApplyEnd = app.indexOf('const INITIAL_CALENDAR_PAGE_SIZE', calendarApplyStart);
 const calendarApply = app.slice(calendarApplyStart, calendarApplyEnd);

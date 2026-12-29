@@ -262,12 +262,108 @@ async function verify(browser, viewport) {
   }
 }
 
+async function verifyReturnVisit(browser) {
+  const context = await browser.newContext({ viewport: { width: 375, height: 812 } });
+  const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(observation));
+  await page.addInitScript(() => localStorage.setItem('tipalgo_token', 'offline-browser-test'));
+  const withCachedForm = fixture => {
+    const form = ['W', 'D', 'L', 'W', 'D'];
+    const details = form.map(result => ({ result, history_synced_at: '2026-12-27T09:00:00Z' }));
+    for (const key of ['home_form', 'away_form', 'home_venue_listed_form', 'away_venue_listed_form']) {
+      fixture[key] = form;
+      fixture[key + '_details'] = details;
+    }
+    return fixture;
+  };
+  const eligible = withCachedForm(card(55501, today, 'Saved United'));
+  const early = { ...withCachedForm(card(55502, today, 'Already Started FC')), match_date_utc: today + 'T13:00:00Z' };
+  const current = withCachedForm(card(55503, today, 'Refreshed United'));
+  let calls = 0;
+  const historyChecks = [];
+  let phase = 'initial';
+  let finish;
+  let wait = new Promise(resolve => { finish = resolve; });
+  await context.route('**/*', async route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== testOrigin) return route.abort();
+    if (url.pathname === '/') return route.fulfill({ path: path.join(root, 'static/index.html'), contentType: 'text/html' });
+    if (url.pathname.startsWith('/static/')) {
+      const file = path.join(root, url.pathname);
+      return fs.existsSync(file) && fs.statSync(file).isFile()
+        ? route.fulfill({ path: file }) : route.fulfill({ status: 404 });
+    }
+    if (url.pathname === '/auth/verify-session') return route.fulfill({ json: { valid: true, user } });
+    if (url.pathname === '/api/calendar/hydrate-forms') {
+      historyChecks.push(...route.request().postDataJSON().fixtures);
+      return route.fulfill({ json: { forms: {} } });
+    }
+    if (url.pathname !== '/api/calendar/daily-slate') return route.fulfill({ json: {} });
+    calls++;
+    if (phase !== 'initial') await wait;
+    const matches = phase === 'initial' ? [eligible, early] : phase === 'failure' ? [] : [current];
+    return route.fulfill({ json: {
+      status: phase === 'failure' ? 'error' : 'ok',
+      provider_status: phase === 'failure' ? 'error' : 'ok',
+      provider_message: phase === 'failure' ? 'Provider unavailable' : '',
+      selected_date: today, active_endpoint: 'all', matches, total_fixtures: matches.length, endpoints: []
+    } });
+  });
+
+  try {
+    await page.goto(testOrigin);
+    await page.getByText('Saved United', { exact: true }).first().waitFor();
+    assert.equal(calls, 1);
+    await page.evaluate(() => sessionStorage.clear());
+    await page.clock.setFixedTime(new Date('2026-12-27T15:00:00Z'));
+    phase = 'failure';
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    const preview = page.getByRole('region', { name: 'Saved schedule' });
+    await preview.getByText('Saved United vs Example City', { exact: true }).waitFor();
+    assert.equal(await preview.getByText(/Already Started FC/).count(), 0);
+    assert.equal(await preview.getByRole('button').count(), 0);
+    assert.doesNotMatch(await preview.innerText(), /84%|Home Win/);
+    finish();
+    await preview.getByText(/Refresh unavailable/).waitFor();
+    assert.equal(calls, 2);
+    phase = 'updated';
+    wait = new Promise(resolve => { finish = resolve; });
+    await preview.getByRole('button', { name: 'Retry schedule' }).click();
+    await preview.getByText(/Checking current fixtures/).waitFor();
+    finish();
+    await page.getByText('Refreshed United', { exact: true }).first().waitFor();
+    assert.equal(await preview.count(), 0);
+    assert.equal(calls, 3);
+    assert.equal(historyChecks.length, 0, 'A completed sample is reused during passive Calendar visits');
+    const historyRequest = page.waitForResponse(res => res.url().endsWith('/api/calendar/hydrate-forms'));
+    await page.locator('#calendarMatchesFeed .btn-grid-details, #calendarMatchesFeed .btn-card-view-analytics')
+      .filter({ visible: true }).first().click();
+    await historyRequest;
+    assert.deepEqual(historyChecks.map(item => [item.external_id, item.refresh_history]), [[current.external_id, true]]);
+    await page.evaluate(() => {
+      sessionStorage.clear();
+      history.replaceState(null, '', '/');
+    });
+    await page.clock.setFixedTime(new Date('2026-12-27T19:01:00Z'));
+    wait = new Promise(resolve => { finish = resolve; });
+    await page.reload({ waitUntil: 'domcontentloaded' });
+    await page.getByRole('status').filter({ hasText: 'Loading fixtures' }).waitFor();
+    assert.equal(await preview.count(), 0);
+    finish();
+    console.log('PASS three-hour return, expired kickoffs, outage, retry and saved-schedule cutoff');
+  } finally {
+    finish();
+    await context.close();
+  }
+}
+
 (async () => {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   try {
     await verify(browser, { width: 1440, height: 900 });
     await verify(browser, { width: 390, height: 844 });
     await verify(browser, { width: 375, height: 812 });
+    await verifyReturnVisit(browser);
   } finally {
     await browser.close();
   }

@@ -73,7 +73,8 @@ def test_daily_slate_version_changes_only_with_identity_or_lifecycle():
 
 
 @pytest.mark.asyncio
-async def test_concurrent_refreshes_share_one_provider_evaluation(monkeypatch):
+@pytest.mark.parametrize("first_refresh, second_refresh", [(False, False), (False, True), (True, False), (True, True)])
+async def test_concurrent_refreshes_share_one_provider_evaluation(monkeypatch, first_refresh, second_refresh):
     import asyncio
 
     calls = []
@@ -87,9 +88,9 @@ async def test_concurrent_refreshes_share_one_provider_evaluation(monkeypatch):
     monkeypatch.setattr(main, "_fetch_provider_date", fake_provider)
     main._raw_date_inflight.clear()
 
-    first = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=True))
+    first = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=first_refresh))
     await asyncio.sleep(0)
-    second = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=True))
+    second = asyncio.create_task(main._fetch_date_with_raw_cache(SimpleNamespace(), "2026-12-24", refresh=second_refresh))
     await asyncio.sleep(0)
 
     assert len(calls) == 1

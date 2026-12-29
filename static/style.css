@@ -22416,3 +22416,31 @@ body.light-theme-mode .sk-shimmer {
   margin: 0 0 0.4rem;
   color: var(--text-muted, #94a3b8);
 }
+
+.saved-calendar-schedule {
+  color: var(--text-primary, #e2e8f0);
+  background: var(--bg-card, #111827);
+  border: 1px solid var(--border-light, #334155);
+  border-radius: 0.75rem;
+  padding: 0.9rem;
+}
+
+.saved-calendar-schedule p {
+  margin: 0.25rem 0 0;
+  color: var(--text-secondary, #94a3b8);
+}
+
+.saved-calendar-schedule ul {
+  margin: 0.65rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.saved-calendar-schedule li {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--border-light, #334155);
+  overflow-wrap: anywhere;
+}

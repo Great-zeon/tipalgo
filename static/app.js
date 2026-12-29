@@ -739,36 +739,14 @@
       const todayDateStr = getSystemTodayDateStr();
       const primaryCalendarPromise = loadCalendarSlate(todayDateStr, 'all');
 
-      // 2. Concurrently fetch background metadata in parallel (zero waterfall delay)
-      Promise.allSettled([
-        api('/api/leagues-and-teams').then(leagues => {
-          if (leagues) {
-            state.leagues = leagues;
-            const pl = state.leagues?.find(l => l.id === 'PL') || state.leagues?.[0];
-            if (pl) state.teams = pl.teams || [];
-          }
-        }),
-        api('/api/upcoming-fixtures').then(fixtures => {
-          if (fixtures && fixtures.length && !state.calendar.data) {
-            state.fixtures = fixtures;
-            const fixtureOpts = state.fixtures.map((f, i) => `
-              <option value="${i}">${f.home_team} vs ${f.away_team} (${f.league_id || 'PL'})</option>
-            `).join('');
-            if (dom.fixtureSelect) {
-              dom.fixtureSelect.innerHTML = fixtureOpts;
-            }
-            const screenerSel = document.getElementById('screenerFixtureSelect');
-            if (screenerSel) {
-              screenerSel.innerHTML = fixtureOpts;
-            }
-            state.activeFixture = state.fixtures[0];
-            updateActiveFixtureUI();
-            if (document.getElementById('view-match-analytics')?.classList.contains('active')) {
-              loadMatchAnalytics(state.activeFixture);
-            }
-          }
-        })
-      ]).catch(err => console.warn('Background init warning:', err));
+      // The Calendar supplies the fixture selectors. League metadata uses the local database.
+      void api('/api/leagues-and-teams').then(leagues => {
+        if (Array.isArray(leagues)) {
+          state.leagues = leagues;
+          const selectedLeague = leagues.find(league => league.id === 'PL') || leagues[0];
+          if (selectedLeague) state.teams = selectedLeague.teams || [];
+        }
+      }).catch(err => console.warn('League metadata unavailable:', err));
 
       if (dom.endpointShowcaseGrid) renderMarketsShowcase('all');
       renderSlip();
@@ -3813,7 +3791,9 @@
       const hvLen = Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : (Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0);
       const aLen = Array.isArray(m.away_form) ? m.away_form.length : 0;
       const avLen = Array.isArray(m.away_venue_listed_form) ? m.away_venue_listed_form.length : (Array.isArray(m.away_venue_form) ? m.away_venue_form.length : 0);
-      return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5 || !hasFreshVerifiedFormDetails(m);
+      // A returning Calendar visit can reuse complete form. Refresh stale
+      // complete samples only when the user opens that particular fixture.
+      return hLen < 5 || hvLen < 5 || aLen < 5 || avLen < 5 || Boolean(m.__refreshSelectedForm);
     });
     if (!needsSync.length) return;
 
@@ -3877,7 +3857,7 @@
               status: m.status || m.fixture_status || null,
               provider_status: m.provider_status || null,
               match_date_utc: m.match_date_utc || m.match_date || null,
-              refresh_history: !hasFreshVerifiedFormDetails(m)
+              refresh_history: Boolean(m.__refreshSelectedForm)
             }))
           })
         });
@@ -3932,6 +3912,13 @@
           const predUpd = predsMap[eid];
           if (predUpd) {
             Object.assign(m, predUpd);
+          }
+          if (!m.__formsPending && m.__refreshSelectedForm) {
+            m.__refreshSelectedForm = false;
+            if (upd && hasFreshVerifiedFormDetails(m) && state.currentView === 'view-match-analytics'
+              && state.activeFixture === m) {
+              void loadMatchAnalytics(m);
+            }
           }
           if (isMainPyHomepagePrediction(m)) {
             const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
@@ -5647,6 +5634,10 @@
       updateActiveFixtureUI();
     }
     switchView('view-match-analytics');
+    if (f && Date.parse(f.match_date_utc || f.match_date) > Date.now() && !hasFreshVerifiedFormDetails(f)) {
+      f.__refreshSelectedForm = true;
+      void scheduleProgressiveFormHydration([f], currentSlateRequestId);
+    }
 
     // Context-sensitive Back button label
     const backBtn = document.getElementById('btnBackToOverview');
@@ -6823,6 +6814,66 @@
     }
   }
 
+  const SAVED_SCHEDULE_KEY = 'sportymill_saved_schedule_v1';
+  const SAVED_SCHEDULE_TTL = 4 * 60 * 60 * 1000;
+
+  function saveCalendarSchedule(data) {
+    if (data.provider_status !== 'ok' || !Array.isArray(data.matches)) return;
+    const date = getSystemTodayDateStr();
+    if (data.selected_date !== date) return;
+    const fixtures = data.matches.slice(0, 25).filter(fixture =>
+      ['scheduled', 'not_started'].includes(fixture.fixture_status || fixture.status)
+    ).map(fixture => ({
+      home: fixture.home_team,
+      away: fixture.away_team,
+      kickoff: fixture.match_date_utc || fixture.match_date
+    }));
+    try {
+      localStorage.setItem(SAVED_SCHEDULE_KEY, JSON.stringify({ date, savedAt: Date.now(), fixtures }));
+    } catch (_) { /* Storage may be unavailable in private browsing. */ }
+  }
+
+  function readSavedCalendarSchedule() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(SAVED_SCHEDULE_KEY));
+      if (!saved || saved.date !== getSystemTodayDateStr() || !Array.isArray(saved.fixtures)) return null;
+      const age = Date.now() - saved.savedAt;
+      return Number.isFinite(age) && age >= 0 && age <= SAVED_SCHEDULE_TTL ? saved : null;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function renderSavedCalendarSchedule(saved) {
+    const now = Date.now();
+    if (saved.date !== getSystemTodayDateStr() || now - saved.savedAt > SAVED_SCHEDULE_TTL) return false;
+    const fixtures = saved.fixtures.slice(0, 25).filter(fixture =>
+      fixture && typeof fixture.home === 'string' && fixture.home.trim()
+      && typeof fixture.away === 'string' && fixture.away.trim()
+      && Date.parse(fixture.kickoff) > now
+    );
+    if (!fixtures.length) return false;
+    const clock = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Africa/Lagos', hour: '2-digit', minute: '2-digit'
+    });
+    dom.calendarMatchesFeed.innerHTML = `
+      <section class="saved-calendar-schedule" aria-label="Saved schedule">
+        <div role="status">
+          <strong>Saved schedule · ${clock.format(saved.savedAt)} WAT</strong>
+          <p>${saved.failed ? 'Refresh unavailable. Predictions appear after the schedule is checked.' : 'Checking current fixtures. Predictions will appear after the update.'}</p>
+        </div>
+        <ul>${fixtures.map(fixture => `
+          <li><time>${clock.format(Date.parse(fixture.kickoff))} WAT</time>
+            <span>${esc(fixture.home)} vs ${esc(fixture.away)}</span></li>
+        `).join('')}</ul>
+        ${saved.failed ? '<button class="btn-pill-info" type="button" data-retry-schedule>Retry schedule</button>' : ''}
+      </section>`;
+    dom.calendarMatchesFeed.querySelector('[data-retry-schedule]')?.addEventListener('click', () => {
+      loadCalendarSlate(saved.date, 'all', 1, 25, true);
+    });
+    return true;
+  }
+
   const INITIAL_CALENDAR_PAGE_SIZE = 25;
 
   async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false) {
@@ -6847,7 +6898,7 @@
     // Reuse an in-flight request before changing its request ID. Advancing the
     // ID here would make the original response look stale and leave the UI on
     // its loading skeleton forever.
-    if (!isRefresh && activeSlateRequestKey === cacheKey && activeSlateRequestPromise) {
+    if (activeSlateRequestKey === cacheKey && activeSlateRequestPromise) {
       return activeSlateRequestPromise;
     }
 
@@ -6899,12 +6950,20 @@
       try { sessionStorage.removeItem(`sportymill_slate_${cacheKey}`); } catch (e) { }
     }
 
+    const saved = shouldRecoverEmptyTodaySlate && curPage === 1 && curLimit === INITIAL_CALENDAR_PAGE_SIZE
+      ? readSavedCalendarSchedule() : null;
+    state.calendar.savedSchedule = null;
     if (cached && Array.isArray(cached.matches) && cached.matches.length > 0) {
       state.calendar.isLoading = false;
       applyCalendarSlateData(cached);
     } else {
       state.calendar.isLoading = true;
-      renderShimmeringSkeletonCards();
+      state.calendar.data = null;
+      if (saved && renderSavedCalendarSchedule(saved)) {
+        state.calendar.savedSchedule = saved;
+      } else {
+        renderShimmeringSkeletonCards();
+      }
     }
 
     // 2. Network fetch in background (stale-while-revalidate)
@@ -6915,7 +6974,15 @@
         const baseUrl = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}`;
         const url = baseUrl + refreshParam;
         let data = await api(url, { timeoutMs: 85000 });
-        if (!data) return;
+        if (!data) throw new Error('The schedule response was empty.');
+        if (thisRequestId !== currentSlateRequestId) return;
+        if (state.calendar.savedSchedule && (data.provider_status === 'error' || data.status === 'error')) {
+          throw new Error(data.provider_message || 'The provider schedule is unavailable.');
+        }
+        state.calendar.savedSchedule = null;
+        if (shouldRecoverEmptyTodaySlate && curPage === 1 && curLimit === INITIAL_CALENDAR_PAGE_SIZE) {
+          saveCalendarSchedule(data);
+        }
 
         const todaySlateStillHasNoPicks = shouldRecoverEmptyTodaySlate && Array.isArray(data.matches) && data.matches.length > 0 && !data.matches.some(isMainPyHomepagePrediction);
         if (data.provider_status === 'error' || data.status === 'error' || !Array.isArray(data.matches) || data.matches.length === 0 || todaySlateStillHasNoPicks) {
@@ -6927,11 +6994,6 @@
           try {
             sessionStorage.setItem(`sportymill_slate_${cacheKey}`, JSON.stringify(cacheEntry));
           } catch (e) { }
-        }
-
-        // Discard stale responses if user switched dates while in flight
-        if (thisRequestId !== currentSlateRequestId) {
-          return;
         }
 
         state.calendar.isLoading = false;
@@ -6970,12 +7032,17 @@
       } catch (err) {
         if (thisRequestId !== currentSlateRequestId) return;
         state.calendar.isLoading = false;
+        if (state.calendar.savedSchedule) {
+          state.calendar.savedSchedule.failed = true;
+          if (renderSavedCalendarSchedule(state.calendar.savedSchedule)) return;
+          state.calendar.savedSchedule = null;
+        }
         if (!cached) {
           dom.calendarMatchesFeed.innerHTML = `
             <div style="text-align: center; padding: 2.5rem; background: var(--bg-card); border-radius: 14px; border: 1px solid rgba(244,63,94,0.3);">
               <div style="color: #f43f5e; font-weight: 800; font-size: 1.05rem;">Failed to load calendar slate</div>
               <div style="color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.35rem;">${esc(err.message)}</div>
-              <button class="btn-pill-info" style="margin-top: 1rem; cursor: pointer;" onclick="if(window.loadCalendarSlate){window.loadCalendarSlate(getSystemTodayDateStr(), 'all', 1, 20, true);}else{location.reload();}">Retry Today's Slate</button>
+              <button class="btn-pill-info" style="margin-top: 1rem; cursor: pointer;" onclick="if(window.loadCalendarSlate){window.loadCalendarSlate(getSystemTodayDateStr(), 'all', 1, 25, true);}else{location.reload();}">Retry Today's Slate</button>
             </div>
           `;
         }
@@ -8200,6 +8267,8 @@
   }
 
   function renderCalendarMatchesFeed() {
+    if (state.calendar.savedSchedule && renderSavedCalendarSchedule(state.calendar.savedSchedule)) return;
+
     if (!dom.calendarMatchesFeed) return;
 
     if (!state.calendar.data || state.calendar.isLoading) {

@@ -5923,21 +5923,9 @@ async def lifespan(app: FastAPI):
         except Exception as e:
             logger.warning(f"Startup cache pre-warm error: {e}")
 
-    async def _warm_matchdays():
-        while True:
-            today = now_lagos().date()
-            for day in (today, today + timedelta(days=1)):
-                try:
-                    await _warm_calendar_page(day.isoformat())
-                except Exception:
-                    logger.exception("Calendar warm-up failed for %s", day)
-            await asyncio.sleep(900)
-
     maintenance = []
     if not config.STAGING_PREFLIGHT:
         maintenance.append(asyncio.create_task(_prewarm_initial_cache()))
-        if "pytest" not in sys.modules and config.FOOTBALL_API_KEY:
-            maintenance.append(asyncio.create_task(_warm_matchdays()))
 
     try:
         yield
@@ -9884,11 +9872,10 @@ async def _fetch_provider_date(service: Any, target_date: str):
 async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bool = False):
     raw_cache_key = f"raw_prov:{target_date}"
     lock_key = (id(asyncio.get_running_loop()), target_date)
-    inflight_key = (lock_key, bool(refresh))
     lock = _raw_date_locks.setdefault(lock_key, asyncio.Lock())
 
     async with lock:
-        task = _raw_date_inflight.get(inflight_key)
+        task = _raw_date_inflight.get(lock_key)
         if task is not None and task.done():
             task = None
 
@@ -9903,11 +9890,11 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
 
         if task is None:
             task = asyncio.create_task(_fetch_provider_date(service, target_date))
-            _raw_date_inflight[inflight_key] = task
+            _raw_date_inflight[lock_key] = task
 
             def clear_completed_task(completed_task: asyncio.Task[Any]) -> None:
-                if _raw_date_inflight.get(inflight_key) is completed_task:
-                    _raw_date_inflight.pop(inflight_key, None)
+                if _raw_date_inflight.get(lock_key) is completed_task:
+                    _raw_date_inflight.pop(lock_key, None)
 
             task.add_done_callback(clear_completed_task)
 
@@ -10122,6 +10109,8 @@ def _cached_card_is_actionable(card: Dict[str, Any], lagos_now: datetime, target
 async def _read_prepared_calendar_page(db: AsyncSession, match_day: str, lagos_now: datetime):
     row = await db.get(PreparedCalendarPage, match_day)
     if row is None or row.expires_at <= time.time():
+        return None
+    if match_day == lagos_now.date().isoformat() and time.time() - row.started_at >= calendar_slate_cache.ttl:
         return None
     payload = json.loads(row.payload)
     cards = payload.get("matches") or []

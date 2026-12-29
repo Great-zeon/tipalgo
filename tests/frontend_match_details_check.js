@@ -57,6 +57,7 @@ async function checkRecovery() {
     activeSlateRequestKey: null, activeSlateRequestPromise: null,
     clientSlateMemoryCache: new Map(), isFreshClientSlateCacheEntry: () => false,
     getSystemTodayDateStr: () => 'today', renderShimmeringSkeletonCards() {},
+    readSavedCalendarSchedule: () => null, saveCalendarSchedule() {},
     renderCalendarMatchesFeed() {}, setTimeout: fn => fn(),
     isMainPyHomepagePrediction: m => m.prediction_eligible,
     applyCalendarSlateData(data) {

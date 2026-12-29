@@ -3,6 +3,7 @@ import json
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
 from zoneinfo import ZoneInfo
+from unittest.mock import AsyncMock
 
 import pytest
 from httpx import ASGITransport, AsyncClient
@@ -96,6 +97,28 @@ async def test_cold_initial_request_returns_evaluated_eligible_slate(monkeypatch
     assert data["matches"][0]["prediction_eligible"] is True
     assert calls == [(SLATE_DATE, False)]
     assert data["slate_version"]
+
+
+@pytest.mark.asyncio
+async def test_today_prepared_page_reuses_provider_until_freshness_window_expires(monkeypatch):
+    fixture = _fixture("prepared")
+    payload = {"selected_date": SLATE_DATE, "matches": [_card(fixture)]}
+    timestamp = main.time.time()
+    provider = AsyncMock(
+        return_value=(SimpleNamespace(success=True, matches=[{}], user_message="fresh"), [fixture])
+    )
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", provider)
+    monkeypatch.setattr(main, "format_fixture_cards_helper",
+                        AsyncMock(return_value=([_card(fixture)], {})))
+    async with main.AsyncSessionLocal() as db:
+        await main._store_prepared_calendar_page(db, SLATE_DATE, payload, timestamp)
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+        assert (await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")).json() == payload
+        provider.assert_not_awaited()
+        monkeypatch.setattr(main.time, "time", lambda: timestamp + main.calendar_slate_cache.ttl)
+        refreshed = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
+    assert refreshed.json()["provider_message"] == "fresh"
+    provider.assert_awaited_once()
 
 
 @pytest.mark.asyncio
