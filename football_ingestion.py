@@ -412,8 +412,12 @@ class LiveFixtureItem:
                     self.status = "abandoned"
                 elif st_val in ("suspended", "susp", "int"):
                     self.status = "suspended"
-                else:
+                elif st_val in ("delayed", "delay"):
+                    self.status = "delayed"
+                elif {st_norm, disp_norm, state_norm} & {"ns", "timed", "scheduled", "not_started"}:
                     self.status = "scheduled"
+                else:
+                    self.status = "unknown"
             else:
                 st_str = str(raw_status_field or "scheduled").strip()
                 self.provider_status = st_str

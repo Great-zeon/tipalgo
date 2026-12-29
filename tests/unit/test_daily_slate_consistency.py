@@ -78,7 +78,7 @@ async def test_cold_initial_request_returns_evaluated_eligible_slate(monkeypatch
     fixtures = [_fixture("cold-1")]
     calls = []
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         calls.append((date, refresh))
         return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
 
@@ -126,7 +126,7 @@ async def test_same_date_requests_preserve_fixture_and_eligibility_results(monke
     fixtures = [_fixture("stable-1"), _fixture("stable-2")]
     fetch_calls = []
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         fetch_calls.append((date, refresh))
         return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
 
@@ -155,7 +155,7 @@ async def test_same_date_requests_preserve_fixture_and_eligibility_results(monke
 async def test_genuine_fixture_or_eligibility_change_creates_new_version(monkeypatch):
     current_fixture = [_fixture("change-1")]
 
-    async def fake_fetch(_service, _date, refresh=False):
+    async def fake_fetch(_service, _date, refresh=False, **_kwargs):
         return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), current_fixture
 
     async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
@@ -199,7 +199,7 @@ async def test_daily_boundary_lookup_failure_blocks_partial_fixture_population(m
     fixture_response = SimpleNamespace(success=True, matches=[{"id": "primary"}])
     failure = SimpleNamespace(success=False, matches=[], error_code="PROVIDER_UNAVAILABLE")
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         return fixture_response if date == SLATE_DATE else failure
 
     monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_fetch)
@@ -227,7 +227,7 @@ async def test_multi_day_partial_provider_retrieval_is_not_published(monkeypatch
     key = "slate:upcoming:all:p1:l25"
     main.calendar_slate_cache.set(key, previous)
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         if date == SLATE_DATE:
             return SimpleNamespace(
                 success=False,
@@ -251,7 +251,7 @@ async def test_multi_day_second_wave_failure_is_not_published(monkeypatch):
     key = "slate:upcoming:all:p1:l25"
     main.calendar_slate_cache.set(key, previous)
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         if date == "2026-12-31":
             return SimpleNamespace(
                 success=False,
@@ -277,7 +277,7 @@ async def test_failed_refresh_keeps_last_completed_response_cache(monkeypatch):
     fixture = _fixture("last-complete")
     calls = 0
 
-    async def fake_fetch(_service, _date, refresh=False):
+    async def fake_fetch(_service, _date, refresh=False, **_kwargs):
         nonlocal calls
         calls += 1
         if refresh:
@@ -313,7 +313,7 @@ async def test_concurrent_refresh_cannot_publish_older_evaluation(monkeypatch):
     release_first = asyncio.Event()
     call_count = 0
 
-    async def fake_fetch(_service, _date, refresh=False):
+    async def fake_fetch(_service, _date, refresh=False, **_kwargs):
         nonlocal call_count
         call_count += 1
         current = call_count
@@ -353,30 +353,41 @@ async def test_today_schedule_shows_known_statuses_while_market_filter_excludes_
         _fixture("unknown", "VERIFY", FIXED_NOW + timedelta(hours=6)),
     ]
 
-    async def fake_fetch(_service, _date, refresh=False):
-        return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), fixtures
+    raw = [{
+        "id": str(99001 + index),
+        "date": item.match_date.astimezone(timezone.utc).date().isoformat(),
+        "kickoff": item.match_date.astimezone(timezone.utc).strftime("%H:%M"),
+        "home": {"id": 11 + index * 2, "name": item.home_team, "score": item.home_score},
+        "away": {"id": 12 + index * 2, "name": item.away_team, "score": item.away_score},
+        "league": {"id": 70, "name": "Example League"},
+        "status": {"status": item.status},
+    } for index, item in enumerate(fixtures)]
+
+    async def fake_raw_fetch(_service, date, refresh=False):
+        return SimpleNamespace(success=True, matches=raw if date == SLATE_DATE else [],
+                               user_message="offline provider", observed_at=FIXED_NOW)
 
     async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):
         cards = [_card(item) for item in items]
         for card in cards:
-            if card["status"] != "NS":
+            if card["external_id"] != "99001":
                 card["prediction_eligible"] = False
                 card["prediction_status"] = "BLOCKED"
                 card["top_tip"] = {"label": "Prediction Unavailable", "endpoint_id": "gated"}
         return cards, {}
 
-    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fake_fetch)
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fake_raw_fetch)
     monkeypatch.setattr(main, "format_fixture_cards_helper", fake_format)
     async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
         response = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}")
         prediction_feed = await client.get(f"/api/calendar/daily-slate?date={SLATE_DATE}&endpoint=home-win")
 
     matches = response.json()["matches"]
-    assert {item["external_id"] for item in matches} == {"scheduled", "live", "finished", "postponed", "cancelled"}
-    assert [item["external_id"] for item in prediction_feed.json()["matches"]] == ["scheduled"]
+    assert {item["external_id"] for item in matches} == {"99001", "99002", "99003", "99004", "99005"}
+    assert [item["external_id"] for item in prediction_feed.json()["matches"]] == ["99001"]
     assert [
         item["external_id"] for item in matches if item["prediction_eligible"]
-    ] == ["scheduled"]
+    ] == ["99001"]
 
 
 @pytest.mark.asyncio
@@ -385,7 +396,7 @@ async def test_cached_slate_is_revalidated_after_kickoff(monkeypatch):
     monkeypatch.setattr(main, "now_lagos", lambda: now[0])
     fetch_calls = []
 
-    async def fake_fetch(_service, _date, refresh=False):
+    async def fake_fetch(_service, _date, refresh=False, **_kwargs):
         fetch_calls.append(refresh)
         if len(fetch_calls) == 1:
             fixtures = [_fixture("lifecycle-cache", kickoff=FIXED_NOW + timedelta(hours=1))]
@@ -437,7 +448,7 @@ async def test_upcoming_fixtures_endpoint_revalidates_stale_cached_entries(monke
     fixture = _fixture("current-upcoming", kickoff=FIXED_NOW + timedelta(hours=3))
     calls = []
 
-    async def fake_fetch(_service, date, refresh=False):
+    async def fake_fetch(_service, date, refresh=False, **_kwargs):
         calls.append(date)
         return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), [fixture]
 
@@ -455,7 +466,7 @@ async def test_warmer_populates_browser_page_after_history_refresh(monkeypatch):
     calls = []
     fixture = _fixture("123456")
 
-    async def fake_fetch(_service, day, refresh=False):
+    async def fake_fetch(_service, day, refresh=False, **_kwargs):
         calls.append(day)
         return SimpleNamespace(success=True, matches=[{}], user_message="offline provider"), [fixture]
 

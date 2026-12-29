@@ -120,7 +120,7 @@ def _install_fake_slate(monkeypatch, count=146):
         for i in range(count)
     ]
 
-    async def fake_fetch(_service, _target_date, refresh=False):
+    async def fake_fetch(_service, _target_date, refresh=False, **_kwargs):
         return SimpleNamespace(success=True, matches=fixtures, user_message="test slate") , fixtures
 
     async def fake_format(items, _db, _predictor, _endpoint, **_kwargs):

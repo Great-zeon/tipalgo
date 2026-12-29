@@ -9901,7 +9901,9 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
     return await asyncio.shield(task)
 
 
-async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refresh: bool = False):
+async def _fetch_fixtures_for_lagos_date(
+    service: Any, lagos_date_str: str, refresh: bool = False, *, include_current_day_states: bool = False
+):
     """
     Fetch authentic provider fixtures belonging to the exact Nigerian (Africa/Lagos, UTC+1) calendar day:
     [(lagos_date - 1d) 23:00:00 UTC .. (lagos_date) 22:59:59.999999 UTC].
@@ -9982,10 +9984,11 @@ async def _fetch_fixtures_for_lagos_date(service: Any, lagos_date_str: str, refr
         item for item in by_ext_id.values()
         if (parsed := parse_to_utc(item.match_date)) is not None and utc_start <= parsed <= utc_end
     ] + fallback_items
-    merged = [
-        item for item in merged
-        if _actionable_daily_fixture(item, now_lagos(), lagos_date_str)
-    ]
+    if not include_current_day_states:
+        merged = [
+            item for item in merged
+            if _actionable_daily_fixture(item, now_lagos(), lagos_date_str)
+        ]
     merged.sort(key=lambda it: parse_to_utc(it.match_date) or datetime.max.replace(tzinfo=timezone.utc))
     return primary_res, merged
 
@@ -10389,7 +10392,10 @@ async def get_calendar_daily_slate(
         _publish_daily_slate_if_current(cache_key, evaluation_generation, response_payload, started_at)
         return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
-    prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(service, target_date, refresh=refresh)
+    show_current_day_states = target_date == today_str and ep_filter == "all"
+    prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(
+        service, target_date, refresh=refresh, include_current_day_states=show_current_day_states,
+    )
 
     if not prov_result.success:
         # Transparent provider failure reporting. ZERO fake matches. NO database fallback.
@@ -10446,7 +10452,7 @@ async def get_calendar_daily_slate(
 
     # The unfiltered current-day calendar shows verified match states. Future
     # and market-filtered slates keep the pre-match eligibility boundary.
-    if target_date == today_str and ep_filter == "all":
+    if show_current_day_states:
         fixture_items = [
             item for item in fixture_items
             if resolve_fixture_lifecycle_state(
@@ -10463,14 +10469,13 @@ async def get_calendar_daily_slate(
             if _actionable_daily_fixture(item, lagos_now, target_date)
         ]
     if not fixture_items:
-        current_day_calendar = target_date == today_str and ep_filter == "all"
         empty_payload = {
             "status": "ok",
             "provider_status": "ok",
             "provider_sync_pending": False,
             "provider_message": (
                 "The provider returned no fixtures with a current match status."
-                if current_day_calendar else "No actionable upcoming fixtures remain for the selected date."
+                if show_current_day_states else "No actionable upcoming fixtures remain for the selected date."
             ),
             "selected_date": target_date,
             "available_dates": all_dates,

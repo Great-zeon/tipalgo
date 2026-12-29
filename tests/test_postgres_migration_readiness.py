@@ -101,7 +101,7 @@ class TestDailySlateErrorIsolation:
             "away": {"id": "test-away", "name": "Test Away", "score": None},
         })
 
-        async def provider_fixture(_service, requested_date, refresh=False):
+        async def provider_fixture(_service, requested_date, refresh=False, **_kwargs):
             if requested_date == "2026-12-01":
                 return ProviderResult(success=True, matches=[fixture.raw_payload]), [fixture]
             return ProviderResult(success=True, matches=[]), []
@@ -127,7 +127,7 @@ class TestDailySlateErrorIsolation:
         from main import calendar_slate_cache
         calendar_slate_cache.clear()
 
-        async def provider_outage(_service, _date, refresh=False):
+        async def provider_outage(_service, _date, refresh=False, **_kwargs):
             return ProviderResult(
                 success=False, status_code=503, error_code="PROVIDER_UNAVAILABLE",
                 user_message="We are currently unable to retrieve football data from our provider. Please try again later.",

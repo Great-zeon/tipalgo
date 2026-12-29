@@ -65,7 +65,7 @@ def _captured_items(records=None):
 def _provider_snapshot(monkeypatch, *, date, records=None):
     items = _captured_items(records)
 
-    async def snapshot_fetch(_service, requested_date, refresh=False):
+    async def snapshot_fetch(_service, requested_date, refresh=False, **_kwargs):
         if requested_date != date:
             return ProviderResult(success=True, matches=[]), []
         return ProviderResult(success=True, matches=[item.raw_payload for item in items]), items
