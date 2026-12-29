@@ -115,6 +115,26 @@ async function verify(browser, viewport) {
     await page.goto(testOrigin, { waitUntil: 'domcontentloaded' });
     const feed = page.locator('#calendarMatchesFeed');
     await feed.getByText(main.home_team, { exact: true }).first().waitFor();
+    await page.locator('#btnOpenFilterDrawer').click();
+    if (viewport.width <= 768) {
+      await page.locator('#btnToggleEndpointsTree[aria-expanded="false"]').click();
+    }
+    const markets = page.locator('#endpointsCheckboxTree input[type="checkbox"]');
+    const marketIds = await markets.evaluateAll(inputs => inputs.map(input => input.value));
+    assert.equal(marketIds.length, 33);
+    assert.equal(new Set(marketIds).size, 33);
+    for (const id of marketIds) {
+      const row = page.locator('#endpointsCheckboxTree [data-ep-id="' + id + '"]');
+      await row.click();
+      assert.ok(await row.locator('input').isChecked(), id);
+    }
+    await page.locator('#btnClearAllEndpoints').click();
+    assert.equal(await page.locator('#endpointsCheckboxTree input:checked').count(), 0);
+    await page.locator('#inputFilterSearchEndpoints').fill('btts-over-2-5');
+    assert.deepEqual(await markets.evaluateAll(inputs => inputs.map(input => input.value)), ['btts-over-2-5']);
+    await page.locator('#inputFilterSearchEndpoints').clear();
+    await page.locator('#btnCloseFilterDrawer').click();
+    await page.mouse.move(0, viewport.height - 1);
     const homeOverall = feed.locator('[data-proof-key="10001::h_gen"]').first();
     const homeListed = feed.locator('[data-proof-key="10001::h_home"]').first();
     const awayVerified = feed.locator('[data-proof-key="10001::a_away"]').first();

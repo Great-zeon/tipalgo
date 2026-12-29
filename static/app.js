@@ -7671,18 +7671,6 @@
       });
     });
 
-    // Also support clicking anywhere on the item row
-    dom.endpointsCheckboxTree.querySelectorAll('.ep-checkbox-item').forEach(row => {
-      row.addEventListener('click', (e) => {
-        if (e.target.tagName.toLowerCase() === 'input') return;
-        const cb = row.querySelector('.ep-checkbox-input');
-        if (cb) {
-          cb.checked = !cb.checked;
-          cb.dispatchEvent(new Event('change'));
-        }
-      });
-    });
-
     updateFilterDrawerUI(false);
   }
 
