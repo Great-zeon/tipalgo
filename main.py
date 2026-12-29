@@ -535,7 +535,7 @@ COUNTRY_CODE_MAP = {
 
 EXCLUDED_COMPETITION_KEYWORDS = [
     "cup", "friendly", "friendlies", "amateur", "women", "femenil", "femenin", "female", "frauen",
-    "femminil", "wsl", "u17", "u18", "u19", "u20", "u21", "u23", "youth",
+    "femminil", "wsl", "u17", "u18", "u19", "u20", "u21", "u22", "u23", "youth",
     "yth", "primavera", "revelação", "revelacao", "pl2", "premier league 2",
     "beker", "pokal", "trophy", "copa", "fa cup", "efl cup", "carabao", "copa del rey",
     "dfb pokal", "coupe de france", "coppa italia", "knvb", "reserve", "reserves",
@@ -566,7 +566,7 @@ def is_excluded_competition(
         return True
     if home_team or away_team:
         t_str = f"{home_team or ''} {away_team or ''}".lower()
-        if any(w in t_str for w in (" ii", " b ", " u21", " u23", " u19", " u18", "reserves", "women", "femenil")):
+        if any(w in t_str for w in (" ii", " b ", " u21", " u22", " u23", " u19", " u18", "reserves", "women", "femenil")):
             return True
     return False
 
@@ -597,7 +597,7 @@ def classify_competition_category(
             "Predictions Ineligible (Women's Football)",
             "Algorithmic predictive models are calibrated strictly on senior professional men's football."
         )
-    if any(w in check_str or w in t_str for w in ("youth", "u21", "u23", "u19", "u18", "u17", "u20", "primavera", "revelação", "revelacao", "pl2", "premier league 2")):
+    if any(w in check_str or w in t_str for w in ("youth", "u21", "u22", "u23", "u19", "u18", "u17", "u20", "primavera", "revelação", "revelacao", "pl2", "premier league 2")):
         return (
             "youth",
             "Predictions Ineligible (Youth / U-League)",
@@ -9782,6 +9782,11 @@ def _remember_upcoming_evaluations(cards, started):
 
 def _calendar_evaluations_current(cards):
     for card in cards:
+        if card.get("prediction_eligible") and is_excluded_competition(
+            str(card.get("league_id") or ""), card.get("league_name"), card.get("country"),
+            card.get("home_team"), card.get("away_team"),
+        ):
+            return False
         fixture_id = card.get("external_id")
         kickoff = parse_to_utc(card.get("match_date_utc"))
         if not fixture_id or not kickoff:
@@ -10469,10 +10474,15 @@ async def get_calendar_daily_slate(
             if _actionable_daily_fixture(item, lagos_now, target_date)
         ]
     if not fixture_items:
+        current_day_calendar = target_date == today_str and ep_filter == "all"
         empty_payload = {
             "status": "ok",
             "provider_status": "ok",
-            "provider_message": "No actionable upcoming fixtures remain for the selected date.",
+            "provider_sync_pending": False,
+            "provider_message": (
+                "The provider returned no fixtures with a current match status."
+                if current_day_calendar else "No actionable upcoming fixtures remain for the selected date."
+            ),
             "selected_date": target_date,
             "available_dates": all_dates,
             "active_endpoint": ep_filter,
@@ -11735,6 +11745,8 @@ async def get_match_analytics(
                 "fixture_id": item.get("fixture_id"),
                 "opp": item.get("opponent"),
                 "score": item.get("score"),
+                "team_score_display": item.get("team_score_display"),
+                "history_synced_at": item.get("history_synced_at"),
                 "res": item.get("result"),
                 "date": item.get("date_display"),
                 "kickoff_utc": item.get("kickoff_utc"),
@@ -11789,26 +11801,26 @@ async def get_match_analytics(
     form_and_h2h = {
         "home": {
             "name": card.get("home_team"), "form": "".join(form_bundle["home_form"]) or None,
-            "home_form": "".join(form_bundle["home_venue_form"] or form_bundle["home_venue_listed_form"]) or None,
-            "home_label": "Listed side only, venue unconfirmed" if not form_bundle["home_venue_form"] and form_bundle["home_venue_listed_form"] else None,
+            "home_form": "".join(form_bundle["home_venue_listed_form"] or form_bundle["home_venue_form"]) or None,
+            "home_label": "Listed side only, venue unconfirmed" if form_bundle["home_venue_listed_form"] and not form_bundle["home_venue_scope_verified"] else None,
             "status": (card.get("form_readiness") or {}).get("readiness"),
             "label": (card.get("form_readiness") or {}).get("readiness_reason"),
             "matches": _verified_history(form_bundle["home_form_details"]),
             "home_matches": _verified_history(
-                form_bundle["home_venue_form_details"] if form_bundle["home_venue_form"]
-                else card.get("home_venue_listed_form_details") or []
+                (card.get("home_venue_listed_form_details") or []) if form_bundle["home_venue_listed_form"]
+                else form_bundle["home_venue_form_details"]
             ),
         },
         "away": {
             "name": card.get("away_team"), "form": "".join(form_bundle["away_form"]) or None,
-            "away_form": "".join(form_bundle["away_venue_form"] or form_bundle["away_venue_listed_form"]) or None,
-            "away_label": "Listed side only, venue unconfirmed" if not form_bundle["away_venue_form"] and form_bundle["away_venue_listed_form"] else None,
+            "away_form": "".join(form_bundle["away_venue_listed_form"] or form_bundle["away_venue_form"]) or None,
+            "away_label": "Listed side only, venue unconfirmed" if form_bundle["away_venue_listed_form"] and not form_bundle["away_venue_scope_verified"] else None,
             "status": (card.get("form_readiness") or {}).get("readiness"),
             "label": (card.get("form_readiness") or {}).get("readiness_reason"),
             "matches": _verified_history(form_bundle["away_form_details"]),
             "away_matches": _verified_history(
-                form_bundle["away_venue_form_details"] if form_bundle["away_venue_form"]
-                else card.get("away_venue_listed_form_details") or []
+                (card.get("away_venue_listed_form_details") or []) if form_bundle["away_venue_listed_form"]
+                else form_bundle["away_venue_form_details"]
             ),
         },
         "h2h": {

@@ -26,7 +26,7 @@ function card(id, day, home = 'Example United') {
 }
 
 async function verify(browser, viewport) {
-  const context = await browser.newContext({ viewport, permissions: ['clipboard-read', 'clipboard-write'] });
+  const context = await browser.newContext({ viewport, isMobile: viewport.width <= 390, hasTouch: viewport.width <= 390, permissions: ['clipboard-read', 'clipboard-write'] });
   const page = await context.newPage();
   await page.clock.setFixedTime(new Date(observation));
   await page.addInitScript(() => localStorage.setItem('tipalgo_token', 'offline-browser-test'));
@@ -85,7 +85,12 @@ async function verify(browser, viewport) {
       assert.ok(fixture, 'Details must request the selected provider fixture');
       return respond({ status: 'success', match_info: { ...fixture, prediction: fixture.top_tip }, probs: { home_win: 0.84 },
         standings: [{ team_name: fixture.home_team, position: 1 }],
-        form_and_h2h: { home: { name: fixture.home_team, form: 'WWDWL' }, away: { name: fixture.away_team, form: 'LLDWL' } },
+        form_and_h2h: {
+          home: { name: fixture.home_team, form: 'WWDWL' },
+          away: { name: fixture.away_team, form: 'LLDWL', away_form: 'W', away_label: 'Listed side only',
+            away_matches: [{ opp: 'Western Sydney Wanderers', score: '1 - 2', team_score_display: '2 - 1',
+              res: 'W', kickoff_utc: '2026-12-20T08:00:00Z', fixture_id: '100985', competition: 'Example League' }] }
+        },
         recommended_tickets: [{ selection: 'Home Win', probability: '84%' }],
         audit_endpoints: [
           { name: 'Home Win', category: 'outcomes', endpoint_id: 'home-win', selection: 'Home Win', model_prob: '84%' },
@@ -115,6 +120,11 @@ async function verify(browser, viewport) {
     await page.goto(testOrigin, { waitUntil: 'domcontentloaded' });
     const feed = page.locator('#calendarMatchesFeed');
     await feed.getByText(main.home_team, { exact: true }).first().waitFor();
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      'Calendar must fit the viewport without body overflow');
+    if (process.env.SPORTYMILL_QA_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.SPORTYMILL_QA_SCREENSHOTS}/calendar-${viewport.width}.png` });
+    }
     await page.locator('#btnOpenFilterDrawer').click();
     if (viewport.width <= 768) {
       await page.locator('#btnToggleEndpointsTree[aria-expanded="false"]').click();
@@ -164,7 +174,18 @@ async function verify(browser, viewport) {
     assert.equal(detailLegs[0].odds, null);
     await page.locator('#btnAnalyticsHeroTopPick').click();
     assert.equal(detailsRequests, 1);
-    await page.locator('#footyFormComparisonTables').getByText('WWDWL', { exact: false }).first().waitFor();
+    const form = page.locator('#footyFormComparisonTables');
+    await form.getByText('WWDWL', { exact: false }).first().waitFor();
+    const awayForm = form.getByText('Away results (listed)', { exact: false });
+    await awayForm.click();
+    await form.getByText('Western Sydney Wanderers', { exact: false }).waitFor();
+    assert.equal(await form.locator('.form-match-result strong').textContent(), '2 - 1');
+    assert.match(await form.locator('.form-match-evidence small').textContent(), /2026-12-20.*#100985/);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
+      'Match Details must fit the viewport without body overflow');
+    if (process.env.SPORTYMILL_QA_SCREENSHOTS) {
+      await page.screenshot({ path: `${process.env.SPORTYMILL_QA_SCREENSHOTS}/details-${viewport.width}.png` });
+    }
 
     await page.evaluate(() => window.switchTab('view-calendar'));
     await page.locator('#calDropdownTriggerBox').click();
@@ -246,6 +267,7 @@ async function verify(browser, viewport) {
   try {
     await verify(browser, { width: 1440, height: 900 });
     await verify(browser, { width: 390, height: 844 });
+    await verify(browser, { width: 375, height: 812 });
   } finally {
     await browser.close();
   }

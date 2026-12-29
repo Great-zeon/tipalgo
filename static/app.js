@@ -2033,7 +2033,7 @@
       calGoToday: "Go to Today",
       calDone: "Done",
 
-      searchPlaceholder: "Search team or league e.g. Arsenal, Real Madrid, Bayern...",
+      searchPlaceholder: "Search teams or leagues",
       filterBtn: "Filter Matches",
       viewTable: "Odds Board",
       viewGrid: "Cards",
@@ -3669,7 +3669,7 @@
       const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
       const det = details[i];
       const title = det
-        ? `${ch === 'W' ? 'Win' : (ch === 'L' ? 'Loss' : 'Draw')} vs ${det.opponent || 'Opponent'} (${det.score || ''}) • ${det.date_display || ''} • #${det.fixture_id || ''}`
+        ? `${ch === 'W' ? 'Win' : (ch === 'L' ? 'Loss' : 'Draw')} vs ${det.opponent || 'Opponent'} (${det.team_score_display || det.score || ''}) • ${det.date_display || ''} • #${det.fixture_id || ''}`
         : (ch === 'W' ? 'Win (Verified match result)' : (ch === 'L' ? 'Loss (Verified match result)' : 'Draw (Verified match result)'));
       return `<span class="em-form-pill ${cls}" title="${esc(title)}">${ch}</span>`;
     });
@@ -3709,10 +3709,10 @@
       ${details.map(d => {
         const venue = String(d.venue || '').toLowerCase();
         const vTag = venue === 'away' ? 'A' : (venue === 'home' ? 'H' : (venue === 'neutral' ? 'N' : '?'));
-        const ch = String(d.result || 'D').toUpperCase();
+        const ch = ['W', 'D', 'L'].includes(d.result) ? d.result : '—';
         const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
-        const fullDate = d.kickoff_wat || d.kickoff_utc || d.date_display || '';
-        const evidenceMeta = [fullDate, d.competition, d.provider_competition_id ? `Comp ID ${d.provider_competition_id}` : null, d.country, d.season ? `Season ${d.season}` : null, `Teams ${d.home_team_id || '?'}–${d.away_team_id || '?'}`, `#${String(d.fixture_id || '')}`].filter(Boolean).join(' • ');
+        const fullDate = String(d.kickoff_wat || d.kickoff_utc || d.date_display || '').slice(0, 10);
+        const evidenceMeta = [fullDate, d.competition, d.fixture_id ? `#${d.fixture_id}` : null].filter(Boolean).join(' · ');
         return `
           <div class="em-form-proof-row">
             <span><span class="em-form-pill ${cls}" style="width:15px;height:15px;font-size:0.58rem;margin-right:4px;">${ch}</span>[${vTag}] vs <strong>${esc(d.opponent || 'Opponent')}</strong></span>
@@ -3738,13 +3738,13 @@
     const venDet = venArr === listedVenArr ? (listedVenDet || []) : (strictVenDet || []);
     const genKey = `${fxIdKey}::${isHome ? 'h_gen' : 'a_gen'}`;
     const venKey = `${fxIdKey}::${isHome ? 'h_home' : 'a_away'}`;
-    const genLabelTitle = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
-    const venLabelTitle = isHome ? (isBanter ? 'Last 5 Home Matches' : 'Last 5 Home Games') : (isBanter ? 'Last 5 Away Matches' : 'Last 5 Away Games');
+    const genLabelTitle = hasRecentFormSync(genDet) ? 'Recent results' : 'Cached results';
+    const venLabelTitle = isHome ? 'Home results' : 'Away results';
 
     if (genDet.length) window.__sportymillFormProofs[genKey] = { teamName, scopeLabel: genLabelTitle, details: genDet };
     const venScopeVerified = venArr === strictVenArr
       || (isHome ? m.home_venue_scope_verified === true : m.away_venue_scope_verified === true);
-    const venScopeLabel = venScopeVerified ? venLabelTitle : `${venLabelTitle} · provider-listed; venue unverified`;
+    const venScopeLabel = venScopeVerified ? venLabelTitle : `${venLabelTitle} (listed)`;
     if (venDet.length) window.__sportymillFormProofs[venKey] = { teamName, scopeLabel: venScopeLabel, details: venDet };
 
     const isHydrating = Boolean(m.__hydratingForms || m.__formsPending);
@@ -3770,6 +3770,7 @@
         ${renderFormRunPills(venArr, teamName, venDet, { loading: isHydrating, error_code: sideVenComp.error_code || m.form_error_code, error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null), diagnostic: m.history_diagnostics && m.history_diagnostics[isHome ? 'home' : 'away'] })}
         <span class="em-form-text-lbl">${esc(venLbl)}</span>
       </div>
+      ${genDet.length && !hasRecentFormSync(genDet) ? '<small class="em-form-age">Cached form</small>' : ''}
       <div class="em-form-proof-drawer" hidden></div>
     `;
   }
@@ -3784,18 +3785,18 @@
       m && m.away_form_details,
       m && (m.away_venue_listed_form_details || m.away_venue_form_details)
     ];
+    return detailSets.every(rows => Array.isArray(rows) && rows.length >= 5 && hasRecentFormSync(rows));
+  }
+
+  function hasRecentFormSync(rows) {
+    if (!Array.isArray(rows) || !rows.length) return false;
     const now = Date.now();
-    const maxAgeMs = 30 * 60 * 1000;
-    return detailSets.every(rows => Array.isArray(rows) && rows.length >= 5 && rows.slice(0, 5).every(row => {
-      let syncedAt = row && row.history_synced_at;
-      if (typeof syncedAt === 'number' || (typeof syncedAt === 'string' && /^\d+(\.\d+)?$/.test(syncedAt))) {
-        syncedAt = Number(syncedAt);
-        if (syncedAt < 1e12) syncedAt *= 1000;
-      } else {
-        syncedAt = Date.parse(syncedAt || '');
-      }
-      return Number.isFinite(syncedAt) && syncedAt > 0 && now - syncedAt <= maxAgeMs;
-    }));
+    return rows.every(row => {
+      const raw = row?.history_synced_at;
+      const numeric = Number(raw);
+      const syncedAt = numeric > 0 ? (numeric < 1e12 ? numeric * 1000 : numeric) : Date.parse(raw || '');
+      return Number.isFinite(syncedAt) && syncedAt > 0 && syncedAt <= now && now - syncedAt <= 30 * 60 * 1000;
+    });
   }
   async function scheduleProgressiveFormHydration(renderedMatches, requestSnapshotId, pollAttempt = 0) {
     if (!Array.isArray(renderedMatches) || !renderedMatches.length) return;
@@ -3805,7 +3806,7 @@
       if (m && m.odds_status === 'exhibition_no_tips') return false;
       const eid = String(m && m.external_id || '').trim();
       if (!eid || eid.startsWith('SYN-') || eid.startsWith('auto_')) return false;
-      if (window.__sportymillHydratedFxIds.has(eid)) return false;
+      if (window.__sportymillHydratedFxIds.has(eid) && hasFreshVerifiedFormDetails(m)) return false;
       if (m.__hydratingForms || window.__sportymillFormHydrationInFlight.has(eid)) return false;
       if ((window.__sportymillFormHydrationRetryAfter.get(eid) || 0) > Date.now()) return false;
       const hLen = Array.isArray(m.home_form) ? m.home_form.length : 0;
@@ -3902,7 +3903,7 @@
           if (upd) {
             Object.assign(m, upd);
             const hasFullVerifiedForm = Boolean(
-              m.form_readiness && m.form_readiness.readiness === 'READY' &&
+              m.form_readiness && m.form_readiness.readiness === 'READY' && hasFreshVerifiedFormDetails(m) &&
               (Array.isArray(m.home_form) && m.home_form.length >= 5) &&
               (Math.max(Array.isArray(m.home_venue_form) ? m.home_venue_form.length : 0, Array.isArray(m.home_venue_listed_form) ? m.home_venue_listed_form.length : 0) >= 5) &&
               (Array.isArray(m.away_form) && m.away_form.length >= 5) &&
@@ -6333,17 +6334,16 @@
       }
       return items.map(m => {
         const venueTag = ({away: 'A', home: 'H'})[String(m.venue || '').toLowerCase()] || '—';
-        const compTxt = m.competition ? ` • ${esc(m.competition)}` : '';
-        const idTxt = m.fixture_id ? ` • #${esc(String(m.fixture_id))}` : '';
-        const dtTxt = m.kickoff_wat ? esc(String(m.kickoff_wat).slice(0, 16).replace('T', ' ') + ' WAT') : esc(m.date || 'Recent');
+        const compTxt = m.competition ? ` · ${esc(m.competition)}` : '';
+        const dtTxt = String(m.kickoff_wat || m.kickoff_utc || m.date || '').slice(0, 10);
         return `
           <div class="form-match-item">
-            <div style="display:flex;flex-direction:column;gap:2px;">
-              <span><strong>[${venueTag}]</strong> vs ${esc(m.opp || 'Opponent')} <span style="color:#94a3b8;">(${esc(m.date || 'Recent')})</span></span>
-              <span style="font-size:0.72rem;color:#64748b;">${dtTxt}${compTxt}${idTxt}</span>
+            <div class="form-match-evidence">
+              <span>${venueTag === '—' ? '' : `<strong>${venueTag}</strong> · `} ${esc(m.opp || 'Opponent')}</span>
+              <small>${esc(dtTxt)}${compTxt}${m.fixture_id ? ` · #${esc(m.fixture_id)}` : ''}</small>
             </div>
-            <div style="display: flex; align-items: center; gap: 0.5rem;">
-              <strong>${esc(m.score || '—')}</strong>
+            <div class="form-match-result">
+              <strong>${esc(m.team_score_display || m.score || '—')}</strong>
               <span class="streak-pill ${['W','D','L'].includes(m.res) ? m.res.toLowerCase() : ''}">${esc(m.res || '—')}</span>
             </div>
           </div>
@@ -6351,82 +6351,48 @@
       }).join('');
     };
 
-    const homeEmptyMsg = home.error_message ? `Provider error: ${home.error_message}` : (home.label || 'Recent form unavailable from Live Football API.');
-    const awayEmptyMsg = away.error_message ? `Provider error: ${away.error_message}` : (away.label || 'Recent form unavailable from Live Football API.');
+    const homeEmptyMsg = home.error_message || 'No completed results available.';
+    const awayEmptyMsg = away.error_message || 'No completed results available.';
     const homeMatchesHtml = renderProofList(homeMatches, homeEmptyMsg);
     const homeVenueHtml = renderProofList(homeVenueMatches, home.home_label || 'Home form unavailable.');
     const awayMatchesHtml = renderProofList(awayMatches, awayEmptyMsg);
     const awayVenueHtml = renderProofList(awayVenueMatches, away.away_label || 'Away form unavailable.');
 
-    const h2hRowsHtml = (Array.isArray(h2h.matches) && h2h.matches.length)
-      ? `<div style="margin-top:0.6rem;width:100%;display:flex;flex-direction:column;gap:0.35rem;border-top:1px solid var(--border-light);padding-top:0.6rem;">
-          ${h2h.matches.map(hm => `
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.78rem;color:#475569;">
-              <span>${esc(hm.date_display || (hm.kickoff_utc || '').slice(0, 10))} • ${esc(hm.home_team)} vs ${esc(hm.away_team)} <span style="color:#94a3b8;">${hm.competition ? `(${esc(hm.competition)})` : ''} #${esc(String(hm.fixture_id || ''))}</span></span>
-              <strong style="color:#0f172a;">${esc(hm.score || `${hm.home_score} - ${hm.away_score}`)}</strong>
+    const h2hRows = Array.isArray(h2h.matches) ? h2h.matches : [];
+    const h2hHtml = `
+      <details class="form-history-col form-history-h2h">
+        <summary>${isBanter ? 'Previous clashes' : 'Head-to-head history'}${h2h.total_matches ? ` · ${h2h.total_matches}` : ''}</summary>
+        ${h2hRows.length ? h2hRows.map(m => `
+          <div class="form-match-item">
+            <div class="form-match-evidence">
+              <span>${esc(m.home_team)} vs ${esc(m.away_team)}</span>
+              <small>${esc([String(m.kickoff_utc || m.date_display || '').slice(0, 10), m.competition,
+                m.fixture_id ? `#${m.fixture_id}` : null].filter(Boolean).join(' · '))}</small>
             </div>
-          `).join('')}
-        </div>`
-      : '';
+            <strong class="form-match-result">${esc(m.score || `${m.home_score} - ${m.away_score}`)}</strong>
+          </div>
+        `).join('') : `<p>${esc(h2h.message || 'No previous encounters on file.')}</p>`}
+      </details>`;
 
-    let h2hHtml = '';
-    if (h2h.total_matches > 0) {
-      h2hHtml = `
-        <div style="grid-column: 1 / -1; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0.85rem 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem;">
-          <div>
-            <strong>${isBanter ? 'Head-to-Head Clash Record' : 'Head-to-Head History'}:</strong>
-            <span style="color: var(--text-muted); margin-left: 0.35rem;">${h2h.total_matches} Verified Encounters</span>
-          </div>
-          <div style="display: flex; gap: 1.25rem; font-weight: 700;">
-            <span style="color: #4f46e5;">${esc(home.name)}: ${h2h.home_wins} Wins</span>
-            <span style="color: #64748b;">Draws: ${h2h.draws}</span>
-            <span style="color: #ef4444;">${esc(away.name)}: ${h2h.away_wins} Wins</span>
-            <span style="color: #059669;">Avg: ${esc(h2h.avg_goals)}</span>
-          </div>
-          ${h2hRowsHtml}
-        </div>
-      `;
-    } else {
-      h2hHtml = `
-        <div style="grid-column: 1 / -1; background: #ffffff; border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 0.85rem 1.15rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; font-size: 0.82rem;">
-          <div>
-            <strong>${isBanter ? 'Head-to-Head Clash Record' : 'Head-to-Head History'}:</strong>
-            <span style="color: var(--text-muted); margin-left: 0.35rem;">${esc(h2h.message || 'No prior verified encounters recorded before kickoff')}</span>
-          </div>
-          <div style="color: #64748b; font-weight: 600;">
-            No previous head-to-head encounters on file
-          </div>
-        </div>
-      `;
-    }
-
+    const formSection = (label, sequence, rows, content, open = false) => `
+      <details class="form-history-sample" ${open ? 'open' : ''}>
+        <summary class="form-col-title">
+          <span>${esc(label)}${rows.length && !hasRecentFormSync(rows) ? ' <small>Cached</small>' : ''}</span>
+          <span class="form-history-sequence">${esc(sequence && sequence !== 'N/A' ? sequence : '—')}</span>
+        </summary>
+        ${content}
+      </details>`;
     return `
       <div class="form-history-col">
-        <div class="form-col-title">
-          <span>${esc(home.name)} — Last 5 Games <small style="color:#64748b;">(${esc(home.label || `${homeMatches.length}/5 verified`)})</small></span>
-          <span style="letter-spacing: 2px;">${esc(homeFormStr)}</span>
-        </div>
-        ${homeMatchesHtml}
-        <div class="form-col-title" style="margin-top:0.75rem;">
-          <span>${esc(home.name)} — Last 5 Home Games <small style="color:#64748b;">(${esc(home.home_label || `${homeVenueMatches.length}/5 verified`)})</small></span>
-          <span style="letter-spacing: 2px;">${esc((home.home_form && home.home_form !== 'N/A') ? home.home_form : 'Unavailable')}</span>
-        </div>
-        ${homeVenueHtml}
+        <h3 class="form-history-team">${esc(home.name)}</h3>
+        ${formSection('Overall results', homeFormStr, homeMatches, homeMatchesHtml, true)}
+        ${formSection(home.home_label ? 'Home results (listed)' : 'Home results', home.home_form, homeVenueMatches, homeVenueHtml)}
       </div>
-
       <div class="form-history-col">
-        <div class="form-col-title">
-          <span>${esc(away.name)} — Last 5 Games <small style="color:#64748b;">(${esc(away.label || `${awayMatches.length}/5 verified`)})</small></span>
-          <span style="letter-spacing: 2px;">${esc(awayFormStr)}</span>
-        </div>
-        ${awayMatchesHtml}
-        <div class="form-col-title" style="margin-top:0.75rem;">
-          <span>${esc(away.name)} — Last 5 Away Games <small style="color:#64748b;">(${esc(away.away_label || `${awayVenueMatches.length}/5 verified`)})</small></span>
-          <span style="letter-spacing: 2px;">${esc((away.away_form && away.away_form !== 'N/A') ? away.away_form : 'Unavailable')}</span>
-        </div>
-        ${awayVenueHtml}
+        <h3 class="form-history-team">${esc(away.name)}</h3>
+        ${formSection('Overall results', awayFormStr, awayMatches, awayMatchesHtml, true)}
+        ${formSection(away.away_label ? 'Away results (listed)' : 'Away results', away.away_form, awayVenueMatches, awayVenueHtml)}
       </div>
-
       ${h2hHtml}
     `;
   }
@@ -6739,10 +6705,11 @@
 
     dom.calendarMatchesFeed.innerHTML = `
       <div class="cards-view-container">
-        <div class="skeleton-header-shimmer-wrap">
+        <div class="slate-loading-status" role="status">Loading fixtures… <span>The server may be waking up.</span></div>
+        <div class="skeleton-header-shimmer-wrap" aria-hidden="true">
           <div class="sk-shimmer sk-title-bar"></div>
         </div>
-        <div class="skeleton-loading-grid">
+        <div class="skeleton-loading-grid" aria-hidden="true">
           ${cards}
         </div>
       </div>
@@ -6970,7 +6937,7 @@
         state.calendar.isLoading = false;
         const initialSlateNeedsRetry = Array.isArray(data.matches) &&
           data.provider_status !== 'error' && data.status !== 'error' &&
-          (!data.matches.length || (todaySlateStillHasNoPicks &&
+          ((!data.matches.length && data.provider_sync_pending !== false) || (todaySlateStillHasNoPicks &&
             data.matches.some(m => m.odds_status !== 'exhibition_no_tips')));
         data.recheckingPredictions = shouldRecoverEmptyTodaySlate && initialSlateNeedsRetry;
         applyCalendarSlateData(data);
@@ -8424,6 +8391,9 @@
       } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
         emptyTitle = 'No Eligible Predictions';
         emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} provider fixtures were returned, but none passed the main.py eligibility and sourced prediction checks for this view. Blocked or informational fixtures are hidden from the prediction feed.`;
+      } else if (state.calendar.data?.provider_sync_pending === false && providerMsg && !hasActiveFilters && !state.calendar.searchQuery) {
+        emptyTitle = 'No fixtures to display';
+        emptyMsg = esc(providerMsg);
       } else if (state.calendar.searchQuery) {
         emptyTitle = 'No matching fixtures';
         emptyMsg = state.calendar.teamSearchCoverage?.complete === false

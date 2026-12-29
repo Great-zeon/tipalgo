@@ -9,6 +9,21 @@ import main
 from football_ingestion import LiveFixtureItem, ProviderResult
 
 
+def test_u22_remains_information_only_and_old_predictions_are_not_reused():
+    card = {
+        "league_id": "HOL_HKPL",
+        "league_name": "HKPL U22 League",
+        "home_team": "Southern U22",
+        "away_team": "HKFC U22",
+        "prediction_eligible": True,
+    }
+    assert main.is_excluded_competition(card["league_id"], card["league_name"])
+    assert main.is_excluded_competition(card["league_id"], home_team=card["home_team"])
+    assert main.classify_competition_category(card["league_id"], card["league_name"])[0] == "youth"
+    assert not main._calendar_evaluations_current([card])
+    assert main._calendar_evaluations_current([{**card, "prediction_eligible": False}])
+
+
 def fixture(fixture_id, kickoff, status="NS"):
     return LiveFixtureItem({
         "id": fixture_id,

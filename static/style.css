@@ -22299,3 +22299,120 @@ body.light-theme-mode .sk-shimmer {
 #endpointsAuditTable .audit-col-badge {
   color: #34d399;
 }
+
+/* Match form evidence and Calendar loading */
+.footy-form-tables-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.form-history-col {
+  min-width: 0;
+  gap: 0.5rem;
+  padding: 0.75rem;
+}
+
+.form-history-team {
+  margin: 0;
+  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+}
+
+.form-history-sample > summary {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 44px;
+  padding: 0.35rem 0;
+  cursor: pointer;
+}
+
+.form-history-sample > summary::before {
+  content: "›";
+  font-size: 1.15em;
+}
+
+.form-history-sample[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.form-history-sequence {
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+}
+
+.form-match-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.6rem;
+  min-height: 42px;
+}
+
+.form-match-evidence {
+  display: grid;
+  gap: 0.15rem;
+  overflow-wrap: anywhere;
+}
+
+.form-match-evidence small,
+.form-col-title small,
+.em-form-age {
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.72rem;
+}
+
+.form-match-result {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.slate-loading-status {
+  padding: 0.6rem 0;
+  color: var(--text-muted, #94a3b8);
+  font-size: 0.85rem;
+}
+
+.slate-loading-status span {
+  visibility: hidden;
+  animation: reveal-slate-delay 0s 4s forwards;
+}
+
+@keyframes reveal-slate-delay {
+  to { visibility: visible; }
+}
+
+@media (max-width: 600px) {
+  .footy-form-tables-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .em-form-proof-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.25rem;
+  }
+
+  .skeleton-loading-grid > :nth-child(n + 3) {
+    display: none;
+  }
+}
+
+.form-history-h2h {
+  display: block;
+  grid-column: 1 / -1;
+}
+
+.form-history-h2h > summary {
+  min-height: 44px;
+  padding: 0.7rem 0;
+  cursor: pointer;
+}
+
+.form-history-h2h > p {
+  margin: 0 0 0.4rem;
+  color: var(--text-muted, #94a3b8);
+}
