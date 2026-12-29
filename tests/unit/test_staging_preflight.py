@@ -336,7 +336,8 @@ async def test_retry_attempts_cannot_exceed_client_request_ceiling():
 
 
 @pytest.mark.asyncio
-async def test_staging_provider_clients_do_not_follow_redirects(monkeypatch):
+@pytest.mark.parametrize("http_status", [200, 429])
+async def test_staging_provider_clients_do_not_follow_redirects(monkeypatch, caplog, http_status):
     monkeypatch.setenv(STAGING_PREFLIGHT_ENV, "1")
     monkeypatch.setenv(STAGING_LFA_KEY_ENV, TEST_STAGING_KEY)
     monkeypatch.setenv(STAGING_LIVE_REQUESTS_ENV, "1")
@@ -353,8 +354,9 @@ async def test_staging_provider_clients_do_not_follow_redirects(monkeypatch):
     request_options = []
 
     class MockResponse:
-        status = 200
-        headers = {}
+        status = http_status
+        headers = {"Retry-After": "30", "RateLimit-Policy": TEST_STAGING_KEY,
+                   "Set-Cookie": "must-not-be-logged"}
 
         async def text(self):
             return json.dumps({"success": True, "credits_remaining": 8, "data": {"matches": []}})
@@ -394,8 +396,16 @@ async def test_staging_provider_clients_do_not_follow_redirects(monkeypatch):
         api_key=TEST_STAGING_KEY,
     ).fetch_live_fixtures_with_provenance("2026-11-01")
 
-    assert history_response["success"] is True
-    assert fixture_response.error_code == "NO_MATCHES"
+    if http_status == 429:
+        assert history_response["error_code"] == fixture_response.error_code == "RATE_LIMITED"
+        assert history_budget.rate_limited and fixture_budget.rate_limited
+        assert caplog.text.count("'Retry-After': '30'") == 2
+        assert caplog.text.count("'RateLimit-Policy': '[REDACTED]'") == 2
+        assert TEST_STAGING_KEY not in caplog.text
+        assert "must-not-be-logged" not in caplog.text
+    else:
+        assert history_response["success"] is True
+        assert fixture_response.error_code == "NO_MATCHES"
     assert [options["allow_redirects"] for options in request_options] == [False, False]
 
 

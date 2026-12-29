@@ -31,6 +31,7 @@ import aiohttp
 from provider_errors import classify_live_football_error
 from provider_credentials import (
     redact_provider_secrets,
+    redacted_rate_limit_headers,
     resolve_provider_key,
     staging_live_requests_enabled,
     staging_preflight_enabled,
@@ -859,14 +860,6 @@ class LiveFootballHistoryClient:
     async def _pace_live_request(self) -> None:
         await self.pace_lfa_request(self._min_request_interval)
 
-    def _log_staging_rate_limit_headers(self, headers) -> None:
-        names = ("Retry-After", "RateLimit", "RateLimit-Policy", "RateLimit-Limit",
-                 "RateLimit-Remaining", "RateLimit-Reset", "X-RateLimit-Limit",
-                 "X-RateLimit-Remaining", "X-RateLimit-Reset")
-        evidence = {name: redact_provider_secrets(headers[name], self.api_key)
-                    for name in names if name in headers}
-        logger.warning("Live Football API staging HTTP 429 headers: %r", evidence)
-
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
@@ -949,7 +942,8 @@ class LiveFootballHistoryClient:
                             retry_after_hdr = resp.headers.get("Retry-After")
                             if status_code == 429 and self.request_budget is not None:
                                 self.request_budget.stop_on_rate_limit()
-                                self._log_staging_rate_limit_headers(resp.headers)
+                                logger.warning("Live Football API staging HTTP 429 headers: %r",
+                                               redacted_rate_limit_headers(resp.headers, self.api_key))
                             body_text = await resp.text()
 
                 try:

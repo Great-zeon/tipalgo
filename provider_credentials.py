@@ -56,6 +56,15 @@ def validate_staging_provider_credential(api_key: str, base_url: str) -> None:
         raise RuntimeError("Staging preflight rejected a non-staging Live Football API key.")
 
 
+def redacted_rate_limit_headers(headers, api_key):
+    """Return only retry and rate-limit metadata safe for staging logs."""
+    names = ("Retry-After", "RateLimit", "RateLimit-Policy", "RateLimit-Limit",
+             "RateLimit-Remaining", "RateLimit-Reset", "X-RateLimit-Limit",
+             "X-RateLimit-Remaining", "X-RateLimit-Reset")
+    return {name: redact_provider_secrets(headers[name], api_key)
+            for name in names if name in headers}
+
+
 def redact_provider_secrets(value: object, secret: str = "") -> str:
     text = str(value or "")
     if secret:

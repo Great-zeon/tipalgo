@@ -27,6 +27,7 @@ from provider_errors import classify_live_football_error
 from provider_credentials import (
     resolve_provider_key,
     redact_provider_secrets,
+    redacted_rate_limit_headers,
     staging_preflight_enabled,
     staging_live_requests_enabled,
     validate_staging_provider_credential,
@@ -639,6 +640,8 @@ class FootballDataService:
                     ) as resp:
                         if resp.status == 429 and self.staging_request_budget is not None:
                             self.staging_request_budget.stop_on_rate_limit()
+                            logger.warning("Live Football API staging HTTP 429 headers: %r",
+                                           redacted_rate_limit_headers(resp.headers, self.api_key))
                         body_text = await resp.text()
                         try:
                             data = json.loads(body_text) if body_text else {}
