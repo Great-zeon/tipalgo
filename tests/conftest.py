@@ -22,12 +22,11 @@ if staging_preflight_enabled():
         require_fresh=True,
     )
 else:
-    _test_db_dir = Path(tempfile.gettempdir()) / "sportymill-pytest"
-    _test_db_dir.mkdir(parents=True, exist_ok=True)
-    _test_db_path = Path(os.environ.get(
-        "SPORTYMILL_TEST_DATABASE_PATH",
-        str(_test_db_dir / f"sportymill-{os.getpid()}.sqlite3"),
-    ))
+    _explicit_test_db_path = os.environ.get("SPORTYMILL_TEST_DATABASE_PATH")
+    _test_db_path = (
+        Path(_explicit_test_db_path) if _explicit_test_db_path
+        else Path(tempfile.mkdtemp(prefix="sportymill-pytest-")) / "test.sqlite3"
+    )
 os.environ["DATABASE_PATH"] = str(_test_db_path)
 
 
