@@ -3731,23 +3731,22 @@
     const genArr = isHome ? m.home_form : m.away_form;
     const strictVenArr = isHome ? m.home_venue_form : m.away_venue_form;
     const listedVenArr = isHome ? m.home_venue_listed_form : m.away_venue_listed_form;
-    const venArr = Array.isArray(listedVenArr) ? listedVenArr : strictVenArr;
+    const venArr = Array.isArray(listedVenArr) && listedVenArr.length ? listedVenArr : strictVenArr;
     const genDet = Array.isArray(isHome ? m.home_form_details : m.away_form_details) ? (isHome ? m.home_form_details : m.away_form_details) : [];
     const strictVenDet = isHome ? m.home_venue_form_details : m.away_venue_form_details;
     const listedVenDet = isHome ? m.home_venue_listed_form_details : m.away_venue_listed_form_details;
-    const venDet = Array.isArray(listedVenDet) ? listedVenDet : (Array.isArray(strictVenDet) ? strictVenDet : []);
+    const venDet = venArr === listedVenArr ? (listedVenDet || []) : (strictVenDet || []);
     const genKey = `${fxIdKey}::${isHome ? 'h_gen' : 'a_gen'}`;
     const venKey = `${fxIdKey}::${isHome ? 'h_home' : 'a_away'}`;
     const genLabelTitle = isBanter ? 'Last 5 Matches' : 'Last 5 Games';
     const venLabelTitle = isHome ? (isBanter ? 'Last 5 Home Matches' : 'Last 5 Home Games') : (isBanter ? 'Last 5 Away Matches' : 'Last 5 Away Games');
 
     if (genDet.length) window.__sportymillFormProofs[genKey] = { teamName, scopeLabel: genLabelTitle, details: genDet };
-    const venScopeVerified = isHome ? m.home_venue_scope_verified === true : m.away_venue_scope_verified === true;
+    const venScopeVerified = venArr === strictVenArr
+      || (isHome ? m.home_venue_scope_verified === true : m.away_venue_scope_verified === true);
     const venScopeLabel = venScopeVerified ? venLabelTitle : `${venLabelTitle} · provider-listed; venue unverified`;
     if (venDet.length) window.__sportymillFormProofs[venKey] = { teamName, scopeLabel: venScopeLabel, details: venDet };
 
-    const genCnt = Array.isArray(genArr) ? genArr.length : 0;
-    const venCnt = Array.isArray(venArr) ? venArr.length : 0;
     const isHydrating = Boolean(m.__hydratingForms || m.__formsPending);
     const sideGenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_overall' : 'away_overall']) || {};
     const sideVenComp = (m.form_completeness && m.form_completeness[isHome ? 'home_home' : 'away_away']) || {};
@@ -3759,12 +3758,8 @@
     const sideVenErr = sideVenComp.error_code && !isVenRateLimited
       ? (sideVenComp.error_message || m.form_error_message || 'Form provider error')
       : (sideVenComp.status ? null : (m.form_error_code === 'RATE_LIMITED' ? null : m.form_error_message));
-    const venErrSuffix = isVenRateLimited ? ' • Rate-limited' : (sideVenErr ? ' • Error' : '');
-    const venLbl = venCnt === 0
-      ? (isHydrating ? (isHome ? 'Home · loading' : 'Away · loading') : (isVenRateLimited ? `${isHome ? 'Home' : 'Away'} · rate limited` : (sideVenErr ? `${isHome ? 'Home' : 'Away'} · provider error` : `${isHome ? 'Home' : 'Away'} · no history`)))
-      : (!venScopeVerified
-        ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5 · venue unverified`
-        : (venCnt < 5 ? `${isHome ? 'Home' : 'Away'} · ${venCnt}/5${venErrSuffix}` : (isHome ? 'Home' : 'Away')));
+    const sideLabel = isHome ? 'Home' : 'Away';
+    const venLbl = !venScopeVerified && venArr?.length ? `${sideLabel} (listed)` : sideLabel;
 
     return `
       <div class="em-form-row ${genDet.length ? 'has-proof' : ''}" data-proof-key="${esc(genKey)}">

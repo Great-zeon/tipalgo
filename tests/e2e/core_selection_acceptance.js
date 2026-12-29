@@ -32,7 +32,14 @@ async function verify(browser, viewport) {
   const requestedDates = [];
   const thresholds = [];
   let detailsRequests = 0;
-  const main = card(10001, today);
+  const main = {
+    ...card(10001, today),
+    home_form: ['W', 'D', 'L', 'W', 'W'],
+    home_venue_listed_form: ['L', 'D', 'W', 'W', 'L'],
+    home_venue_scope_verified: false,
+    away_venue_form: ['D', 'L', 'W'],
+    away_venue_listed_form: []
+  };
   const halftime = { ...card(10004, today, 'Halftime United'), status: 'live', fixture_status: 'live',
     provider_status: 'ht', home_score: 1, away_score: 0, prediction_status: 'BLOCKED', prediction_eligible: false };
   const finished = { ...card(10005, today, 'Finished United'), status: 'finished', fixture_status: 'finished',
@@ -101,6 +108,15 @@ async function verify(browser, viewport) {
     await page.goto(testOrigin, { waitUntil: 'domcontentloaded' });
     const feed = page.locator('#calendarMatchesFeed');
     await feed.getByText(main.home_team, { exact: true }).first().waitFor();
+    const homeOverall = feed.locator('[data-proof-key="10001::h_gen"]').first();
+    const homeListed = feed.locator('[data-proof-key="10001::h_home"]').first();
+    const awayVerified = feed.locator('[data-proof-key="10001::a_away"]').first();
+    assert.equal(await homeOverall.locator('.em-form-text-lbl').textContent(), 'Overall');
+    assert.equal(await homeListed.locator('.em-form-text-lbl').textContent(), 'Home (listed)');
+    assert.equal(await awayVerified.locator('.em-form-text-lbl').textContent(), 'Away');
+    assert.deepEqual(await homeOverall.locator('.em-form-pill').allTextContents(), main.home_form);
+    assert.deepEqual(await homeListed.locator('.em-form-pill').allTextContents(), main.home_venue_listed_form);
+    assert.deepEqual(await awayVerified.locator('.em-form-pill').allTextContents(), main.away_venue_form);
     await feed.getByText(halftime.home_team, { exact: true }).first().waitFor();
     await feed.getByText(finished.home_team, { exact: true }).first().waitFor();
     assert.equal(await feed.getByRole('button', { name: 'Prediction Won' }).count(), 1);
