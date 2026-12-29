@@ -7,6 +7,7 @@ const root = path.resolve(__dirname, '../..');
 const testOrigin = 'http://localhost:8179';
 const today = '2026-12-27';
 const target = '2027-01-05';
+const historicalDay = '2026-12-26';
 const observation = '2026-12-27T12:00:00Z';
 const user = { username: 'offline_qa', bankroll: 2000, subscription_status: 'active' };
 
@@ -44,6 +45,8 @@ async function verify(browser, viewport) {
     provider_status: 'ht', home_score: 1, away_score: 0, prediction_status: 'BLOCKED', prediction_eligible: false };
   const finished = { ...card(10005, today, 'Finished United'), status: 'finished', fixture_status: 'finished',
     home_score: 2, away_score: 0, prediction_locked: true, settlement_outcome: 'correct' };
+  const historical = { ...card(10006, historicalDay, 'Historical United'), status: 'finished',
+    fixture_status: 'finished', home_score: 2, away_score: 0 };
   const dated = card(10002, target, 'January United');
   const next = card(10003, target, 'Page Two United');
   const quote = (fixture, odds) => ({
@@ -70,7 +73,8 @@ async function verify(browser, viewport) {
         provider_status: 'error', provider_message: 'Offline test provider failure', matches: [], endpoints: [] });
       if (date === '2027-01-07') return respond({ selected_date: date, status: 'ok',
         provider_status: 'schedule_unconfirmed', provider_message: 'Schedule unpublished', matches: [], endpoints: [] });
-      const matches = date === today ? [main, halftime, finished] : date === target ? [pageNo === 1 ? dated : next] : [];
+      const matches = date === today ? [main, halftime, finished] : date === target ? [pageNo === 1 ? dated : next] :
+        date === historicalDay ? [historical] : [];
       return respond({ status: 'ok', provider_status: 'ok', selected_date: date, active_endpoint: 'all',
         matches, total_pages: date === target ? 2 : 1, page: pageNo, limit: 25,
         total_fixtures: date === target ? 26 : matches.length, endpoints: [] });
@@ -79,11 +83,14 @@ async function verify(browser, viewport) {
       detailsRequests += 1;
       const fixture = [main, dated, next].find(match => match.external_id === url.searchParams.get('external_id'));
       assert.ok(fixture, 'Details must request the selected provider fixture');
-      return respond({ status: 'success', match_info: fixture, probs: { home_win: 0.84 },
+      return respond({ status: 'success', match_info: { ...fixture, prediction: fixture.top_tip }, probs: { home_win: 0.84 },
         standings: [{ team_name: fixture.home_team, position: 1 }],
         form_and_h2h: { home: { name: fixture.home_team, form: 'WWDWL' }, away: { name: fixture.away_team, form: 'LLDWL' } },
         recommended_tickets: [{ selection: 'Home Win', probability: '84%' }],
-        audit_endpoints: [{ name: 'Home Win', category: 'outcomes', endpoint_id: 'home-win', selection: 'Home Win', model_prob: '84%' }] });
+        audit_endpoints: [
+          { name: 'Home Win', category: 'outcomes', endpoint_id: 'home-win', selection: 'Home Win', model_prob: '84%' },
+          { name: 'Over 1.5 Goals', category: 'goals', endpoint_id: 'over-1-5', selection: 'Over 1.5', model_prob: '78%' }
+        ] });
     }
     if (url.pathname === '/api/calendar/search-team') {
       assert.equal(url.searchParams.get('query'), 'Example');
@@ -128,6 +135,14 @@ async function verify(browser, viewport) {
     await feed.getByText(next.home_team, { exact: true }).first().waitFor();
     await feed.locator('.btn-grid-details, .btn-card-view-analytics').filter({ visible: true }).first().click();
     await page.locator('#endpointsAuditTable').getByText('Home Win', { exact: true }).first().waitFor();
+    await page.locator('#endpointsAuditTable').getByText('Over 1.5 Goals', { exact: true }).waitFor();
+    await page.locator('#btnAnalyticsHeroTopPick').click();
+    const detailLegs = await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip')));
+    assert.equal(detailLegs.length, 1);
+    assert.equal(detailLegs[0].external_id, next.external_id);
+    assert.equal(detailLegs[0].market_id, 'home-win');
+    assert.equal(detailLegs[0].odds, null);
+    await page.locator('#btnAnalyticsHeroTopPick').click();
     assert.equal(detailsRequests, 1);
     await page.locator('#footyFormComparisonTables').getByText('WWDWL', { exact: false }).first().waitFor();
 
@@ -150,6 +165,12 @@ async function verify(browser, viewport) {
         await feed.getByText('No Matches Scheduled', { exact: true }).waitFor();
       }
     }
+
+    await page.locator('#calDropdownTriggerBox').click();
+    await page.locator('#btnCalMenuPrevMonth').click();
+    await page.locator('#calDaysGrid [data-date="' + historicalDay + '"]').click();
+    await feed.getByText(historical.home_team, { exact: true }).first().waitFor();
+    assert.ok(requestedDates.includes(historicalDay));
 
     await page.locator('#inputCalendarSearchTeam').fill('Example');
     await feed.getByText(dated.home_team, { exact: true }).first().waitFor();
