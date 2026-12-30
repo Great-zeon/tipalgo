@@ -2615,8 +2615,8 @@ class PredictorService:
                 db,
                 home_team=home_team,
                 away_team=away_team,
-                home_team_id=home_team_id,
-                away_team_id=away_team_id,
+                home_team_id=home_team_id or form_bundle.get("resolved_home_team_id"),
+                away_team_id=away_team_id or form_bundle.get("resolved_away_team_id"),
                 target_kickoff_utc=target_kickoff_utc,
                 target_external_id=exclude_fixture_id,
                 allow_live_fetch=allow_live_fetch,
@@ -5229,10 +5229,25 @@ async def batch_scan_handler(db, user, matches, min_edge, predictor: PredictorSe
     }
 
 _candidate_cache = {}
+_SELECTION_SCAN_TIMEOUT_SECONDS = 12
+_TEAM_SEARCH_PROVIDER_SECONDS = 18
+_TEAM_SEARCH_TOTAL_SECONDS = 20
+_CALENDAR_PROVIDER_TIMEOUT_SECONDS = 18
 _CANDIDATE_CACHE_TTL = 180
 
 async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                                  min_prob: float = 0.55) -> List[Dict]:
+    started = time.monotonic()
+    try:
+        return await asyncio.wait_for(_scan_candidate_bets(db, predictor, min_prob), timeout=_SELECTION_SCAN_TIMEOUT_SECONDS)
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(503, "Selection scan timed out. Please try again later.") from exc
+    finally:
+        logger.info("Selection request ended after %.3fs", time.monotonic() - started)
+
+
+async def _scan_candidate_bets(db: AsyncSession, predictor: PredictorService,
+                              min_prob: float) -> List[Dict]:
     lagos_now = now_lagos()
     cache_key = f"candidate_bets:{lagos_now.date().isoformat()}"
     cached = _candidate_cache.get(cache_key)
@@ -5246,16 +5261,21 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
     today_str = lagos_now.strftime("%Y-%m-%d")
     tomorrow_str = (lagos_now + timedelta(days=1)).strftime("%Y-%m-%d")
 
+    fixtures_started = time.monotonic()
     results = await asyncio.gather(*(
         _fetch_fixtures_for_lagos_date(service, day) for day in (today_str, tomorrow_str)
     ))
+    logger.info("Selection fixture retrieval took %.3fs", time.monotonic() - fixtures_started)
+    if any(result.status_code == 429 for result, _ in results):
+        raise HTTPException(503, "Football provider rate-limited this check. Please try again later.")
+    if any(not result.success for result, _ in results):
+        raise HTTPException(503, "The football provider could not verify the full schedule. Please try again later.")
     fixtures = {}
-    for result, items in results:
-        if result.success:
-            for fixture in items:
-                if (fixture.external_id and _actionable_daily_fixture(fixture, lagos_now, today_str)
-                        and getattr(fixture, "home_team_id", None) and getattr(fixture, "away_team_id", None)):
-                    fixtures[str(fixture.external_id)] = fixture
+    for _, items in results:
+        for fixture in items:
+            if (fixture.external_id and _actionable_daily_fixture(fixture, lagos_now, today_str)
+                    and getattr(fixture, "home_team_id", None) and getattr(fixture, "away_team_id", None)):
+                fixtures[str(fixture.external_id)] = fixture
 
     evaluations = {}
     pending = []
@@ -5272,7 +5292,12 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
 
     if pending:
         started = time.time()
-        cards, _ = await format_fixture_cards_helper(pending, db, predictor, endpoint="all")
+        evaluation_started = time.monotonic()
+        try:
+            cards, _ = await format_fixture_cards_helper(pending, db, predictor, endpoint="all")
+        finally:
+            logger.info("Selection evaluation stage for %d pending fixtures and %d cache hits lasted %.3fs",
+                        len(pending), len(evaluations), time.monotonic() - evaluation_started)
         _remember_upcoming_evaluations(cards, started)
         evaluations.update((str(card["external_id"]), card) for card in cards)
 
@@ -5346,16 +5371,11 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                 'league_name': l_name,
                 'country': l_country,
             })
-    rate_limited = any(getattr(result, "status_code", None) == 429 for result, _ in results) or any(
-        card.get("form_error_code") == "RATE_LIMITED" for card in evaluations.values()
-    )
-    if not rate_limited and all(result.success for result, _ in results):
-        _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
-    now = datetime.now(timezone.utc)
-    eligible = [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
-    if rate_limited and not eligible:
+    if any(card.get("form_error_code") == "RATE_LIMITED" for card in evaluations.values()):
         raise HTTPException(503, "Football provider rate-limited this check. Please try again later.")
-    return eligible
+    _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
+    now = datetime.now(timezone.utc)
+    return [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
 
 def build_accumulator_from_candidates(candidates: List[Dict], target_odds: float,
                                       max_legs: Optional[int] = None,
@@ -9793,6 +9813,7 @@ def _calendar_evaluations_current(cards):
 
 _raw_date_locks: Dict[Tuple[int, str], asyncio.Lock] = {}
 _raw_date_inflight: Dict[Tuple[int, str], asyncio.Task[Any]] = {}
+_raw_date_waiters: Dict[asyncio.Task[Any], int] = {}
 
 
 _daily_slate_generations: Dict[str, int] = {}
@@ -9882,7 +9903,7 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
 
     async with lock:
         task = _raw_date_inflight.get(lock_key)
-        if task is not None and task.done():
+        if task is not None and (task.done() or task.cancelling()):
             task = None
 
         if task is None and not refresh:
@@ -9904,7 +9925,18 @@ async def _fetch_date_with_raw_cache(service: Any, target_date: str, refresh: bo
 
             task.add_done_callback(clear_completed_task)
 
-    return await asyncio.shield(task)
+        _raw_date_waiters[task] = _raw_date_waiters.get(task, 0) + 1
+
+    try:
+        return await asyncio.shield(task)
+    finally:
+        remaining = _raw_date_waiters[task] - 1
+        if remaining:
+            _raw_date_waiters[task] = remaining
+        else:
+            _raw_date_waiters.pop(task)
+            if not task.done():
+                task.cancel()
 
 
 async def _fetch_fixtures_for_lagos_date(
@@ -10399,9 +10431,20 @@ async def get_calendar_daily_slate(
         return Response(content=json.dumps(response_payload), media_type="application/json", headers=no_cache_hdrs)
 
     show_current_day_states = target_date == today_str and ep_filter == "all"
-    prov_result, fixture_items = await _fetch_fixtures_for_lagos_date(
-        service, target_date, refresh=refresh, include_current_day_states=show_current_day_states,
-    )
+    try:
+        prov_result, fixture_items = await asyncio.wait_for(
+            _fetch_fixtures_for_lagos_date(
+                service, target_date, refresh=refresh, include_current_day_states=show_current_day_states,
+            ),
+            timeout=_CALENDAR_PROVIDER_TIMEOUT_SECONDS,
+        )
+    except asyncio.TimeoutError:
+        from football_ingestion import ProviderResult
+        prov_result = ProviderResult(
+            success=False, status_code=504, error_code="TIMEOUT",
+            user_message="The football provider did not confirm this date in time. Please retry.",
+        )
+        fixture_items = []
 
     if not prov_result.success:
         # Transparent provider failure reporting. ZERO fake matches. NO database fallback.
@@ -10901,6 +10944,8 @@ async def search_team_all_dates(
     predictor: PredictorService = Depends(get_predictor)
 ):
     clean_q = query.strip()
+    if len(clean_q) < 2:
+        raise HTTPException(422, "Enter at least two characters to search.")
     q_lower = clean_q.lower()
     lagos_now = now_lagos()
     search_cache_key = f"calendar-search:{lagos_now.date().isoformat()}:{q_lower}:{(endpoint or 'all').strip().lower()}"
@@ -10924,17 +10969,26 @@ async def search_team_all_dates(
             matched_league_ids.append(lid.lower())
     
     # 3. API-ONLY: Retrieve authentic fixtures across the rolling calendar window
-    from football_ingestion import FootballDataService, LiveFixtureItem
+    from football_ingestion import FootballDataService
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
-    
+
     # Search dates across past 1 day to next 10 days concurrently (reusing raw date cache)
     target_dates = [(lagos_now + timedelta(days=i)).strftime("%Y-%m-%d") for i in range(-1, 10)]
-    prov_results = await asyncio.gather(*[_fetch_date_with_raw_cache(service, dt) for dt in target_dates])
+    date_tasks = {day: asyncio.create_task(_fetch_date_with_raw_cache(service, day)) for day in target_dates}
+    started = time.monotonic()
+    try:
+        completed, _ = await asyncio.wait(date_tasks.values(), timeout=_TEAM_SEARCH_PROVIDER_SECONDS)
+        prov_results = {day: task.result() for day, task in date_tasks.items() if task in completed}
+    finally:
+        for task in date_tasks.values():
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(*date_tasks.values(), return_exceptions=True)
 
-    checked_dates = [day for day, result in zip(target_dates, prov_results) if result.success]
+    checked_dates = [day for day, result in prov_results.items() if result.success]
     raw_candidates = []
     seen_fixture_ids = set()
-    for dt_label, prov_res in zip(target_dates, prov_results):
+    for dt_label, prov_res in prov_results.items():
         if prov_res.success and prov_res.matches:
             for m in prov_res.matches:
                 m_id = str(m.get("id") or "")
@@ -10958,9 +11012,15 @@ async def search_team_all_dates(
                     raw_candidates.append((dt_label, m))
                     
     fixture_items = [_calendar_fixture_from_provider(m, service.provider, dt_label) for dt_label, m in raw_candidates]
-    match_cards, endpoint_counts = await format_fixture_cards_helper(
-        fixture_items, db, predictor, endpoint or "all", allow_live_form_fetch=False
-    )
+    try:
+        match_cards, _ = await asyncio.wait_for(
+            format_fixture_cards_helper(fixture_items, db, predictor, endpoint or "all", allow_live_form_fetch=False),
+            timeout=max(0.1, _TEAM_SEARCH_TOTAL_SECONDS - (time.monotonic() - started)),
+        )
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(503, "Search could not finish evaluating fixtures. Please try again.") from exc
+    logger.info("Team search checked %d/%d dates in %.3fs", len(checked_dates), len(target_dates),
+                time.monotonic() - started)
     
     today_str = lagos_now.strftime("%Y-%m-%d")
     upcoming_cards = [c for c in match_cards if str(c.get("match_date_wat", "")) >= today_str]

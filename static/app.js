@@ -20,11 +20,7 @@
         return lagosIso;
       }
     } catch (e) { }
-    const now = new Date();
-    const y = now.getUTCFullYear();
-    const m = String(now.getUTCMonth() + 1).padStart(2, '0');
-    const d = String(now.getUTCDate()).padStart(2, '0');
-    return `${y}-${m}-${d}`;
+    return new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
   }
 
   // Global Application State
@@ -69,6 +65,7 @@
       searchQuery: '',
       endpointSearchQuery: '',
       availableDates: [],
+      knownFixtureDates: new Set(),
       endpoints: [],
       data: null,
       viewMode: (function () {
@@ -6717,6 +6714,14 @@
       state.calendar.selectedDate = data.selected_date;
       state.calendar.selectedEndpoint = data.active_endpoint;
       state.calendar.availableDates = data.available_dates || [];
+      if (data.status === 'ok' && data.provider_status === 'ok' && data.active_endpoint === 'all') {
+        const knownDates = state.calendar.knownFixtureDates;
+        for (const day of data.dates_covered || []) knownDates.add(day);
+        if (/^\d{4}-\d{2}-\d{2}$/.test(data.selected_date)) {
+          if (data.total_fixtures > 0) knownDates.add(data.selected_date);
+          else knownDates.delete(data.selected_date);
+        }
+      }
       state.calendar.endpoints = data.endpoints || [];
 
       const isMultiDay = data.selected_date === 'next-5-days' || data.selected_date === 'upcoming';
@@ -7183,7 +7188,7 @@
     const totalCells = Math.ceil((firstDayIndex + daysInMonth) / 7) * 7;
 
     const selectedDate = state.calendar.selectedDate || getSystemTodayDateStr();
-    const availableSet = new Set(state.calendar.availableDates || []);
+    const availableSet = state.calendar.knownFixtureDates;
 
     let cellsHtml = '';
 
@@ -7194,7 +7199,7 @@
       const dayNum = daysInPrevMonth - i;
       const dateStr = `${prevMonthYear}-${String(prevMonthIdx + 1).padStart(2, '0')}-${String(dayNum).padStart(2, '0')}`;
       const isSel = selectedDate === dateStr;
-      cellsHtml += `<div class="cal-day-cell is-other-month ${isSel ? 'is-selected' : ''}" data-date="${dateStr}" role="button" tabindex="0">${dayNum}</div>`;
+      cellsHtml += `<div class="cal-day-cell is-other-month ${isSel ? 'is-selected' : ''} ${availableSet.has(dateStr) ? 'has-fixtures' : ''}" data-date="${dateStr}" role="button" tabindex="0">${dayNum}</div>`;
     }
 
     // 2. Days of current month
@@ -7219,23 +7224,25 @@
     for (let d = 1; d <= remainingCells; d++) {
       const dateStr = `${nextMonthYear}-${String(nextMonthIdx + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
       const isSel = selectedDate === dateStr;
-      cellsHtml += `<div class="cal-day-cell is-other-month ${isSel ? 'is-selected' : ''}" data-date="${dateStr}" role="button" tabindex="0">${d}</div>`;
+      cellsHtml += `<div class="cal-day-cell is-other-month ${isSel ? 'is-selected' : ''} ${availableSet.has(dateStr) ? 'has-fixtures' : ''}" data-date="${dateStr}" role="button" tabindex="0">${d}</div>`;
     }
 
     dom.calDaysGrid.innerHTML = cellsHtml;
 
     // Attach click listeners to day cells
     dom.calDaysGrid.querySelectorAll('.cal-day-cell').forEach(cell => {
-      cell.addEventListener('click', () => {
-        const dStr = cell.getAttribute('data-date');
-        if (dStr) {
-          selectCalendarDate(dStr);
+      cell.addEventListener('click', () => selectCalendarDate(cell.dataset.date));
+      cell.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectCalendarDate(cell.dataset.date);
         }
       });
     });
   }
 
   function selectCalendarDate(dateStr) {
+    if (state.calendar.searchQuery) window.appClearClubSearch?.();
     toggleCalendarDropdown(false);
     loadCalendarSlate(dateStr, state.calendar.selectedEndpoint);
   }
@@ -7472,8 +7479,7 @@
       // Attach click listeners to date pills
       dom.calendarDatesList.querySelectorAll('.cal-date-pill').forEach(pill => {
         pill.addEventListener('click', () => {
-          const d = pill.getAttribute('data-date');
-          loadCalendarSlate(d, state.calendar.selectedEndpoint);
+          selectCalendarDate(pill.dataset.date);
         });
       });
     }
@@ -8447,7 +8453,13 @@
       let emptyTitle = 'No Matches Scheduled';
       let emptyMsg = `No matches are scheduled or recorded for <strong>${esc(dateTitle)}</strong>.`;
 
-      if (isProviderError) {
+      if (state.calendar.teamSearchStatus === 'loading') {
+        emptyTitle = 'Checking team fixtures';
+        emptyMsg = 'Searching the published schedule.';
+      } else if (state.calendar.teamSearchStatus === 'error') {
+        emptyTitle = 'Team search unavailable';
+        emptyMsg = 'The search could not finish. Try again or select a calendar date.';
+      } else if (isProviderError) {
         emptyTitle = providerErrCode === 'INSUFFICIENT_CREDITS'
           ? 'Live Football API Credits Exhausted'
           : (providerErrCode === 'AUTH_FAILURE'
@@ -8644,9 +8656,11 @@
     }
 
     const coverage = state.calendar.isClubSearchActive && state.calendar.teamSearchCoverage;
-    const searchCoverageNotice = coverage ? `<p class="ineligible-toggle-strip" role="status">${coverage.complete
-      ? 'Results cover fixtures published in the date window checked.'
-      : 'Some dates could not be checked. Results cover the dates the provider returned.'}</p>` : '';
+    const searchNotice = state.calendar.teamSearchStatus === 'loading' ? 'Checking more dates for this team…'
+      : state.calendar.teamSearchStatus === 'error' ? 'Team search could not finish. Showing matches from the selected date.'
+      : coverage ? (coverage.complete ? 'Results cover fixtures published in the date window checked.'
+        : 'Some dates could not be checked. Results cover the dates the provider returned.') : '';
+    const searchCoverageNotice = searchNotice ? `<p class="ineligible-toggle-strip" role="status">${searchNotice}</p>` : '';
     html = (providerDegradedNoticeHtml || '') + (fallbackNoticeHtml || '') + searchCoverageNotice;
 
     if (currentMode === 'grid') {
@@ -10310,6 +10324,8 @@
 
     function clearClubSearch() {
       searchSequence++;
+      clearTimeout(searchDebounceTimer);
+      state.calendar.teamSearchStatus = null;
       state.calendar.teamSearchCoverage = null;
       if (inputCalSearch) {
         inputCalSearch.value = '';
@@ -10346,33 +10362,31 @@
         const request = ++searchSequence;
         state.calendar.searchQuery = val;
         state.calendar.teamSearchCoverage = null;
+        state.calendar.isClubSearchActive = false;
+        state.calendar.teamSearchResults = null;
+        state.calendar.teamSearchStatus = val.length >= 2 ? 'loading' : null;
+        clearTimeout(searchDebounceTimer);
+        renderCalendarMatchesFeed();
         if (btnClearSearch) btnClearSearch.style.display = val ? 'inline-flex' : 'none';
 
         if (val.length >= 2) {
-          clearTimeout(searchDebounceTimer);
           searchDebounceTimer = setTimeout(async () => {
             try {
-              const res = await fetch(`/api/calendar/search-team?query=${encodeURIComponent(val)}`);
-              const data = await res.json();
-              if (request === searchSequence && data && Array.isArray(data.matches)) {
-                state.calendar.teamSearchCoverage = data.coverage || null;
-                state.calendar.teamSearchResults = data.matches;
-                state.calendar.isClubSearchActive = true;
-                renderCalendarMatchesFeed();
-              }
+              const data = await api(`/api/calendar/search-team?query=${encodeURIComponent(val)}`);
+              if (request !== searchSequence) return;
+              if (!Array.isArray(data?.matches)) throw new Error('Invalid team search response.');
+              state.calendar.teamSearchStatus = null;
+              state.calendar.teamSearchCoverage = data.coverage || null;
+              state.calendar.teamSearchResults = data.matches;
+              state.calendar.isClubSearchActive = true;
+              renderCalendarMatchesFeed();
             } catch (err) {
               if (request !== searchSequence) return;
               console.warn('Club search error:', err);
-              state.calendar.isClubSearchActive = false;
-              state.calendar.teamSearchResults = null;
+              state.calendar.teamSearchStatus = 'error';
               renderCalendarMatchesFeed();
             }
           }, 250);
-        } else {
-          clearTimeout(searchDebounceTimer);
-          state.calendar.isClubSearchActive = false;
-          state.calendar.teamSearchResults = null;
-          renderCalendarMatchesFeed();
         }
       });
 

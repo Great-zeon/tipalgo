@@ -7,7 +7,7 @@ const root = path.resolve(__dirname, '../..');
 const testOrigin = 'http://localhost:8179';
 const today = '2026-12-27';
 const target = '2027-01-05';
-const historicalDay = '2026-12-26';
+const historicalDay = '2026-11-30';
 const observation = '2026-12-27T12:00:00Z';
 const user = { username: 'offline_qa', bankroll: 2000, subscription_status: 'active' };
 
@@ -98,6 +98,9 @@ async function verify(browser, viewport) {
         ] });
     }
     if (url.pathname === '/api/calendar/search-team') {
+      if (url.searchParams.get('query') === 'Unavailable') {
+        return route.fulfill({ status: 503, json: { detail: 'Search unavailable' } });
+      }
       assert.equal(url.searchParams.get('query'), 'Example');
       return respond({ matches: [main, dated], coverage: { checked_dates: [today, target], complete: true } });
     }
@@ -209,6 +212,7 @@ async function verify(browser, viewport) {
 
     await page.locator('#calDropdownTriggerBox').click();
     await page.locator('#btnCalMenuPrevMonth').click();
+    await page.locator('#btnCalMenuPrevMonth').click();
     await page.locator('#calDaysGrid [data-date="' + historicalDay + '"]').click();
     await feed.getByText(historical.home_team, { exact: true }).first().waitFor();
     assert.ok(requestedDates.includes(historicalDay));
@@ -216,6 +220,21 @@ async function verify(browser, viewport) {
     await page.locator('#inputCalendarSearchTeam').fill('Example');
     await feed.getByText(dated.home_team, { exact: true }).first().waitFor();
     await feed.getByText(main.home_team, { exact: true }).first().waitFor();
+    await page.locator('#inputCalendarSearchTeam').fill('Unavailable');
+    await feed.getByText('Team search unavailable', { exact: true }).waitFor();
+    assert.equal(await feed.getByText(dated.home_team, { exact: true }).count(), 0);
+
+    await page.locator('#inputCalendarSearchTeam').fill('Example');
+    await feed.getByText(dated.home_team, { exact: true }).first().waitFor();
+    await page.locator('#calDropdownTriggerBox').click();
+    const checkedDate = page.locator(`#calDaysGrid [data-date="${historicalDay}"]`);
+    assert.match(await checkedDate.getAttribute('class'), /has-fixtures/);
+    await page.locator('#btnCalMenuNextMonth').click();
+    const dateAfterSearch = page.locator('#calDaysGrid [data-date="2026-12-25"]');
+    assert.doesNotMatch(await dateAfterSearch.getAttribute('class'), /has-fixtures/);
+    await dateAfterSearch.press('Enter');
+    await feed.getByText('No Matches Scheduled', { exact: true }).waitFor();
+    assert.equal(await page.locator('#inputCalendarSearchTeam').inputValue(), '');
 
     await page.evaluate(() => window.switchTab('view-bankers'));
     await page.locator('#bankersSlateGrid').getByText('No 80%+ Bankers Today', { exact: true }).waitFor();

@@ -75,6 +75,10 @@ _NON_SENIOR_RE = re.compile(
 
 DEFAULT_LFA_BASE = "https://live-football-api.com/api/v1"
 
+# The standalone routes accept the legacy Premier League code. Verified
+# Live Football API records store the provider's competition ID.
+_STANDALONE_COMPETITION_ALIASES = {"PL": "1008"}
+
 # Canonical club alias equivalences shared cleanly with tipalgo normalization
 _FORM_TEAM_ALIAS_MAP: Dict[str, str] = {
     "ath bilbao": "athletic club",
@@ -2092,20 +2096,24 @@ class TeamFormIntegrityEngine:
         # Standalone /predict requests predate fixture IDs. Resolve only an
         # unambiguous exact league/name pair from verified provider evidence.
         # Calendar fixtures must always use their supplied provider IDs.
+        resolved_ids = {}
         if not t_ids and not target_external_id and not target_kickoff_utc and league_id:
+            league_ids = {league_id, _STANDALONE_COMPETITION_ALIASES.get(league_id, league_id)}
+
             def unique_id(name):
                 ids = {
                     record.get(f"{side}_team_id")
                     for record in db_records
-                    if record.get("league_id") == league_id and record["kickoff_utc"] < cutoff
+                    if record.get("league_id") in league_ids and record["kickoff_utc"] < cutoff
                     for side in ("home", "away")
-                    if record.get(f"{side}_team") == name
+                    if record.get(f"{side}_team") == name and record.get(f"{side}_team_id")
                 }
                 return next(iter(ids)) if len(ids) == 1 else None
 
             home_id, away_id = unique_id(home_team), unique_id(away_team)
             if home_id and away_id and home_id != away_id:
                 home_team_id, away_team_id = home_id, away_id
+                resolved_ids = {"resolved_home_team_id": home_id, "resolved_away_team_id": away_id}
 
         pool = self._combine_pool(
             self._team_memory_records.get(str(home_team_id or "").strip(), []),
@@ -2232,7 +2240,9 @@ class TeamFormIntegrityEngine:
                     include_unverified_venue=True,
                 )
 
-        return self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw, h_hm_listed, a_aw_listed)
+        bundle = self._format_fixture_form_bundle(h_gen, h_hm, a_gen, a_aw, h_hm_listed, a_aw_listed)
+        bundle.update(resolved_ids)
+        return bundle
 
     @staticmethod
     def _format_fixture_form_bundle(

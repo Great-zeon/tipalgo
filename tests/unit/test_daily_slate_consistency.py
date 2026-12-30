@@ -486,3 +486,81 @@ async def test_warmer_populates_browser_page_after_history_refresh(monkeypatch):
     assert calls == [SLATE_DATE, SLATE_DATE]
     result = main.calendar_slate_cache.get(f"slate:{SLATE_DATE}:all:p1:l25")
     assert result["matches"][0]["prediction_eligible"] is True
+
+
+@pytest.mark.asyncio
+async def test_search_timeout_reports_only_completed_dates_and_cancels_pending_checks(monkeypatch):
+    from football_ingestion import ProviderResult
+
+    cancelled = set()
+
+    async def fetch_date(service, day):
+        if day == SLATE_DATE:
+            return ProviderResult(success=True, matches=[])
+        try:
+            await asyncio.Future()
+        finally:
+            cancelled.add(day)
+
+    monkeypatch.setattr(main, "now_lagos", lambda: FIXED_NOW)
+    monkeypatch.setattr(main, "_TEAM_SEARCH_PROVIDER_SECONDS", 0.02)
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", fetch_date)
+    monkeypatch.setattr(main, "calendar_slate_cache", main.TTLCache())
+    response = await main.search_team_all_dates("Brisbane", db=None, predictor=None)
+    data = json.loads(response.body)
+    assert data["coverage"] == {"checked_dates": [SLATE_DATE], "requested_dates": 11, "complete": False}
+    assert data["matches"] == []
+    assert len(cancelled) == 10
+    assert main.calendar_slate_cache.get(f"calendar-search:{SLATE_DATE}:brisbane:all") is None
+
+
+@pytest.mark.asyncio
+async def test_shared_provider_fetch_survives_one_cancel_and_stops_when_last_waiter_leaves(monkeypatch):
+    started = asyncio.Event()
+    stopped = asyncio.Event()
+
+    async def fetch_date(service, day):
+        started.set()
+        try:
+            await asyncio.Future()
+        finally:
+            stopped.set()
+
+    monkeypatch.setattr(main, "_fetch_provider_date", fetch_date)
+    first = asyncio.create_task(main._fetch_date_with_raw_cache(None, SLATE_DATE, refresh=True))
+    second = asyncio.create_task(main._fetch_date_with_raw_cache(None, SLATE_DATE, refresh=True))
+    await asyncio.wait_for(started.wait(), timeout=1)
+
+    first.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await first
+    assert not stopped.is_set()
+    second.cancel()
+    with pytest.raises(asyncio.CancelledError):
+        await second
+    await asyncio.wait_for(stopped.wait(), timeout=1)
+
+
+@pytest.mark.asyncio
+async def test_calendar_provider_timeout_is_retryable_and_never_claims_empty_schedule(monkeypatch):
+    stopped = asyncio.Event()
+
+    async def slow_fetch(*args, **kwargs):
+        try:
+            await asyncio.Future()
+        finally:
+            stopped.set()
+
+    monkeypatch.setattr(main, "_CALENDAR_PROVIDER_TIMEOUT_SECONDS", 0.02)
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", slow_fetch)
+    monkeypatch.setattr(main, "calendar_slate_cache", main.TTLCache())
+    response = await main.get_calendar_daily_slate(
+        date="2026-11-30", refresh=True, db=None, predictor=None,
+    )
+    payload = json.loads(response.body)
+    assert payload["selected_date"] == "2026-11-30"
+    assert payload["provider_status"] == "error"
+    assert payload["provider_error_code"] == "TIMEOUT"
+    assert payload["matches"] == []
+    assert stopped.is_set()
+    assert main.calendar_slate_cache.get("slate:2026-11-30:all:p1:l25") is None

@@ -1560,3 +1560,45 @@ async def test_history_fallback_fetches_only_requested_venue_and_keeps_strict_ga
     assert away_client.season_calls == [None, "2025"]
     assert away_result["display_coverage_complete"] is True
     assert away_result["strict_venue_coverage_complete"] is False
+
+
+@pytest.mark.asyncio
+async def test_legacy_pl_routes_resolve_provider_ids_without_matching_same_named_clubs(monkeypatch):
+    verified = [
+        validate_provider_historical_fixture(_lfa_match(
+            "10001", "2026-11-01T12:00:00Z", "Arsenal", "Chelsea", 2, 1,
+            home_id="17553", away_id="68805", league_id="1008",
+            comp="Premier League", country="England",
+        )),
+        validate_provider_historical_fixture(_lfa_match(
+            "10002", "2026-11-02T12:00:00Z", "Arsenal", "Chelsea", 1, 3,
+            home_id="18144", away_id="18160", league_id="ENG_WSL",
+            comp="Women's Super League", country="England",
+        )),
+    ]
+
+    async def verified_records(*args, **kwargs):
+        return verified
+
+    engine = TeamFormIntegrityEngine()
+    monkeypatch.setattr(engine, "_load_verified_db_matches", verified_records)
+
+    async def form(**identity):
+        return await engine.get_fixture_forms(
+            None, home_team="Arsenal", away_team="Chelsea",
+            league_id="PL", allow_live_fetch=False, **identity,
+        )
+
+    bundle = await form()
+    assert bundle["resolved_home_team_id"] == "17553"
+    assert bundle["resolved_away_team_id"] == "68805"
+    assert [row["fixture_id"] for row in bundle["home_form_details"]] == ["10001"]
+    assert [row["fixture_id"] for row in bundle["away_form_details"]] == ["10001"]
+
+    explicit = await form(home_team_id="18144", away_team_id="18160")
+    assert [row["fixture_id"] for row in explicit["home_form_details"]] == ["10002"]
+
+    verified[1]["league_id"] = "1008"
+    ambiguous = await form()
+    assert not ambiguous["home_form_details"]
+    assert not ambiguous["away_form_details"]

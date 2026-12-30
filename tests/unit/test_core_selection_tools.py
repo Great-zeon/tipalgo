@@ -185,3 +185,46 @@ async def test_calendar_settles_only_existing_prematch_score_markets(tmp_path):
             assert rows[0].unit_return is None
     finally:
         await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_selection_budget_cancels_an_unfinished_scan(monkeypatch):
+    import asyncio
+
+    from fastapi import HTTPException
+
+    stopped = asyncio.Event()
+
+    async def slow_scan(*args):
+        try:
+            await asyncio.Future()
+        finally:
+            stopped.set()
+
+    monkeypatch.setattr(main, "_SELECTION_SCAN_TIMEOUT_SECONDS", 0.02)
+    monkeypatch.setattr(main, "_scan_candidate_bets", slow_scan)
+
+    with pytest.raises(HTTPException, match="timed out") as error:
+        await main.get_all_candidate_bets(None, None)
+    assert error.value.status_code == 503
+    assert stopped.is_set()
+
+
+@pytest.mark.asyncio
+async def test_selection_scan_rejects_partial_fixture_coverage(monkeypatch):
+    from fastapi import HTTPException
+
+    cache = {}
+    fetch = AsyncMock(side_effect=[
+        (ProviderResult(success=True), []),
+        (ProviderResult(success=False, status_code=504), []),
+    ])
+    format_cards = AsyncMock()
+    monkeypatch.setattr(main, "_candidate_cache", cache)
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", fetch)
+    monkeypatch.setattr(main, "format_fixture_cards_helper", format_cards)
+
+    with pytest.raises(HTTPException, match="could not verify the full schedule"):
+        await main.get_all_candidate_bets(None, None)
+    assert not cache
+    format_cards.assert_not_awaited()
