@@ -91,6 +91,30 @@ except ImportError:
 # ------------------------------------------------------------------
 BASE_DIR = Path(__file__).resolve().parent
 
+
+def _normalize_database_url(raw_url: str) -> str:
+    """Normalize PostgreSQL URLs to the asyncpg SQLAlchemy dialect."""
+    url = raw_url.strip()
+    if url.startswith("postgres://"):
+        url = url.replace("postgres://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql://"):
+        url = url.replace("postgresql://", "postgresql+asyncpg://", 1)
+    elif url.startswith("postgresql+") and not url.startswith("postgresql+asyncpg://"):
+        remainder = url.split("://", 1)[1] if "://" in url else ""
+        url = f"postgresql+asyncpg://{remainder}" if remainder else url
+
+    if "postgres" in url and "?" in url:
+        base_url, query_str = url.split("?", 1)
+        params = [
+            param for param in query_str.split("&")
+            if param
+            and not param.startswith("sslmode=")
+            and not param.startswith("channel_binding=")
+        ]
+        url = f"{base_url}?{'&'.join(params)}" if params else base_url
+    return url
+
+
 class Config:
     APP_NAME = "SportyMill v21 – Quantitative Sports Intelligence"
     DEBUG = os.getenv("DEBUG", "False").lower() == "true"
@@ -135,11 +159,7 @@ class Config:
         if STAGING_PREFLIGHT:
             raise RuntimeError("Staging preflight requires an isolated DATABASE_PATH.")
         _raw_db = _database_url_override or f"sqlite+aiosqlite:///{BASE_DIR / 'tipalgo.db'}"
-        if _raw_db.startswith("postgres://"):
-            _raw_db = _raw_db.replace("postgres://", "postgresql+asyncpg://", 1)
-        elif _raw_db.startswith("postgresql://") and not _raw_db.startswith("postgresql+asyncpg://"):
-            _raw_db = _raw_db.replace("postgresql://", "postgresql+asyncpg://", 1)
-        DATABASE_URL = _raw_db
+        DATABASE_URL = _normalize_database_url(_raw_db)
     if STAGING_PREFLIGHT:
         validate_staging_database_paths(
             _db_path,

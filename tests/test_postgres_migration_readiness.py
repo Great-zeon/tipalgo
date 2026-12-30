@@ -49,6 +49,19 @@ class TestDatabaseConfigurationAndUrlNormalization:
         assert "sporty_user:secret_pass" in normalized
         assert "ep-cool-db.us-east-2.render.com:5432/sportymill" in normalized
 
+    def test_application_normalizes_psycopg_and_neon_libpq_parameters(self):
+        """Production startup must select asyncpg and not consume psycopg-only parameters."""
+        from main import _normalize_database_url
+
+        raw_url = (
+            "postgresql+psycopg://sporty_user:secret_pass@db.neon.tech/sportymill"
+            "?sslmode=require&channel_binding=require"
+        )
+        normalized = _normalize_database_url(raw_url)
+        assert normalized == (
+            "postgresql+asyncpg://sporty_user:secret_pass@db.neon.tech/sportymill"
+        )
+
     def test_postgresql_url_normalization_with_sslmode(self):
         """postgresql:// scheme with sslmode query param must normalize correctly."""
         raw_url = "postgresql://usr:pwd@host.aws.neon.tech:5432/neondb?sslmode=require"
