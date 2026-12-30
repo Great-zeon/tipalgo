@@ -182,6 +182,19 @@ async function verify(browser, viewport) {
     let picks = await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip')));
     assert.equal(picks[0].market_id, 'home-win');
     assert.equal(picks[0].odds, null);
+    assert.equal(picks[0].reference_odds, 1.19);
+    assert.equal(await page.locator('#slipTotalOdds').textContent(), '1.19');
+    assert.match(await page.locator('#slipOddsLabel').textContent(), /Estimated Combined Odds/);
+    const olderLeg = { ...dated, market: 'Home Win', odds: null, top_tip: { ...dated.top_tip, odds: 1.38 } };
+    await page.evaluate(leg => window.addToSlip(leg), olderLeg);
+    assert.equal(await page.locator('#slipTotalOdds').textContent(), '1.64');
+    await page.evaluate(() => document.querySelector('#btnFloatingSlipTrigger').click());
+    await page.locator('#btnCopySelections').click();
+    const estimatedCopy = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(estimatedCopy, /@1\.38 est\./);
+    assert.match(estimatedCopy, /Estimated combined odds: 1\.64/);
+    await page.evaluate(leg => window.addToSlip(leg), olderLeg);
+    if (viewport.width < 920) await page.locator('#btnCloseBetslip').click();
     await shownPrice.click();
 
     await page.locator('#btnViewModeGrid').click();
@@ -191,6 +204,7 @@ async function verify(browser, viewport) {
     assert.equal(picks[0].market_id, 'over-1-5');
     assert.equal(picks[0].model_prob, .78);
     assert.equal(picks[0].odds, null);
+    assert.equal(picks[0].reference_odds, 1.36);
     await alternativePrice.locator('xpath=ancestor::*[@data-fx-id]').locator('.btn-card-view-analytics').click();
     await page.locator('#heroSinglePickMarket').getByText('Over 1.5', { exact: true }).waitFor();
     assert.equal(await page.locator('#heroSinglePickProb').textContent(), '78%');
@@ -219,6 +233,7 @@ async function verify(browser, viewport) {
     assert.equal(detailLegs[0].external_id, next.external_id);
     assert.equal(detailLegs[0].market_id, 'home-win');
     assert.equal(detailLegs[0].odds, null);
+    assert.equal(detailLegs[0].reference_odds, 1.19);
     assert.equal(await floatingSlip.isVisible(), viewport.width <= 919, 'Only a populated mobile slip has a floating launcher');
     await page.locator('#btnAnalyticsHeroTopPick').click();
     assert.equal(detailsRequests, 2);

@@ -2238,19 +2238,18 @@
       const savedSlips = JSON.parse(localStorage.getItem('sportymill_saved_slips') || '[]');
       if (Array.isArray(savedSlips) && savedSlips.length > 0) {
         const latestSlip = savedSlips[0];
-        const firstLeg = Array.isArray(latestSlip.items) && latestSlip.items[0] ? latestSlip.items[0] : {};
+        const legs = Array.isArray(latestSlip.items) ? latestSlip.items : [];
+        const firstLeg = legs[0] || {};
         alerts.push({
           type: 'activity',
           tag: isBanter ? `🟣 SAVED CHOP SLIP` : `🟣 SAVED BET SLIP`,
           home_team: firstLeg.home_team || latestSlip.booking_code || 'Saved Ticket',
-          away_team: firstLeg.away_team || `${(latestSlip.items || []).length} Picks`,
+          away_team: firstLeg.away_team || `${legs.length} Picks`,
           league_name: latestSlip.booking_code || 'Slip',
-          selection: `${(latestSlip.items || []).length} Legs`,
-          odds: Number(latestSlip.total_odds || 1).toFixed(2),
+          selection: `${legs.length} Legs`,
+          odds: formatSlipPrice(slipDisplayTotal(legs)),
           edge_text: `${latestSlip.created_at || 'Saved'}`,
-          summary: isBanter
-            ? `Slip ${latestSlip.booking_code}: ${(latestSlip.items || []).length} picks @${Number(latestSlip.total_odds || 1).toFixed(2)}. Tap to edit or add more games.`
-            : `Saved slip ${latestSlip.booking_code} (${(latestSlip.items || []).length} picks @${Number(latestSlip.total_odds || 1).toFixed(2)}). Ready to reload or print.`,
+          summary: `Saved slip ${latestSlip.booking_code} with ${legs.length} picks.`,
           team: firstLeg.home_team || '',
           booking_code: latestSlip.booking_code || '',
           time: latestSlip.created_at || 'Saved'
@@ -2299,7 +2298,7 @@
         <div class="notif-compact-main">
           <div class="notif-compact-top">
             <span class="notif-compact-title">${esc(a.type === 'activity' ? `${a.league_name} · ${a.selection}` : `${a.home_team} vs ${a.away_team}`)}</span>
-          <span class="notif-compact-prob">${esc(a.type === 'activity' ? `@${a.odds}` : a.odds)}</span>
+          <span class="notif-compact-prob">${esc(a.odds)}</span>
           </div>
           <div class="notif-compact-sub">${esc(a.type === 'activity' ? `Saved Slip · ${a.time}` : `${a.selection} · ${a.edge_text}`)}</div>
         </div>
@@ -2378,7 +2377,7 @@
         <div class="notif-chips-strip">
           <span class="notif-pick-chip">
             <span>${esc(a.selection)}</span>
-            <span class="notif-pick-odds">@${esc(a.odds)}</span>
+            <span class="notif-pick-odds">${a.type === 'activity' ? '' : '@'}${esc(a.odds)}</span>
           </span>
           <span class="notif-edge-chip">${esc(a.edge_text)}</span>
         </div>
@@ -2588,8 +2587,6 @@
     if (slipEmptySub) slipEmptySub.textContent = lang.slipEmptySub || 'Add an eligible prediction to start a selection slip.';
     const slipAddedLabel = document.getElementById('slipAddedLabel');
     if (slipAddedLabel) slipAddedLabel.textContent = isBanter ? 'Games Wey You Add:' : 'Games Added:';
-    const slipOddsLabel = document.getElementById('slipOddsLabel');
-    if (slipOddsLabel) slipOddsLabel.textContent = isBanter ? 'Total Combined Odds:' : 'Combined Odds:';
     const btnQuickSaveSlipSpan = document.getElementById('btnQuickSaveSlipLabel');
     if (btnQuickSaveSlipSpan) btnQuickSaveSlipSpan.textContent = isBanter ? 'Save Slip' : 'Save Slip';
     const btnValidatePrintSlipSpan = document.querySelector('#btnValidatePrintSlip span');
@@ -4846,8 +4843,7 @@
           return;
         }
         const { pickEndpoint, market } = button.dataset;
-        const tip = [fixture.top_tip, fixture.endpoint_tips?.[pickEndpoint], ...(fixture.tips || [])]
-          .find(item => item?.endpoint_id === pickEndpoint && item.market === market);
+        const tip = findSlipTip(fixture, pickEndpoint, market);
         if (!tip || tip.qualified === false || !(Number(tip.prob_pct) > 0)) {
           toast('This pick is unavailable. Check the latest match list.', 'warning');
           return;
@@ -4855,7 +4851,7 @@
         const added = addToSlip({
           ...fixture, match: `${fixture.home_team} vs ${fixture.away_team}`, market: tip.market,
           market_id: tip.endpoint_id, selection: tip.label, model_prob: Number(tip.prob_pct) / 100,
-          odds: null, odds_status: 'unavailable'
+          odds: null, odds_status: 'unavailable', reference_odds: decimalReferencePrice(tip.odds)
         });
         if (added) toast('Added to Bet Slip', 'success');
       });
@@ -5963,7 +5959,7 @@
       heroBtn.onclick = heroBtn.disabled ? null : () => addToSlip({
         ...fixture, match, market: slipMarket, selection: singleMktName,
         market_id: fixture.prediction?.endpoint_id, model_prob: Number(fixture.prediction?.prob_pct) / 100,
-        odds: null, odds_status: 'unavailable'
+        odds: null, odds_status: 'unavailable', reference_odds: decimalReferencePrice(fixture.prediction?.odds)
       });
     }
 
@@ -9394,6 +9390,48 @@
     return { odds, gross, profit: gross - stake };
   }
 
+  function findSlipTip(fixture, endpoint, market) {
+    if (!endpoint) return undefined;
+    return [fixture.top_tip, fixture.endpoint_tips?.[endpoint], fixture.prediction, ...(fixture.tips || [])]
+      .find(tip => tip?.endpoint_id === endpoint && tip.market === market);
+  }
+
+  function decimalReferencePrice(value) {
+    const odds = Number(value);
+    if (!Number.isFinite(odds) || odds <= 1) return null;
+    const displayed = Number(odds.toFixed(2));
+    return displayed > 1 ? displayed : null;
+  }
+
+  function slipDisplayPrice(item) {
+    const verified = verifiedSlipPrice(item);
+    if (verified !== null) return { odds: verified, estimated: false };
+
+    // Earlier slips kept the matching tip in their fixture snapshot.
+    const tip = findSlipTip(item, item.market_id, item.market);
+    const legacyOdds = item.prediction_status === 'READY' && tip?.qualified !== false ? tip?.odds : null;
+    const reference = decimalReferencePrice(item.reference_odds ?? legacyOdds);
+    return reference === null ? null : { odds: reference, estimated: true };
+  }
+
+  function slipDisplayTotal(items) {
+    const quoted = slipBookmakerTotals(items, 0);
+    if (quoted) return { odds: quoted.odds, estimated: false };
+    let odds = 1;
+    let estimated = false;
+    for (const item of items) {
+      const price = slipDisplayPrice(item);
+      if (!price) return null;
+      odds *= price.odds;
+      estimated ||= price.estimated;
+    }
+    return estimated && Number.isFinite(odds) ? { odds, estimated } : null;
+  }
+
+  function formatSlipPrice(price) {
+    return price ? `@${price.odds.toFixed(2)}${price.estimated ? ' est.' : ''}` : 'Odds unavailable';
+  }
+
   function isUpcomingSlipFixture(fixture) {
     const kickoff = Date.parse(fixture.match_date_utc || fixture.match_date);
     const status = String(fixture.fixture_status || fixture.status || '').toLowerCase();
@@ -9548,6 +9586,9 @@
     const items = state.betslip.items || [];
     const count = items.length;
     const activeCode = state.betslip.activeBookingCode || null;
+    const total = slipDisplayTotal(items);
+    const slipOddsLabel = document.getElementById('slipOddsLabel');
+    if (slipOddsLabel) slipOddsLabel.textContent = total?.estimated ? 'Estimated Combined Odds:' : 'Combined Odds:';
 
     if (dom.slipPicksCount) dom.slipPicksCount.textContent = count;
     if (dom.mobileSlipCount) dom.mobileSlipCount.textContent = count;
@@ -9618,7 +9659,7 @@
     }
 
     dom.slipItemsContainer.innerHTML = items.map((item, idx) => {
-      const price = verifiedSlipPrice(item);
+      const price = slipDisplayPrice(item);
 
       return `
         <div class="sporty-slip-leg-card" data-idx="${idx}">
@@ -9632,7 +9673,7 @@
           <div class="sporty-slip-match-title">${esc(item.match)}</div>
           <div class="sporty-slip-leg-sub">
             <span class="sporty-slip-type-lbl">${esc(item.selection || item.market)}</span>
-            <span class="sporty-slip-odds-bold">${price === null ? 'Odds unavailable' : `@${price.toFixed(2)}`}</span>
+            <span class="sporty-slip-odds-bold">${formatSlipPrice(price)}</span>
           </div>
         </div>
       `;
@@ -9645,14 +9686,12 @@
       });
     });
 
-    const stake = state.betslip.stake || 1000;
-    const totals = slipBookmakerTotals(items, stake);
-    const oddsLabel = totals ? totals.odds.toFixed(2) : 'Unavailable';
+    const oddsLabel = total ? total.odds.toFixed(2) : 'Unavailable';
     if (dom.slipTotalLegs) dom.slipTotalLegs.textContent = `${count} ${count === 1 ? 'Pick' : 'Picks'}`;
     if (dom.slipTotalOdds) dom.slipTotalOdds.textContent = oddsLabel;
     if (dom.floatingSlipText) dom.floatingSlipText.textContent = `${count} ${count === 1 ? 'Pick' : 'Picks'}`;
     if (dom.slipBanterText) {
-      dom.slipBanterText.textContent = `${count} ${count === 1 ? 'selection' : 'selections'} · bookmaker odds ${oddsLabel}`;
+      dom.slipBanterText.textContent = `${count} ${count === 1 ? 'selection' : 'selections'} · ${total?.estimated ? 'estimated' : 'bookmaker'} odds ${oddsLabel}`;
     }
   }
 
@@ -9749,7 +9788,7 @@
       <div class="slips-cards-grid">
         ${slips.map((s) => {
       const legs = Array.isArray(s.items) ? s.items : [];
-      const totalOdds = slipBookmakerTotals(legs, 0)?.odds;
+      const total = slipDisplayTotal(legs);
       const stake = parseFloat(s.stake || 1000);
       const bookingCode = s.booking_code || s.slip_code || `SM-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       const legsJson = JSON.stringify(legs).replace(/'/g, "&apos;");
@@ -9765,7 +9804,7 @@
                   </span>
                   <span class="saved-slip-date">${esc(s.created_at || 'Recent Parlay')}</span>
                 </div>
-                <span class="saved-slip-odds">${totalOdds ? `@${totalOdds.toFixed(2)}` : 'Odds unavailable'}</span>
+                <span class="saved-slip-odds">${formatSlipPrice(total)}</span>
               </div>
 
               <div class="saved-slip-legs">
@@ -9773,7 +9812,7 @@
                   <div class="saved-slip-leg-row">
                     <span class="leg-match-name">${esc(leg.match || `${leg.home_team || 'Team A'} vs ${leg.away_team || 'Team B'}`)}</span>
                     <span class="leg-pick-badge">${esc(leg.selection || leg.market || 'Pick')}</span>
-                    <span class="leg-odds-val">${verifiedSlipPrice(leg)?.toFixed(2) ?? '—'}</span>
+                    <span class="leg-odds-val">${formatSlipPrice(slipDisplayPrice(leg))}</span>
                   </div>
                 `).join('')}
               </div>
@@ -10735,13 +10774,14 @@
         const items = state.betslip.items;
         const lines = [`SPORTYMILL SELECTIONS (${items.length})`];
         items.forEach((item, idx) => {
-          const price = verifiedSlipPrice(item);
+          const price = slipDisplayPrice(item);
           const kickoff = item.match_date_utc || item.match_date;
           lines.push(`${idx + 1}. ${item.match}${kickoff ? ` · ${kickoff}` : ''}`);
-          lines.push(`   ${item.selection || item.market}${price === null ? '' : ` @${price.toFixed(2)} (${item.bookmaker})`}`);
+          const priceLabel = price ? ` ${formatSlipPrice(price)}${price.estimated ? '' : ` (${item.bookmaker})`}` : '';
+          lines.push(`   ${item.selection || item.market}${priceLabel}`);
         });
-        const totals = slipBookmakerTotals(items, state.betslip.stake || 1000);
-        if (totals) lines.push(`Combined odds: ${totals.odds.toFixed(2)}`);
+        const total = slipDisplayTotal(items);
+        if (total) lines.push(`${total.estimated ? 'Estimated combined odds' : 'Combined odds'}: ${total.odds.toFixed(2)}`);
         else lines.push('Combined bookmaker odds unavailable.');
 
         const textToCopy = lines.join('\n');
@@ -12006,7 +12046,7 @@
                   <div class="dash-slip-sub">${s.legs_count || (Array.isArray(s.items) ? s.items.length : 0)} picks · Stake ${formatNaira(s.stake || 0)} · ${esc(s.created_at || '')}</div>
                 </div>
                 <div class="dash-recent-slip-right">
-                  <span class="dash-slip-odds">@${Number(s.total_odds || 1).toFixed(2)}</span>
+                  <span class="dash-slip-odds">${formatSlipPrice(slipDisplayTotal(Array.isArray(s.items) ? s.items : []))}</span>
                   <span class="dash-slip-load-tag">Load →</span>
                 </div>
               </div>
