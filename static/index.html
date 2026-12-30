@@ -1920,14 +1920,9 @@
                 <span id="slipOddsLabel">Combined Odds:</span>
                 <strong id="slipTotalOdds" class="accent-odds">Unavailable</strong>
               </div>
-              <div class="summary-row"><label for="slipStakeInput">Stake (₦)</label>
-                <input type="number" id="slipStakeInput" class="clean-input" min="1" step="1" value="1000" style="width: 7rem;"></div>
-              <div class="summary-row"><span>Potential gross return</span><strong id="slipPotentialWin">Unavailable</strong></div>
-              <div class="summary-row"><span>Potential profit</span><strong id="slipPotentialProfit">Unavailable</strong></div>
             </div>
 
             <div class="slip-footer-actions-stack">
-              <button type="button" id="btnCopySelections" class="btn-pill-light">Copy selections</button>
               <button type="button" class="btn-quick-save-slip disabled" id="btnQuickSaveSlip" disabled="disabled"
                 aria-disabled="true" title="Save or update this bet slip so you can reload it later">
                 <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -1939,18 +1934,7 @@
                 <span id="btnQuickSaveSlipLabel">Save Slip</span>
               </button>
 
-              <!-- Primary Action: Print Slip -->
-              <button type="button" class="btn-validate-print-slip disabled" id="btnValidatePrintSlip"
-                disabled="disabled" aria-disabled="true"
-                title="Your bet slip is empty. Click odds on any prediction to add matches before printing.">
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <polyline points="6 9 6 2 18 2 18 9"></polyline>
-                  <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-                  <rect x="6" y="14" width="12" height="8"></rect>
-                </svg>
-                <span>Print Slip</span>
-              </button>
+              <button type="button" id="btnCopySelections" class="btn-quick-save-slip" disabled>Copy Slip</button>
             </div>
           </div>
         </aside>
@@ -2575,17 +2559,9 @@
           </table>
         </div>
 
-        <!-- Modal Actions (Print & Export) -->
+        <!-- Modal Actions -->
         <div class="val-actions-row">
-          <button class="btn-pill-dark btn-print-trigger" id="btnPrintSlipModal">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2"
-              stroke-linecap="round" stroke-linejoin="round" style="margin-right:0.35rem; vertical-align:middle;">
-              <polyline points="6 9 6 2 18 2 18 9"></polyline>
-              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
-              <rect x="6" y="14" width="12" height="8"></rect>
-            </svg>
-            <span>Print Slip</span>
-          </button>
+
           <button class="btn-pill-light" id="btnCopySlipText">Copy Predictions</button>
           <button class="btn-pill-light" id="btnCloseValidateModalBtn">Close</button>
         </div>
@@ -2837,11 +2813,9 @@
       <div class="modal-body" style="display:flex; flex-direction:column; gap:1rem; padding:1.25rem 1.5rem;">
         <div style="display:flex; flex-direction:column; gap:0.5rem;">
           <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:0.85rem;">
-            <div style="font-size:0.84rem; font-weight:700; color:#38bdf8; margin-bottom:0.25rem;">How do I save or
-              print my SportyMill slip?</div>
+            <div style="font-size:0.84rem; font-weight:700; color:#38bdf8; margin-bottom:0.25rem;">How do I save or copy my SportyMill slip?</div>
             <div style="font-size:0.76rem; color:#94a3b8; line-height:1.45;">Click "+ Add to Slip" on any prediction.
-              Open the Bet Slip panel and tap "Save Slip" to archive your selections or "Print Slip" to inspect and
-              print your prediction summary.</div>
+              Open the Bet Slip panel and tap "Save Slip" to keep your selections or "Copy Slip" to copy them.</div>
           </div>
           <div style="background:#0f172a; border:1px solid #1e293b; border-radius:8px; padding:0.85rem;">
             <div style="font-size:0.84rem; font-weight:700; color:#38bdf8; margin-bottom:0.25rem;">What does +EV
@@ -3131,7 +3105,7 @@
   <!-- Toast Notification -->
   <div id="platformToast" class="platform-toast"></div>
 
-  <script src="/static/app.js?v=174"></script>
+  <script src="/static/app.js?v=175"></script>
 </body>
 
 </html>

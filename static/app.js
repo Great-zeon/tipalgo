@@ -81,7 +81,6 @@
       isClubSearchActive: false,
       teamSearchResults: null,
       isLoading: true,
-      showAllFixtures: false
     },
 
     // All 33 Algo Models in main.py
@@ -218,12 +217,6 @@
     slipEmptyState: document.getElementById('slipEmptyState'),
     slipTotalLegs: document.getElementById('slipTotalLegs'),
     slipTotalOdds: document.getElementById('slipTotalOdds'),
-    slipStakeInput: document.getElementById('slipStakeInput'),
-    slipPotentialWin: document.getElementById('slipPotentialWin'),
-    slipPotentialProfit: document.getElementById('slipPotentialProfit'),
-    btnValidatePrintSlip: document.getElementById('btnValidatePrintSlip'),
-    btnValidateSlip: document.getElementById('btnValidatePrintSlip') || document.getElementById('btnValidateSlip'),
-    btnPrintSlipModal: document.getElementById('btnPrintSlipModal'),
     btnCopySlipText: document.getElementById('btnCopySlipText'),
     btnMobileSlipToggle: document.getElementById('btnMobileSlipToggle'),
 
@@ -3743,9 +3736,8 @@
       </div>
       <div class="em-form-row ${venDet.length ? 'has-proof' : ''}" data-proof-key="${esc(venKey)}">
         ${renderFormRunPills(venArr, teamName, venDet, { loading: isHydrating, error_code: sideVenComp.error_code || m.form_error_code, error_message: sideVenErr || (isVenRateLimited ? sideVenComp.error_message : null), diagnostic: m.history_diagnostics && m.history_diagnostics[isHome ? 'home' : 'away'] })}
-        <span class="em-form-text-lbl">${esc(venLbl)}</span>
+        <span class="em-form-text-lbl"${venScopeVerified ? '' : ' title="The provider lists the team on this side. The venue was not confirmed."'}>${esc(venLbl)}</span>
       </div>
-      ${genDet.length && !hasRecentFormSync(genDet) ? '<small class="em-form-age">Cached form</small>' : ''}
       <div class="em-form-proof-drawer" hidden></div>
     `;
   }
@@ -4022,7 +4014,7 @@
     if (m && m.odds_status === 'exhibition_no_tips') {
       return {
         isFormGated: false,
-        mainLabel: 'Predictions Ineligible',
+        mainLabel: 'No prediction available',
         subLabel: 'Excluded by main.py script',
         settledBadge: 'NO PREDICTION (SCRIPT EXCLUSION)',
         settledOddsBadge: 'Info Only',
@@ -4034,7 +4026,7 @@
         isFormGated: false,
         mainLabel: 'Retrospective model output',
         subLabel: 'Calculated from verified pre-kickoff form',
-        settledBadge: 'BACKTEST PICK',
+        settledBadge: 'Reference only',
         settledOddsBadge: 'Reference only',
         title: 'This pick was reconstructed for evaluation from verified inputs dated before kickoff. It was not published before the match and cannot be bet.'
       };
@@ -4147,11 +4139,11 @@
     }
     return {
       isFormGated: false,
-      mainLabel: 'Predictions Ineligible',
+      mainLabel: 'No prediction available',
       subLabel: 'Info Only &bull; No Odds',
       settledBadge: 'NO PREDICTION (INELIGIBLE)',
       settledOddsBadge: 'Info Only',
-      title: 'Predictions Ineligible: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.'
+      title: 'No prediction available: Non-senior, youth, friendly, or unverified fixture. Ingested for live score and schedule tracking only.'
     };
   }
 
@@ -4734,7 +4726,7 @@
           <div class="grid-settled-box">
             ${isPredictionIneligible ? `
               <div class="grid-settled-top">
-                <span class="grid-pick-name" style="color: #94a3b8; font-size: 0.8rem;">${escapeHtmlUtil(topTip.label || 'Predictions Ineligible')}</span>
+                <span class="grid-pick-name" style="color: #94a3b8; font-size: 0.8rem;">${escapeHtmlUtil(topTip.label || 'No prediction available')}</span>
                 <span class="grid-settled-odds" style="background: rgba(148, 163, 184, 0.15); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.3);">Info Only</span>
               </div>
             ` : `
@@ -6819,7 +6811,7 @@
     }
   }
 
-  const SAVED_SCHEDULE_KEY = 'sportymill_saved_schedule_v1';
+  const SAVED_SCHEDULE_KEY = 'sportymill_saved_schedule_v2';
   const SAVED_SCHEDULE_TTL = 4 * 60 * 60 * 1000;
 
   function saveCalendarSchedule(data) {
@@ -6827,7 +6819,7 @@
     const date = getSystemTodayDateStr();
     if (data.selected_date !== date) return;
     const fixtures = data.matches.slice(0, 25).filter(fixture =>
-      ['scheduled', 'not_started'].includes(fixture.fixture_status || fixture.status)
+      isMainPyHomepagePrediction(fixture) && isUpcomingSlipFixture(fixture)
     ).map(fixture => ({
       home: fixture.home_team,
       away: fixture.away_team,
@@ -8224,14 +8216,14 @@
   // returned. A generalized/reference price is optional and never decides
   // whether a prediction can be shown.
   function isMainPyHomepagePrediction(match) {
-    if (!match || match.prediction_eligible !== true) return false;
-    if (!['READY', 'BACKTEST'].includes(String(match.prediction_status || '').toUpperCase())) return false;
+    if (!match || match.is_synthetic || match.prediction_eligible !== true) return false;
+    if (match.prediction_status !== 'READY' || match.prediction_provenance?.retrospective) return false;
     if (match.odds_status === 'exhibition_no_tips') return false;
     const externalId = String(match.external_id || '').trim();
     if (!externalId || externalId.length < 5 || /^(SYN-|auto_|demo_|ext_)/i.test(externalId)) return false;
     if (!match.home_team || !match.away_team || !match.top_tip || typeof match.top_tip !== 'object') return false;
     if (match.top_tip.endpoint_id === 'info' || match.top_tip.endpoint_id === 'gated') return false;
-    if (match.prediction_status === 'READY' && Date.parse(match.match_date_utc || match.match_date) <= Date.now()) return false;
+    if (match.prediction_locked !== true && !isUpcomingSlipFixture(match)) return false;
     const probability = Number(match.top_tip.prob_pct);
     if (!Number.isFinite(probability) || probability <= 0 || probability > 100) return false;
     if (!(match.top_tip.label || match.top_tip.market)) return false;
@@ -8270,6 +8262,37 @@
     });
 
     dropdown.innerHTML = html;
+  }
+
+  function calendarPaginationHtml() {
+    const calData = state.calendar.data;
+    if (calData && calData.total_pages > 1 && !state.calendar.isClubSearchActive) {
+      const curPage = calData.page || 1;
+      const totalPages = calData.total_pages;
+      const curLimit = calData.limit || 100;
+
+      return `
+        <div class="calendar-pagination-toolbar" style="margin-top: 2rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: var(--bg-card, #131b2e); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
+          <div style="font-size: 0.88rem; color: #94a3b8; font-weight: 600;">
+            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span>
+          </div>
+          <div style="display: flex; align-items: center; gap: 0.65rem;">
+            ${curPage > 1 ? `
+              <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #ffffff; border-radius: 8px; font-weight: 600;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage - 1}, ${curLimit})">
+                &larr; Previous Page
+              </button>
+            ` : ''}
+            ${curPage < totalPages ? `
+              <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: #00d665; border: none; color: #052e16; border-radius: 8px; font-weight: 800;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage + 1}, ${curLimit})">
+                Next page &rarr;
+              </button>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    return '';
   }
 
   function renderCalendarMatchesFeed() {
@@ -8384,8 +8407,7 @@
 
     matches = matches.filter(match => match.external_id && !match.is_synthetic);
     const hasActiveFilters = (minProb !== 'all') || (selectedEps.length > 0) || (activeEp && activeEp !== 'all');
-    if (hasActiveFilters) matches = matches.filter(isMainPyHomepagePrediction);
-    state.calendar.showAllFixtures = !hasActiveFilters;
+    matches = matches.filter(isMainPyHomepagePrediction);
 
     // Start history/model refresh before the empty-feed early return. This is
     // how incomplete candidates can become eligible and trigger a re-render.
@@ -8470,8 +8492,8 @@
         emptyTitle = 'Schedule not confirmed';
         emptyMsg = esc(providerMsg);
       } else if ((state.calendar.data?.total_fixtures || 0) > 0) {
-        emptyTitle = 'No Eligible Predictions';
-        emptyMsg = `${Number(state.calendar.data.total_fixtures).toLocaleString()} provider fixtures were returned, but none passed the main.py eligibility and sourced prediction checks for this view. Blocked or informational fixtures are hidden from the prediction feed.`;
+        emptyTitle = 'No predictions to show';
+        emptyMsg = '';
       } else if (state.calendar.data?.provider_sync_pending === false && providerMsg && !hasActiveFilters && !state.calendar.searchQuery) {
         emptyTitle = 'No fixtures to display';
         emptyMsg = esc(providerMsg);
@@ -8540,6 +8562,8 @@
         </div>
       `;
 
+      dom.calendarMatchesFeed.insertAdjacentHTML('beforeend', calendarPaginationHtml());
+
       const btnRetryCurrent = document.getElementById('btnEmptyRetryCurrentSlate');
       if (btnRetryCurrent) {
         btnRetryCurrent.addEventListener('click', () => {
@@ -8592,7 +8616,6 @@
           state.calendar.selectedEndpoint = 'all';
           state.calendar.activeLeague = 'all';
           state.calendar.minStake = null;
-          state.calendar.showAllFixtures = false;
           state.calendar.maxStake = null;
           if (dom.inputCalendarSearchTeam) dom.inputCalendarSearchTeam.value = '';
           if (dom.calendarSearchInput) dom.calendarSearchInput.value = '';
@@ -9028,7 +9051,7 @@
           displayedMatches = sortedLgMatches;
         } else if (isExpanded) {
           displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
-          if (hasActiveFilters) displayedMatches = displayedMatches.filter(isMainPyHomepagePrediction);
+          displayedMatches = displayedMatches.filter(isMainPyHomepagePrediction);
         } else {
           // Strictly max 5 matches per league on the home page as requested
           displayedMatches = sortedLgMatches.slice(0, 5);
@@ -9069,36 +9092,7 @@
       html += '</div>';
     }
 
-    // Render Fixture Pagination Toolbar when matches exceed page limit
-    const calData = state.calendar.data;
-    if (calData && (calData.total_pages > 1 || (calData.total_fixtures && calData.total_fixtures > matches.length))) {
-      const curPage = calData.page || 1;
-      const totalPages = calData.total_pages || Math.ceil((calData.total_fixtures || matches.length) / (calData.limit || 100));
-      const totalFixtures = calData.total_fixtures || matches.length;
-      const curLimit = calData.limit || 100;
-      const pageFixtureCandidates = Number(calData.matches_count || curLimit);
-
-      const paginationHtml = `
-        <div class="calendar-pagination-toolbar" style="margin-top: 2rem; margin-bottom: 2rem; padding: 1.25rem 1.5rem; background: var(--bg-card, #131b2e); border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 1rem;">
-          <div style="font-size: 0.88rem; color: #94a3b8; font-weight: 600;">
-            Page <span style="color: #38bdf8; font-weight: 700;">${curPage}</span> of <span style="color: #ffffff; font-weight: 700;">${totalPages}</span> &bull; <span style="color: #34d399; font-weight: 700;">${matches.length}</span> predictions displayed &bull; <span style="color: #ffffff; font-weight: 700;">${pageFixtureCandidates}</span> provider fixtures assessed on this page (${totalFixtures} in the selected slate)
-          </div>
-          <div style="display: flex; align-items: center; gap: 0.65rem;">
-            ${curPage > 1 ? `
-              <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #ffffff; border-radius: 8px; font-weight: 600;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage - 1}, ${curLimit})">
-                &larr; Previous Page
-              </button>
-            ` : ''}
-            ${curPage < totalPages ? `
-              <button class="btn-pill-info" style="padding: 0.45rem 1rem; cursor: pointer; background: #00d665; border: none; color: #052e16; border-radius: 8px; font-weight: 800;" onclick="loadCalendarSlate('${calData.selected_date}', '${calData.active_endpoint}', ${curPage + 1}, ${curLimit})">
-                Next page &rarr;
-              </button>
-            ` : ''}
-          </div>
-        </div>
-      `;
-      html += paginationHtml;
-    }
+    html += calendarPaginationHtml();
 
     dom.calendarMatchesFeed.innerHTML = html;
 
@@ -9541,6 +9535,8 @@
 
     const btnQuickSave = document.getElementById('btnQuickSaveSlip');
     const btnQuickSaveLabel = document.getElementById('btnQuickSaveSlipLabel');
+    const btnCopySlip = document.getElementById('btnCopySelections');
+    if (btnCopySlip) btnCopySlip.disabled = count === 0;
     if (btnQuickSave) {
       if (count > 0) {
         btnQuickSave.disabled = false;
@@ -9579,20 +9575,6 @@
     if (!dom.slipItemsContainer) return;
 
     if (count === 0) {
-      if (dom.btnValidatePrintSlip) {
-        dom.btnValidatePrintSlip.disabled = true;
-        dom.btnValidatePrintSlip.setAttribute('disabled', 'disabled');
-        dom.btnValidatePrintSlip.classList.add('disabled');
-        dom.btnValidatePrintSlip.setAttribute('aria-disabled', 'true');
-        dom.btnValidatePrintSlip.title = "Your bet slip is empty. Click odds on any prediction to add matches before printing.";
-      }
-      if (dom.btnValidateSlip && dom.btnValidateSlip !== dom.btnValidatePrintSlip) {
-        dom.btnValidateSlip.disabled = true;
-        dom.btnValidateSlip.setAttribute('disabled', 'disabled');
-        dom.btnValidateSlip.classList.add('disabled');
-        dom.btnValidateSlip.setAttribute('aria-disabled', 'true');
-      }
-
       dom.slipItemsContainer.innerHTML = `
         <div class="slip-empty-state" id="slipEmptyState" style="text-align: center; padding: 1.15rem 0.75rem;">
           <div class="slip-empty-icon" style="margin: 0 auto 0.5rem auto; width: 36px; height: 36px; border-radius: 50%; background: rgba(0, 214, 101, 0.1); display: flex; align-items: center; justify-content: center; color: #00d665;">
@@ -9609,25 +9591,9 @@
       `;
 
       if (dom.slipTotalLegs) dom.slipTotalLegs.textContent = '0 Picks';
-      if (dom.slipTotalOdds) dom.slipTotalOdds.textContent = '0.00';
-      if (dom.slipPotentialWin) dom.slipPotentialWin.textContent = 'Unavailable';
-      if (dom.slipPotentialProfit) dom.slipPotentialProfit.textContent = 'Unavailable';
+      if (dom.slipTotalOdds) dom.slipTotalOdds.textContent = '—';
       if (dom.slipBanterText) dom.slipBanterText.textContent = 'Select fixtures across the board to build your ticket.';
       return;
-    }
-
-    const pricedSlip = Boolean(slipBookmakerTotals(items, state.betslip.stake || 1000));
-    if (dom.btnValidatePrintSlip) {
-      dom.btnValidatePrintSlip.disabled = !pricedSlip;
-      dom.btnValidatePrintSlip.classList.toggle('disabled', !pricedSlip);
-      dom.btnValidatePrintSlip.setAttribute('aria-disabled', String(!pricedSlip));
-      dom.btnValidatePrintSlip.title = pricedSlip ? 'Validate priced slip' : 'Use Copy selections when bookmaker odds are unavailable';
-    }
-    if (dom.btnValidateSlip && dom.btnValidateSlip !== dom.btnValidatePrintSlip) {
-      dom.btnValidateSlip.disabled = false;
-      dom.btnValidateSlip.removeAttribute('disabled');
-      dom.btnValidateSlip.classList.remove('disabled');
-      dom.btnValidateSlip.removeAttribute('aria-disabled');
     }
 
     dom.slipItemsContainer.innerHTML = items.map((item, idx) => {
@@ -9663,83 +9629,9 @@
     const oddsLabel = totals ? totals.odds.toFixed(2) : 'Unavailable';
     if (dom.slipTotalLegs) dom.slipTotalLegs.textContent = `${count} ${count === 1 ? 'Pick' : 'Picks'}`;
     if (dom.slipTotalOdds) dom.slipTotalOdds.textContent = oddsLabel;
-    if (dom.slipPotentialWin) dom.slipPotentialWin.textContent = totals ? formatNaira(totals.gross) : 'Unavailable';
-    if (dom.slipPotentialProfit) dom.slipPotentialProfit.textContent = totals ? formatNaira(totals.profit) : 'Unavailable';
     if (dom.floatingSlipText) dom.floatingSlipText.textContent = `${count} ${count === 1 ? 'Pick' : 'Picks'}`;
-    if (dom.slipStakeInput && document.activeElement !== dom.slipStakeInput) {
-      dom.slipStakeInput.value = stake;
-    }
-
     if (dom.slipBanterText) {
       dom.slipBanterText.textContent = `${count} ${count === 1 ? 'selection' : 'selections'} · bookmaker odds ${oddsLabel}`;
-    }
-  }
-
-  async function validateSlip(e) {
-    if (e && e.preventDefault) e.preventDefault();
-    if (!state.betslip.items || !state.betslip.items.length) {
-      toast('Slip is empty. Add at least one match selection before validating.', 'warning');
-      return;
-    }
-
-    if (!slipBookmakerTotals(state.betslip.items, state.betslip.stake || 1000)) {
-      toast('Current compatible bookmaker prices are required. You can still copy the selections.', 'warning');
-      return;
-    }
-
-    try {
-      const res = await api('/api/slips/validate', {
-        method: 'POST',
-        body: JSON.stringify({
-          items: state.betslip.items,
-          stake: state.betslip.stake
-        })
-      });
-
-      if (!res || !res.valid) {
-        toast((res && res.error) ? res.error : 'Unable to validate slip.', 'warning');
-        return;
-      }
-
-      if (dom.valLegsCount) dom.valLegsCount.textContent = res.legs_count;
-      if (dom.valTotalOdds) dom.valTotalOdds.textContent = res.total_odds?.toFixed(2) ?? 'Unavailable';
-      if (dom.valJointProb) dom.valJointProb.textContent = `${res.joint_prob_pct}%`;
-      if (dom.valPayout) dom.valPayout.textContent = res.valid ? 'Verified Valid' : 'Audited';
-      if (dom.valBanterText) dom.valBanterText.textContent = res.banter;
-
-      if (dom.valLegsTableBody) {
-        dom.valLegsTableBody.innerHTML = res.legs.map(leg => `
-          <tr>
-            <td>
-              <strong>${leg.country}</strong>
-              <div style="font-size: 0.72rem; color: #64748b;">${leg.league}</div>
-            </td>
-            <td>
-              <strong>${leg.match}</strong>
-            </td>
-            <td>${leg.date}</td>
-            <td>
-              <strong style="color: #4f46e5;">${leg.market}</strong>
-            </td>
-            <td style="font-family: var(--font-mono); font-weight: 800;">@${leg.odds.toFixed(2)}</td>
-            <td>
-              <span class="cal-prob-pill" style="font-size: 0.7rem; padding: 0.15rem 0.45rem;">${leg.model_prob_pct}%</span>
-            </td>
-            <td>
-              <strong style="color: ${leg.edge_pct >= 4 ? '#059669' : (leg.edge_pct >= 0 ? '#d97706' : '#dc2626')};">
-                ${leg.edge_pct >= 0 ? '+' : ''}${leg.edge_pct}%
-              </strong>
-            </td>
-          </tr>
-        `).join('');
-      }
-
-      if (dom.modalValidateSlip) {
-        dom.modalValidateSlip.classList.add('open');
-      }
-
-    } catch (e) {
-      toast('Validation error: ' + e.message);
     }
   }
 
@@ -9749,16 +9641,15 @@
       return;
     }
 
-    const stake = state.betslip.stake || 1000;
-    const totals = slipBookmakerTotals(state.betslip.items, stake);
+    const totals = slipBookmakerTotals(state.betslip.items, 0);
     const activeCode = state.betslip.activeBookingCode || null;
 
     try {
       const payload = {
         items: state.betslip.items,
-        stake: stake,
+        stake: 0,
         total_odds: totals?.odds ?? 0,
-        potential_payout: totals?.gross ?? 0
+        potential_payout: 0
       };
       if (activeCode) {
         payload.booking_code = activeCode;
@@ -9783,9 +9674,9 @@
           const updatedEntry = {
             booking_code: res.booking_code,
             created_at: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }),
-            total_odds: totalOdds,
-            stake: stake,
-            potential_payout: potentialWin,
+            total_odds: payload.total_odds,
+            stake: payload.stake,
+            potential_payout: payload.potential_payout,
             items: JSON.parse(JSON.stringify(state.betslip.items))
           };
           const matchIdx = existing.findIndex(s => (s.booking_code || s.slip_code) === res.booking_code);
@@ -9837,9 +9728,8 @@
       <div class="slips-cards-grid">
         ${slips.map((s) => {
       const legs = Array.isArray(s.items) ? s.items : [];
-      const totalOdds = parseFloat(s.total_odds || 1.0).toFixed(2);
+      const totalOdds = slipBookmakerTotals(legs, 0)?.odds;
       const stake = parseFloat(s.stake || 1000);
-      const payout = formatNaira(s.potential_payout || (stake * totalOdds));
       const bookingCode = s.booking_code || s.slip_code || `SM-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
       const legsJson = JSON.stringify(legs).replace(/'/g, "&apos;");
       const isCurrentlyLoaded = (state.betslip?.activeBookingCode === bookingCode);
@@ -9854,7 +9744,7 @@
                   </span>
                   <span class="saved-slip-date">${esc(s.created_at || 'Recent Parlay')}</span>
                 </div>
-                <span class="saved-slip-odds">@${totalOdds}</span>
+                <span class="saved-slip-odds">${totalOdds ? `@${totalOdds.toFixed(2)}` : 'Odds unavailable'}</span>
               </div>
 
               <div class="saved-slip-legs">
@@ -9862,16 +9752,12 @@
                   <div class="saved-slip-leg-row">
                     <span class="leg-match-name">${esc(leg.match || `${leg.home_team || 'Team A'} vs ${leg.away_team || 'Team B'}`)}</span>
                     <span class="leg-pick-badge">${esc(leg.selection || leg.market || 'Pick')}</span>
-                    <span class="leg-odds-val">@${Number(leg.odds || 1.5).toFixed(2)}</span>
+                    <span class="leg-odds-val">${verifiedSlipPrice(leg)?.toFixed(2) ?? '—'}</span>
                   </div>
                 `).join('')}
               </div>
 
               <div class="saved-slip-footer">
-                <div class="saved-slip-financials">
-                  <span class="slip-financial-stake">Stake: ${formatNaira(stake)}</span>
-                  <span class="slip-financial-win">Est. Win: <strong>${payout}</strong></span>
-                </div>
                 <div class="saved-slip-buttons">
                   <button type="button" class="btn-copy-booking-code" data-code="${esc(bookingCode)}">Copy Code</button>
                   <button type="button" class="btn-replay-saved-slip" data-code="${esc(bookingCode)}" data-stake="${stake}" data-items='${legsJson}'>${isCurrentlyLoaded ? 'Continue Editing →' : 'Load &amp; Edit Slip →'}</button>
@@ -10803,8 +10689,6 @@
     });
 
     if (dom.btnClearSlip) dom.btnClearSlip.addEventListener('click', clearSlip);
-    if (dom.btnValidatePrintSlip) dom.btnValidatePrintSlip.addEventListener('click', validateSlip);
-    if (dom.btnValidateSlip) dom.btnValidateSlip.addEventListener('click', validateSlip);
     if (dom.btnSaveSlipFromModal) dom.btnSaveSlipFromModal.addEventListener('click', saveSlip);
     const btnQuickSaveSlip = document.getElementById('btnQuickSaveSlip');
     if (btnQuickSaveSlip) btnQuickSaveSlip.addEventListener('click', saveSlip);
@@ -10821,19 +10705,6 @@
       });
     }
 
-    if (dom.btnPrintSlipModal) {
-      dom.btnPrintSlipModal.addEventListener('click', () => {
-        window.print();
-      });
-    }
-
-    dom.slipStakeInput?.addEventListener('input', () => {
-      const stake = Number(dom.slipStakeInput.value);
-      if (Number.isFinite(stake) && stake > 0) {
-        state.betslip.stake = stake;
-        renderSlip();
-      }
-    });
     [dom.btnCopySlipText, document.getElementById('btnCopySelections')].filter(Boolean).forEach(button => {
       button.addEventListener('click', () => {
         if (!state.betslip.items || !state.betslip.items.length) {
@@ -10849,7 +10720,7 @@
           lines.push(`   ${item.selection || item.market}${price === null ? '' : ` @${price.toFixed(2)} (${item.bookmaker})`}`);
         });
         const totals = slipBookmakerTotals(items, state.betslip.stake || 1000);
-        if (totals) lines.push(`Combined odds: ${totals.odds.toFixed(2)} · Gross: ${formatNaira(totals.gross)} · Profit: ${formatNaira(totals.profit)}`);
+        if (totals) lines.push(`Combined odds: ${totals.odds.toFixed(2)}`);
         else lines.push('Combined bookmaker odds unavailable.');
 
         const textToCopy = lines.join('\n');

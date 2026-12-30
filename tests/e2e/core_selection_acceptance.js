@@ -33,6 +33,7 @@ async function verify(browser, viewport) {
   const requestedDates = [];
   const thresholds = [];
   let detailsRequests = 0;
+  const savedSlips = [];
   const main = {
     ...card(10001, today),
     home_form: ['W', 'D', 'L', 'W', 'W'],
@@ -46,7 +47,9 @@ async function verify(browser, viewport) {
   const finished = { ...card(10005, today, 'Finished United'), status: 'finished', fixture_status: 'finished',
     home_score: 2, away_score: 0, prediction_locked: true, settlement_outcome: 'correct' };
   const historical = { ...card(10006, historicalDay, 'Historical United'), status: 'finished',
-    fixture_status: 'finished', home_score: 2, away_score: 0 };
+    fixture_status: 'finished', home_score: 2, away_score: 0, prediction_locked: true };
+  const backtest = { ...finished, external_id: '10007', home_team: 'Backtest United',
+    prediction_status: 'BACKTEST', prediction_locked: false, prediction_provenance: { probability_source: 'verified', retrospective: true } };
   const dated = card(10002, target, 'January United');
   const next = card(10003, target, 'Page Two United');
   const quote = (fixture, odds) => ({
@@ -73,7 +76,7 @@ async function verify(browser, viewport) {
         provider_status: 'error', provider_message: 'Offline test provider failure', matches: [], endpoints: [] });
       if (date === '2027-01-07') return respond({ selected_date: date, status: 'ok',
         provider_status: 'schedule_unconfirmed', provider_message: 'Schedule unpublished', matches: [], endpoints: [] });
-      const matches = date === today ? [main, halftime, finished] : date === target ? [pageNo === 1 ? dated : next] :
+      const matches = date === today ? [main, halftime, finished, backtest] : date === target ? [pageNo === 1 ? dated : next] :
         date === historicalDay ? [historical] : [];
       return respond({ status: 'ok', provider_status: 'ok', selected_date: date, active_endpoint: 'all',
         matches, total_pages: date === target ? 2 : 1, page: pageNo, limit: 25,
@@ -103,6 +106,10 @@ async function verify(browser, viewport) {
       }
       assert.equal(url.searchParams.get('query'), 'Example');
       return respond({ matches: [main, dated], coverage: { checked_dates: [today, target], complete: true } });
+    }
+    if (url.pathname === '/api/slips/save') {
+      savedSlips.push(route.request().postDataJSON());
+      return respond({ success: true, booking_code: 'TIP-TEST01' });
     }
     if (url.pathname === '/api/banker-slate') {
       const threshold = Number(url.searchParams.get('min_prob'));
@@ -157,7 +164,13 @@ async function verify(browser, viewport) {
     assert.deepEqual(await homeOverall.locator('.em-form-pill').allTextContents(), main.home_form);
     assert.deepEqual(await homeListed.locator('.em-form-pill').allTextContents(), main.home_venue_listed_form);
     assert.deepEqual(await awayVerified.locator('.em-form-pill').allTextContents(), main.away_venue_form);
-    await feed.getByText(halftime.home_team, { exact: true }).first().waitFor();
+    assert.equal(await feed.getByText(halftime.home_team, { exact: true }).count(), 0);
+    assert.equal(await feed.getByText(backtest.home_team, { exact: true }).count(), 0);
+    assert.doesNotMatch(await feed.innerText(), /backtest pick|predictions ineligible/i);
+    await page.locator('#btnViewModeGrid').click();
+    assert.equal(await feed.getByText(halftime.home_team, { exact: true }).count(), 0);
+    assert.equal(await feed.getByText(backtest.home_team, { exact: true }).count(), 0);
+    await page.locator('#btnViewModeTable').click();
     await feed.getByText(finished.home_team, { exact: true }).first().waitFor();
     assert.equal(await feed.getByRole('button', { name: 'Prediction Won' }).count(), 1);
     await page.locator('#calDropdownTriggerBox').click();
@@ -253,6 +266,12 @@ async function verify(browser, viewport) {
     assert.match(copied, /January|Page Two/);
     assert.match(copied, /Combined bookmaker odds unavailable/);
 
+    await page.locator('#btnQuickSaveSlip').click();
+    await page.waitForFunction(() => JSON.parse(localStorage.getItem('sportymill_saved_slips') || '[]')
+      .some(slip => slip.booking_code === 'TIP-TEST01'));
+    assert.equal(savedSlips.length, 1);
+    assert.equal(savedSlips[0].stake, 0);
+    assert.equal(savedSlips[0].potential_payout, 0);
     await page.locator('#btnClearSlip').click();
     if (viewport.width < 1024) await page.locator('#btnCloseBetslip').click();
     await page.locator('#accuTargetOdds').fill('10');
@@ -260,10 +279,13 @@ async function verify(browser, viewport) {
     await page.locator('#accuTicketDisplay').getByText('Combined odds: 10.00', { exact: true }).waitFor();
     await page.locator('#btnLoadAccuToSlip').click();
     await page.evaluate(() => document.querySelector('#btnFloatingSlipTrigger').click());
-    await page.locator('#slipStakeInput').fill('2000');
     assert.equal(await page.locator('#slipTotalOdds').textContent(), '10.00');
-    assert.match(await page.locator('#slipPotentialWin').textContent(), /20,000/);
-    assert.match(await page.locator('#slipPotentialProfit').textContent(), /18,000/);
+    assert.equal(await page.locator('#betslipSidebar #slipStakeInput').count(), 0);
+    assert.doesNotMatch(await page.locator('#betslipSidebar').innerText(), /potential (gross|profit)|print slip/i);
+    await page.locator('#btnCopySelections').click();
+    const pricedCopy = await page.evaluate(() => navigator.clipboard.readText());
+    assert.match(pricedCopy, /Combined odds: 10.00/);
+    assert.doesNotMatch(pricedCopy, /Gross:|Profit:|Stake:/);
     assert.ok(requestedDates.includes(target));
     const rejected = await page.evaluate(leg => window.addToSlip(leg), {
       ...quote(main, 2), match_date_utc: '2026-12-27T11:00:00Z'
