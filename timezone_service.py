@@ -86,15 +86,15 @@ def format_fixture_datetime_meta(dt_val: Union[datetime, str, None]) -> Dict[str
     - No combining provider original date with converted local time.
     - Derived date and time stay in perfect synchronization across midnight.
     """
-    dt_u = parse_to_utc(dt_val)
+    dt_u = None if isinstance(dt_val, str) and len(dt_val.strip()) == 10 else parse_to_utc(dt_val)
     if dt_u is None:
         return {
-            "match_date_utc": "2026-11-18T15:00:00Z",
-            "time_utc": "15:00",
-            "match_date_wat": "2026-11-18",
-            "time_wat": "16:00",
-            "display_date_wat": "November 18, 2026",
-            "display_time_wat": "16:00",
+            "match_date_utc": None,
+            "time_utc": None,
+            "match_date_wat": None,
+            "time_wat": None,
+            "display_date_wat": None,
+            "display_time_wat": None,
             "timezone": "Africa/Lagos (WAT, UTC+1)"
         }
 

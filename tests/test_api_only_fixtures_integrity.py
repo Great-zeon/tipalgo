@@ -20,39 +20,32 @@ from football_ingestion import FootballDataService, ProviderResult, LiveFixtureI
 
 
 @pytest.mark.asyncio
-async def test_parallel_empty_fixture_fetches_share_one_retry_result():
+async def test_parallel_empty_fixture_fetches_reuse_the_confirmed_empty_result():
     target_date = "2099-01-01"
     cache_key = f"raw_prov:{target_date}"
     calendar_slate_cache.delete(cache_key)
     calls = 0
 
-    class IntermittentProvider:
+    class EmptyProvider:
         async def fetch_live_fixtures_with_provenance(self, requested_date):
             nonlocal calls
             calls += 1
             await asyncio.sleep(0.01)
-            if calls == 1:
-                return ProviderResult(
-                    success=True,
-                    status_code=200,
-                    error_code="NO_MATCHES",
-                    user_message="No fixtures returned.",
-                )
             return ProviderResult(
-                success=False,
-                status_code=503,
-                error_code="PROVIDER_UNAVAILABLE",
-                user_message="Provider retry failed.",
+                success=True,
+                status_code=200,
+                error_code="NO_MATCHES",
+                user_message="No fixtures returned.",
             )
 
     try:
         results = await asyncio.gather(
-            _fetch_date_with_raw_cache(IntermittentProvider(), target_date),
-            _fetch_date_with_raw_cache(IntermittentProvider(), target_date),
+            _fetch_date_with_raw_cache(EmptyProvider(), target_date),
+            _fetch_date_with_raw_cache(EmptyProvider(), target_date),
         )
-        assert calls == 2
-        assert all(not result.success for result in results)
-        assert all(result.error_code == "PROVIDER_UNAVAILABLE" for result in results)
+        cached = await _fetch_date_with_raw_cache(EmptyProvider(), target_date)
+        assert calls == 1
+        assert all(result.success and result.error_code == "NO_MATCHES" for result in [*results, cached])
     finally:
         calendar_slate_cache.delete(cache_key)
 

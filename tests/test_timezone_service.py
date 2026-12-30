@@ -55,6 +55,14 @@ def test_brazil_five_fixtures_conversion():
     assert meta5["time_wat"] == "01:30"
     assert meta5["display_date_wat"] == "November 19, 2026"
 
+def test_unknown_kickoff_creates_no_display_date():
+    for value in (None, "2026-12-31"):
+        meta = format_fixture_datetime_meta(value)
+        assert meta["match_date_utc"] is None
+        assert meta["match_date_wat"] is None
+        assert meta["time_wat"] is None
+
+
 def test_nigerian_day_utc_boundaries():
     start_18, end_18 = get_lagos_day_utc_bounds("2026-11-18")
     assert start_18 == datetime(2026, 11, 17, 23, 0, 0, tzinfo=UTC)

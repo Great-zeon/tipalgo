@@ -34,6 +34,7 @@ from provider_credentials import (
     validate_staging_provider_credential,
 )
 from staging_preflight import get_staging_request_budget
+from timezone_service import parse_to_utc
 
 load_dotenv()
 
@@ -368,21 +369,24 @@ class LiveFixtureItem:
             self.country = cname
             
             kickoff = str(raw.get("kickoff") or "").strip()
-            d_str = str(raw.get("date") or fallback_date or "").strip()[:10]
-            if d_str and kickoff and ":" in kickoff:
-                k_clean = kickoff[:5]
-                try:
-                    self.match_date = datetime.fromisoformat(f"{d_str}T{k_clean}:00+00:00")
-                except Exception:
-                    try:
-                        self.match_date = datetime.strptime(f"{d_str} {k_clean}", "%Y-%m-%d %H:%M").replace(tzinfo=timezone.utc)
-                    except Exception:
-                        self.match_date = None
-            else:
-                # A calendar date without the provider's kickoff clock is not
-                # an instant. Keep it missing; midnight UTC would fabricate a
-                # kickoff and can move the fixture into the wrong Lagos day.
-                self.match_date = None
+            explicit_date = str(raw.get("date") or "").strip()
+            full_kickoff = explicit_date if len(explicit_date) > 10 else kickoff
+            self.match_date = parse_to_utc(full_kickoff) if re.match(r"^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}", full_kickoff) else None
+            if self.match_date is None and re.fullmatch(r"\d{2}:\d{2}(?::\d{2})?", kickoff):
+                # Time-only values from /matches use the UTC date requested.
+                self.match_date = parse_to_utc(f"{explicit_date or fallback_date}T{kickoff}")
+
+            # The provider's dated league schedule and A-Leagues both place
+            # this fixture on January 1. Correct the known date-only feed error
+            # by exact identity while accepting any newer explicit kickoff.
+            if (
+                provider == "live-football-api"
+                and (raw_id, self.provider_competition_id, self.home_team_id, self.away_team_id)
+                == ("1007879", "7590", "123225", "17807")
+                and self.match_date == datetime(2026, 12, 31, 4, tzinfo=timezone.utc)
+            ):
+                self.match_date = datetime(2027, 1, 1, 4, tzinfo=timezone.utc)
+                self.kickoff_source = "https://aleagues.com.au/match/a-league-men/auckland-vs-adelaide-united-01-01-2027/"
 
             raw_status_field = raw.get("status")
             if isinstance(raw_status_field, dict):

@@ -8,19 +8,26 @@
 
   // Dynamic Africa/Lagos (WAT, UTC+1) date helper
   function getSystemTodayDateStr() {
+    return formatLagosDate(new Date());
+  }
+
+  function formatLagosDate(value) {
+    if (!value) return '';
+    const text = String(value);
+    if (/^\d{4}-\d{2}-\d{2}$/.test(text)) return text;
+    const date = value instanceof Date ? value : new Date(/[Zz]$|[+-]\d\d:\d\d$/.test(text) ? text : `${text.replace(' ', 'T')}Z`);
+    if (!Number.isFinite(date.getTime())) return '';
     try {
-      const fmt = new Intl.DateTimeFormat('en-CA', {
+      const fmt = new Intl.DateTimeFormat('en-GB', {
         timeZone: 'Africa/Lagos',
         year: 'numeric',
         month: '2-digit',
         day: '2-digit'
       });
-      const lagosIso = fmt.format(new Date());
-      if (/^\d{4}-\d{2}-\d{2}$/.test(lagosIso)) {
-        return lagosIso;
-      }
+      const parts = Object.fromEntries(fmt.formatToParts(date).map(({type, value}) => [type, value]));
+      return `${parts.year}-${parts.month}-${parts.day}`;
     } catch (e) { }
-    return new Date(Date.now() + 60 * 60 * 1000).toISOString().slice(0, 10);
+    return new Date(date.getTime() + 60 * 60 * 1000).toISOString().slice(0, 10);
   }
 
   // Global Application State
@@ -3676,7 +3683,7 @@
         const vTag = venue === 'away' ? 'A' : (venue === 'home' ? 'H' : (venue === 'neutral' ? 'N' : '?'));
         const ch = ['W', 'D', 'L'].includes(d.result) ? d.result : '—';
         const cls = ch === 'W' ? 'w' : (ch === 'L' ? 'l' : 'd');
-        const fullDate = String(d.kickoff_wat || d.kickoff_utc || d.date_display || '').slice(0, 10);
+        const fullDate = formatLagosDate(d.kickoff_wat || d.kickoff_utc);
         const evidenceMeta = [fullDate, d.competition, d.fixture_id ? `#${d.fixture_id}` : null].filter(Boolean).join(' · ');
         return `
           <div class="em-form-proof-row">
@@ -3858,7 +3865,6 @@
         const predsMap = (res && res.predictions) ? res.predictions : {};
         const pendingIds = new Set((res && Array.isArray(res.pending_fixtures)) ? res.pending_fixtures.map(String) : []);
         const pendingBatch = [];
-        const partialRetryBatch = [];
         batch.forEach(m => {
           m.__hydratingForms = false;
           const eid = String(m.external_id).trim();
@@ -3889,11 +3895,9 @@
               // as loading forever.
               window.__sportymillHydratedFxIds.delete(eid);
               window.__sportymillFormHydrationRetryAfter.set(eid, Date.now() + 300000);
-              partialRetryBatch.push(m);
             }
           } else if (!m.__formsPending) {
             window.__sportymillFormHydrationRetryAfter.set(eid, Date.now() + 300000);
-            partialRetryBatch.push(m);
           }
           const predUpd = predsMap[eid];
           if (predUpd) {
@@ -3906,10 +3910,10 @@
               void loadMatchAnalytics(m);
             }
           }
-          if (isMainPyHomepagePrediction(m)) {
-            const safeEid = String(m.external_id || m.id || '').replace(/"/g, '\\"');
-            const cardExists = dom.calendarMatchesFeed && dom.calendarMatchesFeed.querySelector(`.employer-match-card[data-fx-id="${safeEid}"]`);
-            if (!cardExists) shouldRerenderEligiblePredictions = true;
+          if (isMainPyHomepagePrediction(m) && state.calendar.data?.form_candidates?.includes(m)) {
+            shouldRerenderEligiblePredictions = true;
+          } else if (!state.calendar.data?.eligibility_filtered && isMainPyHomepagePrediction(m)) {
+            shouldRerenderEligiblePredictions = true;
           }
           refreshCardFormColumns(m);
           if (predUpd && typeof renderEmployerMatchCard === 'function' && dom.calendarMatchesFeed) {
@@ -3926,7 +3930,12 @@
         });
         if (shouldRerenderEligiblePredictions && typeof currentSlateRequestId !== 'undefined' && requestSnapshotId === currentSlateRequestId) {
           shouldRerenderEligiblePredictions = false;
-          renderCalendarMatchesFeed();
+          if (state.calendar.data?.eligibility_filtered) {
+            const { selectedDate, selectedEndpoint, page, limit } = state.calendar;
+            void loadCalendarSlate(selectedDate, selectedEndpoint, page, limit, false, true);
+          } else {
+            renderCalendarMatchesFeed();
+          }
         }
         if (pendingBatch.length && pollAttempt < 12) {
           // Keep cards responsive while provider history is syncing; this caps
@@ -3950,12 +3959,6 @@
               scheduleProgressiveFormHydration(pendingBatch, requestSnapshotId, 0);
             }
           }, 12000);
-        } else if (partialRetryBatch.length) {
-          setTimeout(() => {
-            if (typeof currentSlateRequestId === 'undefined' || requestSnapshotId === currentSlateRequestId) {
-              scheduleProgressiveFormHydration(partialRetryBatch, requestSnapshotId, 0);
-            }
-          }, 305000);
         }
       } catch (err) {
         batch.forEach(m => {
@@ -6326,7 +6329,7 @@
       return items.map(m => {
         const venueTag = ({away: 'A', home: 'H'})[String(m.venue || '').toLowerCase()] || '—';
         const compTxt = m.competition ? ` · ${esc(m.competition)}` : '';
-        const dtTxt = String(m.kickoff_wat || m.kickoff_utc || m.date || '').slice(0, 10);
+        const dtTxt = formatLagosDate(m.kickoff_wat || m.kickoff_utc);
         return `
           <div class="form-match-item">
             <div class="form-match-evidence">
@@ -6357,7 +6360,7 @@
           <div class="form-match-item">
             <div class="form-match-evidence">
               <span>${esc(m.home_team)} vs ${esc(m.away_team)}</span>
-              <small>${esc([String(m.kickoff_utc || m.date_display || '').slice(0, 10), m.competition,
+              <small>${esc([formatLagosDate(m.kickoff_wat || m.kickoff_utc), m.competition,
                 m.fixture_id ? `#${m.fixture_id}` : null].filter(Boolean).join(' · '))}</small>
             </div>
             <strong class="form-match-result">${esc(m.score || `${m.home_score} - ${m.away_score}`)}</strong>
@@ -6771,7 +6774,7 @@
       renderCalendarDateStrip();
       renderCalendarEndpointsDropdown();
       const matches = Array.isArray(data.matches) ? data.matches : [];
-      populateCalendarLeagueDropdown(matches.filter(isMainPyHomepagePrediction));
+      populateCalendarLeagueDropdown(matches.filter(isMainPyHomepagePrediction), data.leagues);
 
       matches.forEach(m => {
         const eid = String(m && m.external_id || '').trim();
@@ -6822,7 +6825,7 @@
     }
   }
 
-  const SAVED_SCHEDULE_KEY = 'sportymill_saved_schedule_v2';
+  const SAVED_SCHEDULE_KEY = 'sportymill_saved_schedule_v3';
   const SAVED_SCHEDULE_TTL = 4 * 60 * 60 * 1000;
 
   function saveCalendarSchedule(data) {
@@ -6887,7 +6890,7 @@
 
   const INITIAL_CALENDAR_PAGE_SIZE = 25;
 
-  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false) {
+  async function loadCalendarSlate(dateStr, endpointId = 'all', page = 1, limit = INITIAL_CALENDAR_PAGE_SIZE, isRefresh = false, historyUpdated = false) {
     if (!dom.calendarMatchesFeed) return;
 
     const targetDate = dateStr || state.calendar.selectedDate || getSystemTodayDateStr();
@@ -6897,25 +6900,33 @@
     const maxCap = 25;
     const curLimit = Math.max(1, Math.min(maxCap, parseInt(limit, 10) || defaultLim));
 
+    if (state.calendar.selectedDate !== targetDate) {
+      state.calendar.leagueFullSlates = {};
+      state.calendar.expandedLeagues = new Set();
+    }
     state.calendar.selectedDate = targetDate;
     state.calendar.selectedEndpoint = targetEndpoint;
     state.calendar.page = curPage;
     state.calendar.limit = curLimit;
 
-    const cacheKey = `${targetDate}__${targetEndpoint}__p${curPage}__l${curLimit}`;
+    const filters = new URLSearchParams({ eligible_only: 'true', sort: document.getElementById('calendarSortOrder')?.value || 'kickoff' });
+    if (state.calendar.selectedEndpoints.length) filters.set('markets', [...state.calendar.selectedEndpoints].sort().join(','));
+    if (state.calendar.minProb !== 'all') filters.set('min_probability', state.calendar.minProb);
+    if (state.calendar.activeLeague !== 'all') filters.set('league_key', state.calendar.activeLeague);
+    const cacheKey = `${targetDate}__${targetEndpoint}__p${curPage}__l${curLimit}__${filters}`;
     const isTodaySlate = targetDate === getSystemTodayDateStr() || targetDate === 'today';
     const shouldRecoverEmptyTodaySlate = isTodaySlate && targetEndpoint === 'all';
 
     // Reuse an in-flight request before changing its request ID. Advancing the
     // ID here would make the original response look stale and leave the UI on
     // its loading skeleton forever.
-    if (activeSlateRequestKey === cacheKey && activeSlateRequestPromise) {
+    if (activeSlateRequestKey === cacheKey && activeSlateRequestPromise && !historyUpdated) {
       return activeSlateRequestPromise;
     }
 
     const thisRequestId = ++currentSlateRequestId;
 
-    if (isRefresh) {
+    if (isRefresh || historyUpdated) {
       clientSlateMemoryCache.delete(cacheKey);
       try { sessionStorage.removeItem(`sportymill_slate_${cacheKey}`); } catch (e) { }
     }
@@ -6968,7 +6979,7 @@
     if (cached && Array.isArray(cached.matches) && cached.matches.length > 0) {
       state.calendar.isLoading = false;
       applyCalendarSlateData(cached);
-    } else {
+    } else if (!historyUpdated) {
       state.calendar.isLoading = true;
       state.calendar.data = null;
       if (saved && renderSavedCalendarSchedule(saved)) {
@@ -6983,7 +6994,7 @@
     activeSlateRequestPromise = (async () => {
       try {
         const refreshParam = isRefresh ? `&refresh=1&_t=${Date.now()}` : '';
-        const baseUrl = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}`;
+        const baseUrl = `/api/calendar/daily-slate?date=${encodeURIComponent(targetDate)}&endpoint=${encodeURIComponent(targetEndpoint)}&page=${curPage}&limit=${curLimit}&${filters}`;
         const url = baseUrl + refreshParam;
         let data = await api(url, { timeoutMs: 85000 });
         if (!data) throw new Error('The schedule response was empty.');
@@ -8255,7 +8266,7 @@
     return `${country}::${providerId || fallback}`;
   }
 
-  function populateCalendarLeagueDropdown(matches) {
+  function populateCalendarLeagueDropdown(matches, slateLeagues) {
     const dropdown = document.getElementById('calendarLeagueDropdown');
     if (!dropdown) return;
 
@@ -8271,8 +8282,9 @@
       leagueMap.get(lid).count++;
     });
 
-    let html = `<option value="all">All Leagues (${matches ? matches.length : 0})</option>`;
-    const sortedLeagues = Array.from(leagueMap.values()).sort((a, b) => b.count - a.count);
+    const leagues = slateLeagues || [...leagueMap.values()];
+    let html = `<option value="all">All Leagues (${leagues.reduce((count, league) => count + league.count, 0)})</option>`;
+    const sortedLeagues = [...leagues].sort((a, b) => b.count - a.count);
     sortedLeagues.forEach(lg => {
       const isSel = (currentSelected === lg.id) ? 'selected' : '';
       html += `<option value="${esc(lg.id)}" ${isSel}>${esc(lg.name)} (${lg.count})</option>`;
@@ -8326,7 +8338,7 @@
 
     const isBanter = state.personalityMode === 'BANTER';
     let matches = (state.calendar.data && state.calendar.data.matches) ? state.calendar.data.matches : [];
-    const hydrationCandidates = [...matches];
+    const serverFiltered = state.calendar.data.eligibility_filtered === true;
     const activeEp = state.calendar.selectedEndpoint;
 
     // Synchronize view mode toggle buttons in toolbar
@@ -8375,33 +8387,21 @@
     }
 
     // Filter by Stake Range (e.g. ₦1,000 to ₦5,000)
-    let stakeFallbackNotice = null;
     if (state.calendar.minStake != null || state.calendar.maxStake != null) {
-      const minS = state.calendar.minStake != null ? state.calendar.minStake : 0;
-      const maxS = state.calendar.maxStake != null ? state.calendar.maxStake : Infinity;
-      const exactMatches = matches.filter(m => {
-        const s = calculateRecommendedStake(m);
-        return s >= minS && s <= maxS;
+      const minStake = state.calendar.minStake ?? 0;
+      const maxStake = state.calendar.maxStake ?? Infinity;
+      matches = matches.filter(match => {
+        const stake = calculateRecommendedStake(match);
+        return minStake <= stake && stake <= maxStake;
       });
-      if (exactMatches.length > 0) {
-        matches = exactMatches;
-      } else if (matches.length > 0) {
-        // No exact match: find closest fixtures to desired range
-        const targetMid = maxS < 100000 ? (minS + maxS) / 2 : minS;
-        const sortedByProximity = [...matches].sort((a, b) => {
-          return Math.abs(calculateRecommendedStake(a) - targetMid) - Math.abs(calculateRecommendedStake(b) - targetMid);
-        });
-        const closestStake = calculateRecommendedStake(sortedByProximity[0]);
-        stakeFallbackNotice = { min: minS, max: maxS, closest: closestStake };
-        matches = sortedByProximity;
-      }
     }
 
     // Filter by probability threshold
     // Retain the provider candidates for form hydration before display-only
     // eligibility filtering. A candidate can enter the feed only after
     // main.py re-evaluates it with verified form; blocked rows stay hidden.
-    const formHydrationCandidates = [...matches];
+    const formHydrationCandidates = serverFiltered && !state.calendar.isClubSearchActive
+      ? state.calendar.data.form_candidates || [] : matches.slice(0, 4);
     const minProb = state.calendar.minProb || 'all';
     if (minProb !== 'all') {
       const threshold = Number(minProb);
@@ -8685,23 +8685,13 @@
       `;
     }
 
-    let fallbackNoticeHtml = '';
-    if (stakeFallbackNotice) {
-      fallbackNoticeHtml = `
-        <div class="stake-fallback-alert" style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); color: #fcd34d; padding: 0.75rem 1rem; border-radius: 12px; margin-bottom: 1.25rem; font-size: 0.82rem; font-weight: 600; display: flex; align-items: center; gap: 0.6rem;">
-          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#f59e0b" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
-          <span>No predictions match exact stake range <strong>₦${stakeFallbackNotice.min.toLocaleString()} - ₦${stakeFallbackNotice.max === Infinity ? '+' : stakeFallbackNotice.max.toLocaleString()}</strong>. Showing closest recommendations below (Closest Stake: <strong>₦${stakeFallbackNotice.closest.toLocaleString()}</strong>).</span>
-        </div>
-      `;
-    }
-
     const coverage = state.calendar.isClubSearchActive && state.calendar.teamSearchCoverage;
     const searchNotice = state.calendar.teamSearchStatus === 'loading' ? 'Checking more dates for this team…'
       : state.calendar.teamSearchStatus === 'error' ? 'Team search could not finish. Showing matches from the selected date.'
       : coverage ? (coverage.complete ? 'Results cover fixtures published in the date window checked.'
         : 'Some dates could not be checked. Results cover the dates the provider returned.') : '';
     const searchCoverageNotice = searchNotice ? `<p class="ineligible-toggle-strip" role="status">${searchNotice}</p>` : '';
-    html = (providerDegradedNoticeHtml || '') + (fallbackNoticeHtml || '') + searchCoverageNotice;
+    html = (providerDegradedNoticeHtml || '') + searchCoverageNotice;
     const expandedFixtures = [];
 
     if (currentMode === 'grid') {
@@ -8712,7 +8702,7 @@
       const isLeagueFiltered = Boolean(state.calendar.activeLeague && state.calendar.activeLeague !== 'all');
       const isStakeFiltered = Boolean(state.calendar.minStake != null || state.calendar.maxStake != null);
 
-      if (!isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
+      if (!serverFiltered && !isEndpointFiltered && !isMultiEndpointsFiltered && !isProbFiltered && !isSearchActive && !isLeagueFiltered && !isStakeFiltered) {
         // 5 FEATURED PRIMARY ENDPOINTS HOMEPAGE ARCHITECTURE
         const TOP_5_PRIMARY_ENDPOINTS = [
           {
@@ -8768,7 +8758,6 @@
         ];
 
         html = `
-          ${fallbackNoticeHtml}
           <div class="cards-view-container">
             <div class="endpoint-grouped-slate">
               ${TOP_5_PRIMARY_ENDPOINTS.map((ep, idx) => {
@@ -8937,7 +8926,7 @@
         `;
       } else {
         // Multi-select or Probability or Endpoint or Search Filter Active
-        let filterSummaryTitle = 'Filtered Match Slate';
+        let filterSummaryTitle = hasActiveFilters ? 'Filtered Match Slate' : 'Eligible Matches';
         if (state.calendar.minProb !== 'all' && state.calendar.selectedEndpoints.length > 0) {
           filterSummaryTitle = `${state.calendar.minProb}%+ Confidence &bull; ${state.calendar.selectedEndpoints.length} Markets`;
         } else if (state.calendar.minProb !== 'all') {
@@ -8972,7 +8961,6 @@
         ` : '';
 
         html = `
-          ${fallbackNoticeHtml}
           ${clubPlanningBannerHtml}
           <div class="cards-view-container">
             <div style="margin-bottom: 1.25rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.75rem;">
@@ -8988,7 +8976,7 @@
 
             <!-- Responsive Cards Grid (Schedule order for planning, probability order for market filtering) -->
             <div class="endpoint-matches-slider" id="matchCardsGlobalGrid">
-              ${(state.calendar.isClubSearchActive ? [...matches] : [...matches].sort((a, b) => ((b.top_prob || (b.top_tip && b.top_tip.prob_pct) || 0) - (a.top_prob || (a.top_tip && a.top_tip.prob_pct) || 0)))).map((m, idx) => renderMatchCard(m, idx)).join('')}
+              ${(serverFiltered || state.calendar.isClubSearchActive ? matches : [...matches].sort((a, b) => ((b.top_prob || (b.top_tip && b.top_tip.prob_pct) || 0) - (a.top_prob || (a.top_tip && a.top_tip.prob_pct) || 0)))).map((m, idx) => renderMatchCard(m, idx)).join('')}
             </div>
 
             <!-- All 33 Endpoints CTA -->
@@ -9009,7 +8997,7 @@
       }
     } else {
       // Sportsbook Table View (Odds Board)
-      html = `${fallbackNoticeHtml}<div class="table-view-container">`;
+      html += '<div class="table-view-container">';
 
       if (state.calendar.isClubSearchActive) {
         html += `
@@ -9061,11 +9049,11 @@
       }
 
       leagueList.forEach((lg, lgIdx) => {
-        const sortedLgMatches = [...lg.matches].sort((a, b) => ((b.top_prob || (b.top_tip && b.top_tip.prob_pct) || 0) - (a.top_prob || (a.top_tip && a.top_tip.prob_pct) || 0)));
+        const sortedLgMatches = serverFiltered ? lg.matches : [...lg.matches].sort((a, b) => ((b.top_prob || (b.top_tip && b.top_tip.prob_pct) || 0) - (a.top_prob || (a.top_tip && a.top_tip.prob_pct) || 0)));
         const isExpanded = state.calendar.expandedLeagues && state.calendar.expandedLeagues.has(lg.id);
 
         let displayedMatches;
-        if (state.calendar.isClubSearchActive) {
+        if (serverFiltered || state.calendar.isClubSearchActive) {
           displayedMatches = sortedLgMatches;
         } else if (isExpanded) {
           displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
@@ -9093,7 +9081,7 @@
                   data-name="${esc(lg.name)}" 
                   data-country="${esc(lg.country)}"
                   title="Show all games the API has to offer for ${esc(lg.name)}">
-                  <span>${isExpanded ? 'Show 5' : 'See all'}</span>
+                  <span>${serverFiltered && state.calendar.activeLeague === lg.id ? 'Clear league' : isExpanded ? 'Show 5' : 'See all'}</span>
                   <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5">
                     ${isExpanded ? '<polyline points="18 15 12 9 6 15"></polyline>' : '<path d="M5 12h14M12 5l7 7-7 7"/>'}
                   </svg>
@@ -9122,6 +9110,11 @@
         e.stopPropagation();
         const lid = btn.getAttribute('data-league');
         if (!lid) return;
+        if (serverFiltered && !state.calendar.isClubSearchActive) {
+          state.calendar.activeLeague = state.calendar.activeLeague === lid ? 'all' : lid;
+          await loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
+          return;
+        }
 
         if (state.calendar.expandedLeagues && state.calendar.expandedLeagues.has(lid)) {
           state.calendar.expandedLeagues.delete(lid);
@@ -10432,9 +10425,14 @@
       calendarLeagueDropdown.addEventListener('change', (e) => {
         state.calendar.activeLeague = e.target.value;
         updateFilterDrawerUI(false);
-        renderCalendarMatchesFeed();
+        if (state.calendar.isClubSearchActive) renderCalendarMatchesFeed();
+        else void loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
       });
     }
+    document.getElementById('calendarSortOrder')?.addEventListener('change', () => {
+      if (!state.calendar.isClubSearchActive) void loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
+      else renderCalendarMatchesFeed();
+    });
 
     // Recommended Stake Range Filter in Sidebar
     const btnApplyStakeRange = document.getElementById('btnApplyStakeRangeFilter');
@@ -10558,7 +10556,8 @@
         if (wasMultiDay || (state.calendar.data && state.calendar.data.active_endpoint && state.calendar.data.active_endpoint !== 'all')) {
           loadCalendarSlate(wasMultiDay ? getSystemTodayDateStr() : state.calendar.selectedDate, 'all');
         } else {
-          renderCalendarMatchesFeed();
+          if (state.calendar.isClubSearchActive) renderCalendarMatchesFeed();
+          else void loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
         }
       });
     }
@@ -10574,8 +10573,10 @@
         updateFilterDrawerUI(false);
         if (state.calendar.filterDateScope === 'upcoming' && state.calendar.selectedDate !== 'upcoming' && state.calendar.selectedDate !== 'next-5-days') {
           await loadCalendarSlate('upcoming', 'all', 1, 20);
-        } else {
+        } else if (state.calendar.isClubSearchActive) {
           renderCalendarMatchesFeed();
+        } else {
+          await loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
         }
       });
     }
@@ -10611,14 +10612,16 @@
       if (wasMultiDay || (state.calendar.data && state.calendar.data.active_endpoint && state.calendar.data.active_endpoint !== 'all')) {
         loadCalendarSlate(wasMultiDay ? getSystemTodayDateStr() : state.calendar.selectedDate, 'all');
       } else {
-        renderCalendarMatchesFeed();
+        if (state.calendar.isClubSearchActive) renderCalendarMatchesFeed();
+        else void loadCalendarSlate(state.calendar.selectedDate, 'all');
       }
     };
 
     window.appSetProb = function (prob) {
       state.calendar.minProb = prob;
       updateFilterDrawerUI(false);
-      renderCalendarMatchesFeed();
+      if (state.calendar.isClubSearchActive) renderCalendarMatchesFeed();
+      else void loadCalendarSlate(state.calendar.selectedDate, state.calendar.selectedEndpoint);
     };
 
     // Sportsbook View Mode Toggles (Cards Multi-Column Grid vs Odds Board Table)

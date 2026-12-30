@@ -100,6 +100,59 @@ async def test_cold_initial_request_returns_evaluated_eligible_slate(monkeypatch
 
 
 @pytest.mark.asyncio
+async def test_eligible_calendar_filters_before_pagination_and_reuses_evaluations(monkeypatch):
+    fixtures = [_fixture(str(10000 + i), kickoff=FIXED_NOW + timedelta(hours=i + 1)) for i in range(4)]
+    provider = AsyncMock(return_value=(SimpleNamespace(success=True, user_message="OK"), fixtures))
+    monkeypatch.setattr(main, "_fetch_fixtures_for_lagos_date", provider)
+    cards = [_card(fixture) for fixture in fixtures]
+    cards[0].update(prediction_eligible=False, prediction_status="BLOCKED")
+    for card, probability in zip(cards[1:], [65, 91, 82]):
+        card["top_tip"] = {**card["top_tip"], "prob_pct": probability}
+        card["qualified_endpoints"] = ["home-win", "over-1-5"]
+        card["endpoint_tips"] = {"over-1-5": {"endpoint_id": "over-1-5", "label": "Over 1.5", "prob_pct": probability - 5}}
+    evaluate = AsyncMock(return_value=(cards, {}))
+    monkeypatch.setattr(main, "format_fixture_cards_helper", evaluate)
+
+    async with main.AsyncSessionLocal() as db:
+        common = dict(date=SLATE_DATE, limit=2, eligible_only=True, db=db, predictor=None)
+        first = json.loads((await main.get_calendar_daily_slate(**common)).body)
+        second = json.loads((await main.get_calendar_daily_slate(**common, page=2)).body)
+        filtered = json.loads((await main.get_calendar_daily_slate(
+            **common, markets="over-1-5", min_probability=75, sort="confidence",
+        )).body)
+    assert first["eligibility_filtered"] and first["total_fixtures"] == 3
+    assert [card["external_id"] for card in first["matches"] + second["matches"]] == ["10001", "10002", "10003"]
+    assert filtered["total_fixtures"] == 2
+    assert [card["top_tip"]["prob_pct"] for card in filtered["matches"]] == [86, 77]
+    assert all(card["top_tip"]["endpoint_id"] == "over-1-5" for card in filtered["matches"])
+    assert evaluate.await_count == 1
+
+
+@pytest.mark.asyncio
+async def test_auckland_uses_verified_lagos_day_from_previous_provider_batch(monkeypatch):
+    from football_ingestion import ProviderResult
+
+    raw = {
+        "id": 1007879, "kickoff": "04:00", "status": "NS",
+        "home": {"id": 123225, "name": "Auckland"},
+        "away": {"id": 17807, "name": "Adelaide Utd"},
+        "league": {"id": 7590, "name": "A-League", "country": "Australia"},
+    }
+
+    async def provider(service, day, refresh=False):
+        return ProviderResult(success=True, matches=[raw] if day == "2026-12-31" else [])
+
+    monkeypatch.setattr(main, "_fetch_date_with_raw_cache", provider)
+    service = SimpleNamespace(provider="live-football-api")
+    _, wrong_day = await main._fetch_fixtures_for_lagos_date(service, "2026-12-31")
+    _, correct_day = await main._fetch_fixtures_for_lagos_date(service, "2027-01-01")
+    assert wrong_day == []
+    fixture, = correct_day
+    assert main.utc_to_lagos(fixture.match_date).isoformat() == "2027-01-01T05:00:00+01:00"
+    assert fixture.kickoff_source.startswith("https://aleagues.com.au/")
+
+
+@pytest.mark.asyncio
 async def test_today_prepared_page_reuses_provider_until_freshness_window_expires(monkeypatch):
     fixture = _fixture("prepared")
     payload = {"selected_date": SLATE_DATE, "matches": [_card(fixture)]}

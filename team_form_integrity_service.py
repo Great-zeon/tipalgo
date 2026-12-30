@@ -2332,6 +2332,7 @@ class TeamFormIntegrityEngine:
         allow_live_fetch: bool = True,
         limit: int = 5,
         force_refresh_fixture_ids: Optional[Set[str]] = None,
+        max_extra_seasons: Optional[int] = None,
     ) -> Dict[str, Dict[str, Any]]:
         """
         Batch-compute independent pre-kickoff forms for a list of fixtures.
@@ -2538,7 +2539,7 @@ class TeamFormIntegrityEngine:
                         # Stop as soon as the overall and provider-listed role
                         # samples reach five. Continue through older seasons
                         # only when the provider's current seasons are sparse.
-                        max_extra_seasons=None,
+                        max_extra_seasons=max_extra_seasons,
                     )
                     return mk, recs, err
 
