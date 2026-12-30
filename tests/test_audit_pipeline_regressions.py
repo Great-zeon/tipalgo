@@ -1008,6 +1008,13 @@ async def test_calendar_details_without_historical_row(isolated_db, monkeypatch)
     assert rows["over-2-5"]["model_prob"] == "57%"
     assert not {"away-win", "cards-total", "corners-total"}.intersection(rows)
     assert "straight-home-win" in rows
+    selected = await main.get_match_analytics(prediction_endpoint="over-2-5", **kwargs)
+    assert selected["match_info"]["prediction"] == card["endpoint_tips"]["over-2-5"]
+    assert selected["recommended_tickets"][0]["probability"] == "57%"
+    unqualified = await main.get_match_analytics(prediction_endpoint="away-win", **kwargs)
+    assert unqualified["match_info"]["prediction"] is None
+    assert unqualified["recommended_tickets"] == []
+    assert "no longer available" in unqualified["prediction_reason"]
     kwargs["external_id"] = "888203"
     missing = await main.get_match_analytics(**kwargs)
     assert missing["audit_endpoints"] == [] and not missing["probs"]

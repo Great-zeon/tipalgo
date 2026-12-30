@@ -4476,6 +4476,7 @@
                       </button>
                     `}
                     <button type="button" class="em-info-circle-btn btn-grid-details" data-fixture-id="${escapeHtmlUtil(String(m.external_id || ''))}"
+                      data-pick-endpoint="${esc(isPredictionIneligible ? '' : topTip.endpoint_id || '')}"
                       data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-idx="${rowIdx}"
                       title="View Analytics, Head-to-Head &amp; Standings" aria-label="View In-Depth Analytics">
                       <span class="info-letter">i</span>
@@ -4509,6 +4510,7 @@
                 </div>
 
                 <button type="button" class="em-info-circle-btn btn-grid-details" data-fixture-id="${escapeHtmlUtil(String(m.external_id || ''))}"
+                  data-pick-endpoint="${esc(topTip.endpoint_id || '')}"
                   data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-idx="${rowIdx}"
                   title="${isBanter ? 'Check Match Gist, H2H & Standings' : 'View Analytics, Head-to-Head & Standings'}" aria-label="View In-Depth Analytics">
                   <span class="info-letter">i</span>
@@ -4793,6 +4795,7 @@
         <!-- Card Action Buttons -->
         <div class="grid-card-actions-v2">
           <button class="btn-card-view-analytics" data-fixture-id="${escapeHtmlUtil(String(m.external_id || ''))}"
+            data-pick-endpoint="${esc(isPredictionIneligible ? '' : topTip.endpoint_id || '')}"
             data-home="${escapeHtmlUtil(m.home_team)}" 
             data-away="${escapeHtmlUtil(m.away_team)}" 
             data-league="${m.league_id || ''}"
@@ -4878,8 +4881,7 @@
         e.stopPropagation();
         const matched = selectedAnalyticsFixture(btn, matches || []);
         if (!matched) return toast('Fixture changed. Please refresh the list.', 'warning');
-        state.activeFixture = matched;
-        openMatchAnalytics(matched);
+        openMatchAnalytics(matched, btn.dataset.pickEndpoint);
       });
     });
   }
@@ -5625,8 +5627,10 @@
       m.away_team === btn.getAttribute('data-away') && m.league_id === btn.getAttribute('data-league'));
   }
 
-  function openMatchAnalytics(fixture) {
+  let analyticsSelection = null;
+  function openMatchAnalytics(fixture, endpoint) {
     const f = fixture || state.activeFixture;
+    analyticsSelection = endpoint ? { fixture: f, endpoint } : null;
     if (f) {
       state.activeFixture = f;
       updateActiveFixtureUI();
@@ -5753,6 +5757,7 @@
       if (f.home_team_id) qs.set('home_team_id', String(f.home_team_id));
       if (f.away_team_id) qs.set('away_team_id', String(f.away_team_id));
       if (f.provider) qs.set('provider', String(f.provider));
+      if (analyticsSelection?.fixture === f) qs.set('prediction_endpoint', analyticsSelection.endpoint);
       const url = `/api/match-analytics?${qs.toString()}`;
       const data = await api(url);
       if (request !== analyticsRequest) return;
@@ -5940,22 +5945,23 @@
     const heroProbEl = document.getElementById('heroSinglePickProb');
     const heroOddEl = document.getElementById('heroSinglePickOdd');
     const singleMktName = topHeroPick ? (topHeroPick.selection || topHeroPick.title) : (data.prediction_reason || data.match_info.readiness_reason || 'Prediction unavailable');
+    const slipMarket = data.match_info.prediction?.market || singleMktName;
     const singleOddVal = Number(topHeroPick?.odds) > 1 ? Number(topHeroPick.odds) : null;
     if (heroTagEl) heroTagEl.textContent = topHeroPick ? (data.match_info.prediction_status === 'BACKTEST' ? 'RETROSPECTIVE MODEL OUTPUT' : 'MODEL OUTPUT') : 'MODEL UNAVAILABLE';
     if (heroMktEl) heroMktEl.textContent = singleMktName;
     if (heroProbEl) heroProbEl.textContent = topHeroPick?.probability || 'No model probability';
     if (heroOddEl) heroOddEl.textContent = singleOddVal ? `Model ref @${singleOddVal.toFixed(2)}` : 'No bookmaker price';
-      if (heroBtn) {
+    if (heroBtn) {
       const fixture = data.match_info;
       const match = `${fixture.home_team} vs ${fixture.away_team}`;
       heroBtn.setAttribute('data-match', match);
-      heroBtn.setAttribute('data-market', singleMktName);
+      heroBtn.setAttribute('data-market', slipMarket);
       heroBtn.disabled = !topHeroPick || fixture.prediction_status !== 'READY' || !isUpcomingSlipFixture(fixture);
       heroBtn.classList.toggle('in-slip', !heroBtn.disabled && state.betslip.items.some(
-        item => item.external_id === fixture.external_id && item.market === singleMktName
+        item => String(item.external_id) === String(fixture.external_id) && item.market === slipMarket
       ));
       heroBtn.onclick = heroBtn.disabled ? null : () => addToSlip({
-        ...fixture, match, market: singleMktName, selection: singleMktName,
+        ...fixture, match, market: slipMarket, selection: singleMktName,
         market_id: fixture.prediction?.endpoint_id, model_prob: Number(fixture.prediction?.prob_pct) / 100,
         odds: null, odds_status: 'unavailable'
       });
@@ -9259,8 +9265,7 @@
         e.stopPropagation();
         const matched = selectedAnalyticsFixture(btn, [...expandedFixtures, ...matches]);
         if (!matched) return toast('Fixture changed. Please refresh the list.', 'warning');
-        state.activeFixture = matched;
-        openMatchAnalytics(matched);
+        openMatchAnalytics(matched, btn.dataset.pickEndpoint);
       });
     });
 

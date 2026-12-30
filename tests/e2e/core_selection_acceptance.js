@@ -42,7 +42,7 @@ async function verify(browser, viewport) {
     prediction_locked: true,
     qualified_endpoints: ['home-win', 'over-1-5'],
     endpoint_tips: {
-      'over-1-5': { endpoint_id: 'over-1-5', market: 'Over 1.5 Goals', label: 'Over 1.5 Goals', prob_pct: 78, odds: 1.36, qualified: true }
+      'over-1-5': { endpoint_id: 'over-1-5', market: 'Over 1.5 Goals', label: 'Over 1.5', prob_pct: 78, odds: 1.36, qualified: true }
     },
     away_venue_form: ['D', 'L', 'W'],
     away_venue_listed_form: []
@@ -91,7 +91,10 @@ async function verify(browser, viewport) {
       detailsRequests += 1;
       const fixture = [main, dated, next].find(match => match.external_id === url.searchParams.get('external_id'));
       assert.ok(fixture, 'Details must request the selected provider fixture');
-      return respond({ status: 'success', match_info: { ...fixture, prediction: fixture.top_tip }, probs: { home_win: 0.84 },
+      const endpoint = url.searchParams.get('prediction_endpoint');
+      assert.equal(endpoint, fixture === main ? 'over-1-5' : fixture.top_tip.endpoint_id);
+      const tip = fixture.endpoint_tips?.[endpoint] || fixture.top_tip;
+      return respond({ status: 'success', match_info: { ...fixture, prediction: tip }, probs: { home_win: 0.84 },
         standings: [{ team_name: fixture.home_team, position: 1 }],
         form_and_h2h: {
           home: { name: fixture.home_team, form: 'WWDWL' },
@@ -99,7 +102,7 @@ async function verify(browser, viewport) {
             away_matches: [{ opp: 'Western Sydney Wanderers', score: '1 - 2', team_score_display: '2 - 1',
               res: 'W', kickoff_utc: '2026-12-20T08:00:00Z', fixture_id: '100985', competition: 'Example League' }] }
         },
-        recommended_tickets: [{ selection: 'Home Win', probability: '84%' }],
+        recommended_tickets: [{ selection: tip.label, probability: `${tip.prob_pct}%`, odds: tip.odds }],
         audit_endpoints: [
           { name: 'Home Win', category: 'outcomes', endpoint_id: 'home-win', selection: 'Home Win', model_prob: '84%' },
           { name: 'Over 1.5 Goals', category: 'goals', endpoint_id: 'over-1-5', selection: 'Over 1.5', model_prob: '78%' }
@@ -188,8 +191,13 @@ async function verify(browser, viewport) {
     assert.equal(picks[0].market_id, 'over-1-5');
     assert.equal(picks[0].model_prob, .78);
     assert.equal(picks[0].odds, null);
-    await alternativePrice.click();
+    await alternativePrice.locator('xpath=ancestor::*[@data-fx-id]').locator('.btn-card-view-analytics').click();
+    await page.locator('#heroSinglePickMarket').getByText('Over 1.5', { exact: true }).waitFor();
+    assert.equal(await page.locator('#heroSinglePickProb').textContent(), '78%');
+    assert.equal(await page.locator('#heroSinglePickOdd').textContent(), 'Model ref @1.36');
+    await page.locator('#btnAnalyticsHeroTopPick').click();
     assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip'))), []);
+    await page.locator('#btnBackToOverview').click();
 
     assert.equal(await feed.getByText(halftime.home_team, { exact: true }).count(), 0);
     assert.equal(await feed.getByText(backtest.home_team, { exact: true }).count(), 0);
@@ -213,7 +221,7 @@ async function verify(browser, viewport) {
     assert.equal(detailLegs[0].odds, null);
     assert.equal(await floatingSlip.isVisible(), viewport.width <= 919, 'Only a populated mobile slip has a floating launcher');
     await page.locator('#btnAnalyticsHeroTopPick').click();
-    assert.equal(detailsRequests, 1);
+    assert.equal(detailsRequests, 2);
     const form = page.locator('#footyFormComparisonTables');
     await form.getByText('WWDWL', { exact: false }).first().waitFor();
     const awayForm = form.getByText('Away results (listed)', { exact: false });
