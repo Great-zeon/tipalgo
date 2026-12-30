@@ -6855,12 +6855,15 @@
     });
     dom.calendarMatchesFeed.innerHTML = `
       <section class="saved-calendar-schedule" aria-label="Saved schedule">
-        <div role="status">
-          <strong>Saved schedule · ${clock.format(saved.savedAt)} WAT</strong>
-          <p>${saved.failed ? 'Refresh unavailable. Predictions appear after the schedule is checked.' : 'Checking current fixtures. Predictions will appear after the update.'}</p>
+        <div class="saved-schedule-header" role="status">
+          <span class="saved-schedule-indicator${saved.failed ? ' is-paused' : ''}" aria-hidden="true"></span>
+          <div>
+            <strong>${saved.failed ? 'Refresh unavailable' : 'Checking current fixtures'}</strong>
+            <p>Saved schedule · ${clock.format(saved.savedAt)} WAT</p>
+          </div>
         </div>
         <ul>${fixtures.map(fixture => `
-          <li><time>${clock.format(Date.parse(fixture.kickoff))} WAT</time>
+          <li><time datetime="${esc(fixture.kickoff)}">${clock.format(Date.parse(fixture.kickoff))} WAT</time>
             <span>${esc(fixture.home)} vs ${esc(fixture.away)}</span></li>
         `).join('')}</ul>
         ${saved.failed ? '<button class="btn-pill-info" type="button" data-retry-schedule>Retry schedule</button>' : ''}
@@ -6950,6 +6953,7 @@
     const saved = shouldRecoverEmptyTodaySlate && curPage === 1 && curLimit === INITIAL_CALENDAR_PAGE_SIZE
       ? readSavedCalendarSchedule() : null;
     state.calendar.savedSchedule = null;
+    dom.calendarMatchesFeed.classList.remove('calendar-schedule-enter');
     if (cached && Array.isArray(cached.matches) && cached.matches.length > 0) {
       state.calendar.isLoading = false;
       applyCalendarSlateData(cached);
@@ -6976,6 +6980,7 @@
         if (state.calendar.savedSchedule && (data.provider_status === 'error' || data.status === 'error')) {
           throw new Error(data.provider_message || 'The provider schedule is unavailable.');
         }
+        const replacingPreview = Boolean(state.calendar.savedSchedule);
         state.calendar.savedSchedule = null;
         if (shouldRecoverEmptyTodaySlate && curPage === 1 && curLimit === INITIAL_CALENDAR_PAGE_SIZE) {
           saveCalendarSchedule(data);
@@ -7000,6 +7005,7 @@
             data.matches.some(m => m.odds_status !== 'exhibition_no_tips')));
         data.recheckingPredictions = shouldRecoverEmptyTodaySlate && initialSlateNeedsRetry;
         applyCalendarSlateData(data);
+        if (replacingPreview) dom.calendarMatchesFeed.classList.add('calendar-schedule-enter');
         if (data.recheckingPredictions) {
           // Let form hydration run immediately. Re-evaluate from the server's
           // cached provider batch without forcing a fresh paid fixture request.
@@ -9509,6 +9515,19 @@
     }
   }
 
+  const floatingSlipViewport = window.matchMedia('(max-width: 919px)');
+
+  function updateFloatingSlipVisibility(count) {
+    const popup = document.getElementById('mobileFloatingSlipPopup');
+    const badge = document.getElementById('floatingSlipCountBadge');
+    if (popup) popup.hidden = !floatingSlipViewport.matches || count === 0;
+    if (badge) badge.textContent = count || '';
+  }
+
+  floatingSlipViewport.addEventListener('change', () => {
+    updateFloatingSlipVisibility(state.betslip.items?.length || 0);
+  });
+
   function renderSlip() {
     const items = state.betslip.items || [];
     const count = items.length;
@@ -9554,21 +9573,7 @@
       btnQuickSaveLabel.textContent = activeCode ? `Update ${activeCode}` : 'Save Slip';
     }
 
-    // Update Floating Slip Trigger Badge & Circular FAB Visibility Across ALL Views
-    const floatingBtn = document.getElementById('btnFloatingSlipTrigger');
-    const floatingBadge = document.getElementById('floatingSlipCountBadge');
-    if (floatingBadge) {
-      floatingBadge.textContent = count;
-      floatingBadge.style.display = count > 0 ? 'inline-flex' : 'none';
-    }
-    if (floatingBtn) {
-      floatingBtn.classList.toggle('has-items', count > 0);
-    }
-    const floatingPopup = document.getElementById('mobileFloatingSlipPopup');
-    if (floatingPopup) {
-      floatingPopup.classList.toggle('has-items', count > 0);
-      floatingPopup.classList.remove('visible');
-    }
+    updateFloatingSlipVisibility(count);
 
     syncToolSlipButtons();
 

@@ -36,7 +36,7 @@
     href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
     rel="stylesheet">
 
-  <link rel="stylesheet" href="/static/style.css?v=149">
+  <link rel="stylesheet" href="/static/style.css?v=150">
 </head>
 
 <body class="light-platform">
@@ -1943,7 +1943,7 @@
     </main>
 
     <!-- Circular Floating Bet Slip FAB for Mobile Phone View -->
-    <div class="mobile-floating-slip-popup" id="mobileFloatingSlipPopup">
+    <div class="mobile-floating-slip-popup" id="mobileFloatingSlipPopup" hidden>
       <button type="button" class="btn-floating-slip-trigger circular-fab" id="btnFloatingSlipTrigger"
         aria-label="Open Bet Slip" title="Open Bet Slip">
         <span class="floating-slip-icon">
@@ -1955,7 +1955,7 @@
             <line x1="16" y1="17" x2="8" y2="17"></line>
           </svg>
         </span>
-        <span class="floating-slip-count-badge" id="floatingSlipCountBadge" style="display: none;">0</span>
+        <span class="floating-slip-count-badge" id="floatingSlipCountBadge"></span>
       </button>
     </div>
 
@@ -3105,7 +3105,7 @@
   <!-- Toast Notification -->
   <div id="platformToast" class="platform-toast"></div>
 
-  <script src="/static/app.js?v=175"></script>
+  <script src="/static/app.js?v=176"></script>
 </body>
 
 </html>

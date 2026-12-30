@@ -78,7 +78,7 @@ async function verify(browser, viewport) {
         provider_status: 'schedule_unconfirmed', provider_message: 'Schedule unpublished', matches: [], endpoints: [] });
       const matches = date === today ? [main, halftime, finished, backtest] : date === target ? [pageNo === 1 ? dated : next] :
         date === historicalDay ? [historical] : [];
-      return respond({ status: 'ok', provider_status: 'ok', selected_date: date, active_endpoint: 'all',
+      return respond({ status: 'ok', provider_status: 'ok', selected_date: date, active_endpoint: url.searchParams.get('endpoint') || 'all',
         matches, total_pages: date === target ? 2 : 1, page: pageNo, limit: 25,
         total_fixtures: date === target ? 26 : matches.length, endpoints: [] });
     }
@@ -130,6 +130,8 @@ async function verify(browser, viewport) {
     await page.goto(testOrigin, { waitUntil: 'domcontentloaded' });
     const feed = page.locator('#calendarMatchesFeed');
     await feed.getByText(main.home_team, { exact: true }).first().waitFor();
+    const floatingSlip = page.locator('#mobileFloatingSlipPopup');
+    assert.equal(await floatingSlip.isVisible(), false, 'An empty slip has no floating launcher');
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1),
       'Calendar must fit the viewport without body overflow');
     if (process.env.SPORTYMILL_QA_SCREENSHOTS) {
@@ -188,6 +190,7 @@ async function verify(browser, viewport) {
     assert.equal(detailLegs[0].external_id, next.external_id);
     assert.equal(detailLegs[0].market_id, 'home-win');
     assert.equal(detailLegs[0].odds, null);
+    assert.equal(await floatingSlip.isVisible(), viewport.width <= 919, 'Only a populated mobile slip has a floating launcher');
     await page.locator('#btnAnalyticsHeroTopPick').click();
     assert.equal(detailsRequests, 1);
     const form = page.locator('#footyFormComparisonTables');
@@ -294,6 +297,16 @@ async function verify(browser, viewport) {
     const expired = { ...quote(main, 2), quote_expires_at: observation };
     await page.evaluate(leg => window.addToSlip(leg), expired);
     assert.equal(await page.locator('#slipTotalOdds').textContent(), 'Unavailable');
+    if (viewport.width >= 1024) {
+      const endpointResponse = page.waitForResponse(response =>
+        response.url().includes('/api/calendar/daily-slate') &&
+        new URL(response.url()).searchParams.get('endpoint') === 'home-win');
+      await page.locator('#btnDropdownEndpoints').click();
+      const menu = page.locator('#navDropdownEndpoints');
+      assert.equal(await menu.locator('#topNavGrand').isVisible(), true);
+      await menu.locator('[data-endpoint-target="home-win"]').click();
+      assert.equal((await (await endpointResponse).json()).active_endpoint, 'home-win');
+    }
     console.log(`PASS ${viewport.width}×${viewport.height} · calendar, lifecycle, search, Details, Banker, Accu-Forge, copy and quote arithmetic`);
   } catch (err) {
     await page.screenshot({ path: `/tmp/sportymill-core-${viewport.width}-failure.png` });
@@ -363,6 +376,7 @@ async function verifyReturnVisit(browser) {
     await preview.getByText('Saved United vs Example City', { exact: true }).waitFor();
     assert.equal(await preview.getByText(/Already Started FC/).count(), 0);
     assert.equal(await preview.getByRole('button').count(), 0);
+    assert.equal(await preview.locator('time').first().getAttribute('datetime'), eligible.match_date_utc);
     assert.doesNotMatch(await preview.innerText(), /84%|Home Win/);
     finish();
     await preview.getByText(/Refresh unavailable/).waitFor();
@@ -374,6 +388,7 @@ async function verifyReturnVisit(browser) {
     finish();
     await page.getByText('Refreshed United', { exact: true }).first().waitFor();
     assert.equal(await preview.count(), 0);
+    assert.equal(await page.locator('#calendarMatchesFeed.calendar-schedule-enter').count(), 1);
     assert.equal(calls, 3);
     assert.equal(historyChecks.length, 0, 'A completed sample is reused during passive Calendar visits');
     const historyRequest = page.waitForResponse(res => res.url().endsWith('/api/calendar/hydrate-forms'));
