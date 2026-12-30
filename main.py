@@ -10450,6 +10450,10 @@ async def get_calendar_daily_slate(
             _, window_end = get_lagos_day_utc_bounds(wave1_dates[-1])
             fixture_items = [item for item in fixture_items
                              if (kickoff := parse_to_utc(item.match_date)) and window_start <= kickoff <= window_end]
+            dates_with_matches = sorted({
+                utc_to_lagos(parse_to_utc(item.match_date)).date().isoformat()
+                for item in fixture_items
+            })
 
         if is_multi_day_upcoming:
             fixture_items = [
@@ -10475,6 +10479,7 @@ async def get_calendar_daily_slate(
                 "provider_status": "ok",
                 "provider_message": "No upcoming fixtures were returned by the football data provider across the upcoming window.",
                 "selected_date": response_date,
+                "dates_covered": dates_with_matches,
                 "available_dates": all_dates,
                 "active_endpoint": ep_filter,
                 "endpoints": endpoints_response,
@@ -10563,7 +10568,7 @@ async def get_calendar_daily_slate(
     try:
         prov_result, fixture_items = await asyncio.wait_for(
             _fetch_fixtures_for_lagos_date(
-                service, target_date, refresh=refresh, include_current_day_states=show_current_day_states,
+                service, target_date, refresh=refresh, include_current_day_states=show_current_day_states or eligible_only,
             ),
             timeout=_CALENDAR_PROVIDER_TIMEOUT_SECONDS,
         )
@@ -10598,6 +10603,7 @@ async def get_calendar_daily_slate(
         _complete_daily_slate_evaluation(cache_key, evaluation_generation)
         return Response(content=json.dumps(err_payload), media_type="application/json", headers=no_cache_hdrs)
 
+    dates_with_matches = [target_date] if fixture_items else []
     if not fixture_items:
         if durable_page:
             try:
@@ -10614,6 +10620,7 @@ async def get_calendar_daily_slate(
                 prov_result.user_message or f"No matches were returned for {target_date}."
             ),
             "selected_date": target_date,
+            "dates_covered": dates_with_matches,
             "available_dates": all_dates,
             "active_endpoint": ep_filter,
             "endpoints": endpoints_response,
@@ -10656,6 +10663,7 @@ async def get_calendar_daily_slate(
                 if show_current_day_states else "No actionable upcoming fixtures remain for the selected date."
             ),
             "selected_date": target_date,
+            "dates_covered": dates_with_matches,
             "available_dates": all_dates,
             "active_endpoint": ep_filter,
             "endpoints": endpoints_response,
@@ -10724,6 +10732,7 @@ async def get_calendar_daily_slate(
     response_payload = {
         "status": "ok",
         "selected_date": target_date,
+        "dates_covered": dates_with_matches,
         "available_dates": all_dates,
         "active_endpoint": ep_filter,
         "endpoints": endpoints_response,

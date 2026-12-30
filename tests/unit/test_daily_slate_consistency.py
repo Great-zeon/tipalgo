@@ -120,11 +120,16 @@ async def test_eligible_calendar_filters_before_pagination_and_reuses_evaluation
         filtered = json.loads((await main.get_calendar_daily_slate(
             **common, markets="over-1-5", min_probability=75, sort="confidence",
         )).body)
+        no_picks = json.loads((await main.get_calendar_daily_slate(
+            **common, markets="over-1-5", min_probability=90,
+        )).body)
     assert first["eligibility_filtered"] and first["total_fixtures"] == 3
     assert [card["external_id"] for card in first["matches"] + second["matches"]] == ["10001", "10002", "10003"]
     assert filtered["total_fixtures"] == 2
     assert [card["top_tip"]["prob_pct"] for card in filtered["matches"]] == [86, 77]
     assert all(card["top_tip"]["endpoint_id"] == "over-1-5" for card in filtered["matches"])
+    assert no_picks["matches"] == [] and no_picks["total_fixtures"] == 0
+    assert no_picks["dates_covered"] == [SLATE_DATE]
     assert evaluate.await_count == 1
 
 
@@ -150,6 +155,15 @@ async def test_auckland_uses_verified_lagos_day_from_previous_provider_batch(mon
     fixture, = correct_day
     assert main.utc_to_lagos(fixture.match_date).isoformat() == "2027-01-01T05:00:00+01:00"
     assert fixture.kickoff_source.startswith("https://aleagues.com.au/")
+
+    monkeypatch.setattr(main, "now_lagos", lambda: datetime(2026, 12, 31, 12, tzinfo=ZoneInfo("Africa/Lagos")))
+    monkeypatch.setattr(main, "format_fixture_cards_helper", AsyncMock(return_value=([], {})))
+    async with main.AsyncSessionLocal() as db:
+        slate = json.loads((await main.get_calendar_daily_slate(
+            date="next-5-days", eligible_only=True, db=db, predictor=None,
+        )).body)
+    assert slate["dates_covered"] == ["2027-01-01"]
+    assert slate["matches"] == []
 
 
 @pytest.mark.asyncio

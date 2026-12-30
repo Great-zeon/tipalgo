@@ -6720,12 +6720,15 @@
       state.calendar.selectedDate = data.selected_date;
       state.calendar.selectedEndpoint = data.active_endpoint;
       state.calendar.availableDates = data.available_dates || [];
-      if (data.status === 'ok' && data.provider_status === 'ok' && data.active_endpoint === 'all') {
+      if (data.status === 'ok' && data.provider_status === 'ok') {
         const knownDates = state.calendar.knownFixtureDates;
-        for (const day of data.dates_covered || []) knownDates.add(day);
-        if (/^\d{4}-\d{2}-\d{2}$/.test(data.selected_date)) {
-          if (data.total_fixtures > 0) knownDates.add(data.selected_date);
-          else knownDates.delete(data.selected_date);
+        if (Array.isArray(data.dates_covered)) {
+          for (const day of data.dates_covered) knownDates.add(day);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(data.selected_date) && !data.dates_covered.includes(data.selected_date)) {
+            knownDates.delete(data.selected_date);
+          }
+        } else if (data.active_endpoint === 'all' && data.total_fixtures > 0 && /^\d{4}-\d{2}-\d{2}$/.test(data.selected_date)) {
+          knownDates.add(data.selected_date);
         }
       }
       state.calendar.endpoints = data.endpoints || [];
@@ -6915,7 +6918,9 @@
     if (state.calendar.activeLeague !== 'all') filters.set('league_key', state.calendar.activeLeague);
     const cacheKey = `${targetDate}__${targetEndpoint}__p${curPage}__l${curLimit}__${filters}`;
     const isTodaySlate = targetDate === getSystemTodayDateStr() || targetDate === 'today';
-    const shouldRecoverEmptyTodaySlate = isTodaySlate && targetEndpoint === 'all';
+    const shouldRecoverEmptyTodaySlate = isTodaySlate && targetEndpoint === 'all'
+      && !filters.has('markets') && !filters.has('min_probability') && !filters.has('league_key')
+      && filters.get('sort') === 'kickoff';
 
     // Reuse an in-flight request before changing its request ID. Advancing the
     // ID here would make the original response look stale and leave the UI on

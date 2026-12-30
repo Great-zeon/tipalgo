@@ -215,13 +215,14 @@ async def test_startup_purge_permanently_cleans_synthetic_rows():
 
 
 @pytest.mark.asyncio
-async def test_authentic_provider_fixtures_render_but_block_unverified_predictions():
+async def test_authentic_provider_fixtures_render_but_block_unverified_predictions(monkeypatch):
     """
     End-to-End Positive Provenance:
     When the provider successfully returns authentic fixtures with genuine IDs,
     the slate renders them, but one fixture without verified form cannot produce a pick.
     """
     calendar_slate_cache.clear()
+    monkeypatch.setattr(config, "FOOTBALL_API_KEY", "mock_test_provider_key_1234567890")
     
     genuine_matches = [
         {
@@ -274,7 +275,7 @@ async def test_authentic_provider_fixtures_render_but_block_unverified_predictio
 
 
 @pytest.mark.asyncio
-async def test_retry_bypasses_cache_and_errors_are_not_cached():
+async def test_retry_bypasses_cache_and_errors_are_not_cached(monkeypatch):
     """
     Verification of Retry & Cache-Busting:
     1. A provider error must NOT be cached in calendar_slate_cache.
@@ -282,6 +283,7 @@ async def test_retry_bypasses_cache_and_errors_are_not_cached():
     3. If credits are replenished on retry, the authentic matches return immediately.
     """
     calendar_slate_cache.clear()
+    monkeypatch.setattr(config, "FOOTBALL_API_KEY", "mock_test_provider_key_1234567890")
     target_date = "2026-11-25"
 
     # Step 1: Simulate 403 insufficient credits
@@ -303,7 +305,7 @@ async def test_retry_bypasses_cache_and_errors_are_not_cached():
             assert resp1.json()["status"] == "error"
 
     # Verify error payload was NOT cached
-    cache_key = f"slate:{target_date}:all:p1:l100"
+    cache_key = f"slate:{target_date}:all:p1:l25"
     assert calendar_slate_cache.get(cache_key) is None
 
     # Step 2: Now simulate replenished credits on user clicking "Retry Provider"
