@@ -19,7 +19,6 @@ import asyncio
 import json
 import logging
 import os
-import random
 import re
 import time
 import unicodedata
@@ -29,6 +28,7 @@ from zoneinfo import ZoneInfo
 
 import aiohttp
 from provider_errors import classify_live_football_error
+from provider_request_gate import ProviderRateLimited, provider_response
 from provider_credentials import (
     redact_provider_secrets,
     redacted_rate_limit_headers,
@@ -857,9 +857,6 @@ class LiveFootballHistoryClient:
         self._session: Optional[aiohttp.ClientSession] = None
         self._session_loop: Optional[asyncio.AbstractEventLoop] = None
 
-    async def _pace_live_request(self) -> None:
-        await self.pace_lfa_request(self._min_request_interval)
-
     def is_configured(self) -> bool:
         return bool(self.api_key)
 
@@ -888,6 +885,7 @@ class LiveFootballHistoryClient:
 
         if staging_preflight_enabled():
             max_retries = 0
+        if staging_preflight_enabled() or self._http_get is None:
             max_429_retries = 0
 
         sep = "&" if "?" in path_and_query else "?"
@@ -916,7 +914,6 @@ class LiveFootballHistoryClient:
                     "data": None,
                 }
             self.request_count += 1
-            retry_after_hdr: Optional[str] = None
             try:
                 if self._http_get is not None:
                     res = self._http_get(url)
@@ -925,21 +922,17 @@ class LiveFootballHistoryClient:
                     status_code, payload = res
                     body_text = json.dumps(payload) if isinstance(payload, dict) else str(payload or "")
                 else:
-                    if self.request_budget is None:
-                        await self._pace_live_request()
                     async with aiohttp.ClientSession(
                         headers={
                             "User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)",
                             "Accept": "application/json",
                         }
                     ) as session:
-                        async with session.get(
-                            url,
-                            timeout=18,
-                            allow_redirects=not staging_preflight_enabled(),
+                        async with provider_response(
+                            session, url, guarded=self.request_budget is None,
+                            timeout=18, allow_redirects=False,
                         ) as resp:
                             status_code = resp.status
-                            retry_after_hdr = resp.headers.get("Retry-After")
                             if status_code == 429 and self.request_budget is not None:
                                 self.request_budget.stop_on_rate_limit()
                                 logger.warning("Live Football API staging HTTP 429 headers: %r",
@@ -1004,24 +997,8 @@ class LiveFootballHistoryClient:
                 if status_code == 429:
                     if self.request_budget is not None:
                         self.request_budget.stop_on_rate_limit()
-                    if attempt < max_429_retries:
-                        if self._http_get is not None:
-                            delay = 0.02
-                        else:
-                            jitter = random.uniform(0.15, 0.55)
-                            delay = min(12.0, (1.2 * (2 ** attempt)) + jitter)
-                            if retry_after_hdr:
-                                try:
-                                    delay = max(1.0, min(12.0, float(retry_after_hdr)))
-                                except Exception:
-                                    pass
-                        logger.warning(
-                            f"Live Football API HTTP 429 on {redact_provider_secrets(path_and_query, self.api_key)} "
-                            f"(attempt {attempt + 1}/{max_429_retries + 1}, "
-                            f"Retry-After={redact_provider_secrets(retry_after_hdr, self.api_key)!r}, "
-                            f"sleeping {delay:.2f}s)"
-                        )
-                        await asyncio.sleep(delay)
+                    if self._http_get is not None and attempt < max_429_retries:
+                        await asyncio.sleep(0.02)
                         continue
                     logger.error(
                         f"Live Football API HTTP 429 retries exhausted on "
@@ -1054,6 +1031,11 @@ class LiveFootballHistoryClient:
                     "data": None,
                 }
 
+            except ProviderRateLimited:
+                return {
+                    "success": False, "status_code": 429, "error_code": "RATE_LIMITED",
+                    "error_message": "Live Football API rate limit cooldown is active.", "data": None,
+                }
             except (asyncio.TimeoutError, TimeoutError):
                 if attempt < max_retries:
                     await asyncio.sleep(0.45 * (attempt + 1))
@@ -2583,7 +2565,7 @@ class TeamFormIntegrityEngine:
                         await self._persist_verified_matches_to_db(db, recs)
 
             # Re-queue HTTP 429 rate-limited teams once after a bounded cooldown
-            if rate_limited_keys and not self._is_circuit_open():
+            if rate_limited_keys and self.client._http_get is not None and not self._is_circuit_open():
                 await asyncio.sleep(0.05 if self.client._http_get is not None else 1.5)
                 retry_res = await asyncio.gather(
                     *(_fetch_one(mk, missing_teams[mk]) for mk in rate_limited_keys)

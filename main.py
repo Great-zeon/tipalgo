@@ -5346,10 +5346,16 @@ async def get_all_candidate_bets(db: AsyncSession, predictor: PredictorService,
                 'league_name': l_name,
                 'country': l_country,
             })
-    if all(result.success for result, _ in results):
+    rate_limited = any(getattr(result, "status_code", None) == 429 for result, _ in results) or any(
+        card.get("form_error_code") == "RATE_LIMITED" for card in evaluations.values()
+    )
+    if not rate_limited and all(result.success for result, _ in results):
         _candidate_cache[cache_key] = {'ts': time.time(), 'data': all_bets}
     now = datetime.now(timezone.utc)
-    return [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
+    eligible = [bet for bet in all_bets if bet['model_prob'] >= min_prob and parse_to_utc(bet['match_date']) > now]
+    if rate_limited and not eligible:
+        raise HTTPException(503, "Football provider rate-limited this check. Please try again later.")
+    return eligible
 
 def build_accumulator_from_candidates(candidates: List[Dict], target_odds: float,
                                       max_legs: Optional[int] = None,

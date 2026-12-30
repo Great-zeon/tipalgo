@@ -24,6 +24,7 @@ from dotenv import load_dotenv
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from provider_errors import classify_live_football_error
+from provider_request_gate import ProviderRateLimited, provider_response
 from provider_credentials import (
     resolve_provider_key,
     redact_provider_secrets,
@@ -625,8 +626,9 @@ class FootballDataService:
         if self.provider == "live-football-api":
             url = f"https://live-football-api.com/api/v1/matches?api_key={self.api_key}&date={target_date}"
             try:
-                from team_form_integrity_service import LiveFootballHistoryClient
-                await LiveFootballHistoryClient.pace_lfa_request(0.65, staging_budget=self.staging_request_budget)
+                if self.staging_request_budget is not None:
+                    from team_form_integrity_service import LiveFootballHistoryClient
+                    await LiveFootballHistoryClient.pace_lfa_request(0.65, staging_budget=self.staging_request_budget)
                 if self.staging_request_budget is not None and not self.staging_request_budget.reserve():
                     rate_limited = self.staging_request_budget.rate_limited
                     return ProviderResult(
@@ -637,10 +639,9 @@ class FootballDataService:
                                       else "The configured provider request ceiling was reached."),
                     )
                 async with aiohttp.ClientSession(headers={"User-Agent": "SportyMill/21.0 (+https://sporty-cn2q.onrender.com)"}) as session:
-                    async with session.get(
-                        url,
-                        timeout=30,
-                        allow_redirects=self.staging_request_budget is None,
+                    async with provider_response(
+                        session, url, guarded=self.staging_request_budget is None,
+                        timeout=30, allow_redirects=False,
                     ) as resp:
                         if resp.status == 429 and self.staging_request_budget is not None:
                             self.staging_request_budget.stop_on_rate_limit()
@@ -736,6 +737,11 @@ class FootballDataService:
                                 user_message="We are currently unable to retrieve football data from our provider. Please try again later.",
                                 raw_error=redact_provider_secrets(body_text, self.api_key)
                             )
+            except ProviderRateLimited:
+                return ProviderResult(
+                    success=False, status_code=429, error_code="RATE_LIMITED",
+                    user_message="Data provider rate limit reached. Please try again later.",
+                )
             except Exception as e:
                 safe_error = redact_provider_secrets(e, self.api_key)
                 logger.error(f"Failed to fetch date fixtures for {target_date}: {safe_error}")
