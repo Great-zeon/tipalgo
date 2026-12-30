@@ -39,6 +39,11 @@ async function verify(browser, viewport) {
     home_form: ['W', 'D', 'L', 'W', 'W'],
     home_venue_listed_form: ['L', 'D', 'W', 'W', 'L'],
     home_venue_scope_verified: false,
+    prediction_locked: true,
+    qualified_endpoints: ['home-win', 'over-1-5'],
+    endpoint_tips: {
+      'over-1-5': { endpoint_id: 'over-1-5', market: 'Over 1.5 Goals', label: 'Over 1.5 Goals', prob_pct: 78, odds: 1.36, qualified: true }
+    },
     away_venue_form: ['D', 'L', 'W'],
     away_venue_listed_form: []
   };
@@ -169,7 +174,23 @@ async function verify(browser, viewport) {
     assert.equal(await feed.getByText(halftime.home_team, { exact: true }).count(), 0);
     assert.equal(await feed.getByText(backtest.home_team, { exact: true }).count(), 0);
     assert.doesNotMatch(await feed.innerText(), /backtest pick|predictions ineligible/i);
+    const shownPrice = feed.locator('[data-fx-id="10001"] .pick-trigger .em-canva-odds-badge').first();
+    await shownPrice.click();
+    let picks = await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip')));
+    assert.equal(picks[0].market_id, 'home-win');
+    assert.equal(picks[0].odds, null);
+    await shownPrice.click();
+
     await page.locator('#btnViewModeGrid').click();
+    const alternativePrice = feed.locator('[data-fx-id="10001"] button.grid-odds-val[data-pick-endpoint="over-1-5"]').first();
+    await alternativePrice.click();
+    picks = await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip')));
+    assert.equal(picks[0].market_id, 'over-1-5');
+    assert.equal(picks[0].model_prob, .78);
+    assert.equal(picks[0].odds, null);
+    await alternativePrice.click();
+    assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('sportymill_betslip'))), []);
+
     assert.equal(await feed.getByText(halftime.home_team, { exact: true }).count(), 0);
     assert.equal(await feed.getByText(backtest.home_team, { exact: true }).count(), 0);
     await page.locator('#btnViewModeTable').click();

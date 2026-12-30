@@ -385,6 +385,11 @@ async def test_today_schedule_shows_known_statuses_while_market_filter_excludes_
     matches = response.json()["matches"]
     assert {item["external_id"] for item in matches} == {"99001", "99002", "99003", "99004", "99005"}
     assert [item["external_id"] for item in prediction_feed.json()["matches"]] == ["99001"]
+    live_detail = await main._calendar_detail_fixture("99002", fixtures[1].match_date)
+    finished_detail = await main._calendar_detail_fixture("99003", fixtures[2].match_date)
+    assert live_detail.home_score == 1 and live_detail.away_score == 0
+    assert finished_detail.home_score == 2 and finished_detail.away_score == 1
+    assert await main._calendar_detail_fixture("99002", fixtures[1].match_date + timedelta(minutes=1)) is None
     assert [
         item["external_id"] for item in matches if item["prediction_eligible"]
     ] == ["99001"]

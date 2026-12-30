@@ -4501,7 +4501,7 @@
               <!-- Active Match: Clean Inline Pick + Probability + Odds Pill + Info Button (No Probability Track Box) -->
               <div class="em-canva-pred-row">
                 <div class="em-pred-pill-wrap ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}"
-                  data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-market="${esc(topTip.market)}" data-odds="${topTip.odds}"
+                  data-home="${esc(m.home_team)}" data-away="${esc(m.away_team)}" data-league="${m.league_id || ''}" data-market="${esc(topTip.market)}" data-pick-endpoint="${esc(topTip.endpoint_id || '')}" data-odds="${topTip.odds}"
                   title="${canAddToSlip ? (inSlipTop ? (isBanter ? 'Tap to remove selection from Chop Slip' : 'Click to remove prediction from Bet Slip') : (isBanter ? 'Tap to chop this odds into your slip' : 'Click to add prediction to Bet Slip')) : esc(topTip.odds_label || 'Estimated model reference price; bookmaker odds unavailable')}" aria-disabled="${canAddToSlip ? 'false' : 'true'}">
                   <span class="em-canva-pick-label">${esc(topTip.label)}.</span>
                   <span class="em-canva-prob-badge">${topTip.prob_pct}%</span>
@@ -4782,7 +4782,7 @@
               <span class="grid-pick-name" title="${escapeHtmlUtil(topTip.label)}">${escapeHtmlUtil(topTip.label)}.</span>
               <span class="grid-prob-badge">${topTip.prob_pct}%</span>
               <button class="grid-odds-val ${canAddToSlip ? 'pick-trigger' : ''} ${inSlipTop ? 'in-slip' : ''}" ${canAddToSlip ? '' : 'disabled'}
-                data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-odds="${topTip.odds}"
+                data-home="${escapeHtmlUtil(m.home_team)}" data-away="${escapeHtmlUtil(m.away_team)}" data-league="${m.league_id || ''}" data-market="${escapeHtmlUtil(topTip.market)}" data-pick-endpoint="${escapeHtmlUtil(topTip.endpoint_id || '')}" data-odds="${topTip.odds}"
                 title="${escapeHtmlUtil(canAddToSlip ? 'Add selection to slip' : (topTip.odds_label || 'Estimated price; live bookmaker odds unavailable'))}">
                 ${Number.isFinite(Number(topTip.odds)) && Number(topTip.odds) > 1 ? Number(topTip.odds).toFixed(2) : 'No price supplied'}
               </button>
@@ -4810,7 +4810,7 @@
               data-home="${escapeHtmlUtil(m.home_team)}" 
               data-away="${escapeHtmlUtil(m.away_team)}" 
               data-league="${m.league_id || ''}" 
-              data-market="${escapeHtmlUtil(topTip.market)}" 
+              data-market="${escapeHtmlUtil(topTip.market)}" data-pick-endpoint="${escapeHtmlUtil(topTip.endpoint_id || '')}"
               data-odds="${topTip.odds}" 
               title="${escapeHtmlUtil(canAddToSlip ? 'Add to Bet Slip' : 'Selection unavailable')}" >
               <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -4838,14 +4838,23 @@
         event.stopPropagation();
         const card = button.closest('[data-fx-id]');
         const fixture = fixtures.get(card?.dataset.fxId);
-        const tip = fixture?.top_tip;
-        if (!tip || fixture.prediction_status !== 'READY' || !fixture.prediction_eligible ||
-            tip.market !== button.dataset.market) return;
-        addToSlip({
+        if (fixture?.prediction_status !== 'READY' || fixture.prediction_eligible !== true) {
+          toast('This pick is unavailable. Check the latest match list.', 'warning');
+          return;
+        }
+        const { pickEndpoint, market } = button.dataset;
+        const tip = [fixture.top_tip, fixture.endpoint_tips?.[pickEndpoint], ...(fixture.tips || [])]
+          .find(item => item?.endpoint_id === pickEndpoint && item.market === market);
+        if (!tip || tip.qualified === false || !(Number(tip.prob_pct) > 0)) {
+          toast('This pick is unavailable. Check the latest match list.', 'warning');
+          return;
+        }
+        const added = addToSlip({
           ...fixture, match: `${fixture.home_team} vs ${fixture.away_team}`, market: tip.market,
           market_id: tip.endpoint_id, selection: tip.label, model_prob: Number(tip.prob_pct) / 100,
           odds: null, odds_status: 'unavailable'
         });
+        if (added) toast('Added to Bet Slip', 'success');
       });
     });
   }
@@ -8691,6 +8700,7 @@
         : 'Some dates could not be checked. Results cover the dates the provider returned.') : '';
     const searchCoverageNotice = searchNotice ? `<p class="ineligible-toggle-strip" role="status">${searchNotice}</p>` : '';
     html = (providerDegradedNoticeHtml || '') + (fallbackNoticeHtml || '') + searchCoverageNotice;
+    const expandedFixtures = [];
 
     if (currentMode === 'grid') {
       const isEndpointFiltered = state.calendar.selectedEndpoint && state.calendar.selectedEndpoint !== 'all';
@@ -9058,6 +9068,7 @@
         } else if (isExpanded) {
           displayedMatches = state.calendar.leagueFullSlates[lg.id] || sortedLgMatches;
           displayedMatches = displayedMatches.filter(isMainPyHomepagePrediction);
+          expandedFixtures.push(...displayedMatches);
         } else {
           // Strictly max 5 matches per league on the home page as requested
           displayedMatches = sortedLgMatches.slice(0, 5);
@@ -9180,7 +9191,7 @@
       });
     });
 
-    bindCalendarSlipPicks(dom.calendarMatchesFeed, matches);
+    bindCalendarSlipPicks(dom.calendarMatchesFeed, [...matches, ...expandedFixtures]);
 
     // Helpful feedback when user clicks settled odds
     dom.calendarMatchesFeed.querySelectorAll('.btn-settled-pick-notify').forEach(el => {
@@ -9246,7 +9257,7 @@
       btn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
-        const matched = selectedAnalyticsFixture(btn, matches || []);
+        const matched = selectedAnalyticsFixture(btn, [...expandedFixtures, ...matches]);
         if (!matched) return toast('Fixture changed. Please refresh the list.', 'warning');
         state.activeFixture = matched;
         openMatchAnalytics(matched);

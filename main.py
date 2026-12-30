@@ -11617,7 +11617,13 @@ async def _calendar_detail_fixture(fixture_id, kickoff):
     from football_ingestion import FootballDataService
     day = kickoff.astimezone(WAT).date()
     service = FootballDataService(api_key=config.FOOTBALL_API_KEY, base_url=config.FOOTBALL_API_BASE)
-    result, fixtures = await _fetch_fixtures_for_lagos_date(service, day.isoformat())
+    try:
+        result, fixtures = await asyncio.wait_for(
+            _fetch_fixtures_for_lagos_date(service, day.isoformat(), include_current_day_states=True),
+            timeout=_CALENDAR_PROVIDER_TIMEOUT_SECONDS,
+        )
+    except asyncio.TimeoutError as exc:
+        raise HTTPException(status_code=503, detail="Fixture verification timed out. Please try again.") from exc
     if not result.success:
         raise HTTPException(status_code=503, detail="Fixture verification temporarily unavailable.")
     return next((item for item in fixtures
